@@ -51,24 +51,15 @@ pub struct OneCardPoker {
     state: PokerState,
     current_player: Player,
     current_actions: Vec<Action>,
+    dealt: bool,
 }
 
 impl OneCardPoker {
+    /// An undealt game: the deal (cards and who is dealer) is a chance node
     pub fn new() -> OneCardPoker {
-        let mut rng = rand::thread_rng();
-        let hand1: u32 = rng.gen_range(0, NUM_CARDS);
-        let mut hand2: u32 = rng.gen_range(0, NUM_CARDS);
-        if hand2 >= hand1 {
-            hand2 += 1;
-        }
-
-        let dealer = if rng.gen()  {
-            Player::P1
-        } else {
-            Player::P2
-        };
-
-        OneCardPoker::manual_new((hand1, hand2), dealer)
+        let mut game = OneCardPoker::manual_new((0, 0), Player::P2);
+        game.dealt = false;
+        game
     }
 
     pub fn manual_new(hands: (u32, u32), dealer: Player) -> OneCardPoker {
@@ -80,8 +71,8 @@ impl OneCardPoker {
             state: PokerState::P1Deal,
             current_player: dealer.other(),
             current_actions: state_to_actions(PokerState::P1Deal),
+            dealt: true,
         }
-
     }
 }
 
@@ -157,6 +148,45 @@ impl Game for OneCardPoker {
             }).collect()
         };
         Infoset::new((hand, bet_history))
+    }
+
+    fn get_summary_string(&self, player: Player) -> String {
+        let history: Vec<String> = self.history.iter().map(|(p, a)| format!("{} {}", p, a)).collect();
+        let order = if self.dealer == player { "second" } else { "first" };
+        format!("{} acts {}, holds {} | {}", player, order, player.lens(&self.hands), history.join(", "))
+    }
+
+    /// Same distribution as `chance_outcomes`, without building all 312 deals
+    fn sample_chance(self) -> Self {
+        if self.dealt {
+            return self;
+        }
+        let mut rng = rand::thread_rng();
+        let hand1 = rng.gen_range(0, NUM_CARDS);
+        let mut hand2 = rng.gen_range(0, NUM_CARDS - 1);
+        if hand2 >= hand1 {
+            hand2 += 1;
+        }
+        let dealer = if rng.gen() { Player::P1 } else { Player::P2 };
+        OneCardPoker::manual_new((hand1, hand2), dealer)
+    }
+
+    fn chance_outcomes(&self) -> Option<Vec<(Self, f64)>> {
+        if self.dealt {
+            return None;
+        }
+        let p = 1.0 / (2 * NUM_CARDS * (NUM_CARDS - 1)) as f64;
+        let mut outcomes = vec![];
+        for &dealer in [Player::P1, Player::P2].iter() {
+            for hand1 in 0..NUM_CARDS {
+                for hand2 in 0..NUM_CARDS {
+                    if hand1 != hand2 {
+                        outcomes.push((OneCardPoker::manual_new((hand1, hand2), dealer), p));
+                    }
+                }
+            }
+        }
+        Some(outcomes)
     }
 }
 
@@ -253,5 +283,24 @@ mod tests {
         game.take_turn(Player::P2, &Action::Call);
         let reward = game.get_reward();
         assert_eq!(reward, Some(1.0));
+    }
+}
+#[cfg(test)]
+mod deal_tests {
+    use super::*;
+
+    #[test]
+    fn sampled_deal_matches_chance_outcomes() {
+        // every sampled deal is one of the enumerated ones, and both dealers show up
+        let outcomes = OneCardPoker::new().chance_outcomes().unwrap();
+        assert_eq!(outcomes.len(), 312);
+        let mut dealers = (0, 0);
+        for _ in 0..1000 {
+            let game = OneCardPoker::new().sample_chance();
+            assert!(game.dealt);
+            assert!(game.hands.0 != game.hands.1 && game.hands.0 < NUM_CARDS && game.hands.1 < NUM_CARDS);
+            *game.dealer.lens_mut(&mut dealers) += 1;
+        }
+        assert!(dealers.0 > 400 && dealers.1 > 400);
     }
 }

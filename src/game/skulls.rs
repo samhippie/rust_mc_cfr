@@ -123,16 +123,18 @@ impl Game for Skulls {
                 }
 
                 //get all cards to be flipped, leader first, then most recently played first
+                let other = leader.other();
                 let flipped_cards = leader.lens(&self.stacks).iter().rev()
-                    .map(|c| { (leader, c) })
+                    .map(|c| { (*leader, c) })
                     .chain(
-                        leader.other().lens(&self.stacks).iter().rev()
-                        .map(|c| { (leader, c) })
+                        other.lens(&self.stacks).iter().rev()
+                        .map(|c| { (other, c) })
                     ).take(*amount as usize);
                 
                 //seach for skull
                 let mut found_skull = false;
                 for (player, card) in flipped_cards {
+                    let player = &player;
                     //normally we'd record all card flips
                     //but I'm trying out only recording skull flips to save memory
                     //because that lets us figure out the result of flipping sequences with minimal information

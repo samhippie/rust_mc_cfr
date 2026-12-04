@@ -104,4 +104,31 @@ pub trait Game: fmt::Display {
     fn get_summary_string(&self, _player: Player) -> String {
         String::from("Player summary not available")
     }
+
+    /// If this state is a chance node, returns every outcome with its probability
+    ///
+    /// Games that roll their dice inside `new()` or `take_turn()` can leave this as `None`,
+    /// and sampling algorithms will still work. Exact best response (exploitability) needs
+    /// every chance event exposed here, because it has to sum over them.
+    fn chance_outcomes(&self) -> Option<Vec<(Self, f64)>> where Self: Sized {
+        None
+    }
+
+    /// Resolves chance nodes by sampling until a player is to move (or the game is over)
+    fn sample_chance(self) -> Self where Self: Sized {
+        let mut game = self;
+        while let Some(mut outcomes) = game.chance_outcomes() {
+            let mut x: f64 = rand::random();
+            let mut pick = outcomes.len() - 1;
+            for (i, (_, p)) in outcomes.iter().enumerate() {
+                if x < *p {
+                    pick = i;
+                    break;
+                }
+                x -= p;
+            }
+            game = outcomes.swap_remove(pick).0;
+        }
+        game
+    }
 }

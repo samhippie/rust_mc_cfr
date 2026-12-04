@@ -21,8 +21,9 @@ pub struct HashRegretProvider {
     //which sender's we've sent Response::Closed to
     closed_senders: Vec<bool>,
 
-    p1_regrets: HashMap<u64, Vec<f32>>,
-    p2_regrets: HashMap<u64, Vec<f32>>,
+    /// infoset hash -> (accumulated values, iteration of the last update)
+    p1_regrets: HashMap<u64, (Vec<f64>, i32)>,
+    p2_regrets: HashMap<u64, (Vec<f64>, i32)>,
 
     config: RegretConfig,
 }
@@ -50,7 +51,7 @@ impl HashRegretProvider {
             Player::P1 => &self.p1_regrets,
             Player::P2 => &self.p2_regrets,
         };
-        let regret = regrets.get(&request.infoset_hash).and_then(|regret| Some(regret.clone()));
+        let regret = regrets.get(&request.infoset_hash).map(|(regret, _)| to_f32(regret));
         if let Some(sender) = self.response_senders.get(request.handler) {
             sender.send(Response::Regret(RegretResponse {
                 regret
@@ -70,12 +71,12 @@ impl HashRegretProvider {
             Player::P1 => &mut self.p1_regrets,
             Player::P2 => &mut self.p2_regrets,
         };
-        let regret = regrets.entry(delta.infoset_hash)
-            .or_insert_with(|| vec![0.0; delta.regret_delta.len()]);
+        let (regret, last_iteration) = regrets.entry(delta.infoset_hash)
+            .or_insert_with(|| (vec![0.0f64; delta.regret_delta.len()], delta.iteration));
 
-        for (r, d) in regret.iter_mut().zip(delta.regret_delta.iter()) {
-            *r = self.config.apply_delta(delta.iteration as f32, *r, *d)
-        }
+        self.config.apply_delta(regret, *last_iteration, &delta.regret_delta, delta.iteration);
+        //deltas from other threads can arrive slightly out of order
+        *last_iteration = (*last_iteration).max(delta.iteration);
     }
     
     fn reject_request(&self, request: &RegretRequest) {
@@ -149,18 +150,17 @@ mod tests {
             infoset_hash,
             iteration: 1,
         });
-        let saved_regret = &provider.p1_regrets[&infoset_hash];
-        assert_eq!(*saved_regret, regret);
+        let saved_regret = &provider.p1_regrets[&infoset_hash].0;
+        assert_eq!(*saved_regret, vec![1.0f64, 2.0, 3.0]);
     }
 
-    //Taken out because the test doesn't account for dcfr
-    //#[test]
+    #[test]
     fn handles_delta_request_existing() {
         let mut provider = HashRegretProvider::new();
         let infoset_hash = 1;
-        let regret = vec![1.0, 2.0, 3.0];
+        let regret = vec![1.0f32, 2.0, 3.0];
         let target_regret = vec![2.0, 4.0, 6.0];
-        provider.p1_regrets.insert(infoset_hash, regret.clone());
+        provider.p1_regrets.insert(infoset_hash, (vec![1.0f64, 2.0, 3.0], 1));
 
         provider.handle_regret_delta(RegretDelta {
             player: Player::P1,
@@ -168,7 +168,7 @@ mod tests {
             infoset_hash,
             iteration: 1,
         });
-        let saved_regret = &provider.p1_regrets[&infoset_hash];
+        let saved_regret = &provider.p1_regrets[&infoset_hash].0;
 
         assert_eq!(*saved_regret, target_regret);
     }
@@ -177,8 +177,8 @@ mod tests {
     fn gets_regret() {
         let mut provider = HashRegretProvider::new();
         let infoset_hash = 1;
-        let regret = vec![1.0, 2.0, 3.0];
-        provider.p1_regrets.insert(1, regret.clone());
+        let regret = vec![1.0f32, 2.0, 3.0];
+        provider.p1_regrets.insert(1, (vec![1.0f64, 2.0, 3.0], 1));
 
         let handler = provider.get_handler();
 
@@ -220,7 +220,7 @@ mod tests {
         }
     }
 
-    //#[test]
+    #[test]
     fn sends_delta_existing() {
         let mut provider = HashRegretProvider::new();
         let infoset_hash = 1;

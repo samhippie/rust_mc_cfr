@@ -47,9 +47,14 @@ impl CounterFactualRegret {
         };
     }
 
-    pub fn search<T>(&mut self, mut game: T, depth: u32) -> Option<f32>
+    /// One external-sampling MCCFR traversal for `self.on_player`
+    ///
+    /// The on-player tries every action; the opponent and chance are sampled.
+    /// Returns the sampled value of the game for the on-player, or None if the providers closed.
+    pub fn search<T>(&mut self, game: T, depth: u32) -> Option<f32>
         where T: Game + Clone
     {
+        let mut game = game.sample_chance();
         if self.verbose {
             println!("---------------");
             println!("{}", game);
@@ -85,10 +90,11 @@ impl CounterFactualRegret {
                 .sum();
             let regrets = rewards.into_iter().map(|r| r - expected_value).collect();
 
+            let player_iteration = self.player_iteration();
             self.regret_handler
                 .as_mut()
                 .expect("Tried to search in a stategy-only cfr instance")
-                .send_delta(player, infoset.hash, regrets, self.iteration / 2 + 1)
+                .send_delta(player, infoset.hash, regrets, player_iteration)
                 .expect("Failed to send regret delta");
 
             Some(expected_value)
@@ -97,7 +103,9 @@ impl CounterFactualRegret {
             let probs = self.get_iter_strategy(player, &infoset, actions.len())?;
             let sampler = rand::distributions::WeightedIndex::new(&probs).unwrap();
 
-            self.strat_handler.send_delta(player, infoset.hash, probs, self.iteration)
+            //the opponent's current strategy goes into its average strategy; sampling the
+            //opponent's actions already weights this by the opponent's reach probability
+            self.strat_handler.send_delta(player, infoset.hash, probs, self.player_iteration())
                 .expect("Failed to update average strategy");
 
             let action_index = sampler.sample(&mut rand::thread_rng());
@@ -108,7 +116,12 @@ impl CounterFactualRegret {
         }
     }
 
-    pub fn get_avg_strategy(&self, player: Player, infoset: &Infoset, num_actions: usize) -> Option<Vec<f32>> {
+    /// Each player is updated on every other iteration, so this counts that player's iterations from 1
+    fn player_iteration(&self) -> i32 {
+        self.iteration / 2 + 1
+    }
+
+    pub fn get_avg_strategy(&self,player: Player, infoset: &Infoset, num_actions: usize) -> Option<Vec<f32>> {
         CounterFactualRegret::regret_match(&self.strat_handler, player, infoset, num_actions)
     }
 
