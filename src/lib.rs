@@ -28,17 +28,19 @@ pub fn run() {
 
 enum RegretType {
     HashMap,
-    RocksDb(String),
+    //RocksDb(String),
 }
 
 fn get_regret_providers(regret_type: RegretType, num: usize, config: &regret::RegretConfig) -> Vec<Box<dyn RegretProvider>> {
     (0..num).map(|i| {
         match &regret_type {
+            /*
             RegretType::RocksDb(name) => {
                 let mut provider = regret::RocksDbRegretProvider::new(&format!("{}-{}", name, i));
                 provider.set_config(config);
                 Box::new(provider) as Box<dyn RegretProvider>
             }
+            */
             RegretType::HashMap => {
                 let mut provider = regret::HashRegretProvider::new();
                 provider.set_config(config);
@@ -58,12 +60,12 @@ fn do_cfr() {
     //let get_game = || game::MatrixGame::new_rock_paper_scissors();
 
     //TODO have a better configuration method
-    let num_threads = 16;
-    let num_shards = 1;
+    let num_threads = 32;
+    let num_shards = 8;
     let num_mcts_shards = 8;
     let num_games = 20;
-    let num_steps = 100;
-    let step_size = 10000;
+    let num_steps = 1;
+    let step_size = 3000;
     let num_exploit_mcts_iterations = 100_000_000;
 
     let mut regret_config = regret::RegretConfig { 
@@ -74,8 +76,8 @@ fn do_cfr() {
     };
 
     //TODO shouldn't the regret type go in the regret config?
-    let regret_types = (RegretType::RocksDb(String::from("regret")), RegretType::RocksDb(String::from("strategy")));
-    //let regret_types = (RegretType::HashMap, RegretType::HashMap);
+    //let regret_types = (RegretType::RocksDb(String::from("regret")), RegretType::RocksDb(String::from("strategy")));
+    let regret_types = (RegretType::HashMap, RegretType::HashMap);
 
     let mut regret_providers = get_regret_providers(regret_types.0, num_shards, &regret_config);
     regret_config.is_strategy = true;
