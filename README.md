@@ -59,9 +59,27 @@ Typical results on a 32-thread machine with the default settings:
 - `dcfr`: Discounted CFR with α = 1.5, β = 0, γ = 2 (Brown & Sandholm 2019)
 - `plus`: regrets floored at 0 and a linear average (CFR+ style)
 
-With sampling, plain `cfr` reached the lowest exploitability in Leduc (see the table above);
-the weighted schemes give the most weight to the latest, noisiest iterations.
-`dcfr` and `plus` land closer to the game value, though.
+These schemes come from full-width CFR, where an iteration updates every infoset. With
+sampling, `--batch N` groups N traversals per player into one iteration: discounts and
+average-strategy weights only advance once per batch. (Players still alternate every traversal.)
+
+Leduc, 20M traversals, exploitability averaged over two runs:
+
+| Batch | `cfr` | `linear` | `dcfr` | `plus` |
+|---|---|---|---|---|
+| 1 | 0.0045 | 0.0073 | 0.0069 | 0.0068 |
+| 100 | | 0.0063 | 0.0067 | 0.0069 |
+| 1,000 | | 0.0048 | 0.0056 | 0.0069 |
+| 10,000 | | 0.0046 | 0.0057 | 0.0067 |
+| 100,000 | | 0.0046 | 0.0045 | 0.0069 |
+
+- Discounting each traversal separately hurts: it weights single noisy samples heavily.
+  Batching removes that penalty, but `linear` and `dcfr` only catch up with plain `cfr`; they
+  don't beat it here. Batched `linear` was slightly ahead early in the run (0.013 vs 0.016 at 2M).
+- `plus` doesn't improve with batching, because it floors regrets after every update, not every
+  iteration. CFR+ is known not to combine well with sampling.
+- Runs vary by about ±0.001. `profile_value_p1` landing near the game value isn't evidence of
+  convergence: a profile can match the game value without being an equilibrium.
 
 ## How it works
 

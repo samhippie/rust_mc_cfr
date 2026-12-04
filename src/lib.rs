@@ -37,6 +37,8 @@ Options:
   --iterations N   Total traversals, alternating players (default 1000000)
   --eval-every N   Report exploitability every N traversals (default: iterations / 10)
   --algorithm A    cfr | linear | dcfr | plus (default cfr)
+  --batch N        Traversals per player in one iteration, for the discounts and average
+                   weights of linear, dcfr and plus (default 1: every traversal pair)
   --threads N      Worker threads (default: one per CPU, minus provider threads)
   --store S        shared: regrets in a lock-striped table every thread uses directly (default)
                    channel: regrets owned by provider threads, reached over channels
@@ -54,6 +56,7 @@ struct Options {
     eval_every: Option<u64>,
     regret_config: regret::RegretConfig,
     algorithm: String,
+    batch: i32,
     threads: Option<usize>,
     shards: usize,
     shared_store: bool,
@@ -72,6 +75,7 @@ fn parse_args(args: &[String]) -> Result<Options, String> {
         eval_every: None,
         regret_config: regret::RegretConfig::vanilla(),
         algorithm: String::from("cfr"),
+        batch: 1,
         threads: None,
         shards: 2,
         shared_store: true,
@@ -92,6 +96,7 @@ fn parse_args(args: &[String]) -> Result<Options, String> {
             "--eval-every" => options.eval_every = Some(number(flag, args.next())?),
             "--threads" => options.threads = Some(number(flag, args.next())?),
             "--shards" => options.shards = number(flag, args.next())?,
+            "--batch" => options.batch = number(flag, args.next())?,
             "--play" => options.play_games = number(flag, args.next())?,
             "--mcts" => options.mcts_iterations = number(flag, args.next())?,
             "--strategy" => options.print_strategy = true,
@@ -109,6 +114,9 @@ fn parse_args(args: &[String]) -> Result<Options, String> {
             }
             _ => return Err(format!("Unknown option: {}", flag)),
         }
+    }
+    if options.batch < 1 {
+        return Err(String::from("--batch must be at least 1"));
     }
     if options.shards == 0 {
         return Err(String::from("--shards must be at least 1"));
@@ -178,7 +186,7 @@ fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::Counte
     let eval_every = options.eval_every.unwrap_or_else(|| (iterations / 10).max(1)).max(1);
     let num_rounds = (iterations + eval_every - 1) / eval_every;
 
-    println!("game {}, algorithm {} {:?}", options.game, options.algorithm, options.regret_config);
+    println!("game {}, algorithm {} {:?}, batch {}", options.game, options.algorithm, options.regret_config, options.batch);
     println!("{} traversals on {} worker threads, {} store{}",
         iterations, num_threads, if options.shared_store { "shared" } else { "channel" },
         if options.shared_store { String::new() } else { format!(" with {} provider threads", provider_threads) });
@@ -195,7 +203,9 @@ fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::Counte
     for _ in 0..num_threads {
         let regret_handler = regret::RegretSharder::new(&mut regret_providers);
         let strategy_handler = regret::RegretSharder::new(&mut strategy_providers);
-        cfrs.push(cfr::CounterFactualRegret::new(Box::new(regret_handler), Box::new(strategy_handler)));
+        let mut cfr = cfr::CounterFactualRegret::new(Box::new(regret_handler), Box::new(strategy_handler));
+        cfr.set_batch(options.batch);
+        cfrs.push(cfr);
     }
     let strategy_handler = regret::RegretSharder::new(&mut strategy_providers);
     let strat_cfr = cfr::CounterFactualRegret::new_strat_only(Box::new(strategy_handler));

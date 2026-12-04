@@ -12,6 +12,8 @@ pub struct CounterFactualRegret {
 
     pub verbose: bool,
     iteration: i32,
+    /// Traversals per player that make up one iteration for discounting and averaging
+    batch: i32,
 }
 
 impl CounterFactualRegret {
@@ -23,6 +25,7 @@ impl CounterFactualRegret {
             on_player: Player::P1,
             verbose: false,
             iteration: 0,
+            batch: 1,
         }
     }
 
@@ -35,6 +38,7 @@ impl CounterFactualRegret {
 
             verbose: false,
             iteration: 0,
+            batch: 1,
         }
     }
 
@@ -116,9 +120,20 @@ impl CounterFactualRegret {
         }
     }
 
-    /// Each player is updated on every other iteration, so this counts that player's iterations from 1
+    /// Groups traversals into iterations of `batch` traversals per player
+    ///
+    /// Players still alternate every traversal; this only sets how often discounts and
+    /// average-strategy weights advance. 1 = every traversal pair is its own iteration.
+    pub fn set_batch(&mut self, batch: i32) {
+        assert!(batch >= 1, "batch must be at least 1");
+        self.batch = batch;
+    }
+
+    /// The iteration number for discounting and averaging, counted from 1
+    ///
+    /// Traversals alternate players, so an iteration is 2 * batch traversals.
     fn player_iteration(&self) -> i32 {
-        self.iteration / 2 + 1
+        self.iteration / (2 * self.batch) + 1
     }
 
     pub fn get_avg_strategy(&self,player: Player, infoset: &Infoset, num_actions: usize) -> Option<Vec<f32>> {
@@ -174,4 +189,30 @@ impl CounterFactualRegret {
         }
     }
 
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::regret::{RegretConfig, RegretProvider, SharedRegretProvider};
+
+    fn new_cfr() -> CounterFactualRegret {
+        let config = RegretConfig::vanilla();
+        let mut regrets = SharedRegretProvider::new(&config);
+        let mut strategy = SharedRegretProvider::new(&config);
+        CounterFactualRegret::new(regrets.get_handler(), strategy.get_handler())
+    }
+
+    #[test]
+    fn batching_groups_traversals_into_iterations() {
+        let mut cfr = new_cfr();
+        cfr.set_iteration(3);
+        assert_eq!(cfr.player_iteration(), 2);
+
+        cfr.set_batch(10);
+        // traversals 0..19 are iteration 1, 20..39 iteration 2; players still alternate
+        cfr.set_iteration(19);
+        assert_eq!((cfr.player_iteration(), cfr.on_player), (1, Player::P2));
+        cfr.set_iteration(20);
+        assert_eq!((cfr.player_iteration(), cfr.on_player), (2, Player::P1));
+    }
 }
