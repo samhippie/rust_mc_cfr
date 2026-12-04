@@ -1,5 +1,100 @@
 An implementation of Monte Carlo Counterfactual Regret Minimization in rust
 
-In the early stages
+It trains strategies for two-player zero-sum games with external-sampling MCCFR,
+and measures how close they are to a Nash equilibrium with an exact best response.
+
+## Running
+
+```
+cargo run --release -- kuhn
+cargo run --release -- leduc --iterations 20000000 --eval-every 2000000
+cargo run --release -- liars-dice --iterations 20000000 --algorithm dcfr
+cargo run --release -- kuhn --strategy        # print the learned strategy
+cargo run --release -- leduc --human          # play against it
+cargo run --release -- --help
+```
+
+Every `--eval-every` traversals, training pauses and prints a line:
+
+```
+iterations, seconds, br_value_p1, br_value_p2, nash_conv, exploitability, profile_value_p1
+```
+
+`br_value_pN` is what player N gets by best responding to the other player's average strategy.
+NashConv is their sum, 0 at an equilibrium; exploitability is NashConv / 2 (OpenSpiel's convention).
+`profile_value_p1` is what P1 gets when both play the average strategy, which should approach the game value.
+
+## Games
+
+| Game | | Infosets | P1 game value |
+|---|---|---|---|
+| `kuhn` | Kuhn poker: 3 cards, one bet | 12 | -1/18 ≈ -0.0556 |
+| `leduc` | Leduc hold'em: 6 cards, 2 rounds, public card | 288 | ≈ -0.0856 |
+| `liars-dice` | Liar's dice, one six-sided die each, sixes wild | 24,576 | ≈ -0.027 (from our runs) |
+| `ocp` | Gordon's One Card Poker, 13 cards, random dealer | 104 | 0 (by symmetry) |
+| `rps`, `matrix`, `double-matrix` | Matrix games | | |
+| `tictactoe` | Perfect information | | 0 |
+| `skulls` | Skull, 1 skull and 2 flowers each | millions | |
+
+Kuhn, Leduc and Liar's dice follow OpenSpiel's `kuhn_poker`, `leduc_poker` and `liars_dice`.
+The tests check the exact best response against OpenSpiel's reference values
+(NashConv of the uniform random policy: 0.91667 in Kuhn, 4.74722 in Leduc)
+and against Kuhn's known equilibrium.
+
+Typical results on a 32-thread machine with the default settings:
+
+| Game | Traversals | Seconds | Exploitability |
+|---|---|---|---|
+| Kuhn | 2M | 0.5 | 0.001 |
+| Leduc | 20M | 9 | 0.0045 |
+| Liar's dice | 20M | 22 | 0.0018 |
+| One Card Poker | 10M | 1 | 0.0003 |
+
+## Algorithms
+
+`--algorithm` picks how regrets and the average strategy accumulate:
+
+- `cfr` (default): plain sums
+- `linear`: iteration t weighted by t (Linear CFR)
+- `dcfr`: Discounted CFR with α = 1.5, β = 0, γ = 2 (Brown & Sandholm 2019)
+- `plus`: regrets floored at 0 and a linear average (CFR+ style)
+
+With sampling, plain `cfr` reached the lowest exploitability in Leduc (see the table above);
+the weighted schemes give the most weight to the latest, noisiest iterations.
+`dcfr` and `plus` land closer to the game value, though.
+
+## How it works
+
+- `src/game/`: the `Game` trait and the games. A game reports whose turn it is and their legal
+  actions, applies actions, returns P1's reward at the end, and hashes each player's infoset
+  (what that player can see) into an `Infoset`. Chance events (deals, dice) are exposed through
+  `chance_outcomes`, so exact best response can enumerate them; sampling just draws one.
+- `src/cfr.rs`: one external-sampling MCCFR traversal. Players alternate by iteration. The
+  updating player tries every action and records regrets (action value minus the current
+  strategy's value); the opponent and chance are sampled, and the opponent's current strategy
+  is added to its average strategy. Current strategies come from regret matching.
+- `src/regret/`: where regrets and average strategies live, behind the `RegretProvider` /
+  `RegretHandler` traits. The default `SharedRegretProvider` is a lock-striped table every
+  thread reads and writes directly. `HashRegretProvider` (`--store channel`) keeps the table
+  on provider threads and talks to workers over channels; it's about 10x slower with many
+  threads. `RegretConfig` does the discounting; discounts are applied once per iteration,
+  catching up lazily on iterations an infoset missed.
+- `src/best_response.rs`: exact best response by walking the full tree. For each infoset of
+  the best responder, it picks the action with the highest value summed over the infoset's
+  histories, weighted by how likely chance and the opponent are to reach them.
+- `src/mcts_exploit.rs` (`--mcts N`): approximate best response with MCTS against the fixed
+  strategy, for games too big to walk (Skulls). It can miss the best response, so it tends to
+  underestimate exploitability.
+- `src/lib.rs`: the command-line driver. Worker threads take iteration numbers from a shared
+  counter and stop at a barrier for each evaluation.
+
+## Limitations
+
+- Exact best response assumes perfect recall and every chance event in `chance_outcomes`.
+  Skulls rolls its random card loss inside `take_turn`, and is far too big anyway.
+- Skulls uses a lot of memory: each traversal touches thousands of infosets (about 1.3 GB
+  after 5,000 traversals). The old RocksDB provider for this is still in
+  `src/regret/rocksdb_regret_provider.rs`, commented out.
+- MCTS maps rewards from [-1, 1] to [0, 1] for UCT; poker rewards in chips are wider than that.
 
 Made with _ in _
