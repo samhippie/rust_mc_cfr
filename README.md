@@ -106,6 +106,10 @@ Leduc, 20M traversals, exploitability averaged over two runs:
 - `src/lib.rs`: the command-line driver. Worker threads take iteration numbers from a shared
   counter and stop at a barrier for each evaluation.
 
+Other crates can use it as a library: implement `game::Game` for their game, then call
+`parse_args` and `train` (the same driver as the command line), or use `cfr` and
+`best_response` directly. The Pokémon engine in `../pokesim` does this.
+
 ## Limitations
 
 - Exact best response assumes perfect recall and every chance event in `chance_outcomes`.

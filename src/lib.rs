@@ -8,11 +8,12 @@ use std::time::{Duration, Instant};
 use std::io;
 use std::io::prelude::*;
 
-mod game;
-mod cfr;
-mod regret;
+// Public so other crates can implement `game::Game` and train with `parse_args` and `train`.
+pub mod game;
+pub mod cfr;
+pub mod regret;
 mod mcts_exploit;
-mod best_response;
+pub mod best_response;
 
 use game::Game;
 use regret::RegretProvider;
@@ -50,7 +51,8 @@ Options:
   --mcts N         Estimate exploitability with N iterations of MCTS best response
 ";
 
-struct Options {
+/// Training settings, from `parse_args`
+pub struct Options {
     game: String,
     iterations: u64,
     eval_every: Option<u64>,
@@ -66,7 +68,8 @@ struct Options {
     mcts_iterations: u64,
 }
 
-fn parse_args(args: &[String]) -> Result<Options, String> {
+/// Parses `<game> [options]` as described in the usage text
+pub fn parse_args(args: &[String]) -> Result<Options, String> {
     let mut args = args.iter();
     let game = args.next().ok_or("Missing game")?.clone();
     let mut options = Options {
@@ -176,7 +179,7 @@ fn get_regret_providers(options: &Options, config: &regret::RegretConfig) -> Vec
 /// Trains with MCCFR, reporting exploitability as it goes, and returns a strategy-only agent
 ///
 /// `exact` says whether the game is small enough, with all its chance exposed, for exact best response.
-fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::CounterFactualRegret
+pub fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::CounterFactualRegret
     where G: Game + Clone + Send + 'static
 {
     let provider_threads = if options.shared_store { 0 } else { 2 * options.shards };
