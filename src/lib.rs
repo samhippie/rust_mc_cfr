@@ -41,7 +41,7 @@ Options:
   --max-seconds S  Stop after S seconds of training (evaluations don't count), with a
                    last report then
   --max-infosets N Stop training once the regret table holds N infosets (with the shared
-                   store), with a last report then: a memory limit for big games, where
+                   or compact store), with a last report then: a memory limit for big games, where
                    each infoset costs a few hundred bytes across the two tables
   --algorithm A    cfr | linear | dcfr | plus (default cfr)
   --sampling S     external: the updating player tries every action (default)
@@ -55,7 +55,12 @@ Options:
                    weights of linear, dcfr and plus (default 1: every traversal pair)
   --threads N      Worker threads (default: one per CPU, minus provider threads)
   --store S        shared: regrets in a lock-striped table every thread uses directly (default)
+                   compact: the same, with values packed in big chunks: regrets as f32,
+                   about half of shared's memory per infoset
                    channel: regrets owned by provider threads, reached over channels
+  --strategy-dir D Keep the average strategy in files in directory D instead of RAM, with
+                   a RAM buffer that's written out when full (deleted at exit)
+  --strategy-buffer-mb N  That buffer's size (default 2048)
   --shards N       With --store channel, provider threads for regrets, and again for the
                    average strategy (default 2)
   --strategy       Print the average strategy for every infoset
@@ -74,7 +79,9 @@ pub struct Options {
     batch: i32,
     threads: Option<usize>,
     shards: usize,
-    shared_store: bool,
+    store: Store,
+    strategy_dir: Option<std::path::PathBuf>,
+    strategy_buffer_mb: usize,
     print_strategy: bool,
     play_games: usize,
     play_human: bool,
@@ -93,6 +100,14 @@ impl Options {
     }
 }
 
+/// Where regrets (and, without --strategy-dir, the average strategy) are kept
+#[derive(Clone, Copy, PartialEq, Debug)]
+enum Store {
+    Shared,
+    Compact,
+    Channel,
+}
+
 /// Parses `<game> [options]` as described in the usage text
 pub fn parse_args(args: &[String]) -> Result<Options, String> {
     let mut args = args.iter();
@@ -106,7 +121,9 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         batch: 1,
         threads: None,
         shards: 2,
-        shared_store: true,
+        store: Store::Shared,
+        strategy_dir: None,
+        strategy_buffer_mb: 2048,
         print_strategy: false,
         play_games: 0,
         play_human: false,
@@ -147,10 +164,13 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
                 _ => return Err(String::from("--sampling must be external or outcome")),
             },
             "--store" => match args.next().map(|s| s.as_str()) {
-                Some("shared") => options.shared_store = true,
-                Some("channel") => options.shared_store = false,
-                _ => return Err(String::from("--store must be shared or channel")),
+                Some("shared") => options.store = Store::Shared,
+                Some("compact") => options.store = Store::Compact,
+                Some("channel") => options.store = Store::Channel,
+                _ => return Err(String::from("--store must be shared, compact or channel")),
             },
+            "--strategy-dir" => options.strategy_dir = Some(args.next().ok_or("--strategy-dir needs a value")?.into()),
+            "--strategy-buffer-mb" => options.strategy_buffer_mb = number(flag, args.next())?,
             "--algorithm" => {
                 let name = args.next().ok_or("--algorithm needs a value")?;
                 options.regret_config = regret::RegretConfig::from_name(name)
@@ -233,8 +253,18 @@ pub fn run() {
 }
 
 fn get_regret_providers(options: &Options, config: &regret::RegretConfig) -> Vec<Box<dyn RegretProvider>> {
-    if options.shared_store {
-        return vec![Box::new(regret::SharedRegretProvider::new(config))];
+    if config.is_strategy && let Some(dir) = &options.strategy_dir {
+        let budget = options.strategy_buffer_mb << 20;
+        let provider = regret::DiskStrategyProvider::new(config, dir, budget)
+            .unwrap_or_else(|e| panic!("Couldn't use {} for the average strategy: {}", dir.display(), e));
+        return vec![Box::new(provider)];
+    }
+    match options.store {
+        Store::Shared => return vec![Box::new(regret::SharedRegretProvider::new(config))],
+        // sums of many small additions want f64 (see regret::compact)
+        Store::Compact if config.is_strategy => return vec![Box::new(regret::CompactRegretProvider::<u64>::new(config))],
+        Store::Compact => return vec![Box::new(regret::CompactRegretProvider::<u32>::new(config))],
+        Store::Channel => {}
     }
     (0..options.shards).map(|_| {
         let mut provider = regret::HashRegretProvider::new();
@@ -300,7 +330,8 @@ pub fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::Co
 pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut report: Option<Report>) -> cfr::CounterFactualRegret
     where G: Game + Clone + Send + 'static
 {
-    let provider_threads = if options.shared_store { 0 } else { 2 * options.shards };
+    let channel = options.store == Store::Channel;
+    let provider_threads = if channel { 2 * options.shards } else { 0 };
     let cpus = thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
     let num_threads = options.threads.unwrap_or_else(|| cpus.saturating_sub(provider_threads).max(1));
     let iterations = options.iterations;
@@ -308,9 +339,10 @@ pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut r
     let points = Arc::new(report_points(iterations, eval_every, options.eval_growth));
 
     println!("game {}, algorithm {} {:?}, batch {}, {:?} sampling", options.game, options.algorithm, options.regret_config, options.batch, options.sampling);
-    println!("{} traversals on {} worker threads, {} store{}{}",
-        iterations, num_threads, if options.shared_store { "shared" } else { "channel" },
-        if options.shared_store { String::new() } else { format!(" with {} provider threads", provider_threads) },
+    println!("{} traversals on {} worker threads, {:?} store{}{}{}",
+        iterations, num_threads, options.store,
+        if channel { format!(" with {} provider threads", provider_threads) } else { String::new() },
+        options.strategy_dir.as_ref().map(|d| format!(", average strategy in {} ({} MB buffer)", d.display(), options.strategy_buffer_mb)).unwrap_or_default(),
         options.max_seconds.map(|s| format!(", at most {} s", s)).unwrap_or_default());
 
     // Regrets and the average strategy each live in their own store.

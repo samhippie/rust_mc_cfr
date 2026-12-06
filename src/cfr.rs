@@ -359,6 +359,48 @@ mod tests {
         crate::best_response::exploitability(&crate::game::KuhnPoker::new(), &mut strategy).exploitability()
     }
 
+    /// Training never reads the average strategy, so two runs with the same seed and the
+    /// same regret store make the same updates: the disk store, flushed and merged along
+    /// the way, must end with the in-memory store's average strategy
+    #[test]
+    fn disk_strategy_store_matches_memory() {
+        use crate::regret::{CompactRegretProvider, DiskStrategyProvider};
+        let mut config = RegretConfig::linear();
+        let dir = std::env::temp_dir().join(format!("rust_mc_cfr-cfr-disk-{}", std::process::id()));
+        let train = |strategy: Box<dyn regret::RegretHandler>, flush: &dyn Fn()| {
+            let mut regrets = CompactRegretProvider::<u32>::new(&RegretConfig::linear());
+            let mut cfr = CounterFactualRegret::new(regrets.get_handler(), strategy);
+            cfr.set_sampling(Sampling::Outcome { epsilon: 0.6 });
+            cfr.rng = FastRng::from_seed(5);
+            for t in 0..400_000 {
+                cfr.set_iteration(t);
+                cfr.search(crate::game::Leduc::new(), 0);
+                if t % 20_000 == 0 {
+                    flush();
+                }
+            }
+            cfr
+        };
+        config.is_strategy = true;
+        let mut memory = CompactRegretProvider::<u64>::new(&config);
+        let a = train(memory.get_handler(), &|| {});
+        let mut disk = DiskStrategyProvider::new(&config, &dir, usize::MAX).unwrap();
+        let handler = disk.get_handler();
+        let b = train(handler, &|| disk.flush_and_compact().unwrap());
+        let mut count = 0;
+        for info in crate::best_response::list_infosets(&crate::game::Leduc::new()) {
+            let x = a.get_avg_strategy(info.player, &info.infoset, info.actions.len()).unwrap();
+            let y = b.get_avg_strategy(info.player, &info.infoset, info.actions.len()).unwrap();
+            for (p, q) in x.iter().zip(&y) {
+                assert!((p - q).abs() < 1e-5, "{:?} vs {:?}", x, y);
+            }
+            count += 1;
+        }
+        assert!(count > 100);
+        drop((a, b, disk));
+        let _ = std::fs::remove_dir(&dir);
+    }
+
     #[test]
     fn both_samplings_converge_on_kuhn() {
         let external = kuhn_exploitability(Sampling::External, 200_000);

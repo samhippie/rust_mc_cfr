@@ -1,7 +1,8 @@
 An implementation of Monte Carlo Counterfactual Regret Minimization in rust
 
-It trains strategies for two-player zero-sum games with external-sampling MCCFR,
-and measures how close they are to a Nash equilibrium with an exact best response.
+It trains strategies for two-player zero-sum games with Monte Carlo CFR (external or
+outcome sampling) or full-width CFR, and measures how close they are to a Nash equilibrium
+with an exact best response.
 
 ## Running
 
@@ -9,6 +10,9 @@ and measures how close they are to a Nash equilibrium with an exact best respons
 cargo run --release -- kuhn
 cargo run --release -- leduc --iterations 20000000 --eval-every 2000000
 cargo run --release -- liars-dice --iterations 20000000 --algorithm dcfr
+cargo run --release -- leduc --sampling outcome --iterations 100000000
+cargo run --release -- leduc --full-width --algorithm dcfr --iterations 1000
+cargo run --release -- leduc --max-seconds 60 --eval-every 1000000 --eval-growth 2
 cargo run --release -- kuhn --strategy        # print the learned strategy
 cargo run --release -- leduc --human          # play against it
 cargo run --release -- --help
@@ -26,6 +30,9 @@ iterations, seconds, br_value_p1, br_value_p2, nash_conv, exploitability, profil
 `br_value_pN` is what player N gets by best responding to the other player's average strategy.
 NashConv is their sum, 0 at an equilibrium; exploitability is NashConv / 2 (OpenSpiel's convention).
 `profile_value_p1` is what P1 gets when both play the average strategy, which should approach the game value.
+The line ends with the evaluation's time and the number of infosets in the regret table.
+`--max-seconds` and `--max-infosets` end training early (evaluations don't count toward the
+time), with a last report then.
 
 ## Games
 
@@ -84,6 +91,18 @@ Leduc, 20M traversals, exploitability averaged over two runs:
 - Runs vary by about ±0.001. `profile_value_p1` landing near the game value isn't evidence of
   convergence: a profile can match the game value without being an equilibrium.
 
+`--sampling outcome` samples one path per traversal (Lanctot et al. 2009): the updating player
+explores uniformly with probability `--epsilon` (default 0.6), and updates are importance
+weighted. A traversal costs one path, so it scales to long games where external sampling's
+cost grows exponentially with the updating player's decisions, but it's noisier per
+traversal: on Leduc it reaches about 0.016 after 20M traversals, against external sampling's
+0.0036.
+
+`--full-width` runs CFR without sampling: the game tree is walked once into flat arrays, and
+each iteration is a forward and a backward pass over them per player. It needs the whole tree
+in memory, so it's only for games with exact exploitability, but where the tree fits, DCFR
+full-width converges fastest of everything here.
+
 ## How it works
 
 - `src/game/`: the `Game` trait and the games. A game reports whose turn it is and their legal
@@ -105,13 +124,24 @@ Leduc, 20M traversals, exploitability averaged over two runs:
   `RegretHandler` traits. Handlers read into and add from the caller's buffers. The default
   `SharedRegretProvider` is a lock-striped table (512 locks, each player's infosets on their
   own) every thread reads and writes directly. Keys are already hashes, so the tables hash
-  them with one cheap mix (`KeyMap`) rather than SipHash. `HashRegretProvider` (`--store channel`) keeps the table
+  them with one cheap mix (`KeyMap`) rather than SipHash. `CompactRegretProvider`
+  (`--store compact`) is the same table with each infoset's values packed in big chunks
+  (regrets as f32) instead of a `Vec<f64>` each: about half the memory with both tables in
+  RAM, and about a quarter with the average strategy on disk (next).
+  `DiskStrategyProvider` (`--strategy-dir D`) keeps the average strategy, which training only
+  adds to, in a RAM buffer that a background thread writes to sorted run files in `D` when it
+  passes `--strategy-buffer-mb`, merging runs as they pile up; a lookup adds up the buffer and
+  the runs. `HashRegretProvider` (`--store channel`) keeps the table
   on provider threads and talks to workers over channels; it's about 10x slower with many
   threads. `RegretConfig` does the discounting; discounts are applied once per iteration,
   catching up lazily on iterations an infoset missed.
-- `src/best_response.rs`: exact best response by walking the full tree. For each infoset of
-  the best responder, it picks the action with the highest value summed over the infoset's
-  histories, weighted by how likely chance and the opponent are to reach them.
+- `src/best_response.rs`: exact best response. The tree is walked once (in parallel, over
+  subtrees) into flat arrays, parents before children, and kept for later reports. For each
+  infoset of the best responder, it picks the action with the highest value summed over the
+  infoset's histories, weighted by how likely chance and the opponent are to reach them; each
+  node's value is computed once. The original recursive version is kept in the tests as a
+  reference.
+- `src/full_width.rs`: full-width CFR on the same flat tree.
 - `src/mcts_exploit.rs` (`--mcts N`): approximate best response with MCTS against the fixed
   strategy, for games too big to walk (Skulls). It can miss the best response, so it tends to
   underestimate exploitability.
@@ -126,9 +156,12 @@ Other crates can use it as a library: implement `game::Game` for their game, the
 
 - Exact best response assumes perfect recall and every chance event in `chance_outcomes`.
   Skulls rolls its random card loss inside `take_turn`, and is far too big anyway.
-- Skulls uses a lot of memory: each traversal touches thousands of infosets (about 1.3 GB
-  after 5,000 traversals). The old RocksDB provider for this is still in
-  `src/regret/rocksdb_regret_provider.rs`, commented out.
+- Memory limits the big games: with the default store each infoset costs a few hundred bytes
+  across the two tables. Skulls touches thousands of infosets a traversal (about 1.3 GB after
+  5,000 traversals). `--store compact` and `--strategy-dir` cut that to 50–80 bytes an
+  infoset in RAM (about 220–320 before, on pokesim's L4 and L5); the regrets themselves still
+  have to fit. The old RocksDB provider is still
+  in `src/regret/rocksdb_regret_provider.rs`, commented out.
 - MCTS maps rewards from [-1, 1] to [0, 1] for UCT; poker rewards in chips are wider than that.
 
 Made with _ in _
