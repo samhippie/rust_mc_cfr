@@ -1,6 +1,6 @@
 use std::thread;
 use std::sync::{Barrier, Arc};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 use std::io;
 use std::io::prelude::*;
@@ -12,9 +12,10 @@ pub mod regret;
 pub mod rng;
 mod mcts_exploit;
 pub mod best_response;
+pub mod full_width;
 
 use game::Game;
-use regret::RegretProvider;
+use regret::{RegretHandler, RegretProvider};
 
 const USAGE: &str = "\
 Usage: rust_mc_cfr <game> [options]
@@ -35,7 +36,14 @@ Games:
 Options:
   --iterations N   Total traversals, alternating players (default 1000000)
   --eval-every N   Report exploitability every N traversals (default: iterations / 10)
+  --eval-growth F  Space the reports geometrically instead: the first after --eval-every
+                   traversals, each later one after F times as many as the one before
+  --max-seconds S  Stop after S seconds of training (evaluations don't count), with a
+                   last report then
   --algorithm A    cfr | linear | dcfr | plus (default cfr)
+  --full-width     Full-width CFR instead of sampling: --iterations counts iterations,
+                   each updating every infoset (one pass per player); needs the whole tree
+                   in memory, so only for games with exact exploitability
   --batch N        Traversals per player in one iteration, for the discounts and average
                    weights of linear, dcfr and plus (default 1: every traversal pair)
   --threads N      Worker threads (default: one per CPU, minus provider threads)
@@ -64,6 +72,16 @@ pub struct Options {
     play_games: usize,
     play_human: bool,
     mcts_iterations: u64,
+    eval_growth: Option<f64>,
+    max_seconds: Option<f64>,
+    full_width: bool,
+}
+
+impl Options {
+    /// Whether `--full-width` was given (see `train_full_width`)
+    pub fn full_width(&self) -> bool {
+        self.full_width
+    }
 }
 
 /// Parses `<game> [options]` as described in the usage text
@@ -84,6 +102,9 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         play_games: 0,
         play_human: false,
         mcts_iterations: 0,
+        eval_growth: None,
+        max_seconds: None,
+        full_width: false,
     };
 
     fn number<T: std::str::FromStr>(flag: &str, value: Option<&String>) -> Result<T, String> {
@@ -94,6 +115,8 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
     while let Some(flag) = args.next() {
         match flag.as_str() {
             "--iterations" => options.iterations = number(flag, args.next())?,
+            "--eval-growth" => options.eval_growth = Some(number(flag, args.next())?),
+            "--max-seconds" => options.max_seconds = Some(number(flag, args.next())?),
             "--eval-every" => options.eval_every = Some(number(flag, args.next())?),
             "--threads" => options.threads = Some(number(flag, args.next())?),
             "--shards" => options.shards = number(flag, args.next())?,
@@ -102,6 +125,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--mcts" => options.mcts_iterations = number(flag, args.next())?,
             "--strategy" => options.print_strategy = true,
             "--human" => options.play_human = true,
+            "--full-width" => options.full_width = true,
             "--store" => match args.next().map(|s| s.as_str()) {
                 Some("shared") => options.shared_store = true,
                 Some("channel") => options.shared_store = false,
@@ -118,6 +142,9 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
     }
     if options.batch < 1 {
         return Err(String::from("--batch must be at least 1"));
+    }
+    if options.eval_growth.is_some_and(|g| g.is_nan() || g <= 1.0) {
+        return Err(String::from("--eval-growth must be more than 1"));
     }
     if options.shards == 0 {
         return Err(String::from("--shards must be at least 1"));
@@ -139,6 +166,22 @@ pub fn run() {
         }
     };
 
+    if options.full_width {
+        match options.game.as_str() {
+            "kuhn" => { train_full_width(&options, game::KuhnPoker::new, None); }
+            "leduc" => { train_full_width(&options, game::Leduc::new, None); }
+            "liars-dice" => { train_full_width(&options, game::LiarsDice::new, None); }
+            "ocp" => { train_full_width(&options, game::OneCardPoker::new, None); }
+            "rps" => { train_full_width(&options, game::MatrixGame::new_rock_paper_scissors, None); }
+            other => {
+                eprintln!("No full-width CFR for {} here
+
+{}", other, USAGE);
+                std::process::exit(2);
+            }
+        }
+        return;
+    }
     match options.game.as_str() {
         "kuhn" => { train(&options, game::KuhnPoker::new, true); }
         "leduc" => { train(&options, game::Leduc::new, true); }
@@ -174,10 +217,43 @@ fn get_regret_providers(options: &Options, config: &regret::RegretConfig) -> Vec
     }).collect()
 }
 
+/// Extra columns for each report line: a header, and a function of the average strategy
+/// (None for full-width CFR) and the traversals or iterations so far that returns the
+/// matching values (comma-separated)
+pub struct Report<'a> {
+    pub header: String,
+    pub columns: ReportColumns<'a>,
+}
+
+/// See `Report`
+pub type ReportColumns<'a> = Box<dyn FnMut(Option<&cfr::CounterFactualRegret>, u64) -> String + 'a>;
+
+/// When to report: traversal counts, ending at `iterations`
+fn report_points(iterations: u64, eval_every: u64, growth: Option<f64>) -> Vec<u64> {
+    let mut points = vec![];
+    let mut next = eval_every.max(1);
+    while next < iterations {
+        points.push(next);
+        next = match growth {
+            Some(g) => ((next as f64 * g).ceil() as u64).max(next + 1),
+            None => next + eval_every.max(1),
+        };
+    }
+    points.push(iterations);
+    points
+}
+
 /// Trains with MCCFR, reporting exploitability as it goes, and returns a strategy-only agent
 ///
 /// `exact` says whether the game is small enough, with all its chance exposed, for exact best response.
 pub fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::CounterFactualRegret
+    where G: Game + Clone + Send + 'static
+{
+    train_with(options, make_game, exact, None)
+}
+
+/// `train`, with extra columns on every report line
+pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut report: Option<Report>) -> cfr::CounterFactualRegret
     where G: Game + Clone + Send + 'static
 {
     let provider_threads = if options.shared_store { 0 } else { 2 * options.shards };
@@ -185,12 +261,13 @@ pub fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::Co
     let num_threads = options.threads.unwrap_or_else(|| cpus.saturating_sub(provider_threads).max(1));
     let iterations = options.iterations;
     let eval_every = options.eval_every.unwrap_or_else(|| (iterations / 10).max(1)).max(1);
-    let num_rounds = iterations.div_ceil(eval_every);
+    let points = Arc::new(report_points(iterations, eval_every, options.eval_growth));
 
     println!("game {}, algorithm {} {:?}, batch {}", options.game, options.algorithm, options.regret_config, options.batch);
-    println!("{} traversals on {} worker threads, {} store{}",
+    println!("{} traversals on {} worker threads, {} store{}{}",
         iterations, num_threads, if options.shared_store { "shared" } else { "channel" },
-        if options.shared_store { String::new() } else { format!(" with {} provider threads", provider_threads) });
+        if options.shared_store { String::new() } else { format!(" with {} provider threads", provider_threads) },
+        options.max_seconds.map(|s| format!(", at most {} s", s)).unwrap_or_default());
 
     // Regrets and the average strategy each live in their own store.
     // With the channel store, provider threads own HashMaps and workers send them messages,
@@ -210,37 +287,47 @@ pub fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::Co
     }
     let strategy_handler = regret::RegretSharder::new(&mut strategy_providers);
     let strat_cfr = cfr::CounterFactualRegret::new_strat_only(Box::new(strategy_handler));
+    // for counting the infosets in the reports
+    let regret_view = regret::RegretSharder::new(&mut regret_providers);
 
     // Channel providers run until the process exits; shared ones return at once
     for mut provider in regret_providers.into_iter().chain(strategy_providers) {
         thread::spawn(move || provider.run());
     }
 
-    // Workers pull iteration numbers from a shared counter; every `eval_every` traversals
-    // they all stop at the barrier while this thread measures the average strategy.
+    // Workers pull iteration numbers from a shared counter; at each report point they all
+    // stop at the barrier while this thread measures the average strategy. `stop` ends
+    // training early (the time limit), and `completed` counts the traversals done.
     let counter = Arc::new(AtomicU64::new(0));
+    let completed = Arc::new(AtomicU64::new(0));
+    let stop = Arc::new(AtomicBool::new(false));
     let barrier = Arc::new(Barrier::new(num_threads + 1));
     let mcts_providers: Arc<Vec<mcts_exploit::StrategyProvider>> = Arc::new(
         (0..8).map(|_| mcts_exploit::StrategyProvider::new()).collect()
     );
     let mcts_iterations = options.mcts_iterations / num_threads as u64;
     let children: Vec<thread::JoinHandle<Option<(f64, f64)>>> = cfrs.into_iter().map(|mut cfr| {
-        let counter = counter.clone();
-        let barrier = barrier.clone();
+        let (counter, completed, stop, barrier) = (counter.clone(), completed.clone(), stop.clone(), barrier.clone());
+        let points = points.clone();
         let mcts_providers = mcts_providers.clone();
         thread::spawn(move || {
-            for round in 0..num_rounds {
-                let target = ((round + 1) * eval_every).min(iterations);
-                loop {
+            for &target in points.iter() {
+                let mut done = 0;
+                while !stop.load(Ordering::Relaxed) {
                     let iteration = counter.fetch_add(1, Ordering::Relaxed);
                     if iteration >= target {
                         break;
                     }
-                    cfr.set_iteration(iteration as i32);
+                    cfr.set_iteration(iteration);
                     cfr.search(make_game(), 0);
+                    done += 1;
                 }
+                completed.fetch_add(done, Ordering::Relaxed);
                 barrier.wait();
                 barrier.wait();
+                if stop.load(Ordering::Relaxed) {
+                    break;
+                }
             }
             let result = if mcts_iterations > 1 {
                 let mut mcts = mcts_exploit::MonteCarloTreeSearch::new(Box::new(make_game), &cfr, mcts_providers);
@@ -259,29 +346,59 @@ pub fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::Co
         strat_cfr.get_avg_strategy(player, infoset, n).expect("Strategy provider closed")
     };
 
+    let extra_header = report.as_ref().map(|r| format!(", {}", r.header)).unwrap_or_default();
     if exact {
-        println!("iterations, seconds, br_value_p1, br_value_p2, nash_conv, exploitability, profile_value_p1");
+        println!("iterations, seconds, br_value_p1, br_value_p2, nash_conv, exploitability, profile_value_p1, eval_seconds, infosets{}", extra_header);
     } else {
         println!("(no exact exploitability for this game; try --mcts)");
+        println!("iterations, seconds, eval_seconds, infosets{}", extra_header);
     }
+    // the game tree for exact best responses, walked at the first report
+    let mut evaluator = None;
+    let limit = options.max_seconds.map(Duration::from_secs_f64);
     let mut training_time = Duration::from_secs(0);
     let mut round_start = Instant::now();
-    for round in 0..num_rounds {
+    for (round, &target) in points.iter().enumerate() {
+        if let Some(limit) = limit {
+            // wait for the workers to hand out every traversal up to the target, or for the time limit
+            while counter.load(Ordering::Relaxed) < target {
+                if training_time + round_start.elapsed() >= limit {
+                    stop.store(true, Ordering::Relaxed);
+                    break;
+                }
+                thread::sleep(Duration::from_millis(2));
+            }
+        }
         barrier.wait();
         training_time += round_start.elapsed();
-        let target = ((round + 1) * eval_every).min(iterations);
         counter.store(target, Ordering::Relaxed);
-        if exact {
-            let result = best_response::exploitability(&make_game(), &mut strategy);
-            println!("{}, {:.2}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}",
-                target, training_time.as_secs_f64(),
+        let done = completed.load(Ordering::Relaxed);
+        let eval_start = Instant::now();
+        let mut line = if exact {
+            let evaluator = evaluator.get_or_insert_with(|| {
+                let t = Instant::now();
+                let e = best_response::ExactEvaluator::new(&make_game());
+                println!("(exact evaluation: {} nodes, walked in {:.2} s)", e.nodes(), t.elapsed().as_secs_f64());
+                e
+            });
+            let result = evaluator.exploitability(&mut strategy);
+            format!("{}, {:.2}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}",
+                done, training_time.as_secs_f64(),
                 result.best_response_values.0, result.best_response_values.1,
-                result.nash_conv(), result.exploitability(), result.profile_value);
+                result.nash_conv(), result.exploitability(), result.profile_value)
         } else {
-            println!("iterations {}, seconds {:.2}", target, training_time.as_secs_f64());
-        }
+            format!("{}, {:.2}", done, training_time.as_secs_f64())
+        };
+        let extra = report.as_mut().map(|r| format!(", {}", (r.columns)(Some(&strat_cfr), done))).unwrap_or_default();
+        let infosets = regret_view.size().map(|n| n.to_string()).unwrap_or_default();
+        line += &format!(", {:.2}, {}{}", eval_start.elapsed().as_secs_f64(), infosets, extra);
+        println!("{}", line);
+        let last = stop.load(Ordering::Relaxed) || round + 1 == points.len();
         round_start = Instant::now();
         barrier.wait();
+        if last {
+            break;
+        }
     }
 
     let mcts_results: Vec<(f64, f64)> = children.into_iter()
@@ -309,6 +426,52 @@ pub fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::Co
     }
 
     strat_cfr
+}
+
+/// Trains with full-width CFR (`full_width::FullWidth`), reporting exact exploitability
+///
+/// `--iterations`, `--eval-every` and `--eval-growth` count full iterations; `--algorithm`
+/// picks the discounts, as for sampling. The tree walk before training isn't timed.
+pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: Option<Report>) -> full_width::FullWidth
+    where G: Game + Clone + Send
+{
+    let iterations = options.iterations;
+    let eval_every = options.eval_every.unwrap_or_else(|| (iterations / 10).max(1)).max(1);
+    let points = report_points(iterations, eval_every, options.eval_growth);
+    println!("game {}, full-width CFR, algorithm {} {:?}", options.game, options.algorithm, options.regret_config);
+    let walk = Instant::now();
+    let mut solver = full_width::FullWidth::new(&make_game(), options.regret_config.clone());
+    println!("{} iterations{}; tree of {} nodes and {} infosets, walked in {:.2} s",
+        iterations, options.max_seconds.map(|s| format!(", at most {} s", s)).unwrap_or_default(),
+        solver.nodes(), solver.infosets(), walk.elapsed().as_secs_f64());
+    let extra_header = report.as_ref().map(|r| format!(", {}", r.header)).unwrap_or_default();
+    println!("iterations, seconds, br_value_p1, br_value_p2, nash_conv, exploitability, profile_value_p1, eval_seconds, infosets{}", extra_header);
+    let limit = options.max_seconds.map(Duration::from_secs_f64);
+    let mut training_time = Duration::from_secs(0);
+    for &target in points.iter() {
+        let start = Instant::now();
+        let mut stop = false;
+        while solver.iterations < target {
+            solver.iterate();
+            if limit.is_some_and(|l| training_time + start.elapsed() >= l) {
+                stop = true;
+                break;
+            }
+        }
+        training_time += start.elapsed();
+        let eval_start = Instant::now();
+        let result = solver.exploitability();
+        let extra = report.as_mut().map(|r| format!(", {}", (r.columns)(None, solver.iterations))).unwrap_or_default();
+        println!("{}, {:.2}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}, {:.2}, {}{}",
+            solver.iterations, training_time.as_secs_f64(),
+            result.best_response_values.0, result.best_response_values.1,
+            result.nash_conv(), result.exploitability(), result.profile_value,
+            eval_start.elapsed().as_secs_f64(), solver.infosets(), extra);
+        if stop {
+            break;
+        }
+    }
+    solver
 }
 
 /// Prints the average strategy at every infoset

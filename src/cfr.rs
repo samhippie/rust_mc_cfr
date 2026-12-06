@@ -9,7 +9,8 @@ pub struct CounterFactualRegret {
     on_player: Player,
 
     pub verbose: bool,
-    iteration: i32,
+    /// The traversal number, counted from 0
+    iteration: u64,
     /// Traversals per player that make up one iteration for discounting and averaging
     batch: i32,
 
@@ -55,9 +56,9 @@ impl CounterFactualRegret {
         }
     }
 
-    pub fn set_iteration(&mut self, iteration: i32) {
+    pub fn set_iteration(&mut self, iteration: u64) {
         self.iteration = iteration;
-        self.on_player = if iteration % 2 == 0 {
+        self.on_player = if iteration.is_multiple_of(2) {
             Player::P1
         } else {
             Player::P2
@@ -172,7 +173,7 @@ impl CounterFactualRegret {
     ///
     /// Traversals alternate players, so an iteration is 2 * batch traversals.
     fn player_iteration(&self) -> i32 {
-        self.iteration / (2 * self.batch) + 1
+        (self.iteration / (2 * self.batch as u64) + 1).min(i32::MAX as u64) as i32
     }
 
     pub fn get_avg_strategy(&self,player: Player, infoset: &Infoset, num_actions: usize) -> Option<Vec<f32>> {
@@ -183,6 +184,12 @@ impl CounterFactualRegret {
 
     /// The average strategy into `out`, which is replaced; None if the provider closed
     pub fn get_avg_strategy_into(&self, player: Player, infoset: &Infoset, num_actions: usize, out: &mut Vec<f32>) -> Option<()> {
+        CounterFactualRegret::regret_match(&*self.strat_handler, player, infoset, num_actions, out).map(|_| ())
+    }
+
+    /// `get_avg_strategy_into`, also saying whether training ever reached the infoset
+    /// (an unseen one plays uniformly at random). Single-action infosets count as seen.
+    pub fn get_avg_strategy_seen(&self, player: Player, infoset: &Infoset, num_actions: usize, out: &mut Vec<f32>) -> Option<bool> {
         CounterFactualRegret::regret_match(&*self.strat_handler, player, infoset, num_actions, out)
     }
 
@@ -190,17 +197,18 @@ impl CounterFactualRegret {
         let regret_handler = self.regret_handler
             .as_ref()
             .expect("Tried to get iter stategy in a strategy-only cfr instance");
-        CounterFactualRegret::regret_match(&**regret_handler, player, infoset, num_actions, out)
+        CounterFactualRegret::regret_match(&**regret_handler, player, infoset, num_actions, out).map(|_| ())
     }
 
-    /// Regret matching into `out`: positive regrets normalised, or uniform if there are none
-    fn regret_match(regret_handler: &dyn regret::RegretHandler, player: Player, infoset: &Infoset, num_actions: usize, out: &mut Vec<f32>) -> Option<()>
+    /// Regret matching into `out`: positive regrets normalised, or uniform if there are none.
+    /// Returns whether the infoset had values, or None if the provider closed.
+    fn regret_match(regret_handler: &dyn regret::RegretHandler, player: Player, infoset: &Infoset, num_actions: usize, out: &mut Vec<f32>) -> Option<bool>
     {
         //no need to get the regrets if the probs is always 1
         if num_actions == 1 {
             out.clear();
             out.push(1.0);
-            return Some(());
+            return Some(true);
         }
 
         let lookup = regret_handler.get_regret(player, infoset.hash, out)
@@ -224,7 +232,7 @@ impl CounterFactualRegret {
             out.clear();
             out.resize(num_actions, 1.0 / num_actions as f32);
         }
-        Some(())
+        Some(lookup == Lookup::Found)
     }
 
 }

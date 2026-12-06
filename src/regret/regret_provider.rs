@@ -55,6 +55,12 @@ pub trait RegretHandler : Send {
     fn get_regret(&self, player: Player, infoset_hash: u64, out: &mut Vec<f32>) -> Result<Lookup, Box<dyn error::Error>>;
     /// Adds `regret_delta`, from `iteration` (counted from 1), to the infoset's values
     fn send_delta(&self, player: Player, infoset_hash: u64, regret_delta: &[f32], iteration: i32) -> Result<(), Box<dyn error::Error>>;
+
+    /// How many infosets (both players) the store holds, if it can tell without asking
+    /// another thread
+    fn size(&self) -> Option<usize> {
+        None
+    }
 }
 
 /// How regrets and the average strategy are accumulated

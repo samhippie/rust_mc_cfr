@@ -34,12 +34,50 @@ impl Exploitability {
 }
 
 /// Computes both best responses to `strategy`
-pub fn exploitability<G: Game + Clone>(root: &G, strategy: &mut Strategy) -> Exploitability {
-    let mut cache = StrategyCache::new(strategy);
-    let p1 = BestResponse::new(Player::P1, &mut cache).value_from(root);
-    let p2 = BestResponse::new(Player::P2, &mut cache).value_from(root);
-    let profile_value = profile_value(root, &mut cache);
-    Exploitability { best_response_values: (p1, p2), profile_value }
+///
+/// This walks the whole tree each call; `ExactEvaluator` walks it once for many strategies.
+pub fn exploitability<G: Game + Clone + Send>(root: &G, strategy: &mut Strategy) -> Exploitability {
+    ExactEvaluator::new(root).exploitability(strategy)
+}
+
+/// A game's whole tree, walked once into flat arrays, for the exact exploitability of any
+/// number of strategies. The walk uses every core; each evaluation then only looks the
+/// strategy up at each infoset and makes three passes over the arrays (the two best
+/// responses in parallel). Memory: about 32 bytes per node and 16 per edge.
+pub struct ExactEvaluator {
+    tree: Tree,
+}
+
+impl ExactEvaluator {
+    pub fn new<G: Game + Clone + Send>(root: &G) -> Self {
+        let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
+        Self::with_threads(root, threads)
+    }
+
+    pub fn with_threads<G: Game + Clone + Send>(root: &G, threads: usize) -> Self {
+        ExactEvaluator { tree: Tree::build_parallel(root, threads) }
+    }
+
+    /// Nodes (decisions, chance and terminals) in the tree
+    pub fn nodes(&self) -> usize {
+        self.tree.nodes.len()
+    }
+
+    pub fn exploitability(&mut self, strategy: &mut Strategy) -> Exploitability {
+        let mut cache = StrategyCache::new(strategy);
+        let tree = &mut self.tree;
+        for i in 0..tree.nodes.len() {
+            let n = tree.nodes[i];
+            if let Kind::Decision(player) = n.kind {
+                let probs = cache.get(player, &Infoset { hash: n.infoset }, n.num_edges as usize);
+                let first = n.first_edge as usize;
+                for (e, &p) in tree.edges[first..first + probs.len()].iter_mut().zip(probs) {
+                    e.prob = p;
+                }
+            }
+        }
+        self.tree.exploitability_with_edges()
+    }
 }
 
 /// Looks each infoset's strategy up once
@@ -53,134 +91,247 @@ impl<'s, 'a> StrategyCache<'s, 'a> {
         StrategyCache { strategy, cache: HashMap::new() }
     }
 
-    fn get<G: Game>(&mut self, game: &G, player: Player, num_actions: usize) -> Vec<f64> {
-        let infoset = game.get_infoset(player);
+    fn get(&mut self, player: Player, infoset: &Infoset, num_actions: usize) -> &[f64] {
         let strategy = &mut self.strategy;
         self.cache.entry((player == Player::P1, infoset.hash))
             .or_insert_with(|| {
-                let probs = strategy(player, &infoset, num_actions);
+                let probs = strategy(player, infoset, num_actions);
                 assert_eq!(probs.len(), num_actions, "Strategy has the wrong number of actions");
                 probs.into_iter().map(|p| p as f64).collect()
             })
-            .clone()
     }
 }
 
-fn profile_value<G: Game + Clone>(game: &G, cache: &mut StrategyCache) -> f64 {
-    if let Some(outcomes) = game.chance_outcomes() {
-        return outcomes.iter().map(|(g, p)| p * profile_value(g, cache)).sum();
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Kind {
+    Terminal,
+    Chance,
+    Decision(Player),
+}
+
+/// A node of the flattened tree. Children come after their parent (preorder), and a
+/// node's edges are `edges[first_edge..first_edge + num_edges]`.
+#[derive(Clone, Copy)]
+pub(crate) struct Node {
+    pub(crate) kind: Kind,
+    pub(crate) num_edges: u32,
+    pub(crate) first_edge: u32,
+    /// P1's reward, at a terminal
+    pub(crate) value: f64,
+    /// The acting player's infoset hash, at a decision
+    pub(crate) infoset: u64,
+}
+
+/// To a child, with chance's probability or the acting player's
+#[derive(Clone, Copy)]
+pub(crate) struct Edge {
+    pub(crate) child: u32,
+    pub(crate) prob: f64,
+}
+
+#[derive(Default)]
+pub(crate) struct Tree {
+    pub(crate) nodes: Vec<Node>,
+    pub(crate) edges: Vec<Edge>,
+}
+
+impl Tree {
+    /// Walks the tree below `game`, appending it here; nodes `depth` levels down are left
+    /// as placeholders and returned in `pending` with their games. Decision edges get their
+    /// probabilities later, from the strategy.
+    fn build<G: Game + Clone>(&mut self, game: &G, depth: usize, pending: &mut Vec<(u32, G)>) -> u32 {
+        let index = self.nodes.len();
+        assert!(index < u32::MAX as usize, "tree too big for exact best response");
+        let node = Node { kind: Kind::Terminal, num_edges: 0, first_edge: self.edges.len() as u32, value: 0.0, infoset: 0 };
+        self.nodes.push(node);
+        if depth == 0 {
+            pending.push((index as u32, game.clone()));
+        } else if let Some(outcomes) = game.chance_outcomes() {
+            let first = self.edges.len();
+            self.edges.extend(outcomes.iter().map(|&(_, prob)| Edge { child: 0, prob }));
+            self.nodes[index].kind = Kind::Chance;
+            self.nodes[index].num_edges = outcomes.len() as u32;
+            for (i, (child, _)) in outcomes.iter().enumerate() {
+                self.edges[first + i].child = self.build(child, depth - 1, pending);
+            }
+        } else if let Some(reward) = game.get_reward() {
+            self.nodes[index].value = reward as f64;
+        } else {
+            let (player, actions) = game.get_turn();
+            let first = self.edges.len();
+            self.edges.extend(actions.iter().map(|_| Edge { child: 0, prob: 0.0 }));
+            self.nodes[index].kind = Kind::Decision(player);
+            self.nodes[index].num_edges = actions.len() as u32;
+            self.nodes[index].infoset = game.get_infoset(player).hash;
+            for (i, action) in actions.iter().enumerate() {
+                let mut child = game.clone();
+                child.take_turn(player, action);
+                self.edges[first + i].child = self.build(&child, depth - 1, pending);
+            }
+        }
+        index as u32
     }
-    if let Some(reward) = game.get_reward() {
-        return reward as f64;
-    }
-    let (player, actions) = game.get_turn();
-    let probs = cache.get(game, player, actions.len());
-    let mut value = 0.0;
-    for (action, p) in actions.iter().zip(probs) {
-        if p > 0.0 {
-            let mut child = game.clone();
-            child.take_turn(player, action);
-            value += p * profile_value(&child, cache);
+
+    /// The whole tree below `root`: the top few levels here, then the subtrees below them
+    /// on `threads` threads, grafted on
+    pub(crate) fn build_parallel<G: Game + Clone + Send>(root: &G, threads: usize) -> Tree {
+        let mut depth = if threads > 1 { 1 } else { usize::MAX };
+        loop {
+            let mut tree = Tree::default();
+            let mut pending = vec![];
+            tree.build(root, depth, &mut pending);
+            // enough subtrees for the threads to share out evenly
+            if pending.is_empty() || (pending.len() < threads * 16 && depth < 64) {
+                if pending.is_empty() {
+                    return tree;
+                }
+                depth += 1;
+                continue;
+            }
+            let work = std::sync::Mutex::new(pending);
+            let done = std::sync::Mutex::new(vec![]);
+            std::thread::scope(|s| {
+                for _ in 0..threads {
+                    s.spawn(|| loop {
+                        let Some((index, game)) = work.lock().unwrap().pop() else { break };
+                        let mut sub = Tree::default();
+                        sub.build(&game, usize::MAX, &mut vec![]);
+                        done.lock().unwrap().push((index, sub));
+                    });
+                }
+            });
+            for (index, sub) in done.into_inner().unwrap() {
+                tree.graft(index, sub);
+            }
+            return tree;
         }
     }
-    value
+
+    /// Puts `sub` in place of the placeholder node `at`
+    fn graft(&mut self, at: u32, sub: Tree) {
+        assert!(self.nodes.len() + sub.nodes.len() < u32::MAX as usize, "tree too big for exact best response");
+        assert!(self.edges.len() + sub.edges.len() < u32::MAX as usize, "tree too big for exact best response");
+        let node_base = self.nodes.len() as u32;
+        let edge_base = self.edges.len() as u32;
+        let place = |i: u32| if i == 0 { at } else { node_base + i - 1 };
+        self.edges.extend(sub.edges.iter().map(|e| Edge { child: place(e.child), prob: e.prob }));
+        let mut nodes = sub.nodes.iter().map(|n| Node { first_edge: n.first_edge + edge_base, ..*n });
+        self.nodes[at as usize] = nodes.next().expect("empty subtree");
+        self.nodes.extend(nodes);
+    }
+
+    /// Both best responses and the profile's value, for the strategy now on the decision edges
+    pub(crate) fn exploitability_with_edges(&self) -> Exploitability {
+        let (p1, p2) = std::thread::scope(|s| {
+            let p1 = s.spawn(|| self.best_response(Player::P1));
+            let p2 = self.best_response(Player::P2);
+            (p1.join().expect("best response panicked"), p2)
+        });
+        Exploitability { best_response_values: (p1, p2), profile_value: self.profile_value() }
+    }
+
+    fn edges(&self, node: usize) -> &[Edge] {
+        let n = &self.nodes[node];
+        &self.edges[n.first_edge as usize..(n.first_edge + n.num_edges) as usize]
+    }
+
+    /// What P1 gets when both play the strategy
+    fn profile_value(&self) -> f64 {
+        let mut values = vec![0.0; self.nodes.len()];
+        for i in (0..self.nodes.len()).rev() {
+            values[i] = match self.nodes[i].kind {
+                Kind::Terminal => self.nodes[i].value,
+                _ => self.edges(i).iter().filter(|e| e.prob > 0.0).map(|e| e.prob * values[e.child as usize]).sum(),
+            };
+        }
+        values[0]
+    }
+
+    /// What `br_player` gets by best responding to the other player's strategy
+    fn best_response(&self, br_player: Player) -> f64 {
+        // How likely chance and the opponent are to reach each node (parents come first)
+        let mut reach = vec![0.0; self.nodes.len()];
+        reach[0] = 1.0;
+        // The best responder's histories, by infoset
+        let mut histories: HashMap<u64, Vec<u32>> = HashMap::new();
+        for i in 0..self.nodes.len() {
+            let mine = self.nodes[i].kind == Kind::Decision(br_player);
+            if mine {
+                histories.entry(self.nodes[i].infoset).or_default().push(i as u32);
+            }
+            for e in self.edges(i) {
+                reach[e.child as usize] = if mine { reach[i] } else { reach[i] * e.prob };
+            }
+        }
+        let mut solver = BestResponse {
+            tree: self,
+            br_player,
+            reach,
+            histories,
+            values: vec![f64::NAN; self.nodes.len()],
+            best_actions: HashMap::new(),
+        };
+        solver.value(0)
+    }
 }
 
-struct BestResponse<'c, 's, 'a, G> {
+struct BestResponse<'t> {
+    tree: &'t Tree,
     br_player: Player,
-    cache: &'c mut StrategyCache<'s, 'a>,
-    /// For each of the best responder's infosets, its histories and how likely chance and
-    /// the opponent are to reach them
-    histories: HashMap<u64, Vec<(G, f64)>>,
+    reach: Vec<f64>,
+    histories: HashMap<u64, Vec<u32>>,
+    /// Each node's value for the best responder, once known (NaN before)
+    values: Vec<f64>,
     best_actions: HashMap<u64, usize>,
 }
 
-impl<'c, 's, 'a, G: Game + Clone> BestResponse<'c, 's, 'a, G> {
-    fn new(br_player: Player, cache: &'c mut StrategyCache<'s, 'a>) -> Self {
-        BestResponse { br_player, cache, histories: HashMap::new(), best_actions: HashMap::new() }
-    }
-
-    fn value_from(mut self, root: &G) -> f64 {
-        self.collect(root, 1.0);
-        self.value(root)
-    }
-
-    /// Records every history of the best responder's infosets, with its opponent and chance reach
-    fn collect(&mut self, game: &G, reach: f64) {
-        if let Some(outcomes) = game.chance_outcomes() {
-            for (g, p) in outcomes.iter() {
-                self.collect(g, reach * p);
+impl BestResponse<'_> {
+    /// Value of a node for the best responder, playing its best response
+    fn value(&mut self, node: usize) -> f64 {
+        let known = self.values[node];
+        if !known.is_nan() {
+            return known;
+        }
+        let tree = self.tree;
+        let n = tree.nodes[node];
+        let value = match n.kind {
+            Kind::Terminal => if self.br_player == Player::P1 { n.value } else { -n.value },
+            Kind::Decision(p) if p == self.br_player => {
+                let best = self.best_action(n.infoset);
+                self.value(tree.edges(node)[best].child as usize)
             }
-            return;
-        }
-        if game.get_reward().is_some() {
-            return;
-        }
-        let (player, actions) = game.get_turn();
-        let probs = if player == self.br_player {
-            let infoset = game.get_infoset(player);
-            self.histories.entry(infoset.hash).or_default().push((game.clone(), reach));
-            vec![1.0; actions.len()]
-        } else {
-            self.cache.get(game, player, actions.len())
-        };
-        for (action, p) in actions.iter().zip(probs) {
-            if p > 0.0 {
-                let mut child = game.clone();
-                child.take_turn(player, action);
-                self.collect(&child, reach * p);
-            }
-        }
-    }
-
-    /// Value of the state for the best responder, playing its best response
-    fn value(&mut self, game: &G) -> f64 {
-        if let Some(outcomes) = game.chance_outcomes() {
-            return outcomes.iter().map(|(g, p)| p * self.value(g)).sum();
-        }
-        if let Some(reward) = game.get_reward() {
-            let reward = reward as f64;
-            return if self.br_player == Player::P1 { reward } else { -reward };
-        }
-        let (player, actions) = game.get_turn();
-        if player == self.br_player {
-            let best = self.best_action(game.get_infoset(player).hash);
-            let mut child = game.clone();
-            child.take_turn(player, &actions[best]);
-            self.value(&child)
-        } else {
-            let probs = self.cache.get(game, player, actions.len());
-            let mut value = 0.0;
-            for (action, p) in actions.iter().zip(probs) {
-                if p > 0.0 {
-                    let mut child = game.clone();
-                    child.take_turn(player, action);
-                    value += p * self.value(&child);
+            _ => {
+                let mut value = 0.0;
+                for e in tree.edges(node) {
+                    if e.prob > 0.0 {
+                        value += e.prob * self.value(e.child as usize);
+                    }
                 }
+                value
             }
-            value
-        }
+        };
+        self.values[node] = value;
+        value
     }
 
-    /// The action that does best summed over every history in the infoset
+    /// The action that does best summed over every history in the infoset, weighted by reach
     ///
     /// Deeper infosets get decided first through the recursion, which is fine with perfect recall.
-    fn best_action(&mut self, infoset_hash: u64) -> usize {
-        if let Some(&best) = self.best_actions.get(&infoset_hash) {
+    fn best_action(&mut self, infoset: u64) -> usize {
+        if let Some(&best) = self.best_actions.get(&infoset) {
             return best;
         }
-        let histories = self.histories.get(&infoset_hash)
-            .expect("Reached a best-response infoset that wasn't collected")
-            .clone();
-        let (_, actions) = histories[0].0.get_turn();
-        let mut totals = vec![0.0; actions.len()];
-        for (game, reach) in histories.iter() {
-            let (_, game_actions) = game.get_turn();
-            assert_eq!(game_actions.len(), actions.len(), "Histories in an infoset have different actions");
-            for (i, action) in game_actions.iter().enumerate() {
-                let mut child = game.clone();
-                child.take_turn(self.br_player, action);
-                totals[i] += reach * self.value(&child);
+        let tree = self.tree;
+        let histories = self.histories.remove(&infoset)
+            .expect("Reached a best-response infoset that wasn't collected");
+        let num_actions = tree.nodes[histories[0] as usize].num_edges as usize;
+        let mut totals = vec![0.0; num_actions];
+        for &h in histories.iter() {
+            let edges = tree.edges(h as usize);
+            assert_eq!(edges.len(), num_actions, "Histories in an infoset have different actions");
+            let reach = self.reach[h as usize];
+            for (total, e) in totals.iter_mut().zip(edges) {
+                *total += reach * self.value(e.child as usize);
             }
         }
         let mut best = 0;
@@ -189,7 +340,7 @@ impl<'c, 's, 'a, G: Game + Clone> BestResponse<'c, 's, 'a, G> {
                 best = i;
             }
         }
-        self.best_actions.insert(infoset_hash, best);
+        self.best_actions.insert(infoset, best);
         best
     }
 }
@@ -293,6 +444,205 @@ mod tests {
         // always rock loses 1 to always paper, for each player
         let mut rock = |_: Player, _: &Infoset, _: usize| vec![1.0, 0.0, 0.0];
         assert_close(exploitability(&game, &mut rock).nash_conv(), 2.0);
+    }
+
+    /// The previous implementation (simple, but exponential in the best responder's depth),
+    /// to check the flat-tree one against
+    mod reference {
+        use std::collections::HashMap;
+        use crate::game::{Game, Player};
+        use super::super::Strategy;
+
+    /// Looks each infoset's strategy up once
+    pub struct StrategyCache<'s, 'a> {
+        strategy: &'s mut Strategy<'a>,
+        cache: HashMap<(bool, u64), Vec<f64>>,
+    }
+
+    impl<'s, 'a> StrategyCache<'s, 'a> {
+        pub fn new(strategy: &'s mut Strategy<'a>) -> Self {
+            StrategyCache { strategy, cache: HashMap::new() }
+        }
+
+        fn get<G: Game>(&mut self, game: &G, player: Player, num_actions: usize) -> Vec<f64> {
+            let infoset = game.get_infoset(player);
+            let strategy = &mut self.strategy;
+            self.cache.entry((player == Player::P1, infoset.hash))
+                .or_insert_with(|| {
+                    let probs = strategy(player, &infoset, num_actions);
+                    assert_eq!(probs.len(), num_actions, "Strategy has the wrong number of actions");
+                    probs.into_iter().map(|p| p as f64).collect()
+                })
+                .clone()
+        }
+    }
+
+    pub fn profile_value<G: Game + Clone>(game: &G, cache: &mut StrategyCache) -> f64 {
+        if let Some(outcomes) = game.chance_outcomes() {
+            return outcomes.iter().map(|(g, p)| p * profile_value(g, cache)).sum();
+        }
+        if let Some(reward) = game.get_reward() {
+            return reward as f64;
+        }
+        let (player, actions) = game.get_turn();
+        let probs = cache.get(game, player, actions.len());
+        let mut value = 0.0;
+        for (action, p) in actions.iter().zip(probs) {
+            if p > 0.0 {
+                let mut child = game.clone();
+                child.take_turn(player, action);
+                value += p * profile_value(&child, cache);
+            }
+        }
+        value
+    }
+
+    pub struct BestResponse<'c, 's, 'a, G> {
+        br_player: Player,
+        cache: &'c mut StrategyCache<'s, 'a>,
+        /// For each of the best responder's infosets, its histories and how likely chance and
+        /// the opponent are to reach them
+        histories: HashMap<u64, Vec<(G, f64)>>,
+        best_actions: HashMap<u64, usize>,
+    }
+
+    impl<'c, 's, 'a, G: Game + Clone> BestResponse<'c, 's, 'a, G> {
+        pub fn new(br_player: Player, cache: &'c mut StrategyCache<'s, 'a>) -> Self {
+            BestResponse { br_player, cache, histories: HashMap::new(), best_actions: HashMap::new() }
+        }
+
+        pub fn value_from(mut self, root: &G) -> f64 {
+            self.collect(root, 1.0);
+            self.value(root)
+        }
+
+        /// Records every history of the best responder's infosets, with its opponent and chance reach
+        fn collect(&mut self, game: &G, reach: f64) {
+            if let Some(outcomes) = game.chance_outcomes() {
+                for (g, p) in outcomes.iter() {
+                    self.collect(g, reach * p);
+                }
+                return;
+            }
+            if game.get_reward().is_some() {
+                return;
+            }
+            let (player, actions) = game.get_turn();
+            let probs = if player == self.br_player {
+                let infoset = game.get_infoset(player);
+                self.histories.entry(infoset.hash).or_default().push((game.clone(), reach));
+                vec![1.0; actions.len()]
+            } else {
+                self.cache.get(game, player, actions.len())
+            };
+            for (action, p) in actions.iter().zip(probs) {
+                if p > 0.0 {
+                    let mut child = game.clone();
+                    child.take_turn(player, action);
+                    self.collect(&child, reach * p);
+                }
+            }
+        }
+
+        /// Value of the state for the best responder, playing its best response
+        fn value(&mut self, game: &G) -> f64 {
+            if let Some(outcomes) = game.chance_outcomes() {
+                return outcomes.iter().map(|(g, p)| p * self.value(g)).sum();
+            }
+            if let Some(reward) = game.get_reward() {
+                let reward = reward as f64;
+                return if self.br_player == Player::P1 { reward } else { -reward };
+            }
+            let (player, actions) = game.get_turn();
+            if player == self.br_player {
+                let best = self.best_action(game.get_infoset(player).hash);
+                let mut child = game.clone();
+                child.take_turn(player, &actions[best]);
+                self.value(&child)
+            } else {
+                let probs = self.cache.get(game, player, actions.len());
+                let mut value = 0.0;
+                for (action, p) in actions.iter().zip(probs) {
+                    if p > 0.0 {
+                        let mut child = game.clone();
+                        child.take_turn(player, action);
+                        value += p * self.value(&child);
+                    }
+                }
+                value
+            }
+        }
+
+        /// The action that does best summed over every history in the infoset
+        ///
+        /// Deeper infosets get decided first through the recursion, which is fine with perfect recall.
+        fn best_action(&mut self, infoset_hash: u64) -> usize {
+            if let Some(&best) = self.best_actions.get(&infoset_hash) {
+                return best;
+            }
+            let histories = self.histories.get(&infoset_hash)
+                .expect("Reached a best-response infoset that wasn't collected")
+                .clone();
+            let (_, actions) = histories[0].0.get_turn();
+            let mut totals = vec![0.0; actions.len()];
+            for (game, reach) in histories.iter() {
+                let (_, game_actions) = game.get_turn();
+                assert_eq!(game_actions.len(), actions.len(), "Histories in an infoset have different actions");
+                for (i, action) in game_actions.iter().enumerate() {
+                    let mut child = game.clone();
+                    child.take_turn(self.br_player, action);
+                    totals[i] += reach * self.value(&child);
+                }
+            }
+            let mut best = 0;
+            for i in 1..totals.len() {
+                if totals[i] > totals[best] {
+                    best = i;
+                }
+            }
+            self.best_actions.insert(infoset_hash, best);
+            best
+        }
+    }
+
+    }
+
+    /// Some fixed, uneven strategy
+    fn lopsided(player: Player, infoset: &Infoset, n: usize) -> Vec<f32> {
+        let mut x = infoset.hash ^ if player == Player::P1 { 0 } else { 0x9e37_79b9_7f4a_7c15 };
+        let mut probs: Vec<f32> = (0..n).map(|_| {
+            x = x.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((x >> 40) % 7) as f32
+        }).collect();
+        if probs.iter().sum::<f32>() == 0.0 {
+            probs[0] = 1.0;
+        }
+        let sum: f32 = probs.iter().sum();
+        probs.iter().map(|p| p / sum).collect()
+    }
+
+    fn check_against_reference<G: Game + Clone + Send>(game: &G) {
+        let new = exploitability(game, &mut lopsided);
+        // the tree walked on one thread is the same
+        let serial = ExactEvaluator::with_threads(game, 1).exploitability(&mut lopsided);
+        assert_close(serial.best_response_values.0, new.best_response_values.0);
+        assert_close(serial.best_response_values.1, new.best_response_values.1);
+        let mut strategy = lopsided;
+        let mut cache = reference::StrategyCache::new(&mut strategy);
+        let p1 = reference::BestResponse::new(Player::P1, &mut cache).value_from(game);
+        let p2 = reference::BestResponse::new(Player::P2, &mut cache).value_from(game);
+        let profile = reference::profile_value(game, &mut cache);
+        assert_close(new.best_response_values.0, p1);
+        assert_close(new.best_response_values.1, p2);
+        assert_close(new.profile_value, profile);
+    }
+
+    #[test]
+    fn matches_reference_implementation() {
+        check_against_reference(&KuhnPoker::new());
+        check_against_reference(&Leduc::new());
+        check_against_reference(&crate::game::OneCardPoker::new());
+        check_against_reference(&MatrixGame::new_rock_paper_scissors());
     }
 
     #[test]

@@ -89,6 +89,10 @@ impl RegretHandler for SharedRegretHandler {
         }
     }
 
+    fn size(&self) -> Option<usize> {
+        Some(self.table.shards.iter().map(|s| s.0.lock().unwrap().len()).sum())
+    }
+
     fn send_delta(&self, player: Player, infoset_hash: u64, regret_delta: &[f32], iteration: i32) -> Result<(), Box<dyn error::Error>> {
         //0 or 1 actions, nothing to do
         if regret_delta.len() < 2 {

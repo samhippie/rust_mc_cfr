@@ -41,4 +41,8 @@ impl RegretHandler for RegretSharder {
         self.handler(infoset_hash).send_delta(player, infoset_hash, regret_delta, iteration)
     }
 
+    fn size(&self) -> Option<usize> {
+        self.regret_handlers.iter().map(|h| h.size()).sum()
+    }
+
 }
