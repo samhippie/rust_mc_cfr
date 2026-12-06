@@ -1,11 +1,11 @@
 //! A small, fast random number generator for traversals, and sampling from a strategy
 //!
-//! `rand::thread_rng()` looks up a thread-local and runs ChaCha; a traversal samples at
-//! almost every node, so each `CounterFactualRegret` keeps one of these instead and lends
-//! it to `Game::resolve_chance`. (On windows-gnu every thread-local access also goes
+//! A thread-local generator (like `rand::thread_rng()`) costs a lookup on every use, and a
+//! traversal samples at almost every node, so each `CounterFactualRegret` keeps one of
+//! these instead and lends it to `Game::resolve_chance`. (On windows-gnu every thread-local access also goes
 //! through a process-wide atomic, which stops training from scaling across threads.)
 
-/// xoshiro256++ (Blackman & Vigna), seeded from `rand`'s entropy
+/// xoshiro256++ (Blackman & Vigna), seeded from the standard library's random hash keys
 #[derive(Clone, Debug)]
 pub struct FastRng {
     s: [u64; 4],
@@ -13,8 +13,14 @@ pub struct FastRng {
 
 impl FastRng {
     /// A generator seeded from the operating system's randomness
+    ///
+    /// `RandomState` draws its keys from the OS once per thread and changes them on every
+    /// call, so generators made one after another differ.
     pub fn new() -> FastRng {
-        FastRng::from_seed(rand::random())
+        use std::hash::{BuildHasher, Hasher};
+        let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+        h.write_u64(0x5eed);
+        FastRng::from_seed(h.finish())
     }
 
     /// A generator whose output is fixed by `seed`
@@ -63,6 +69,11 @@ impl FastRng {
     /// A fair coin
     pub fn coin(&mut self) -> bool {
         self.next_u64() >> 63 == 1
+    }
+
+    /// A uniformly chosen item, or None if there are none
+    pub fn choose<'a, T>(&mut self, items: &'a [T]) -> Option<&'a T> {
+        if items.is_empty() { None } else { Some(&items[self.below(items.len())]) }
     }
 
     /// Picks an index with probability proportional to `weights` (which need not sum to 1)
@@ -126,6 +137,11 @@ mod tests {
             let y = rng.next_f64();
             assert!((0.0..1.0).contains(&y));
         }
+    }
+
+    #[test]
+    fn new_generators_differ() {
+        assert_ne!(FastRng::new().next_u64(), FastRng::new().next_u64());
     }
 
     #[test]

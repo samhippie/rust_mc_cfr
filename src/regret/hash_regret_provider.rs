@@ -1,5 +1,5 @@
 
-use crossbeam_channel;
+use std::sync::mpsc;
 use crate::game::*;
 use crate::regret::regret_provider::*;
 use crate::regret::channel_regret_handler::*;
@@ -8,15 +8,12 @@ use crate::regret::channel_regret_handler::*;
 /// Uses ChannelRegretHandler for access
 pub struct HashRegretProvider {
     //we keep
-    //request_receiver: mpsc::Receiver<Request>,
-    request_receiver: crossbeam_channel::Receiver<Request>,
+    request_receiver: mpsc::Receiver<Request>,
     //copy goes out to each agent
-    //request_sender: mpsc::Sender<Request>,
-    request_sender: crossbeam_channel::Sender<Request>,
+    request_sender: mpsc::Sender<Request>,
 
     //we keep, agents have receiver
-    //response_senders: Vec<mpsc::Sender<Response>>,
-    response_senders: Vec<crossbeam_channel::Sender<Response>>,
+    response_senders: Vec<mpsc::Sender<Response>>,
     //which sender's we've sent Response::Closed to
     closed_senders: Vec<bool>,
 
@@ -29,7 +26,7 @@ pub struct HashRegretProvider {
 
 impl HashRegretProvider {
     pub fn new() -> HashRegretProvider {
-        let (request_sender, request_receiver) = crossbeam_channel::unbounded();
+        let (request_sender, request_receiver) = mpsc::channel();
 
         HashRegretProvider {
             request_sender,
@@ -88,6 +85,12 @@ impl HashRegretProvider {
     }
 }
 
+impl Default for HashRegretProvider {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl RegretProvider for HashRegretProvider {
 
     fn set_config(&mut self, config: &RegretConfig) {
@@ -97,7 +100,7 @@ impl RegretProvider for HashRegretProvider {
     fn get_handler(&mut self) -> Box<dyn RegretHandler> {
         let request_sender = self.request_sender.clone();
 
-        let (response_sender, response_receiver) = crossbeam_channel::unbounded();
+        let (response_sender, response_receiver) = mpsc::channel();
         self.response_senders.push(response_sender);
         self.closed_senders.push(false);
 

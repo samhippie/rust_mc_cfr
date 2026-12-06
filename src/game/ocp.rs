@@ -54,6 +54,12 @@ pub struct OneCardPoker {
     dealt: bool,
 }
 
+impl Default for OneCardPoker {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl OneCardPoker {
     /// An undealt game: the deal (cards and who is dealer) is a chance node
     pub fn new() -> OneCardPoker {
@@ -128,9 +134,9 @@ impl Game for OneCardPoker {
         //divide by 2 to put the rewards between -1 and 1
         match self.state {
             PokerState::FoldEnd if self.current_player == Player::P1 => Some(self.pot.1 as f32 / 2.0),
-            PokerState::FoldEnd if self.current_player == Player::P2 => Some(-1.0 * self.pot.0 as f32 / 2.0),
+            PokerState::FoldEnd if self.current_player == Player::P2 => Some(-(self.pot.0 as f32) / 2.0),
             PokerState::ShowdownEnd if self.hands.0 > self.hands.1 => Some(self.pot.1 as f32 / 2.0),
-            PokerState::ShowdownEnd => Some(-1.0 * self.pot.0 as f32 / 2.0),
+            PokerState::ShowdownEnd => Some(-(self.pot.0 as f32) / 2.0),
             _ => None,
         }
     }
@@ -217,8 +223,6 @@ mod tests {
 
         game.take_turn(Player::P2, &Action::Call);
 
-        let infoset = game.get_infoset(Player::P2);
-        let infoset = game.get_infoset(Player::P1);
 
         game.take_turn(Player::P1, &Action::Call);
         let reward = game.get_reward();
@@ -231,8 +235,6 @@ mod tests {
 
         game.take_turn(Player::P1, &Action::Bet);
 
-        let infoset = game.get_infoset(Player::P2);
-        let infoset = game.get_infoset(Player::P1);
 
         game.take_turn(Player::P2, &Action::Fold);
         let reward = game.get_reward();
@@ -246,8 +248,6 @@ mod tests {
         game.take_turn(Player::P2, &Action::Call);
         game.take_turn(Player::P1, &Action::Bet);
 
-        let infoset = game.get_infoset(Player::P2);
-        let infoset = game.get_infoset(Player::P1);
 
         game.take_turn(Player::P2, &Action::Fold);
         let reward = game.get_reward();
@@ -261,8 +261,6 @@ mod tests {
         game.take_turn(Player::P1, &Action::Call);
         game.take_turn(Player::P2, &Action::Bet);
 
-        let infoset = game.get_infoset(Player::P1);
-        let infoset = game.get_infoset(Player::P2);
 
         game.take_turn(Player::P1, &Action::Fold);
         let reward = game.get_reward();
@@ -276,8 +274,6 @@ mod tests {
         game.take_turn(Player::P2, &Action::Call);
         game.take_turn(Player::P1, &Action::Bet);
 
-        let infoset = game.get_infoset(Player::P2);
-        let infoset = game.get_infoset(Player::P1);
 
         game.take_turn(Player::P2, &Action::Call);
         let reward = game.get_reward();

@@ -42,7 +42,13 @@ impl LiarsDice {
     }
 
     fn current_player(&self) -> Player {
-        if self.bids.len() % 2 == 0 { Player::P1 } else { Player::P2 }
+        if self.bids.len().is_multiple_of(2) { Player::P1 } else { Player::P2 }
+    }
+}
+
+impl Default for LiarsDice {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -68,7 +74,7 @@ impl Game for LiarsDice {
         assert_eq!(player, self.current_player(), "Tried to take turn with wrong player");
         match *action {
             Action::Bid(b) => {
-                assert!(b < NUM_BIDS && self.bids.last().map_or(true, |&last| b > last), "Illegal bid");
+                assert!(b < NUM_BIDS && self.bids.last().is_none_or(|&last| b > last), "Illegal bid");
                 self.bids.push(b);
             }
             Action::Liar => {

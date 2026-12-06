@@ -14,9 +14,7 @@ fn transpose<T: Copy>(size: usize, mut matrix: Vec<T>) -> Vec<T>
 {
     for r in 0..size {
         for c in r..size {
-            let a = matrix[r * size + c];
-            matrix[r * size + c] = matrix[c * size + r];
-            matrix[c * size + r] = a;
+            matrix.swap(r * size + c, c * size + r);
         }
     }
 

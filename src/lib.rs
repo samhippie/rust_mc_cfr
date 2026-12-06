@@ -1,7 +1,4 @@
-use rand::seq::SliceRandom;
-use rand::Rng;
 use std::thread;
-use rand::distributions::Distribution;
 use std::sync::{Barrier, Arc};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
@@ -188,7 +185,7 @@ pub fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::Co
     let num_threads = options.threads.unwrap_or_else(|| cpus.saturating_sub(provider_threads).max(1));
     let iterations = options.iterations;
     let eval_every = options.eval_every.unwrap_or_else(|| (iterations / 10).max(1)).max(1);
-    let num_rounds = (iterations + eval_every - 1) / eval_every;
+    let num_rounds = iterations.div_ceil(eval_every);
 
     println!("game {}, algorithm {} {:?}, batch {}", options.game, options.algorithm, options.regret_config, options.batch);
     println!("{} traversals on {} worker threads, {} store{}",
@@ -215,7 +212,7 @@ pub fn train<G>(options: &Options, make_game: fn() -> G, exact: bool) -> cfr::Co
     let strat_cfr = cfr::CounterFactualRegret::new_strat_only(Box::new(strategy_handler));
 
     // Channel providers run until the process exits; shared ones return at once
-    for mut provider in regret_providers.into_iter().chain(strategy_providers.into_iter()) {
+    for mut provider in regret_providers.into_iter().chain(strategy_providers) {
         thread::spawn(move || provider.run());
     }
 
@@ -384,11 +381,10 @@ pub fn print_ocp_table(cfr : &cfr::CounterFactualRegret) {
 }
 
 pub fn play_cfr_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualRegret) {
-    let mut rng = rand::thread_rng();
-    let mut chance = rng::FastRng::new();
+    let mut rng = rng::FastRng::new();
 
     loop {
-        game.resolve_chance(&mut chance);
+        game.resolve_chance(&mut rng);
         println!();
         println!("{}", game);
         match game.get_reward() {
@@ -403,8 +399,7 @@ pub fn play_cfr_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualReg
                     println!("action {}\tprob {}", action, prob);
                 }
 
-                let sampler = rand::distributions::WeightedIndex::new(&probs).unwrap();
-                let action_index = sampler.sample(&mut rng);
+                let action_index = rng.sample_index(&probs);
                 let action = &actions[action_index];
 
                 println!("***Taking action {}", action);
@@ -419,17 +414,16 @@ pub fn play_cfr_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualReg
 }
 
 pub fn play_user_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualRegret) {
-    let mut rng = rand::thread_rng();
-    let user_player = if rng.gen::<bool>() {
+    let mut rng = rng::FastRng::new();
+    let user_player = if rng.coin() {
         game::Player::P1
     } else {
         game::Player::P2
     };
     println!("You are {}", user_player);
-    let mut chance = rng::FastRng::new();
 
     loop {
-        game.resolve_chance(&mut chance);
+        game.resolve_chance(&mut rng);
         println!();
         match game.get_reward() {
             None => {
@@ -445,17 +439,16 @@ pub fn play_user_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualRe
 
                     let action_index = loop {
                         print!("Your action:");
-                        io::stdout().flush().ok().expect("Failed to flush stdout");
+                        io::stdout().flush().expect("Failed to flush stdout");
                         let mut action_index = String::new();
                         io::stdin().read_line(&mut action_index)
                             .expect("Failed to read line");
 
                         let action_index= action_index.trim().parse::<usize>();
-                        if let Ok(i) = action_index {
-                            if i < actions.len() {
+                        if let Ok(i) = action_index
+                            && i < actions.len() {
                                 break i;
                             }
-                        }
                     };
                     let action = &actions[action_index];
                     println!("{} taking action {}", player, action);
@@ -466,8 +459,7 @@ pub fn play_user_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualRe
                     let probs = cfr.get_avg_strategy(player, &infoset, actions.len())
                         .expect("Failed to get strategy probabilities");
 
-                    let sampler = rand::distributions::WeightedIndex::new(&probs).unwrap();
-                    let action_index = sampler.sample(&mut rng);
+                    let action_index = rng.sample_index(&probs);
                     let action = &actions[action_index];
                     println!("CFR Player {} takes action {}", player, action);
 
@@ -479,7 +471,7 @@ pub fn play_user_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualRe
                 let reward = if user_player == game::Player::P1 {
                     reward
                 } else {
-                    -1.0 * reward
+                    -reward
                 };
                 println!("User Reward: {}", reward);
                 break;
@@ -490,16 +482,15 @@ pub fn play_user_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualRe
 
 
 pub fn play_random_game<G: Game + Clone>(game: &mut G) {
-    let mut rng = rand::thread_rng();
-    let mut chance = rng::FastRng::new();
+    let mut rng = rng::FastRng::new();
 
     loop {
-        game.resolve_chance(&mut chance);
+        game.resolve_chance(&mut rng);
         println!("{}", game);
         match game.get_reward() {
             None => {
                 let (player, actions) = game.get_turn();
-                let action = actions.choose(&mut rng).expect("No actions in unfinished game");
+                let action = rng.choose(&actions).expect("No actions in unfinished game");
                 println!("***Taking action {}", action);
                 game.take_turn(player, action);
             },

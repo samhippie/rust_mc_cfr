@@ -119,7 +119,7 @@ impl<'c, 's, 'a, G: Game + Clone> BestResponse<'c, 's, 'a, G> {
         let (player, actions) = game.get_turn();
         let probs = if player == self.br_player {
             let infoset = game.get_infoset(player);
-            self.histories.entry(infoset.hash).or_insert_with(Vec::new).push((game.clone(), reach));
+            self.histories.entry(infoset.hash).or_default().push((game.clone(), reach));
             vec![1.0; actions.len()]
         } else {
             self.cache.get(game, player, actions.len())
@@ -232,7 +232,7 @@ pub fn list_infosets<G: Game + Clone>(root: &G) -> Vec<InfosetInfo> {
 
     let mut seen = BTreeMap::new();
     walk(root, &mut seen);
-    seen.into_iter().map(|(_, info)| info).collect()
+    seen.into_values().collect()
 }
 
 #[cfg(test)]

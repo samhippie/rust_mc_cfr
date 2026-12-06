@@ -103,13 +103,10 @@ impl Hasher for InfosetHasher {
     }
 
     fn write(&mut self, bytes: &[u8]) {
-        let mut chunks = bytes.chunks_exact(8);
-        for chunk in &mut chunks {
-            let mut word = [0u8; 8];
-            word.copy_from_slice(chunk);
+        let (words, rest) = bytes.as_chunks::<8>();
+        for &word in words {
             self.add(u64::from_le_bytes(word));
         }
-        let rest = chunks.remainder();
         // the length tells "ab" from "ab\0" in the last, zero-padded word
         let mut word = [0u8; 8];
         word[..rest.len()].copy_from_slice(rest);

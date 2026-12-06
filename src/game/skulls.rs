@@ -1,5 +1,4 @@
 use std::fmt;
-use rand::Rng;
 
 use crate::game::{Game, Player, Infoset};
 
@@ -66,6 +65,12 @@ impl Skulls {
             has_flipped: (false, false),
             history: vec![],
         }
+    }
+}
+
+impl Default for Skulls {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -143,7 +148,7 @@ impl Game for Skulls {
                     if *card == Card::Skull {
                         self.history.push(HistoryEntry::Flip(*leader, *player, *card));
                         found_skull = true;
-                        let mut hand = leader.lens_mut(&mut self.hands);
+                        let hand = leader.lens_mut(&mut self.hands);
                         if FORCE_NO_RNG || *player == *leader {
                             //remove flowers then skulls
                             if hand.flowers > 0 {
@@ -156,7 +161,7 @@ impl Game for Skulls {
                         } else {
                             //remove randomly
                             let num_cards = hand.flowers + hand.skulls;
-                            let remove_index = rand::thread_rng().gen_range(0, num_cards);
+                            let remove_index = crate::rng::FastRng::new().below(num_cards as usize) as u8;
                             if remove_index < hand.flowers {
                                 hand.flowers -= 1;
                                 self.history.push(HistoryEntry::LoseCard(*leader, Card::Flower));
@@ -362,7 +367,7 @@ mod tests {
         //prestack
         game.take_turn(player, &Action::Stack { card: Card::Flower });
         game.take_turn(player.other(), &Action::Stack { card: Card::Flower });
-        assert_eq!(game.game_state, GameState::Stack { player: player });
+        assert_eq!(game.game_state, GameState::Stack { player });
 
         //stack
         let (_, actions) = game.get_turn();
@@ -443,7 +448,7 @@ mod tests {
 
     #[test]
     fn extended_bidding() {
-        for player in [Player::P1, Player::P2].into_iter() {
+        for player in [Player::P1, Player::P2].iter() {
             let player = *player;
             let mut game = Skulls::manual_new(player, 1, 3);
             //prestack

@@ -1,3 +1,5 @@
+// the trait lives in game/game.rs and is re-exported below
+#[allow(clippy::module_inception)]
 mod game;
 mod tictactoe;
 mod ocp;

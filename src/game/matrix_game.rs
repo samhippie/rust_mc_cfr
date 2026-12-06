@@ -56,14 +56,8 @@ impl game::Game for MatrixGame {
     }
 
     fn get_reward(&self) -> Option<f32> {
-        let p1_move = match self.moves.0 {
-            Some(m) => m,
-            None => return None,
-        };
-        let p2_move = match self.moves.1 {
-            Some(m) => m,
-            None => return None,
-        };
+        let p1_move = self.moves.0?;
+        let p2_move = self.moves.1?;
 
         Some(self.matrix[self.num_moves * p1_move + p2_move])
     }

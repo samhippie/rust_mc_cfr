@@ -24,7 +24,8 @@ pub enum Request {
     Regret(RegretRequest),
     ///A request to add regret
     Delta(RegretDelta),
-    ///Closes the provider
+    ///Closes the provider (nothing sends it yet: provider threads run until the process exits)
+    #[allow(dead_code)]
     Close,
 }
 

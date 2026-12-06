@@ -34,7 +34,13 @@ impl KuhnPoker {
     }
 
     fn current_player(&self) -> Player {
-        if self.history.len() % 2 == 0 { Player::P1 } else { Player::P2 }
+        if self.history.len().is_multiple_of(2) { Player::P1 } else { Player::P2 }
+    }
+}
+
+impl Default for KuhnPoker {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

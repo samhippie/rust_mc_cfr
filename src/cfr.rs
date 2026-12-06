@@ -93,7 +93,7 @@ impl CounterFactualRegret {
 
             return match self.on_player {
                 Player::P1 => Some(reward),
-                Player::P2 => Some(-1.0 * reward),
+                Player::P2 => Some(-reward),
             }
         }
 
@@ -211,9 +211,8 @@ impl CounterFactualRegret {
 
         let mut regret_sum = 0.0f32;
         for regret in out.iter_mut() {
-            if !(*regret > 0.0) {
-                *regret = 0.0;
-            }
+            // max also turns a NaN into 0
+            *regret = regret.max(0.0);
             regret_sum += *regret;
         }
 

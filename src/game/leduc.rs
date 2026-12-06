@@ -91,6 +91,12 @@ impl Leduc {
     }
 }
 
+impl Default for Leduc {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Game for Leduc {
     type Action = Action;
 
@@ -180,8 +186,7 @@ impl Game for Leduc {
                 }
             }
             Some(outcomes)
-        } else if self.needs_public_card() {
-            let (c1, c2) = self.cards.unwrap();
+        } else if let Some((c1, c2)) = self.cards.filter(|_| self.needs_public_card()) {
             Some((0..6).filter(|&c| c != c1 && c != c2).map(|c| {
                 let mut game = self.clone();
                 game.public = Some(c);

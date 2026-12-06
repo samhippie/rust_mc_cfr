@@ -2,16 +2,12 @@
 name = "rust_mc_cfr"
 version = "0.1.0"
 authors = ["sam <samhggnbthm@gmail.com>"]
-edition = "2018"
+edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
+# No dependencies: randomness is rng::FastRng, channels are std::sync::mpsc.
 [dependencies]
-rand = "0.7.0"
-crossbeam-channel = "0.5.6"
-bytevec = "0.2.0"
-#rocksdb = "0.19.0"
-#fasthash = "0.4.0"
 
 [profile.release]
 debug = true

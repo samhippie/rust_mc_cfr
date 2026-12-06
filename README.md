@@ -14,6 +14,9 @@ cargo run --release -- leduc --human          # play against it
 cargo run --release -- --help
 ```
 
+`rust-toolchain.toml` pins the Rust version (rustup installs it on first use). The crate
+uses edition 2024 and has no dependencies.
+
 Every `--eval-every` traversals, training pauses and prints a line:
 
 ```
@@ -96,7 +99,7 @@ Leduc, 20M traversals, exploitability averaged over two runs:
   changes its game in place (cloning only for the updating player's extra actions) and reuses
   its buffers, so once they have grown it allocates nothing of its own.
 - `src/rng.rs`: `FastRng`, a small generator each traversal owns, and sampling from a strategy.
-  It replaces `rand::thread_rng()`, whose thread-local lookup on every node is slow (on
+  It stands in for a thread-local generator like `rand::thread_rng()`, whose lookup on every node is slow (on
   windows-gnu, every thread-local access also hits a process-wide atomic).
 - `src/regret/`: where regrets and average strategies live, behind the `RegretProvider` /
   `RegretHandler` traits. Handlers read into and add from the caller's buffers. The default

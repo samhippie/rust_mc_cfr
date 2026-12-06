@@ -26,6 +26,12 @@ impl TicTacToe {
     }
 }
 
+impl Default for TicTacToe {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl game::Game for TicTacToe {
 
     type Action = usize;
@@ -35,7 +41,7 @@ impl game::Game for TicTacToe {
         let spaces = self.board.iter().enumerate()
             .filter_map(|(ind, space)| {
                 match space {
-                    None => Some(ind as usize),
+                    None => Some(ind),
                     _ => None,
                 }
             })
@@ -63,9 +69,9 @@ impl game::Game for TicTacToe {
 
     fn get_reward(&self) -> Option<f32> {
         
-        match check_rows(&self)
-            .or_else(|| check_cols(&self))
-            .or_else(|| check_diagonals(&self)) 
+        match check_rows(self)
+            .or_else(|| check_cols(self))
+            .or_else(|| check_diagonals(self)) 
         {
             Some(Player::P1) => Some(1.0),
             Some(Player::P2) => Some(-1.0),
@@ -138,7 +144,7 @@ fn check_diagonals(game: &TicTacToe) -> Option<Player> {
 }
 
 fn check_three(board: &[Option<Player>; 9], a: usize, b: usize, c: usize) -> bool {
-    board[a] != None && board[a] == board[b] && board[b] == board[c]
+    board[a].is_some() && board[a] == board[b] && board[b] == board[c]
 }
 
 #[cfg(test)]
