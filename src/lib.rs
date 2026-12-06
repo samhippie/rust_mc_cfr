@@ -40,6 +40,9 @@ Options:
                    traversals, each later one after F times as many as the one before
   --max-seconds S  Stop after S seconds of training (evaluations don't count), with a
                    last report then
+  --max-infosets N Stop training once the regret table holds N infosets (with the shared
+                   store), with a last report then: a memory limit for big games, where
+                   each infoset costs a few hundred bytes across the two tables
   --algorithm A    cfr | linear | dcfr | plus (default cfr)
   --sampling S     external: the updating player tries every action (default)
                    outcome: one sampled path per traversal (see --epsilon)
@@ -80,6 +83,7 @@ pub struct Options {
     max_seconds: Option<f64>,
     full_width: bool,
     sampling: cfr::Sampling,
+    max_infosets: Option<u64>,
 }
 
 impl Options {
@@ -111,6 +115,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         max_seconds: None,
         full_width: false,
         sampling: cfr::Sampling::External,
+        max_infosets: None,
     };
     let mut epsilon = 0.6f32;
     let mut outcome = false;
@@ -125,6 +130,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--iterations" => options.iterations = number(flag, args.next())?,
             "--eval-growth" => options.eval_growth = Some(number(flag, args.next())?),
             "--max-seconds" => options.max_seconds = Some(number(flag, args.next())?),
+            "--max-infosets" => options.max_infosets = Some(number(flag, args.next())?),
             "--eval-every" => options.eval_every = Some(number(flag, args.next())?),
             "--threads" => options.threads = Some(number(flag, args.next())?),
             "--shards" => options.shards = number(flag, args.next())?,
@@ -399,10 +405,19 @@ pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut r
     let mut training_time = Duration::from_secs(0);
     let mut round_start = Instant::now();
     for (round, &target) in points.iter().enumerate() {
-        if let Some(limit) = limit {
-            // wait for the workers to hand out every traversal up to the target, or for the time limit
+        if limit.is_some() || options.max_infosets.is_some() {
+            // wait for the workers to hand out every traversal up to the target, or for a limit
+            let mut polls = 0u64;
             while counter.load(Ordering::Relaxed) < target {
-                if training_time + round_start.elapsed() >= limit {
+                let out_of_time = limit.is_some_and(|l| training_time + round_start.elapsed() >= l);
+                // counting locks every shard, so only every 100 ms
+                polls += 1;
+                let full = polls.is_multiple_of(50) && options.max_infosets
+                    .is_some_and(|m| regret_view.size().is_some_and(|n| n as u64 >= m));
+                if out_of_time || full {
+                    if full {
+                        println!("(stopping: the regret table reached --max-infosets)");
+                    }
                     stop.store(true, Ordering::Relaxed);
                     break;
                 }
