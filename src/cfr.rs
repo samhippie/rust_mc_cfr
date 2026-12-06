@@ -14,10 +14,25 @@ pub struct CounterFactualRegret {
     /// Traversals per player that make up one iteration for discounting and averaging
     batch: i32,
 
+    sampling: Sampling,
+
     rng: FastRng,
     /// Buffers for each depth of the traversal, kept between traversals so a traversal
     /// doesn't allocate once they have grown
     scratch: Vec<Scratch>,
+}
+
+/// How a traversal samples
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Sampling {
+    /// The on-player tries every action; the opponent and chance are sampled. A
+    /// traversal's cost grows exponentially with the on-player's decisions along a path.
+    External,
+    /// One sampled path per traversal, the on-player exploring with probability `epsilon`
+    /// (Lanctot et al. 2009), with importance-weighted regrets and average strategy. A
+    /// traversal costs one path, but the weights make updates noisy, and they grow
+    /// exponentially with the path's length.
+    Outcome { epsilon: f32 },
 }
 
 #[derive(Default)]
@@ -36,6 +51,7 @@ impl CounterFactualRegret {
             verbose: false,
             iteration: 0,
             batch: 1,
+            sampling: Sampling::External,
             rng: FastRng::new(),
             scratch: vec![],
         }
@@ -51,6 +67,7 @@ impl CounterFactualRegret {
             verbose: false,
             iteration: 0,
             batch: 1,
+            sampling: Sampling::External,
             rng: FastRng::new(),
             scratch: vec![],
         }
@@ -65,15 +82,83 @@ impl CounterFactualRegret {
         };
     }
 
-    /// One external-sampling MCCFR traversal for `self.on_player`
-    ///
-    /// The on-player tries every action; the opponent and chance are sampled.
+    pub fn set_sampling(&mut self, sampling: Sampling) {
+        self.sampling = sampling;
+    }
+
+    /// One MCCFR traversal for `self.on_player`, sampling as `set_sampling` says
+    /// (external sampling by default: the on-player tries every action; the opponent
+    /// and chance are sampled).
     /// Returns the sampled value of the game for the on-player, or None if the providers closed.
     pub fn search<T>(&mut self, game: T, depth: u32) -> Option<f32>
         where T: Game + Clone
     {
         let mut game = game;
-        self.traverse(&mut game, depth)
+        match self.sampling {
+            Sampling::External => self.traverse(&mut game, depth),
+            Sampling::Outcome { epsilon } => self.traverse_outcome(&mut game, depth, epsilon, 1.0).map(|(u, _)| u),
+        }
+    }
+
+    /// An outcome-sampling traversal. `q` is the probability that the on-player's
+    /// sampling chose the path so far. Returns the terminal's value for the on-player and
+    /// the on-player's tail ratio: its strategy's probability of the rest of the path over
+    /// its sampling's.
+    fn traverse_outcome<T>(&mut self, game: &mut T, depth: u32, epsilon: f32, q: f64) -> Option<(f32, f64)>
+        where T: Game + Clone
+    {
+        game.resolve_chance(&mut self.rng);
+        if let Some(reward) = game.get_reward() {
+            let u = match self.on_player {
+                Player::P1 => reward,
+                Player::P2 => -reward,
+            };
+            return Some((u, 1.0));
+        }
+
+        let (player, actions) = game.get_turn();
+        let infoset = game.get_infoset(player);
+        let player_iteration = self.player_iteration();
+        let d = depth as usize;
+        if self.scratch.len() <= d {
+            self.scratch.resize_with(d + 1, Scratch::default);
+        }
+        let mut scratch = std::mem::take(&mut self.scratch[d]);
+        self.get_iter_strategy(player, &infoset, actions.len(), &mut scratch.strategy)?;
+        let n = actions.len();
+
+        if player == self.on_player {
+            let a = if self.rng.next_f32() < epsilon { self.rng.below(n) } else { self.rng.sample_index(&scratch.strategy) };
+            let sigma_a = scratch.strategy[a] as f64;
+            let sample_a = epsilon as f64 / n as f64 + (1.0 - epsilon as f64) * sigma_a;
+            game.take_turn(player, &actions[a]);
+            let (u, rho) = self.traverse_outcome(game, depth + 1, epsilon, q * sample_a)?;
+            // the sampled action's counterfactual value, and the infoset's (sigma_a times it);
+            // divided by q so the expected update matches external sampling's
+            let value_a = u as f64 * rho / sample_a;
+            scratch.values.clear();
+            scratch.values.extend((0..n).map(|i| {
+                let regret = if i == a { value_a * (1.0 - sigma_a) } else { -sigma_a * value_a };
+                (regret / q) as f32
+            }));
+            self.regret_handler
+                .as_mut()
+                .expect("Tried to search in a stategy-only cfr instance")
+                .send_delta(player, infoset.hash, &scratch.values, player_iteration)
+                .expect("Failed to send regret delta");
+            self.scratch[d] = scratch;
+            Some((u, rho * sigma_a / sample_a))
+        } else {
+            // weighted by 1/q, so the expected update matches external sampling's
+            scratch.values.clear();
+            scratch.values.extend(scratch.strategy.iter().map(|&p| (p as f64 / q) as f32));
+            self.strat_handler.send_delta(player, infoset.hash, &scratch.values, player_iteration)
+                .expect("Failed to update average strategy");
+            let a = self.rng.sample_index(&scratch.strategy);
+            self.scratch[d] = scratch;
+            game.take_turn(player, &actions[a]);
+            self.traverse_outcome(game, depth + 1, epsilon, q)
+        }
     }
 
     /// `search` on a game it may change: a big game is cloned only for the on-player's
@@ -260,5 +345,25 @@ mod tests {
         assert_eq!((cfr.player_iteration(), cfr.on_player), (1, Player::P2));
         cfr.set_iteration(20);
         assert_eq!((cfr.player_iteration(), cfr.on_player), (2, Player::P1));
+    }
+
+    fn kuhn_exploitability(sampling: Sampling, traversals: u64) -> f64 {
+        let mut cfr = new_cfr();
+        cfr.set_sampling(sampling);
+        cfr.rng = FastRng::from_seed(7);
+        for t in 0..traversals {
+            cfr.set_iteration(t);
+            cfr.search(crate::game::KuhnPoker::new(), 0);
+        }
+        let mut strategy = |p: Player, i: &Infoset, n: usize| cfr.get_avg_strategy(p, i, n).unwrap();
+        crate::best_response::exploitability(&crate::game::KuhnPoker::new(), &mut strategy).exploitability()
+    }
+
+    #[test]
+    fn both_samplings_converge_on_kuhn() {
+        let external = kuhn_exploitability(Sampling::External, 200_000);
+        let outcome = kuhn_exploitability(Sampling::Outcome { epsilon: 0.6 }, 1_000_000);
+        assert!(external < 0.01, "external sampling: {}", external);
+        assert!(outcome < 0.02, "outcome sampling: {}", outcome);
     }
 }

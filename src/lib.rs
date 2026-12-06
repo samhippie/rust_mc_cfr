@@ -41,6 +41,10 @@ Options:
   --max-seconds S  Stop after S seconds of training (evaluations don't count), with a
                    last report then
   --algorithm A    cfr | linear | dcfr | plus (default cfr)
+  --sampling S     external: the updating player tries every action (default)
+                   outcome: one sampled path per traversal (see --epsilon)
+  --epsilon E      With --sampling outcome, how often the updating player explores
+                   uniformly instead of following its strategy (default 0.6)
   --full-width     Full-width CFR instead of sampling: --iterations counts iterations,
                    each updating every infoset (one pass per player); needs the whole tree
                    in memory, so only for games with exact exploitability
@@ -75,6 +79,7 @@ pub struct Options {
     eval_growth: Option<f64>,
     max_seconds: Option<f64>,
     full_width: bool,
+    sampling: cfr::Sampling,
 }
 
 impl Options {
@@ -105,7 +110,10 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         eval_growth: None,
         max_seconds: None,
         full_width: false,
+        sampling: cfr::Sampling::External,
     };
+    let mut epsilon = 0.6f32;
+    let mut outcome = false;
 
     fn number<T: std::str::FromStr>(flag: &str, value: Option<&String>) -> Result<T, String> {
         let value = value.ok_or(format!("{} needs a value", flag))?;
@@ -126,6 +134,12 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--strategy" => options.print_strategy = true,
             "--human" => options.play_human = true,
             "--full-width" => options.full_width = true,
+            "--epsilon" => epsilon = number(flag, args.next())?,
+            "--sampling" => match args.next().map(|s| s.as_str()) {
+                Some("external") => outcome = false,
+                Some("outcome") => outcome = true,
+                _ => return Err(String::from("--sampling must be external or outcome")),
+            },
             "--store" => match args.next().map(|s| s.as_str()) {
                 Some("shared") => options.shared_store = true,
                 Some("channel") => options.shared_store = false,
@@ -139,6 +153,12 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             }
             _ => return Err(format!("Unknown option: {}", flag)),
         }
+    }
+    if !(0.0..=1.0).contains(&epsilon) || (outcome && epsilon == 0.0) {
+        return Err(String::from("--epsilon must be in (0, 1]"));
+    }
+    if outcome {
+        options.sampling = cfr::Sampling::Outcome { epsilon };
     }
     if options.batch < 1 {
         return Err(String::from("--batch must be at least 1"));
@@ -228,6 +248,24 @@ pub struct Report<'a> {
 /// See `Report`
 pub type ReportColumns<'a> = Box<dyn FnMut(Option<&cfr::CounterFactualRegret>, u64) -> String + 'a>;
 
+/// Workers' stack size. A traversal recurses once per decision and chance event, and long
+/// games (a full Pokémon battle) overflow the default 2 MB. This only reserves address
+/// space; memory is committed as the stack grows.
+const WORKER_STACK: usize = 256 << 20;
+
+/// Ends the process if a worker panics, which would otherwise leave the others waiting at
+/// the barrier forever
+struct ExitOnPanic;
+
+impl Drop for ExitOnPanic {
+    fn drop(&mut self) {
+        if thread::panicking() {
+            eprintln!("A worker thread panicked; stopping");
+            std::process::exit(101);
+        }
+    }
+}
+
 /// When to report: traversal counts, ending at `iterations`
 fn report_points(iterations: u64, eval_every: u64, growth: Option<f64>) -> Vec<u64> {
     let mut points = vec![];
@@ -263,7 +301,7 @@ pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut r
     let eval_every = options.eval_every.unwrap_or_else(|| (iterations / 10).max(1)).max(1);
     let points = Arc::new(report_points(iterations, eval_every, options.eval_growth));
 
-    println!("game {}, algorithm {} {:?}, batch {}", options.game, options.algorithm, options.regret_config, options.batch);
+    println!("game {}, algorithm {} {:?}, batch {}, {:?} sampling", options.game, options.algorithm, options.regret_config, options.batch, options.sampling);
     println!("{} traversals on {} worker threads, {} store{}{}",
         iterations, num_threads, if options.shared_store { "shared" } else { "channel" },
         if options.shared_store { String::new() } else { format!(" with {} provider threads", provider_threads) },
@@ -283,6 +321,7 @@ pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut r
         let strategy_handler = regret::RegretSharder::new(&mut strategy_providers);
         let mut cfr = cfr::CounterFactualRegret::new(Box::new(regret_handler), Box::new(strategy_handler));
         cfr.set_batch(options.batch);
+        cfr.set_sampling(options.sampling);
         cfrs.push(cfr);
     }
     let strategy_handler = regret::RegretSharder::new(&mut strategy_providers);
@@ -310,7 +349,8 @@ pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut r
         let (counter, completed, stop, barrier) = (counter.clone(), completed.clone(), stop.clone(), barrier.clone());
         let points = points.clone();
         let mcts_providers = mcts_providers.clone();
-        thread::spawn(move || {
+        thread::Builder::new().stack_size(WORKER_STACK).spawn(move || {
+            let _guard = ExitOnPanic;
             for &target in points.iter() {
                 let mut done = 0;
                 while !stop.load(Ordering::Relaxed) {
@@ -339,7 +379,7 @@ pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut r
             // and the tables live until the process exits anyway
             std::mem::forget(cfr);
             result
-        })
+        }).expect("Couldn't start a worker thread")
     }).collect();
 
     let mut strategy = |player: game::Player, infoset: &game::Infoset, n: usize| {
@@ -382,7 +422,7 @@ pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut r
                 e
             });
             let result = evaluator.exploitability(&mut strategy);
-            format!("{}, {:.2}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}",
+            format!("{}, {:.2}, {:.6}, {:.6}, {:.3e}, {:.3e}, {:.6}",
                 done, training_time.as_secs_f64(),
                 result.best_response_values.0, result.best_response_values.1,
                 result.nash_conv(), result.exploitability(), result.profile_value)
@@ -462,7 +502,7 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
         let eval_start = Instant::now();
         let result = solver.exploitability();
         let extra = report.as_mut().map(|r| format!(", {}", (r.columns)(None, solver.iterations))).unwrap_or_default();
-        println!("{}, {:.2}, {:.6}, {:.6}, {:.6}, {:.6}, {:.6}, {:.2}, {}{}",
+        println!("{}, {:.2}, {:.6}, {:.6}, {:.3e}, {:.3e}, {:.6}, {:.2}, {}{}",
             solver.iterations, training_time.as_secs_f64(),
             result.best_response_values.0, result.best_response_values.1,
             result.nash_conv(), result.exploitability(), result.profile_value,
