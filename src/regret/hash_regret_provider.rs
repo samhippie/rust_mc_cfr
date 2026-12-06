@@ -1,5 +1,4 @@
 
-use std::collections::HashMap;
 use crossbeam_channel;
 use crate::game::*;
 use crate::regret::regret_provider::*;
@@ -22,8 +21,8 @@ pub struct HashRegretProvider {
     closed_senders: Vec<bool>,
 
     /// infoset hash -> (accumulated values, iteration of the last update)
-    p1_regrets: HashMap<u64, (Vec<f64>, i32)>,
-    p2_regrets: HashMap<u64, (Vec<f64>, i32)>,
+    p1_regrets: KeyMap<(Vec<f64>, i32)>,
+    p2_regrets: KeyMap<(Vec<f64>, i32)>,
 
     config: RegretConfig,
 }
@@ -39,8 +38,8 @@ impl HashRegretProvider {
             response_senders: vec![],
             closed_senders: vec![],
 
-            p1_regrets: HashMap::new(),
-            p2_regrets: HashMap::new(),
+            p1_regrets: KeyMap::default(),
+            p2_regrets: KeyMap::default(),
 
             config: RegretConfig::default(),
         }
@@ -186,14 +185,11 @@ mod tests {
             provider.run();
         });
 
-        let rsp = handler.get_regret(Player::P1, infoset_hash)
+        let mut out = vec![];
+        let found = handler.get_regret(Player::P1, infoset_hash, &mut out)
             .expect("failed to get regret");
-
-        if let Response::Regret(rsp) = rsp {
-            assert_eq!(rsp.regret.unwrap(), regret);
-        } else {
-            panic!("got closed provider")
-        }
+        assert_eq!(found, Lookup::Found);
+        assert_eq!(out, regret);
     }
 
     #[test]
@@ -207,17 +203,14 @@ mod tests {
             provider.run();
         });
 
-        handler.send_delta(Player::P1, infoset_hash, regret.clone(), 1)
+        handler.send_delta(Player::P1, infoset_hash, &regret, 1)
             .expect("failed to send delta");
 
-        let rsp = handler.get_regret(Player::P1, infoset_hash)
+        let mut out = vec![];
+        let found = handler.get_regret(Player::P1, infoset_hash, &mut out)
             .expect("failed to get regret");
-
-        if let Response::Regret(rsp) = rsp {
-            assert_eq!(rsp.regret.unwrap(), regret);
-        } else {
-            panic!("got closed provider")
-        }
+        assert_eq!(found, Lookup::Found);
+        assert_eq!(out, regret);
     }
 
     #[test]
@@ -231,20 +224,17 @@ mod tests {
             provider.run();
         });
 
-        handler.send_delta(Player::P1, infoset_hash, regret.clone(), 1)
+        handler.send_delta(Player::P1, infoset_hash, &regret, 1)
             .expect("failed to send delta");
 
-        handler.send_delta(Player::P1, infoset_hash, regret.clone(), 1)
+        handler.send_delta(Player::P1, infoset_hash, &regret, 1)
             .expect("failed to send delta");
 
-        let rsp = handler.get_regret(Player::P1, infoset_hash)
+        let mut out = vec![];
+        let found = handler.get_regret(Player::P1, infoset_hash, &mut out)
             .expect("failed to get regret");
-
-        if let Response::Regret(rsp) = rsp {
-            assert_eq!(rsp.regret.unwrap(), vec![2.0, 4.0, 6.0]);
-        } else {
-            panic!("got closed provider")
-        }
+        assert_eq!(found, Lookup::Found);
+        assert_eq!(out, vec![2.0, 4.0, 6.0]);
     }
 
 }

@@ -1,9 +1,9 @@
 //http://www.cs.cmu.edu/~ggordon/poker/
 
-use rand::Rng;
 use std::fmt::{Display, Formatter};
 
 use crate::game::{Game, Player, Infoset};
+use crate::rng::FastRng;
 
 const NUM_CARDS: u32 = 13;
 
@@ -157,18 +157,17 @@ impl Game for OneCardPoker {
     }
 
     /// Same distribution as `chance_outcomes`, without building all 312 deals
-    fn sample_chance(self) -> Self {
+    fn resolve_chance(&mut self, rng: &mut FastRng) {
         if self.dealt {
-            return self;
+            return;
         }
-        let mut rng = rand::thread_rng();
-        let hand1 = rng.gen_range(0, NUM_CARDS);
-        let mut hand2 = rng.gen_range(0, NUM_CARDS - 1);
+        let hand1 = rng.below(NUM_CARDS as usize) as _;
+        let mut hand2 = rng.below(NUM_CARDS as usize - 1) as _;
         if hand2 >= hand1 {
             hand2 += 1;
         }
-        let dealer = if rng.gen() { Player::P1 } else { Player::P2 };
-        OneCardPoker::manual_new((hand1, hand2), dealer)
+        let dealer = if rng.coin() { Player::P1 } else { Player::P2 };
+        *self = OneCardPoker::manual_new((hand1, hand2), dealer)
     }
 
     fn chance_outcomes(&self) -> Option<Vec<(Self, f64)>> {

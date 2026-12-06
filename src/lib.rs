@@ -12,6 +12,7 @@ use std::io::prelude::*;
 pub mod game;
 pub mod cfr;
 pub mod regret;
+pub mod rng;
 mod mcts_exploit;
 pub mod best_response;
 
@@ -384,9 +385,10 @@ pub fn print_ocp_table(cfr : &cfr::CounterFactualRegret) {
 
 pub fn play_cfr_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualRegret) {
     let mut rng = rand::thread_rng();
+    let mut chance = rng::FastRng::new();
 
     loop {
-        *game = game.clone().sample_chance();
+        game.resolve_chance(&mut chance);
         println!();
         println!("{}", game);
         match game.get_reward() {
@@ -424,9 +426,10 @@ pub fn play_user_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualRe
         game::Player::P2
     };
     println!("You are {}", user_player);
+    let mut chance = rng::FastRng::new();
 
     loop {
-        *game = game.clone().sample_chance();
+        game.resolve_chance(&mut chance);
         println!();
         match game.get_reward() {
             None => {
@@ -488,9 +491,10 @@ pub fn play_user_game<G: Game + Clone>(game: &mut G, cfr: &cfr::CounterFactualRe
 
 pub fn play_random_game<G: Game + Clone>(game: &mut G) {
     let mut rng = rand::thread_rng();
+    let mut chance = rng::FastRng::new();
 
     loop {
-        *game = game.clone().sample_chance();
+        game.resolve_chance(&mut chance);
         println!("{}", game);
         match game.get_reward() {
             None => {

@@ -1,10 +1,8 @@
-use rand::distributions::Distribution;
 use crate::game::{Game, Player, Infoset};
-use crate::regret;
+use crate::regret::{self, Lookup};
+use crate::rng::FastRng;
 
 pub struct CounterFactualRegret {
-    //regret_handler: Option<Box<dyn regret::RegretHandler>>,
-    //strat_handler: Box<dyn regret::RegretHandler>,
     regret_handler: Option<Box<dyn regret::RegretHandler>>,
     strat_handler: Box<dyn regret::RegretHandler>,
 
@@ -14,6 +12,17 @@ pub struct CounterFactualRegret {
     iteration: i32,
     /// Traversals per player that make up one iteration for discounting and averaging
     batch: i32,
+
+    rng: FastRng,
+    /// Buffers for each depth of the traversal, kept between traversals so a traversal
+    /// doesn't allocate once they have grown
+    scratch: Vec<Scratch>,
+}
+
+#[derive(Default)]
+struct Scratch {
+    strategy: Vec<f32>,
+    values: Vec<f32>,
 }
 
 impl CounterFactualRegret {
@@ -26,6 +35,8 @@ impl CounterFactualRegret {
             verbose: false,
             iteration: 0,
             batch: 1,
+            rng: FastRng::new(),
+            scratch: vec![],
         }
     }
 
@@ -39,6 +50,8 @@ impl CounterFactualRegret {
             verbose: false,
             iteration: 0,
             batch: 1,
+            rng: FastRng::new(),
+            scratch: vec![],
         }
     }
 
@@ -58,7 +71,16 @@ impl CounterFactualRegret {
     pub fn search<T>(&mut self, game: T, depth: u32) -> Option<f32>
         where T: Game + Clone
     {
-        let mut game = game.sample_chance();
+        let mut game = game;
+        self.traverse(&mut game, depth)
+    }
+
+    /// `search` on a game it may change: a big game is cloned only for the on-player's
+    /// extra actions, never moved
+    fn traverse<T>(&mut self, game: &mut T, depth: u32) -> Option<f32>
+        where T: Game + Clone
+    {
+        game.resolve_chance(&mut self.rng);
         if self.verbose {
             println!("---------------");
             println!("{}", game);
@@ -77,46 +99,63 @@ impl CounterFactualRegret {
 
         let (player, actions) = game.get_turn();
         let infoset = game.get_infoset(player);
-        if player == self.on_player {
-            let probs = self.get_iter_strategy(player, &infoset, actions.len())?;
+        let player_iteration = self.player_iteration();
 
-            let mut rewards = vec![];
-            for action in actions.into_iter() {
-                let mut subgame = game.clone();
-                subgame.take_turn(player, &action);
-                let reward = self.search(subgame, depth+1);
-                let reward = reward?;
-                rewards.push(reward);
+        // this depth's buffers, put back before returning (or before the opponent's tail call)
+        let d = depth as usize;
+        if self.scratch.len() <= d {
+            self.scratch.resize_with(d + 1, Scratch::default);
+        }
+        let mut scratch = std::mem::take(&mut self.scratch[d]);
+
+        if player == self.on_player {
+            self.get_iter_strategy(player, &infoset, actions.len(), &mut scratch.strategy)?;
+
+            // the last action plays on the game itself rather than a clone
+            let last = actions.len().saturating_sub(1);
+            scratch.values.clear();
+            for (i, action) in actions.iter().enumerate() {
+                let reward = if i == last {
+                    game.take_turn(player, action);
+                    self.traverse(game, depth+1)?
+                } else {
+                    let mut subgame = game.clone();
+                    subgame.take_turn(player, action);
+                    self.traverse(&mut subgame, depth+1)?
+                };
+                scratch.values.push(reward);
             }
 
-            let expected_value: f32 = probs.iter().zip(rewards.iter())
+            let expected_value: f32 = scratch.strategy.iter().zip(scratch.values.iter())
                 .map(|(p, r)| p * r)
                 .sum();
-            let regrets = rewards.into_iter().map(|r| r - expected_value).collect();
+            // the values become the regrets
+            for r in scratch.values.iter_mut() {
+                *r -= expected_value;
+            }
 
-            let player_iteration = self.player_iteration();
             self.regret_handler
                 .as_mut()
                 .expect("Tried to search in a stategy-only cfr instance")
-                .send_delta(player, infoset.hash, regrets, player_iteration)
+                .send_delta(player, infoset.hash, &scratch.values, player_iteration)
                 .expect("Failed to send regret delta");
+            self.scratch[d] = scratch;
 
             Some(expected_value)
 
         } else {
-            let probs = self.get_iter_strategy(player, &infoset, actions.len())?;
-            let sampler = rand::distributions::WeightedIndex::new(&probs).unwrap();
+            self.get_iter_strategy(player, &infoset, actions.len(), &mut scratch.strategy)?;
 
             //the opponent's current strategy goes into its average strategy; sampling the
             //opponent's actions already weights this by the opponent's reach probability
-            self.strat_handler.send_delta(player, infoset.hash, probs, self.player_iteration())
+            self.strat_handler.send_delta(player, infoset.hash, &scratch.strategy, player_iteration)
                 .expect("Failed to update average strategy");
 
-            let action_index = sampler.sample(&mut rand::thread_rng());
-            let action = &actions[action_index];
-            game.take_turn(player, action);
+            let action_index = self.rng.sample_index(&scratch.strategy);
+            self.scratch[d] = scratch;
+            game.take_turn(player, &actions[action_index]);
 
-            self.search(game, depth+1)
+            self.traverse(game, depth+1)
         }
     }
 
@@ -137,56 +176,56 @@ impl CounterFactualRegret {
     }
 
     pub fn get_avg_strategy(&self,player: Player, infoset: &Infoset, num_actions: usize) -> Option<Vec<f32>> {
-        CounterFactualRegret::regret_match(&self.strat_handler, player, infoset, num_actions)
+        let mut probs = Vec::with_capacity(num_actions);
+        CounterFactualRegret::regret_match(&*self.strat_handler, player, infoset, num_actions, &mut probs)?;
+        Some(probs)
     }
 
-    fn get_iter_strategy(&mut self, player: Player, infoset: &Infoset, num_actions: usize) -> Option<Vec<f32>> {
+    /// The average strategy into `out`, which is replaced; None if the provider closed
+    pub fn get_avg_strategy_into(&self, player: Player, infoset: &Infoset, num_actions: usize, out: &mut Vec<f32>) -> Option<()> {
+        CounterFactualRegret::regret_match(&*self.strat_handler, player, infoset, num_actions, out)
+    }
+
+    fn get_iter_strategy(&self, player: Player, infoset: &Infoset, num_actions: usize, out: &mut Vec<f32>) -> Option<()> {
         let regret_handler = self.regret_handler
-            .as_mut()
+            .as_ref()
             .expect("Tried to get iter stategy in a strategy-only cfr instance");
-        CounterFactualRegret::regret_match(&regret_handler, player, infoset, num_actions)
+        CounterFactualRegret::regret_match(&**regret_handler, player, infoset, num_actions, out)
     }
 
-    fn regret_match(regret_handler: &Box<dyn regret::RegretHandler>, player: Player, infoset: &Infoset, num_actions: usize) -> Option<Vec<f32>>
+    /// Regret matching into `out`: positive regrets normalised, or uniform if there are none
+    fn regret_match(regret_handler: &dyn regret::RegretHandler, player: Player, infoset: &Infoset, num_actions: usize, out: &mut Vec<f32>) -> Option<()>
     {
         //no need to get the regrets if the probs is always 1
         if num_actions == 1 {
-            return Some(vec![1.0]);
+            out.clear();
+            out.push(1.0);
+            return Some(());
         }
 
-        let regret_response = regret_handler.get_regret(player, infoset.hash)
+        let lookup = regret_handler.get_regret(player, infoset.hash, out)
             .expect("Failed to get regret");
+        if lookup == Lookup::Closed {
+            return None;
+        }
 
-        let regrets = match regret_response {
-            regret::Response::Regret(regret_response) => regret_response.regret,
-            regret::Response::Closed => return None
-        };
-
-        let regrets = match regrets {
-            Some(regret) => regret,
-            None => vec![0.0; num_actions],
-        };
-
-        let pos_regrets: Vec<f32> = regrets.iter().map(|&regret| {
-            if regret > 0.0 {
-                regret as f32
-            } else {
-                0.0
+        let mut regret_sum = 0.0f32;
+        for regret in out.iter_mut() {
+            if !(*regret > 0.0) {
+                *regret = 0.0;
             }
-        }).collect();
-
-        let regret_sum: f32 = pos_regrets.iter().sum();
+            regret_sum += *regret;
+        }
 
         if regret_sum > 0.0 {
-            let probs = pos_regrets.into_iter().map(|regret| {
-                regret / regret_sum
-            }).collect();
-            Some(probs)
+            for regret in out.iter_mut() {
+                *regret /= regret_sum;
+            }
         } else {
-            let num = num_actions as f32;
-            let probs = vec![1.0 / num; num_actions];
-            Some(probs)
+            out.clear();
+            out.resize(num_actions, 1.0 / num_actions as f32);
         }
+        Some(())
     }
 
 }

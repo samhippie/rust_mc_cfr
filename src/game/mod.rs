@@ -8,7 +8,7 @@ mod kuhn;
 mod leduc;
 mod liars_dice;
 
-pub use game::{Game, Infoset, Player};
+pub use game::{Game, Infoset, InfosetHasher, Player};
 pub use tictactoe::TicTacToe;
 pub use matrix_game::MatrixGame;
 pub use ocp::OneCardPoker;

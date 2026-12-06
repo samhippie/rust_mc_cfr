@@ -86,14 +86,23 @@ Leduc, 20M traversals, exploitability averaged over two runs:
 - `src/game/`: the `Game` trait and the games. A game reports whose turn it is and their legal
   actions, applies actions, returns P1's reward at the end, and hashes each player's infoset
   (what that player can see) into an `Infoset`. Chance events (deals, dice) are exposed through
-  `chance_outcomes`, so exact best response can enumerate them; sampling just draws one.
+  `chance_outcomes`, so exact best response can enumerate them; sampling draws one in place
+  with `resolve_chance`, which a game can override with a cheaper draw from the same
+  distribution, using the generator the traversal lends it.
 - `src/cfr.rs`: one external-sampling MCCFR traversal. Players alternate by iteration. The
   updating player tries every action and records regrets (action value minus the current
   strategy's value); the opponent and chance are sampled, and the opponent's current strategy
-  is added to its average strategy. Current strategies come from regret matching.
+  is added to its average strategy. Current strategies come from regret matching. A traversal
+  changes its game in place (cloning only for the updating player's extra actions) and reuses
+  its buffers, so once they have grown it allocates nothing of its own.
+- `src/rng.rs`: `FastRng`, a small generator each traversal owns, and sampling from a strategy.
+  It replaces `rand::thread_rng()`, whose thread-local lookup on every node is slow (on
+  windows-gnu, every thread-local access also hits a process-wide atomic).
 - `src/regret/`: where regrets and average strategies live, behind the `RegretProvider` /
-  `RegretHandler` traits. The default `SharedRegretProvider` is a lock-striped table every
-  thread reads and writes directly. `HashRegretProvider` (`--store channel`) keeps the table
+  `RegretHandler` traits. Handlers read into and add from the caller's buffers. The default
+  `SharedRegretProvider` is a lock-striped table (512 locks, each player's infosets on their
+  own) every thread reads and writes directly. Keys are already hashes, so the tables hash
+  them with one cheap mix (`KeyMap`) rather than SipHash. `HashRegretProvider` (`--store channel`) keeps the table
   on provider threads and talks to workers over channels; it's about 10x slower with many
   threads. `RegretConfig` does the discounting; discounts are applied once per iteration,
   catching up lazily on iterations an infoset missed.

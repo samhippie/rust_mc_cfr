@@ -1,24 +1,36 @@
-use std::collections::HashMap;
 use std::error;
 use std::sync::{Arc, Mutex};
 
 use crate::game::Player;
 use crate::regret::regret_provider::*;
 
+/// Locks per player
 const NUM_LOCKS: usize = 256;
 
-/// (accumulated values, iteration of the last update), for each player
-type Shard = (HashMap<u64, (Vec<f64>, i32)>, HashMap<u64, (Vec<f64>, i32)>);
+/// infoset hash -> (accumulated values, iteration of the last update)
+type Shard = KeyMap<(Vec<f64>, i32)>;
+
+/// Keeps each lock on its own cache lines, so threads taking neighbouring locks don't
+/// slow each other down
+#[repr(align(128))]
+struct Padded<T>(T);
 
 struct Table {
-    shards: Vec<Mutex<Shard>>,
+    /// P1's shards, then P2's
+    shards: Vec<Padded<Mutex<Shard>>>,
     config: RegretConfig,
 }
 
 impl Table {
-    fn shard(&self, infoset_hash: u64) -> &Mutex<Shard> {
-        // the map inside each shard hashes the key again, so any bits will do here
-        &self.shards[(infoset_hash >> 32) as usize % self.shards.len()]
+    fn shard(&self, player: Player, infoset_hash: u64) -> &Mutex<Shard> {
+        // Bits 32..40 of the map's own hash: the map indexes buckets with the low bits and
+        // tags them with the top 7, so this leaves both spread out within a shard.
+        let lock = (mix64(infoset_hash) >> 32) as usize % NUM_LOCKS;
+        let base = match player {
+            Player::P1 => 0,
+            Player::P2 => NUM_LOCKS,
+        };
+        &self.shards[base + lock].0
     }
 }
 
@@ -38,7 +50,7 @@ impl SharedRegretProvider {
 
 fn new_table(config: &RegretConfig) -> Arc<Table> {
     Arc::new(Table {
-        shards: (0..NUM_LOCKS).map(|_| Mutex::new((HashMap::new(), HashMap::new()))).collect(),
+        shards: (0..2 * NUM_LOCKS).map(|_| Padded(Mutex::new(KeyMap::default()))).collect(),
         config: config.clone(),
     })
 }
@@ -63,21 +75,29 @@ pub struct SharedRegretHandler {
 }
 
 impl RegretHandler for SharedRegretHandler {
-    fn get_regret(&self, player: Player, infoset_hash: u64) -> Result<Response, Box<dyn error::Error>> {
-        let shard = self.table.shard(infoset_hash).lock().unwrap();
-        let regret = player.lens(&shard).get(&infoset_hash).map(|(regret, _)| to_f32(regret));
-        Ok(Response::Regret(RegretResponse { regret }))
+    fn get_regret(&self, player: Player, infoset_hash: u64, out: &mut Vec<f32>) -> Result<Lookup, Box<dyn error::Error>> {
+        let shard = self.table.shard(player, infoset_hash).lock().unwrap();
+        match shard.get(&infoset_hash) {
+            Some((regret, _)) => {
+                copy_f32(regret, out);
+                Ok(Lookup::Found)
+            }
+            None => {
+                out.clear();
+                Ok(Lookup::Unseen)
+            }
+        }
     }
 
-    fn send_delta(&self, player: Player, infoset_hash: u64, regret_delta: Vec<f32>, iteration: i32) -> Result<(), Box<dyn error::Error>> {
+    fn send_delta(&self, player: Player, infoset_hash: u64, regret_delta: &[f32], iteration: i32) -> Result<(), Box<dyn error::Error>> {
         //0 or 1 actions, nothing to do
         if regret_delta.len() < 2 {
             return Ok(());
         }
-        let mut shard = self.table.shard(infoset_hash).lock().unwrap();
-        let (regret, last_iteration) = player.lens_mut(&mut shard).entry(infoset_hash)
+        let mut shard = self.table.shard(player, infoset_hash).lock().unwrap();
+        let (regret, last_iteration) = shard.entry(infoset_hash)
             .or_insert_with(|| (vec![0.0f64; regret_delta.len()], iteration));
-        self.table.config.apply_delta(regret, *last_iteration, &regret_delta, iteration);
+        self.table.config.apply_delta(regret, *last_iteration, regret_delta, iteration);
         //deltas from other threads can arrive slightly out of order
         *last_iteration = (*last_iteration).max(iteration);
         Ok(())
@@ -93,15 +113,12 @@ mod tests {
         let mut provider = SharedRegretProvider::new(&RegretConfig::vanilla());
         let a = provider.get_handler();
         let b = provider.get_handler();
-        a.send_delta(Player::P1, 7, vec![1.0, 2.0], 1).unwrap();
-        b.send_delta(Player::P1, 7, vec![1.0, 2.0], 1).unwrap();
-        match b.get_regret(Player::P1, 7).unwrap() {
-            Response::Regret(r) => assert_eq!(r.regret, Some(vec![2.0, 4.0])),
-            Response::Closed => panic!("closed"),
-        }
-        match a.get_regret(Player::P2, 7).unwrap() {
-            Response::Regret(r) => assert_eq!(r.regret, None),
-            Response::Closed => panic!("closed"),
-        }
+        a.send_delta(Player::P1, 7, &[1.0, 2.0], 1).unwrap();
+        b.send_delta(Player::P1, 7, &[1.0, 2.0], 1).unwrap();
+        let mut out = vec![9.0];
+        assert_eq!(b.get_regret(Player::P1, 7, &mut out).unwrap(), Lookup::Found);
+        assert_eq!(out, vec![2.0, 4.0]);
+        assert_eq!(a.get_regret(Player::P2, 7, &mut out).unwrap(), Lookup::Unseen);
+        assert!(out.is_empty());
     }
 }
