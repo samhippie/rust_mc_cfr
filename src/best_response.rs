@@ -64,6 +64,29 @@ impl ExactEvaluator {
     }
 
     pub fn exploitability(&mut self, strategy: &mut Strategy) -> Exploitability {
+        self.set_strategy(strategy);
+        self.tree.exploitability_with_edges()
+    }
+
+    /// [`ExactEvaluator::exploitability`], and for every infoset (with a history the
+    /// opponent and chance reach or not) what the best response makes of it: see
+    /// [`InfosetDetail`]. Sorted by player, then infoset hash.
+    pub fn exploitability_details(&mut self, strategy: &mut Strategy) -> (Exploitability, Vec<InfosetDetail>) {
+        self.set_strategy(strategy);
+        let tree = &self.tree;
+        let ((v1, d1), (v2, d2)) = std::thread::scope(|s| {
+            let p1 = s.spawn(|| tree.best_response_details(Player::P1, true));
+            let p2 = tree.best_response_details(Player::P2, true);
+            (p1.join().expect("best response panicked"), p2)
+        });
+        let e = Exploitability { best_response_values: (v1, v2), profile_value: tree.profile_value() };
+        let mut details = d1.unwrap();
+        details.extend(d2.unwrap());
+        (e, details)
+    }
+
+    /// Puts the strategy's probabilities on the decision edges
+    fn set_strategy(&mut self, strategy: &mut Strategy) {
         let mut cache = StrategyCache::new(strategy);
         let tree = &mut self.tree;
         for i in 0..tree.nodes.len() {
@@ -76,8 +99,32 @@ impl ExactEvaluator {
                 }
             }
         }
-        self.tree.exploitability_with_edges()
     }
+}
+
+/// One infoset under a strategy profile, for the player acting there. Summed over a
+/// player's infosets, `own_reach * regret` is what best responding gains them: their best
+/// response value minus their value of the profile.
+pub struct InfosetDetail {
+    pub player: Player,
+    pub infoset: u64,
+    /// The player's own probability of reaching the infoset (the same at each of its
+    /// histories, with perfect recall)
+    pub own_reach: f64,
+    /// The opponent's and chance's probability of reaching it, summed over its histories
+    pub opp_reach: f64,
+    /// With the player best responding below the infoset: the counterfactual value
+    /// (weighted by the opponent's and chance's reach) of the best action, minus that of
+    /// the profile's mix of actions. At least 0, up to rounding (the strategy's f32
+    /// probabilities sum to 1 only roughly); 0 where `opp_reach` is 0.
+    pub regret: f64,
+    /// The best response's action (an index into the actions), unless `opp_reach` is 0
+    pub best_action: Option<usize>,
+    /// The best response, against the profile, gets here
+    pub best_response_reaches: bool,
+    /// Each action's value for the player, best responding below, given the infoset is
+    /// reached: its counterfactual value / `opp_reach`. Empty where `opp_reach` is 0.
+    pub action_values: Vec<f64>,
 }
 
 /// Looks each infoset's strategy up once
@@ -249,18 +296,33 @@ impl Tree {
 
     /// What `br_player` gets by best responding to the other player's strategy
     fn best_response(&self, br_player: Player) -> f64 {
-        // How likely chance and the opponent are to reach each node (parents come first)
-        let mut reach = vec![0.0; self.nodes.len()];
+        self.best_response_details(br_player, false).0
+    }
+
+    /// [`Tree::best_response`], and with `details` each of `br_player`'s infosets'
+    /// [`InfosetDetail`], sorted by infoset hash
+    fn best_response_details(&self, br_player: Player, details: bool) -> (f64, Option<Vec<InfosetDetail>>) {
+        let n = self.nodes.len();
+        // How likely chance and the opponent are to reach each node (parents come first),
+        // and with details how likely the best responder's own strategy is to
+        let mut reach = vec![0.0; n];
         reach[0] = 1.0;
+        let mut own = if details { vec![0.0; n] } else { vec![] };
+        if details {
+            own[0] = 1.0;
+        }
         // The best responder's histories, by infoset
         let mut histories: HashMap<u64, Vec<u32>> = HashMap::new();
-        for i in 0..self.nodes.len() {
+        for i in 0..n {
             let mine = self.nodes[i].kind == Kind::Decision(br_player);
             if mine {
                 histories.entry(self.nodes[i].infoset).or_default().push(i as u32);
             }
             for e in self.edges(i) {
                 reach[e.child as usize] = if mine { reach[i] } else { reach[i] * e.prob };
+                if details {
+                    own[e.child as usize] = if mine { own[i] * e.prob } else { own[i] };
+                }
             }
         }
         let mut solver = BestResponse {
@@ -268,10 +330,50 @@ impl Tree {
             br_player,
             reach,
             histories,
-            values: vec![f64::NAN; self.nodes.len()],
+            values: vec![f64::NAN; n],
             best_actions: HashMap::new(),
+            details: details.then(HashMap::new),
         };
-        solver.value(0)
+        let value = solver.value(0);
+        let Some(mut found) = solver.details.take() else { return (value, None) };
+        // Where the best response goes: down its actions, and every other edge with mass
+        let mut on = vec![false; n];
+        on[0] = true;
+        let mut reached = std::collections::HashSet::new();
+        for i in 0..n {
+            if !on[i] {
+                continue;
+            }
+            let node = self.nodes[i];
+            if node.kind == Kind::Decision(br_player) {
+                reached.insert(node.infoset);
+                let best = solver.best_actions[&node.infoset];
+                on[self.edges(i)[best].child as usize] = true;
+            } else {
+                for e in self.edges(i) {
+                    if e.prob > 0.0 {
+                        on[e.child as usize] = true;
+                    }
+                }
+            }
+        }
+        let mut out: Vec<InfosetDetail> = solver.histories.iter().map(|(&infoset, hs)| {
+            let (regret, action_values) = found.remove(&infoset).unwrap_or_default();
+            let opp_reach: f64 = hs.iter().map(|&h| solver.reach[h as usize]).sum();
+            InfosetDetail {
+                player: br_player,
+                infoset,
+                own_reach: own[hs[0] as usize],
+                opp_reach,
+                regret,
+                // (the recursion also decides some infosets nothing reaches)
+                best_action: if opp_reach > 0.0 { solver.best_actions.get(&infoset).copied() } else { None },
+                best_response_reaches: reached.contains(&infoset),
+                action_values,
+            }
+        }).collect();
+        out.sort_unstable_by_key(|d| d.infoset);
+        (value, Some(out))
     }
 }
 
@@ -283,6 +385,8 @@ struct BestResponse<'t> {
     /// Each node's value for the best responder, once known (NaN before)
     values: Vec<f64>,
     best_actions: HashMap<u64, usize>,
+    /// With details: each decided infoset's regret and action values (see [`InfosetDetail`])
+    details: Option<HashMap<u64, (f64, Vec<f64>)>>,
 }
 
 impl BestResponse<'_> {
@@ -322,6 +426,7 @@ impl BestResponse<'_> {
             return best;
         }
         let tree = self.tree;
+        // out of the map while the recursion runs, and back after
         let histories = self.histories.remove(&infoset)
             .expect("Reached a best-response infoset that wasn't collected");
         let num_actions = tree.nodes[histories[0] as usize].num_edges as usize;
@@ -341,6 +446,14 @@ impl BestResponse<'_> {
             }
         }
         self.best_actions.insert(infoset, best);
+        if let Some(details) = &mut self.details {
+            let edges = tree.edges(histories[0] as usize);
+            let mix: f64 = totals.iter().zip(edges).map(|(t, e)| e.prob * t).sum();
+            let opp: f64 = histories.iter().map(|&h| self.reach[h as usize]).sum();
+            let values = if opp > 0.0 { totals.iter().map(|t| t / opp).collect() } else { vec![] };
+            details.insert(infoset, (totals[best] - mix, values));
+        }
+        self.histories.insert(infoset, histories);
         best
     }
 }
@@ -643,6 +756,40 @@ mod tests {
         check_against_reference(&Leduc::new());
         check_against_reference(&crate::game::OneCardPoker::new());
         check_against_reference(&MatrixGame::new_rock_paper_scissors());
+    }
+
+    fn check_details<G: Game + Clone + Send>(game: &G) {
+        let mut evaluator = ExactEvaluator::new(game);
+        let plain = evaluator.exploitability(&mut lopsided);
+        let (e, details) = evaluator.exploitability_details(&mut lopsided);
+        assert_eq!((e.best_response_values, e.profile_value), (plain.best_response_values, plain.profile_value));
+        let mut gains = [0.0; 2];
+        for d in &details {
+            gains[(d.player == Player::P2) as usize] += d.own_reach * d.regret;
+            assert!(d.regret >= -1e-6, "regret {}", d.regret); // f32 probabilities sum to 1 only roughly
+            assert_eq!(d.best_action.is_some(), d.opp_reach > 0.0);
+            if let Some(best) = d.best_action {
+                assert!(d.action_values.iter().all(|&v| v <= d.action_values[best]));
+            }
+            if d.best_response_reaches {
+                assert!(d.opp_reach > 0.0);
+            }
+        }
+        assert!(details.iter().any(|d| d.best_response_reaches));
+        assert_close(gains[0], e.best_response_values.0 - e.profile_value);
+        assert_close(gains[1], e.best_response_values.1 + e.profile_value);
+        assert!(details.windows(2).all(|w| (w[0].player == Player::P2, w[0].infoset) < (w[1].player == Player::P2, w[1].infoset)));
+    }
+
+    /// Each player's regrets, weighted by their own reach, add up to what best responding
+    /// gains them
+    #[test]
+    fn details_add_up_to_the_best_response_gains() {
+        check_details(&KuhnPoker::new());
+        check_details(&Leduc::new());
+        check_details(&crate::game::OneCardPoker::new());
+        check_details(&MatrixGame::new_rock_paper_scissors());
+        assert_eq!(ExactEvaluator::new(&KuhnPoker::new()).exploitability_details(&mut uniform).1.len(), 12);
     }
 
     #[test]
