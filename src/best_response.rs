@@ -74,12 +74,13 @@ impl ExactEvaluator {
     pub fn exploitability_details(&mut self, strategy: &mut Strategy) -> (Exploitability, Vec<InfosetDetail>) {
         self.set_strategy(strategy);
         let tree = &self.tree;
+        let profile = tree.profile_values();
         let ((v1, d1), (v2, d2)) = std::thread::scope(|s| {
-            let p1 = s.spawn(|| tree.best_response_details(Player::P1, true));
-            let p2 = tree.best_response_details(Player::P2, true);
+            let p1 = s.spawn(|| tree.best_response_details(Player::P1, Some(&profile)));
+            let p2 = tree.best_response_details(Player::P2, Some(&profile));
             (p1.join().expect("best response panicked"), p2)
         });
-        let e = Exploitability { best_response_values: (v1, v2), profile_value: tree.profile_value() };
+        let e = Exploitability { best_response_values: (v1, v2), profile_value: profile[0] };
         let mut details = d1.unwrap();
         details.extend(d2.unwrap());
         (e, details)
@@ -125,6 +126,10 @@ pub struct InfosetDetail {
     /// Each action's value for the player, best responding below, given the infoset is
     /// reached: its counterfactual value / `opp_reach`. Empty where `opp_reach` is 0.
     pub action_values: Vec<f64>,
+    /// Each action's value for the player given the infoset is reached, with both players
+    /// then following the profile (Q under the profile): weighted as `action_values` are.
+    /// At most `action_values`, up to rounding. Empty where `opp_reach` is 0.
+    pub policy_action_values: Vec<f64>,
 }
 
 /// Looks each infoset's strategy up once
@@ -284,6 +289,11 @@ impl Tree {
 
     /// What P1 gets when both play the strategy
     fn profile_value(&self) -> f64 {
+        self.profile_values()[0]
+    }
+
+    /// What P1 gets below each node when both play the strategy
+    fn profile_values(&self) -> Vec<f64> {
         let mut values = vec![0.0; self.nodes.len()];
         for i in (0..self.nodes.len()).rev() {
             values[i] = match self.nodes[i].kind {
@@ -291,17 +301,18 @@ impl Tree {
                 _ => self.edges(i).iter().filter(|e| e.prob > 0.0).map(|e| e.prob * values[e.child as usize]).sum(),
             };
         }
-        values[0]
+        values
     }
 
     /// What `br_player` gets by best responding to the other player's strategy
     fn best_response(&self, br_player: Player) -> f64 {
-        self.best_response_details(br_player, false).0
+        self.best_response_details(br_player, None).0
     }
 
-    /// [`Tree::best_response`], and with `details` each of `br_player`'s infosets'
-    /// [`InfosetDetail`], sorted by infoset hash
-    fn best_response_details(&self, br_player: Player, details: bool) -> (f64, Option<Vec<InfosetDetail>>) {
+    /// [`Tree::best_response`], and given the profile's values ([`Tree::profile_values`])
+    /// each of `br_player`'s infosets' [`InfosetDetail`], sorted by infoset hash
+    fn best_response_details(&self, br_player: Player, profile: Option<&[f64]>) -> (f64, Option<Vec<InfosetDetail>>) {
+        let details = profile.is_some();
         let n = self.nodes.len();
         // How likely chance and the opponent are to reach each node (parents come first),
         // and with details how likely the best responder's own strategy is to
@@ -335,7 +346,8 @@ impl Tree {
             details: details.then(HashMap::new),
         };
         let value = solver.value(0);
-        let Some(mut found) = solver.details.take() else { return (value, None) };
+        let (Some(mut found), Some(profile)) = (solver.details.take(), profile) else { return (value, None) };
+        let sign = if br_player == Player::P1 { 1.0 } else { -1.0 };
         // Where the best response goes: down its actions, and every other edge with mass
         let mut on = vec![false; n];
         on[0] = true;
@@ -360,6 +372,18 @@ impl Tree {
         let mut out: Vec<InfosetDetail> = solver.histories.iter().map(|(&infoset, hs)| {
             let (regret, action_values) = found.remove(&infoset).unwrap_or_default();
             let opp_reach: f64 = hs.iter().map(|&h| solver.reach[h as usize]).sum();
+            let policy_action_values = if opp_reach > 0.0 {
+                let mut totals = vec![0.0; self.nodes[hs[0] as usize].num_edges as usize];
+                for &h in hs {
+                    let reach = solver.reach[h as usize];
+                    for (t, e) in totals.iter_mut().zip(self.edges(h as usize)) {
+                        *t += reach * profile[e.child as usize];
+                    }
+                }
+                totals.iter().map(|t| sign * t / opp_reach).collect()
+            } else {
+                vec![]
+            };
             InfosetDetail {
                 player: br_player,
                 infoset,
@@ -370,6 +394,7 @@ impl Tree {
                 best_action: if opp_reach > 0.0 { solver.best_actions.get(&infoset).copied() } else { None },
                 best_response_reaches: reached.contains(&infoset),
                 action_values,
+                policy_action_values,
             }
         }).collect();
         out.sort_unstable_by_key(|d| d.infoset);
@@ -610,6 +635,38 @@ mod tests {
         value
     }
 
+    /// For every infoset reached: (player is P1, hash) -> the opponent's and chance's reach,
+    /// and each action's counterfactual value for the player under the profile
+    pub fn policy_action_values<G: Game + Clone>(game: &G, cache: &mut StrategyCache, reach: [f64; 2], out: &mut HashMap<(bool, u64), (f64, Vec<f64>)>) {
+        if let Some(outcomes) = game.chance_outcomes() {
+            for (g, p) in outcomes.iter() {
+                policy_action_values(g, cache, [reach[0] * p, reach[1] * p], out);
+            }
+            return;
+        }
+        if game.get_reward().is_some() {
+            return;
+        }
+        let (player, actions) = game.get_turn();
+        let side = (player == Player::P2) as usize;
+        let sign = if player == Player::P1 { 1.0 } else { -1.0 };
+        let probs = cache.get(game, player, actions.len());
+        let hash = game.get_infoset(player).hash;
+        for (i, (action, p)) in actions.iter().zip(probs).enumerate() {
+            let mut child = game.clone();
+            child.take_turn(player, action);
+            let v = sign * profile_value(&child, cache);
+            let entry = out.entry((player == Player::P1, hash)).or_insert_with(|| (0.0, vec![0.0; actions.len()]));
+            if i == 0 {
+                entry.0 += reach[side];
+            }
+            entry.1[i] += reach[side] * v;
+            let mut r = reach;
+            r[1 - side] *= p;
+            policy_action_values(&child, cache, r, out);
+        }
+    }
+
     pub struct BestResponse<'c, 's, 'a, G> {
         br_player: Player,
         cache: &'c mut StrategyCache<'s, 'a>,
@@ -776,6 +833,28 @@ mod tests {
             }
         }
         assert!(details.iter().any(|d| d.best_response_reaches));
+        // On-policy action values: as the reference finds them, and at most the best
+        // response's.
+        let mut strategy = lopsided;
+        let mut cache = reference::StrategyCache::new(&mut strategy);
+        let mut want = HashMap::new();
+        reference::policy_action_values(game, &mut cache, [1.0, 1.0], &mut want);
+        let mut checked = 0;
+        for d in &details {
+            assert_eq!(d.policy_action_values.is_empty(), d.opp_reach == 0.0);
+            if d.opp_reach == 0.0 {
+                continue;
+            }
+            let (opp, totals) = &want[&(d.player == Player::P1, d.infoset)];
+            assert_close(*opp, d.opp_reach);
+            assert_eq!(totals.len(), d.policy_action_values.len());
+            for ((t, q), a) in totals.iter().zip(&d.policy_action_values).zip(&d.action_values) {
+                assert_close(t / opp, *q);
+                assert!(*q <= a + 1e-9, "{} > {}", q, a);
+            }
+            checked += 1;
+        }
+        assert!(checked > 0);
         assert_close(gains[0], e.best_response_values.0 - e.profile_value);
         assert_close(gains[1], e.best_response_values.1 + e.profile_value);
         assert!(details.windows(2).all(|w| (w[0].player == Player::P2, w[0].infoset) < (w[1].player == Player::P2, w[1].infoset)));
