@@ -3,6 +3,8 @@ name = "rust_mc_cfr"
 version = "0.1.0"
 authors = ["sam <samhggnbthm@gmail.com>"]
 edition = "2024"
+# `cargo run` is the trainer; the experiment runner is `cargo run --bin lab`
+default-run = "rust_mc_cfr"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 

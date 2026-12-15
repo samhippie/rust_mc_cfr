@@ -39,6 +39,13 @@ pub struct FullWidth {
 impl FullWidth {
     pub fn new<G: Game + Clone + Send>(root: &G, config: RegretConfig) -> FullWidth {
         let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1);
+        FullWidth::with_threads(root, config, threads)
+    }
+
+    /// `new`, walking the tree on `threads` threads. The count decides the order of the
+    /// nodes, and so the order sums are added up in: results differ in their last bits
+    /// between counts, which discounted schemes can magnify over many iterations.
+    pub fn with_threads<G: Game + Clone + Send>(root: &G, config: RegretConfig, threads: usize) -> FullWidth {
         let tree = Tree::build_parallel(root, threads);
         let mut ids: HashMap<(bool, u64), u32> = HashMap::new();
         let mut infoset_of = vec![u32::MAX; tree.nodes.len()];

@@ -152,6 +152,41 @@ Other crates can use it as a library: implement `game::Game` for their game, the
 `parse_args` and `train` (the same driver as the command line), or use `cfr` and
 `best_response` directly. The Pokémon engine in `../pokesim` does this.
 
+## The lab
+
+`cargo run --release --bin lab -- <command>` is a workbench for comparing CFR variants on
+games small enough to hold as a tree (`src/lab/`). Where the trainer above runs one big job
+on every thread, the lab runs many small ones side by side: each run uses one thread,
+repeats exactly from its seed, and reports exact NashConv along the way against the work
+done, counted in nodes visited as well as seconds.
+
+```
+lab info kuhn leduc liars-dice
+lab run --games leduc --algos cfr,linear,dcfr,plus --est full --steps 1000
+lab run --games leduc,liars-dice --algos cfr,dcfr:2:0.5:3 --est es,os:0.4 \
+        --batch 1,1000 --seeds 1-30 --touches 100000000 --jobs 4 --out results/sweep.csv
+lab export leduc leduc.tree        # then --games file:leduc.tree
+```
+
+`lab run` does every combination of what it's given. With `--out`, curves are appended to a
+CSV file and runs the file already holds are skipped, so a sweep can be stopped, resumed or
+widened. It runs at below-normal priority.
+
+- `tree.rs`: `GameTree`, a game as flat arrays with infosets numbered densely, built from
+  any `Game` or read from a file, and `Evaluator`, exact best responses on it.
+- `solver.rs`: the update rules (regret matching with DCFR's discounts and an optional
+  floor) under full passes, external sampling or outcome sampling. Full passes match
+  `full_width` bit for bit; sampling is `cfr`'s algorithm, about 10 times faster on arrays.
+- `discount.rs`: the discounts an infoset owes after any number of missed iterations, in
+  constant time (`cfr`'s stores stop catching up after 64).
+- `runner.rs`: runs, checkpoints and the job pool. `--engine reference` runs `cfr` itself
+  on one thread instead, to check the lab against it.
+
+Discounted schemes magnify rounding: walking Leduc's tree in a different order (which
+`FullWidth::new` does from one thread count to another) moves Linear CFR's exploitability
+after 200 iterations by a quarter. Compare such curves over a range of iterations, not at a
+single one.
+
 ## Limitations
 
 - Exact best response assumes perfect recall and every chance event in `chance_outcomes`.

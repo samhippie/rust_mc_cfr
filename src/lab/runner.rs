@@ -1,0 +1,346 @@
+//! Runs: one (game, algorithm, seed, budget) each, giving a curve of exact exploitability
+//! against work done, and a pool that runs many side by side and keeps their results
+//!
+//! A run uses one thread and repeats exactly from its spec. Results are appended to a CSV
+//! file a whole run at a time, keyed by a hash of the spec, so a sweep that is run again
+//! (after a stop, or with more seeds) only does the runs the file doesn't have yet.
+
+use std::collections::{HashMap, HashSet};
+use std::io::Write;
+use std::sync::Mutex;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
+
+use super::games;
+use super::solver::{Algo, Estimator, Solver};
+use super::tree::{Evaluator, GameTree};
+use crate::cfr::{CounterFactualRegret, Sampling};
+use crate::game::{Game, Infoset, Player};
+use crate::regret::{RegretProvider, SharedRegretProvider};
+
+/// What does the solving
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Engine {
+    /// `lab::solver`, on the game's tree
+    Lab,
+    /// `cfr::CounterFactualRegret` with the shared store, on one thread: the solver the
+    /// rest of the crate trains with, for checking the lab against it
+    Reference,
+}
+
+/// How much work a run does. Checkpoints are in the same unit.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Budget {
+    /// Full-width iterations, or sampled traversals
+    Steps(u64),
+    /// Nodes visited
+    Touches(u64),
+}
+
+#[derive(Clone, Debug)]
+pub struct RunSpec {
+    pub game: String,
+    pub algo: Algo,
+    pub engine: Engine,
+    pub seed: u64,
+    pub budget: Budget,
+    /// The first checkpoint; later ones are spaced geometrically up to the budget
+    pub first: u64,
+    pub points_per_decade: f64,
+}
+
+impl RunSpec {
+    /// Names the run in result files: a hash of everything that decides its curve
+    pub fn id(&self) -> String {
+        let text = format!("{}|{:?}|{}|{}|{}|{}|{:?}|{}|{}",
+            self.game, self.engine, self.algo.rule.label(), self.algo.estimator.label(), self.algo.batch,
+            self.seed, self.budget, self.first, self.points_per_decade);
+        format!("{:016x}", Infoset::new(text.as_str()).hash)
+    }
+
+    fn describe(&self) -> String {
+        let sampled = self.algo.estimator != Estimator::Full;
+        format!("{} {} {}{}{}{}", self.game, self.algo.rule.label(), self.algo.estimator.label(),
+            if sampled { format!(" batch {}", self.algo.batch) } else { String::new() },
+            if sampled { format!(" seed {}", self.seed) } else { String::new() },
+            if self.engine == Engine::Reference { " (reference engine)" } else { "" })
+    }
+}
+
+/// A checkpoint of a run
+#[derive(Clone, Copy, Debug)]
+pub struct Point {
+    pub steps: u64,
+    /// Nodes visited (0 from the reference engine, which doesn't count them)
+    pub touches: u64,
+    /// Solving time so far; evaluations aren't counted
+    pub seconds: f64,
+    /// Of the average strategy
+    pub nash_conv: f64,
+    /// Of the strategy the next iteration would play (NaN from the reference engine)
+    pub nash_conv_last: f64,
+    /// What P1 gets when both play the average strategy
+    pub value: f64,
+}
+
+/// `first`, then `per_decade` points to each factor of 10, ending at `budget`
+pub fn checkpoints(first: u64, budget: u64, per_decade: f64) -> Vec<u64> {
+    let mut points = vec![];
+    let growth = 10f64.powf(1.0 / per_decade.max(0.01));
+    let mut x = first.max(1) as f64;
+    loop {
+        let point = x.round() as u64;
+        if point >= budget {
+            break;
+        }
+        if points.last() != Some(&point) {
+            points.push(point);
+        }
+        x *= growth;
+    }
+    points.push(budget);
+    points
+}
+
+pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
+    match spec.engine {
+        Engine::Lab => Ok(lab_curve(game, spec)),
+        Engine::Reference => games::reference_run(game, spec),
+    }
+}
+
+fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
+    let mut solver = Solver::new(game, spec.algo.clone(), spec.seed);
+    let mut evaluator = Evaluator::new(game);
+    let (budget, by_touches) = match spec.budget {
+        Budget::Steps(n) => (n, false),
+        Budget::Touches(n) => (n, true),
+    };
+    let mut curve = vec![];
+    let mut solving = Duration::ZERO;
+    let mut sigma = vec![];
+    for target in checkpoints(spec.first, budget, spec.points_per_decade) {
+        let start = Instant::now();
+        while (if by_touches { solver.touches } else { solver.steps }) < target {
+            solver.step();
+        }
+        solving += start.elapsed();
+        solver.average_strategy(&mut sigma);
+        let average = evaluator.exploitability(&sigma);
+        solver.current_strategy(&mut sigma);
+        let last = evaluator.best_response(0, &sigma) + evaluator.best_response(1, &sigma);
+        curve.push(Point {
+            steps: solver.steps,
+            touches: solver.touches,
+            seconds: solving.as_secs_f64(),
+            nash_conv: average.nash_conv(),
+            nash_conv_last: last,
+            value: average.profile_value,
+        });
+    }
+    curve
+}
+
+/// A run of the `Game`-walking sampler, measured on `tree` (the same game's)
+pub fn reference_curve<G: Game + Clone>(make: fn() -> G, tree: &GameTree, spec: &RunSpec) -> Vec<Point> {
+    let Budget::Steps(budget) = spec.budget else { panic!("The reference engine counts traversals, not nodes: use --steps") };
+    let sampling = match spec.algo.estimator {
+        Estimator::External => Sampling::External,
+        Estimator::Outcome { epsilon } => Sampling::Outcome { epsilon: epsilon as f32 },
+        Estimator::Full => panic!("The reference engine samples: use --est es or os"),
+    };
+    let mut config = spec.algo.rule.to_config();
+    let mut regrets = SharedRegretProvider::new(&config);
+    config.is_strategy = true;
+    let mut strategy = SharedRegretProvider::new(&config);
+    let mut cfr = CounterFactualRegret::new(regrets.get_handler(), strategy.get_handler());
+    cfr.set_batch(spec.algo.batch.min(i32::MAX as u64) as i32);
+    cfr.set_sampling(sampling);
+    cfr.set_seed(spec.seed);
+
+    let mut evaluator = Evaluator::new(tree);
+    let mut curve = vec![];
+    let mut solving = Duration::ZERO;
+    let mut sigma = vec![0.0; tree.num_actions()];
+    let mut probs = vec![];
+    let mut done = 0u64;
+    for target in checkpoints(spec.first, budget, spec.points_per_decade) {
+        let start = Instant::now();
+        while done < target {
+            cfr.set_iteration(done);
+            cfr.search(make(), 0);
+            done += 1;
+        }
+        solving += start.elapsed();
+        for infoset in 0..tree.infosets() {
+            let range = tree.actions(infoset);
+            let player = if tree.info_player[infoset] == 0 { Player::P1 } else { Player::P2 };
+            cfr.get_avg_strategy_into(player, &Infoset { hash: tree.info_key[infoset] }, range.len(), &mut probs)
+                .expect("Strategy provider closed");
+            for (s, &p) in sigma[range].iter_mut().zip(&probs) {
+                *s = p as f64;
+            }
+        }
+        let average = evaluator.exploitability(&sigma);
+        curve.push(Point {
+            steps: done,
+            touches: 0,
+            seconds: solving.as_secs_f64(),
+            nash_conv: average.nash_conv(),
+            nash_conv_last: f64::NAN,
+            value: average.profile_value,
+        });
+    }
+    curve
+}
+
+pub const CSV_HEADER: &str = "run_id,game,engine,rule,estimator,batch,seed,steps,touches,seconds,nash_conv,nash_conv_last,value";
+
+/// A run's curve as CSV lines (each ending in a newline)
+pub fn csv_rows(spec: &RunSpec, curve: &[Point]) -> String {
+    let id = spec.id();
+    let engine = match spec.engine {
+        Engine::Lab => "lab",
+        Engine::Reference => "reference",
+    };
+    let mut rows = String::new();
+    for p in curve {
+        rows += &format!("{},{},{},{},{},{},{},{},{},{:.4},{:e},{:e},{:.9}\n",
+            id, spec.game, engine, spec.algo.rule.label(), spec.algo.estimator.label(), spec.algo.batch, spec.seed,
+            p.steps, p.touches, p.seconds, p.nash_conv, p.nash_conv_last, p.value);
+    }
+    rows
+}
+
+/// The ids of the runs a results file already holds
+fn finished_runs(path: &std::path::Path) -> HashSet<String> {
+    let Ok(text) = std::fs::read_to_string(path) else { return HashSet::new() };
+    text.lines().skip(1).filter_map(|line| line.split(',').next()).map(String::from).collect()
+}
+
+/// Threads' stacks: sampled traversals recurse once per decision of the updating player
+const STACK: usize = 64 << 20;
+
+/// Runs every spec on `jobs` threads. With `out`, curves are appended to that CSV file and
+/// specs it already holds are skipped; without, they're printed. Returns the runs done now,
+/// in the order given.
+pub fn run_all(specs: &[RunSpec], trees: &HashMap<String, GameTree>, jobs: usize, out: Option<&std::path::Path>) -> Vec<(RunSpec, Vec<Point>)> {
+    let finished = out.map(finished_runs).unwrap_or_default();
+    let todo: Vec<&RunSpec> = specs.iter().filter(|s| !finished.contains(&s.id())).collect();
+    if todo.len() < specs.len() {
+        println!("({} of {} runs are already in the results file)", specs.len() - todo.len(), specs.len());
+    }
+    let file = out.map(|path| {
+        let new = !path.exists();
+        let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path)
+            .unwrap_or_else(|e| panic!("Couldn't open {}: {}", path.display(), e));
+        if new {
+            writeln!(file, "{}", CSV_HEADER).expect("Couldn't write the results file");
+        }
+        Mutex::new(file)
+    });
+    if file.is_none() {
+        println!("{}", CSV_HEADER);
+    }
+    let next = AtomicUsize::new(0);
+    let results: Mutex<Vec<(usize, Vec<Point>)>> = Mutex::new(vec![]);
+    let started = Instant::now();
+    std::thread::scope(|scope| {
+        for _ in 0..jobs.clamp(1, todo.len().max(1)) {
+            std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, || loop {
+                let index = next.fetch_add(1, Ordering::Relaxed);
+                let Some(spec) = todo.get(index) else { break };
+                let curve = match run(&trees[&spec.game], spec) {
+                    Ok(curve) => curve,
+                    Err(message) => {
+                        eprintln!("{}: {}", spec.describe(), message);
+                        continue;
+                    }
+                };
+                let rows = csv_rows(spec, &curve);
+                match &file {
+                    Some(file) => {
+                        let mut file = file.lock().unwrap();
+                        file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the results file");
+                        let last = curve.last().unwrap();
+                        println!("{}: NashConv {:.3e} (last iterate {:.3e}) after {} steps, {} nodes, {:.1} s",
+                            spec.describe(), last.nash_conv, last.nash_conv_last, last.steps, last.touches, last.seconds);
+                    }
+                    None => print!("{}", rows),
+                }
+                results.lock().unwrap().push((index, curve));
+            }).expect("Couldn't start a job thread");
+        }
+    });
+    let mut results = results.into_inner().unwrap();
+    results.sort_by_key(|r| r.0);
+    if file.is_some() {
+        println!("{} runs in {:.1} s", results.len(), started.elapsed().as_secs_f64());
+    }
+    results.into_iter().map(|(index, curve)| (todo[index].clone(), curve)).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::lab::solver::Rule;
+
+    #[test]
+    fn checkpoints_are_geometric_and_end_at_the_budget() {
+        assert_eq!(checkpoints(1, 100, 2.0), vec![1, 3, 10, 32, 100]);
+        assert_eq!(checkpoints(1000, 1000, 4.0), vec![1000]);
+        assert_eq!(checkpoints(5, 3, 4.0), vec![3]);
+        // no repeats where the spacing is under 1
+        let points = checkpoints(1, 20, 20.0);
+        assert!(points.windows(2).all(|w| w[0] < w[1]));
+        assert_eq!(*points.last().unwrap(), 20);
+    }
+
+    fn spec(game: &str, engine: Engine, rule: Rule, batch: u64, seed: u64, steps: u64) -> RunSpec {
+        RunSpec {
+            game: game.to_string(),
+            algo: Algo { rule, estimator: Estimator::External, batch },
+            engine, seed,
+            budget: Budget::Steps(steps),
+            first: steps,
+            points_per_decade: 1.0,
+        }
+    }
+
+    /// The lab's external sampling and `cfr`'s are the same algorithm with different
+    /// random draws: over a few seeds their exploitability should agree within the seeds'
+    /// spread. (Here discounts tick once per 1000 traversals, where `cfr`'s cap on the
+    /// discounts it catches up on doesn't bind.)
+    #[test]
+    fn lab_sampling_agrees_with_the_reference_engine() {
+        let tree = games::build("leduc", 1).unwrap();
+        for rule in [Rule::vanilla(), Rule::linear()] {
+            let mean_log = |engine| {
+                let logs: Vec<f64> = (1..=8).map(|seed| {
+                    let curve = run(&tree, &spec("leduc", engine, rule.clone(), 1000, seed, 100_000)).unwrap();
+                    curve.last().unwrap().nash_conv.ln()
+                }).collect();
+                logs.iter().sum::<f64>() / logs.len() as f64
+            };
+            let (lab, reference) = (mean_log(Engine::Lab), mean_log(Engine::Reference));
+            assert!((lab - reference).abs() < 0.15, "{}: lab {} vs reference {}", rule.label(), lab.exp(), reference.exp());
+        }
+    }
+
+    #[test]
+    fn a_rerun_skips_what_the_file_holds() {
+        let path = std::env::temp_dir().join(format!("rust_mc_cfr-lab-runner-{}.csv", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let mut trees = HashMap::new();
+        trees.insert(String::from("kuhn"), games::build("kuhn", 1).unwrap());
+        let specs: Vec<RunSpec> = (1..=3).map(|seed| spec("kuhn", Engine::Lab, Rule::vanilla(), 1, seed, 2000)).collect();
+        assert_eq!(run_all(&specs[..2], &trees, 2, Some(&path)).len(), 2);
+        let again = run_all(&specs, &trees, 2, Some(&path));
+        assert_eq!(again.len(), 1);
+        assert_eq!(again[0].0.seed, 3);
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert_eq!(text.lines().count(), 4);
+        assert!(text.starts_with(CSV_HEADER));
+        let _ = std::fs::remove_file(&path);
+    }
+}

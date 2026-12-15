@@ -86,6 +86,11 @@ impl CounterFactualRegret {
         self.sampling = sampling;
     }
 
+    /// Fixes the traversals' random draws, so a single-threaded run repeats
+    pub fn set_seed(&mut self, seed: u64) {
+        self.rng = FastRng::from_seed(seed);
+    }
+
     /// One MCCFR traversal for `self.on_player`, sampling as `set_sampling` says
     /// (external sampling by default: the on-player tries every action; the opponent
     /// and chance are sampled).

@@ -1,0 +1,224 @@
+//! The `lab` command line
+
+use std::collections::HashMap;
+
+use super::games;
+use super::runner::{self, Budget, Engine, RunSpec};
+use super::solver::{Algo, Estimator, Rule};
+use super::tree::{Evaluator, GameTree, Kind};
+
+const USAGE: &str = "\
+Usage: lab <command> [options]
+
+Commands:
+  run      Run every combination of the games, algorithms, estimators, batches and seeds
+           given, and report exact NashConv along each run
+  info     Print the size of each game's tree
+  export   Write a game's tree to a file (a game can then be given as file:PATH)
+
+lab run options:
+  --games A,B      Games (see below; default kuhn)
+  --algos A,B      cfr | linear | dcfr | plus | dcfr:ALPHA:BETA:GAMMA, where - is an
+                   exponent that never discounts; a trailing + floors regrets at 0
+                   (default cfr)
+  --est A,B        full: a pass over the whole tree per player and iteration
+                   es: external sampling          os[:EPSILON]: outcome sampling
+                   (default es)
+  --batch A,B      With sampling: traversals per player in one iteration, the unit the
+                   discounts and average weights advance by (default 1)
+  --seeds A-B      Seeds, as a range or a list; a sampled run repeats exactly from its
+                   seed (default 1)
+  --steps N        Budget in full-width iterations or sampled traversals
+  --touches N      Budget in nodes visited (the default: 1000000)
+  --first N        First checkpoint, in the budget's unit (default: 1 for full-width
+                   iterations, 1000 for traversals, 10000 for nodes)
+  --points N       Checkpoints per factor of 10 after the first (default 4)
+  --engine E       lab (default), or reference: the crate's Game-walking sampler on one
+                   thread, for checking the lab against it (--steps only)
+  --jobs N         Runs at a time, one thread each (default 4)
+  --out FILE       Append the curves to this CSV file and skip runs it already holds;
+                   without it they are printed
+
+lab info GAME...
+lab export GAME FILE
+
+Every run reports NashConv (the sum of both best-response gains) of the average strategy
+and of the last iterate. Exploitability, as the trainer prints it, is NashConv / 2.
+";
+
+pub fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Err(message) = dispatch(&args) {
+        eprintln!("{}\n\n{}", message, USAGE);
+        eprintln!("Games:");
+        for (name, about) in games::GAMES {
+            eprintln!("  {:<14} {}", name, about);
+        }
+        std::process::exit(2);
+    }
+}
+
+fn dispatch(args: &[String]) -> Result<(), String> {
+    match args.first().map(|s| s.as_str()) {
+        Some("run") => run(&args[1..]),
+        Some("info") => info(&args[1..]),
+        Some("export") => export(&args[1..]),
+        Some("--help") | Some("-h") | None => Err(String::from("lab: experiments with CFR variants on small games")),
+        Some(other) => Err(format!("Unknown command: {}", other)),
+    }
+}
+
+fn number<T: std::str::FromStr>(flag: &str, value: &str) -> Result<T, String> {
+    value.replace('_', "").parse().map_err(|_| format!("Bad value for {}: {}", flag, value))
+}
+
+/// `3`, `1-30` or `1,2,5-8`
+fn seeds(text: &str) -> Result<Vec<u64>, String> {
+    let mut seeds = vec![];
+    for part in text.split(',') {
+        match part.split_once('-') {
+            Some((a, b)) => seeds.extend(number::<u64>("--seeds", a)?..=number::<u64>("--seeds", b)?),
+            None => seeds.push(number("--seeds", part)?),
+        }
+    }
+    Ok(seeds)
+}
+
+fn run(args: &[String]) -> Result<(), String> {
+    let mut game_names = vec![String::from("kuhn")];
+    let mut rules = vec![Rule::vanilla()];
+    let mut estimators = vec![Estimator::External];
+    let mut batches = vec![1u64];
+    let mut seed_list = vec![1u64];
+    let mut budget = Budget::Touches(1_000_000);
+    let mut first = None;
+    let mut points = 4.0;
+    let mut engine = Engine::Lab;
+    let mut jobs = 4usize;
+    let mut out = None;
+
+    let mut args = args.iter();
+    while let Some(flag) = args.next() {
+        let value = args.next().ok_or(format!("{} needs a value", flag))?;
+        match flag.as_str() {
+            "--games" => game_names = value.split(',').map(String::from).collect(),
+            "--algos" => rules = value.split(',').map(Rule::parse).collect::<Result<_, _>>()?,
+            "--est" => estimators = value.split(',').map(Estimator::parse).collect::<Result<_, _>>()?,
+            "--batch" => batches = value.split(',').map(|b| number(flag, b)).collect::<Result<_, _>>()?,
+            "--seeds" => seed_list = seeds(value)?,
+            "--steps" => budget = Budget::Steps(number(flag, value)?),
+            "--touches" => budget = Budget::Touches(number(flag, value)?),
+            "--first" => first = Some(number(flag, value)?),
+            "--points" => points = number(flag, value)?,
+            "--jobs" => jobs = number(flag, value)?,
+            "--out" => out = Some(std::path::PathBuf::from(value)),
+            "--engine" => engine = match value.as_str() {
+                "lab" => Engine::Lab,
+                "reference" => Engine::Reference,
+                _ => return Err(String::from("--engine must be lab or reference")),
+            },
+            _ => return Err(format!("Unknown option: {}", flag)),
+        }
+    }
+    if batches.contains(&0) {
+        return Err(String::from("--batch must be at least 1"));
+    }
+    if engine == Engine::Reference && (!matches!(budget, Budget::Steps(_)) || estimators.contains(&Estimator::Full)) {
+        return Err(String::from("--engine reference needs --steps and a sampling estimator"));
+    }
+
+    lower_priority();
+    let mut trees = HashMap::new();
+    for name in &game_names {
+        if !trees.contains_key(name) {
+            trees.insert(name.clone(), games::build(name, jobs)?);
+        }
+    }
+    let mut specs = vec![];
+    for game in &game_names {
+        for rule in &rules {
+            for &estimator in &estimators {
+                // a full pass has no batch and nothing random
+                let full = estimator == Estimator::Full;
+                for &batch in if full { &batches[..1] } else { &batches[..] } {
+                    for &seed in if full { &seed_list[..1] } else { &seed_list[..] } {
+                        let default_first = match (budget, full) {
+                            (Budget::Steps(_), true) => 1,
+                            (Budget::Steps(_), false) => 1000,
+                            (Budget::Touches(_), _) => 10_000,
+                        };
+                        specs.push(RunSpec {
+                            game: game.clone(),
+                            algo: Algo { rule: rule.clone(), estimator, batch: if full { 1 } else { batch } },
+                            engine,
+                            seed: if full { 0 } else { seed },
+                            budget,
+                            first: first.unwrap_or(default_first),
+                            points_per_decade: points,
+                        });
+                    }
+                }
+            }
+        }
+    }
+    runner::run_all(&specs, &trees, jobs, out.as_deref());
+    Ok(())
+}
+
+fn info(args: &[String]) -> Result<(), String> {
+    if args.is_empty() {
+        return Err(String::from("lab info needs a game"));
+    }
+    println!("game, nodes, terminals, chance_nodes, infosets_p1, infosets_p2, actions, max_actions, depth, payoff_min, payoff_max, uniform_nash_conv");
+    for name in args {
+        let tree = games::build(name, 4)?;
+        let count = |kind: fn(&Kind) -> bool| tree.nodes.iter().filter(|n| kind(&n.kind)).count();
+        let p1 = tree.info_player.iter().filter(|&&p| p == 0).count();
+        let (low, high) = tree.payoff_range();
+        let uniform = Evaluator::new(&tree).exploitability(&tree.uniform()).nash_conv();
+        println!("{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {:.6}",
+            name, tree.nodes.len(), count(|k| *k == Kind::Terminal), count(|k| *k == Kind::Chance),
+            p1, tree.infosets() - p1, tree.num_actions(), tree.max_actions(), tree.depth(), low, high, uniform);
+    }
+    Ok(())
+}
+
+fn export(args: &[String]) -> Result<(), String> {
+    let [name, path] = args else { return Err(String::from("lab export needs a game and a file")) };
+    let tree: GameTree = games::build(name, 4)?;
+    let file = std::fs::File::create(path).map_err(|e| format!("Couldn't create {}: {}", path, e))?;
+    let mut out = std::io::BufWriter::new(file);
+    tree.save(&mut out).map_err(|e| format!("Couldn't write {}: {}", path, e))?;
+    println!("{}: {} nodes, {} infosets -> {}", name, tree.nodes.len(), tree.infosets(), path);
+    Ok(())
+}
+
+/// Runs below normal priority, so a sweep gives way to whatever else the machine is doing
+#[cfg(windows)]
+fn lower_priority() {
+    unsafe extern "system" {
+        fn GetCurrentProcess() -> *mut std::ffi::c_void;
+        fn SetPriorityClass(process: *mut std::ffi::c_void, class: u32) -> i32;
+    }
+    const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x4000;
+    // Safety: both take and return plain values, and the pseudo-handle is always valid
+    unsafe {
+        SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
+    }
+}
+
+#[cfg(not(windows))]
+fn lower_priority() {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn seed_lists() {
+        assert_eq!(seeds("3").unwrap(), vec![3]);
+        assert_eq!(seeds("1-4").unwrap(), vec![1, 2, 3, 4]);
+        assert_eq!(seeds("1,2,5-7").unwrap(), vec![1, 2, 5, 6, 7]);
+        assert!(seeds("a").is_err());
+    }
+}

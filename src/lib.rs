@@ -13,6 +13,7 @@ pub mod rng;
 mod mcts_exploit;
 pub mod best_response;
 pub mod full_width;
+pub mod lab;
 
 use game::Game;
 use regret::{RegretHandler, RegretProvider};
