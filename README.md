@@ -73,23 +73,28 @@ These schemes come from full-width CFR, where an iteration updates every infoset
 sampling, `--batch N` groups N traversals per player into one iteration: discounts and
 average-strategy weights only advance once per batch. (Players still alternate every traversal.)
 
-Leduc, 20M traversals, exploitability averaged over two runs:
+Leduc, 20M traversals, mean exploitability over 8 seeds (single-threaded runs from
+`lab run`, which is the same algorithm; a seed's result is within about ±0.001 of the mean):
 
 | Batch | `cfr` | `linear` | `dcfr` | `plus` |
 |---|---|---|---|---|
-| 1 | 0.0045 | 0.0073 | 0.0069 | 0.0068 |
-| 100 | | 0.0063 | 0.0067 | 0.0069 |
-| 1,000 | | 0.0048 | 0.0056 | 0.0069 |
-| 10,000 | | 0.0046 | 0.0057 | 0.0067 |
-| 100,000 | | 0.0046 | 0.0045 | 0.0069 |
+| 1 | 0.0048 | 0.0046 | 0.0070 | 0.0069 |
+| 100 | | 0.0045 | 0.0061 | 0.0069 |
+| 1,000 | | 0.0048 | 0.0059 | 0.0069 |
+| 10,000 | | 0.0045 | 0.0056 | 0.0069 |
+| 100,000 | | 0.0048 | 0.0046 | 0.0069 |
 
-- Discounting each traversal separately hurts: it weights single noisy samples heavily.
-  Batching removes that penalty, but `linear` and `dcfr` only catch up with plain `cfr`; they
-  don't beat it here. Batched `linear` was slightly ahead early in the run (0.013 vs 0.016 at 2M).
-- `plus` doesn't improve with batching, because it floors regrets after every update, not every
-  iteration. CFR+ is known not to combine well with sampling.
-- Runs vary by about ±0.001. `profile_value_p1` landing near the game value isn't evidence of
-  convergence: a profile can match the game value without being an equilibrium.
+- `linear` doesn't care about the batch, and ties plain `cfr` at this length: weighting by the
+  traversal or by the batch differs only in the first few batches. (Earlier versions of this
+  table had `linear` at 0.0073 with batch 1. That was a bug: infosets caught up on at most
+  64 missed discounts, so rarely visited ones kept old regrets at nearly full weight.)
+- `dcfr` is hurt by small batches. With β = 0 it halves negative regrets on every
+  iteration, which per traversal is close to flooring them; batching brings it level with
+  `cfr`, not ahead.
+- `plus` doesn't change with batching, because it floors regrets after every update, not
+  every iteration. CFR+ is known not to combine well with sampling.
+- `profile_value_p1` landing near the game value isn't evidence of convergence: a profile
+  can match the game value without being an equilibrium.
 
 `--sampling outcome` samples one path per traversal (Lanctot et al. 2009): the updating player
 explores uniformly with probability `--epsilon` (default 0.6), and updates are importance
@@ -177,8 +182,6 @@ widened. It runs at below-normal priority.
 - `solver.rs`: the update rules (regret matching with DCFR's discounts and an optional
   floor) under full passes, external sampling or outcome sampling. Full passes match
   `full_width` bit for bit; sampling is `cfr`'s algorithm, about 10 times faster on arrays.
-- `discount.rs`: the discounts an infoset owes after any number of missed iterations, in
-  constant time (`cfr`'s stores stop catching up after 64).
 - `runner.rs`: runs, checkpoints and the job pool. `--engine reference` runs `cfr` itself
   on one thread instead, to check the lab against it.
 

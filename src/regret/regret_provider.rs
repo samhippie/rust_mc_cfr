@@ -1,6 +1,7 @@
 use std::error;
 
 use crate::game::Player;
+use super::discount;
 
 pub struct RegretResponse {
     pub regret: Option<Vec<f32>>,
@@ -69,9 +70,9 @@ pub trait RegretHandler : Send {
 /// after iteration t, positive regrets are multiplied by t^alpha / (t^alpha + 1),
 /// negative regrets by t^beta / (t^beta + 1), and iteration t's strategy counts with weight t^gamma.
 ///
-/// Discounts are applied lazily: an infoset that wasn't updated for a while catches up on the
-/// iterations it missed (at most `MAX_LAZY_DISCOUNTS` of them) the next time it is updated.
-/// That makes the discount per iteration, no matter how many threads touch the infoset.
+/// Discounts are applied lazily: an infoset that wasn't updated for a while catches up on
+/// every iteration it missed the next time it is updated (`discount::product`). That makes
+/// the discount per iteration, no matter how many threads touch the infoset.
 #[derive(Clone, Debug)]
 pub struct RegretConfig {
     /// None = never discount positive regrets
@@ -85,8 +86,6 @@ pub struct RegretConfig {
     /// True if this accumulates the average strategy instead of regrets
     pub is_strategy: bool,
 }
-
-const MAX_LAZY_DISCOUNTS: i32 = 64;
 
 impl Default for RegretConfig {
     fn default() -> Self {
@@ -137,23 +136,11 @@ impl RegretConfig {
             return;
         }
 
-        // catch up on the discounts for iterations since the last update
-        let first = last_iteration.max(iteration - MAX_LAZY_DISCOUNTS).max(1);
-        if self.alpha.is_some() || self.beta.is_some() {
-            let (mut pos, mut neg) = (1.0f64, 1.0f64);
-            let alpha = self.alpha.map(Power::new);
-            let beta = self.beta.map(Power::new);
-            for t in first..iteration {
-                let t = t as f64;
-                if let Some(alpha) = alpha {
-                    let ta = alpha.of(t);
-                    pos *= ta / (ta + 1.0);
-                }
-                if let Some(beta) = beta {
-                    let tb = beta.of(t);
-                    neg *= tb / (tb + 1.0);
-                }
-            }
+        // catch up on the discounts for the iterations since the last update
+        if (self.alpha.is_some() || self.beta.is_some()) && last_iteration < iteration {
+            let (first, now) = (last_iteration.max(1) as u64, iteration.max(1) as u64);
+            let pos = self.alpha.map_or(1.0, |a| discount::product(a as f64, first, now));
+            let neg = self.beta.map_or(1.0, |b| discount::product(b as f64, first, now));
             for s in stored.iter_mut() {
                 *s *= if *s > 0.0 { pos } else { neg };
             }
@@ -170,11 +157,10 @@ impl RegretConfig {
 
 /// Raising to a fixed exponent: `Power::new(e).of(t)` is `t^e` for t >= 1
 ///
-/// The exponents DCFR uses are whole or half numbers (the paper's grid: alpha 1, 1.5, 2...,
-/// beta 0, 0.5, 1, gamma 1, 2, 3...), which take integer powers and at most one square
-/// root. That's several times quicker than `powf`, which the lazy discounts call up to 64
-/// times an update (and which is especially slow in the GNU toolchain's libm, as is
-/// `powi`, which mingw implements with `pow`).
+/// The exponents DCFR uses are whole or half numbers (the paper's grid: gamma 1, 2, 3...),
+/// which take integer powers and at most one square root. That's several times quicker
+/// than `powf`, which every average-strategy update would call (and which is especially
+/// slow in the GNU toolchain's libm, as is `powi`, which mingw implements with `pow`).
 #[derive(Clone, Copy)]
 enum Power {
     /// t^(k/2)
@@ -249,6 +235,21 @@ mod tests {
         // same iteration again: no further discount
         config.apply_delta(&mut r, 4, &[1.0, 0.0], 4);
         assert_eq!(r, vec![3.0, -2.0]);
+    }
+
+    /// However long the gap: nothing is left at an early iteration's weight
+    #[test]
+    fn discounts_catch_up_over_long_gaps() {
+        let mut r = vec![8.0, -8.0];
+        RegretConfig::linear().apply_delta(&mut r, 1000, &[0.0, 0.0], 4000);
+        assert_eq!(r, vec![2.0, -2.0]);
+        // DCFR: negative regrets halve every iteration; positive ones shrink by the
+        // product of t^1.5 / (t^1.5 + 1)
+        let mut r = vec![1.0, -1.0];
+        RegretConfig::discounted().apply_delta(&mut r, 100, &[0.0, 0.0], 300);
+        let want: f64 = (100..300).map(|t| { let w = (t as f64).powf(1.5); w / (w + 1.0) }).product();
+        assert!((r[0] - want).abs() < 1e-12, "{} vs {}", r[0], want);
+        assert_eq!(r[1], -(0.5f64.powi(200)));
     }
 
     #[test]

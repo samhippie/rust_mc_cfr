@@ -11,7 +11,6 @@
 //! reports needs anyway. `cfr` and the regret stores remain the way to train on bigger ones.
 
 pub mod tree;
-pub mod discount;
 pub mod solver;
 pub mod games;
 pub mod runner;

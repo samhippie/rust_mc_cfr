@@ -3,11 +3,10 @@
 //!
 //! The update rules and the two sampling schemes are the ones `full_width` and `cfr`
 //! implement on `Game`s (the tests hold them to the same answers), restated on arrays.
-//! Discounts are exact however long an infoset goes unvisited (see `discount`).
+//! Discounts are exact however long an infoset goes unvisited (see `regret::discount`).
 
-use super::discount::Discount;
 use super::tree::{GameTree, Kind};
-use crate::regret::RegretConfig;
+use crate::regret::{RegretConfig, discount};
 use crate::rng::FastRng;
 
 /// How an infoset accumulates regret and how the average strategy is weighted
@@ -154,8 +153,6 @@ pub struct Solver<'g> {
     pub strategy_sums: Vec<f64>,
     /// The iteration each infoset's regrets are discounted up to (0 = never touched)
     last: Vec<u64>,
-    positive: Option<Discount>,
-    negative: Option<Discount>,
     rng: FastRng,
     /// Nodes visited so far: the measure of work that doesn't depend on the machine
     pub touches: u64,
@@ -183,8 +180,6 @@ impl<'g> Solver<'g> {
             regrets: vec![0.0; actions],
             strategy_sums: vec![0.0; actions],
             last: vec![0; game.infosets()],
-            positive: algo.rule.alpha.map(Discount::new),
-            negative: algo.rule.beta.map(Discount::new),
             rng: FastRng::from_seed(seed),
             touches: 0,
             steps: 0,
@@ -231,7 +226,8 @@ impl<'g> Solver<'g> {
 
     /// Applies the discounts an infoset's regrets owe at iteration `t`
     fn catch_up(&mut self, infoset: usize, t: u64) {
-        if self.positive.is_none() && self.negative.is_none() {
+        let rule = &self.algo.rule;
+        if rule.alpha.is_none() && rule.beta.is_none() {
             return;
         }
         let last = self.last[infoset];
@@ -242,8 +238,8 @@ impl<'g> Solver<'g> {
         if last == 0 {
             return;
         }
-        let positive = self.positive.as_mut().map_or(1.0, |d| d.product(last, t));
-        let negative = self.negative.as_mut().map_or(1.0, |d| d.product(last, t));
+        let positive = rule.alpha.map_or(1.0, |e| discount::product(e, last, t));
+        let negative = rule.beta.map_or(1.0, |e| discount::product(e, last, t));
         for r in self.regrets[self.game.actions(infoset)].iter_mut() {
             *r *= if *r > 0.0 { positive } else { negative };
         }

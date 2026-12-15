@@ -5,6 +5,7 @@ mod channel_regret_handler;
 mod shared_regret_provider;
 mod compact;
 mod disk_strategy;
+pub mod discount;
 //mod rocksdb_regret_provider;
 
 pub use regret_provider::{RegretHandler, RegretProvider, Response, RegretResponse, Lookup, KeyHasher, KeyMap, mix64};
