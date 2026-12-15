@@ -1,5 +1,7 @@
 //! The games the lab knows by name
 
+pub mod liars_dice;
+
 use super::runner::{self, Point, RunSpec};
 use super::tree::GameTree;
 use crate::game::{KuhnPoker, Leduc, LiarsDice, MatrixGame, OneCardPoker, TicTacToe};
@@ -9,6 +11,7 @@ pub const GAMES: &[(&str, &str)] = &[
     ("kuhn", "Kuhn poker (3 cards)"),
     ("leduc", "Leduc hold'em (6 cards, 2 rounds)"),
     ("liars-dice", "Liar's dice, one six-sided die each, sixes wild"),
+    ("liars-dice:N", "The same with N-sided dice, the highest face wild"),
     ("ocp", "Gordon's One Card Poker (13 cards)"),
     ("rps", "Rock paper scissors"),
     ("tictactoe", "Tic-tac-toe (perfect information)"),
@@ -21,6 +24,10 @@ pub fn build(name: &str, threads: usize) -> Result<GameTree, String> {
         let mut tree = GameTree::load(&mut std::io::BufReader::new(file)).map_err(|e| format!("Couldn't read {}: {}", path, e))?;
         tree.name = name.to_string();
         return Ok(tree);
+    }
+    if let Some(sides) = name.strip_prefix("liars-dice:") {
+        let sides: u8 = sides.parse().ok().filter(|s| (2..=8).contains(s)).ok_or(format!("{}: the sides must be 2 to 8", name))?;
+        return Ok(GameTree::from_game(name, &liars_dice::LiarsDice::new(sides), threads));
     }
     Ok(match name {
         "kuhn" => GameTree::from_game(name, &KuhnPoker::new(), threads),

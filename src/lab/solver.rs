@@ -1,7 +1,7 @@
 //! CFR on a `GameTree`: full passes, external sampling and outcome sampling, with the
-//! regret-matching family of update rules
+//! regret-matching family of update rules and magnetic mirror descent
 //!
-//! The update rules and the two sampling schemes are the ones `full_width` and `cfr`
+//! The basic update rules and the two sampling schemes are the ones `full_width` and `cfr`
 //! implement on `Game`s (the tests hold them to the same answers), restated on arrays.
 //! Discounts are exact however long an infoset goes unvisited (see `regret::discount`).
 
@@ -9,7 +9,8 @@ use super::tree::{GameTree, Kind};
 use crate::regret::{RegretConfig, discount};
 use crate::rng::FastRng;
 
-/// How an infoset accumulates regret and how the average strategy is weighted
+/// How an infoset turns the regrets it is fed into strategies, and how the average
+/// strategy is weighted
 ///
 /// Before iteration t's update, positive accumulated regrets are multiplied by
 /// d(t - 1) = (t - 1)^alpha / ((t - 1)^alpha + 1), negative ones likewise with `beta`, and
@@ -24,79 +25,324 @@ pub struct Rule {
     pub gamma: f64,
     /// Clamp accumulated regret at 0 after every update (regret matching+)
     pub floor: bool,
+    /// Play regret matching on the accumulated regrets plus the regrets the last iteration
+    /// added, as a guess at the next ones (predictive regret matching: Farina, Kroer &
+    /// Sandholm 2021)
+    pub predict: bool,
+    /// Iterations left out of the average: iteration t weighs max(t - delay, 0)^gamma
+    /// (CFR+ as published: Tammelin 2014)
+    pub delay: u64,
+    /// Both players update from the same strategies, in one walk of the tree; otherwise
+    /// P2 updates against P1's already-updated strategy
+    pub simultaneous: bool,
+    /// Exponents that change over the run, in place of `alpha`, `beta` and `gamma`
+    pub schedule: Option<Schedule>,
+    /// Magnetic mirror descent in place of regret matching
+    pub mmd: Option<Mmd>,
 }
+
+/// Hyperparameter schedules (Zhang, McAleer & Sandholm 2026): over `horizon` iterations
+/// gamma falls from `gamma` by 5 and, with `regrets`, alpha rises from 1 to 4 and beta
+/// falls from -1 to -3. The factor that carries regrets from iteration t to t + 1 uses the
+/// exponents at t; past the horizon they stay at their last values.
+///
+/// Iteration t weighs t^gamma(t) in the average, which is how OpenSpiel's DCFR (which the
+/// paper's code builds on) weighs it. The paper prints the average as a sum that shrinks
+/// by (t / (t + 1))^gamma before each addition. The two agree while gamma is fixed, but not
+/// once it moves: as printed, the weights keep growing like t^25 to t^30, and a larger
+/// starting gamma does worse on Kuhn, Leduc and Liar's dice, the opposite of what the
+/// paper reports. With t^gamma(t) the weights peak around a third of the way in and the
+/// paper's ordering comes out. `as_printed` selects the printed form.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Schedule {
+    /// gamma at the start (the paper's settings: 30 or 15)
+    pub gamma: f64,
+    /// Schedule alpha and beta too (HS-DCFR); otherwise regrets aren't discounted (HS-PCFR+)
+    pub regrets: bool,
+    /// The run's length in iterations, which the schedules are fitted to. 0 = not set yet.
+    pub horizon: u64,
+    /// Average with the shrinking sum the paper prints, not t^gamma(t)
+    pub as_printed: bool,
+}
+
+impl Schedule {
+    fn progress(&self, t: u64) -> f64 {
+        assert!(self.horizon > 0, "A scheduled rule needs its horizon (the run's iterations)");
+        t.min(self.horizon) as f64 / self.horizon as f64
+    }
+
+    pub fn alpha(&self, t: u64) -> f64 {
+        1.0 + 3.0 * self.progress(t)
+    }
+
+    pub fn beta(&self, t: u64) -> f64 {
+        -1.0 - 2.0 * self.progress(t)
+    }
+
+    pub fn gamma(&self, t: u64) -> f64 {
+        self.gamma - 5.0 * self.progress(t)
+    }
+}
+
+/// Magnetic mirror descent with the entropy mirror map, applied at every infoset (Sokota
+/// et al. 2023): pi' ∝ [pi · magnet^(alpha eta) · exp(eta q)]^(1 / (1 + alpha eta)), where
+/// q(a) is the value of a given that the infoset was reached. Every infoset of both
+/// players updates from the same strategies.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Mmd {
+    /// Step size
+    pub eta: f64,
+    /// Temperature: how hard the magnet pulls
+    pub alpha: f64,
+    /// Divide both by sqrt(t), which takes the iterates to an equilibrium of the game
+    /// itself; fixed, they go to the one regularised by `alpha`
+    pub anneal: bool,
+    /// The magnet starts uniform. 0 keeps it there; otherwise it follows the iterates:
+    /// magnet' ∝ magnet^(1 - rate) · pi'^rate
+    pub magnet_rate: f64,
+}
+
+/// Names for whole rules; anything else is spelled out
+const PRESETS: &[&str] = &["cfr", "linear", "dcfr", "plus", "pcfr+", "dcfr+", "pdcfr+"];
 
 impl Rule {
     pub fn vanilla() -> Rule {
-        Rule { alpha: None, beta: None, gamma: 0.0, floor: false }
+        Rule { alpha: None, beta: None, gamma: 0.0, floor: false, predict: false, delay: 0, simultaneous: false, schedule: None, mmd: None }
     }
 
     pub fn linear() -> Rule {
-        Rule { alpha: Some(1.0), beta: Some(1.0), gamma: 1.0, floor: false }
+        Rule { alpha: Some(1.0), beta: Some(1.0), gamma: 1.0, ..Rule::vanilla() }
     }
 
     pub fn discounted() -> Rule {
-        Rule { alpha: Some(1.5), beta: Some(0.0), gamma: 2.0, floor: false }
+        Rule { alpha: Some(1.5), beta: Some(0.0), gamma: 2.0, ..Rule::vanilla() }
     }
 
+    /// Regret matching+ with linear averaging: CFR+ without the averaging delay
     pub fn plus() -> Rule {
-        Rule { alpha: None, beta: None, gamma: 1.0, floor: true }
+        Rule { gamma: 1.0, floor: true, ..Rule::vanilla() }
     }
 
-    /// `cfr`, `linear`, `dcfr`, `plus`, or `dcfr:ALPHA:BETA:GAMMA` with `-` for an exponent
-    /// that never discounts; a trailing `+` floors regrets at 0
-    pub fn parse(text: &str) -> Result<Rule, String> {
-        let (body, floor) = match text.strip_suffix('+') {
-            Some(body) => (body, true),
-            None => (text, false),
-        };
-        let mut rule = match body {
+    /// Predictive CFR+ with quadratic averaging (Farina, Kroer & Sandholm 2021)
+    pub fn predictive_plus() -> Rule {
+        Rule { gamma: 2.0, floor: true, predict: true, ..Rule::vanilla() }
+    }
+
+    /// DCFR+: discounted and floored, with the exponents AutoCFR's search found
+    /// (Xu et al. 2022, as given by Xu et al. 2024)
+    pub fn discounted_plus() -> Rule {
+        Rule { alpha: Some(1.5), gamma: 4.0, floor: true, ..Rule::vanilla() }
+    }
+
+    /// PDCFR+ (Xu et al. 2024): discounted, floored and predictive
+    pub fn predictive_discounted_plus() -> Rule {
+        Rule { alpha: Some(2.3), gamma: 5.0, floor: true, predict: true, ..Rule::vanilla() }
+    }
+
+    fn preset(name: &str) -> Option<Rule> {
+        Some(match name {
             "cfr" | "vanilla" => Rule::vanilla(),
             "linear" | "lcfr" => Rule::linear(),
             "dcfr" | "discounted" => Rule::discounted(),
             "plus" => Rule::plus(),
-            _ => {
-                let parts: Vec<&str> = body.split(':').collect();
-                if parts.len() != 4 || parts[0] != "dcfr" {
-                    return Err(format!("Unknown algorithm: {}", text));
-                }
-                let exponent = |s: &str| -> Result<Option<f64>, String> {
-                    if s == "-" {
-                        return Ok(None);
-                    }
-                    s.parse().map(Some).map_err(|_| format!("Bad exponent in {}: {}", text, s))
-                };
-                Rule {
-                    alpha: exponent(parts[1])?,
-                    beta: exponent(parts[2])?,
-                    gamma: exponent(parts[3])?.unwrap_or(0.0),
-                    floor: false,
-                }
+            "pcfr+" => Rule::predictive_plus(),
+            "dcfr+" => Rule::discounted_plus(),
+            "pdcfr+" => Rule::predictive_discounted_plus(),
+            _ => return None,
+        })
+    }
+
+    /// A base, then modifiers after slashes.
+    ///
+    /// Bases: `cfr`, `linear`, `dcfr`, `plus`, `pcfr+`, `dcfr+`, `pdcfr+`;
+    /// `dcfr:ALPHA:BETA:GAMMA` with `-` for an exponent that never discounts, and a
+    /// trailing `+` to floor regrets at 0; `hs-dcfr[:GAMMA[:HORIZON]]` and
+    /// `hs-pcfr+[:GAMMA[:HORIZON]]` (gamma starts at 30 unless given); `mmd[:ETA:ALPHA]`
+    /// (annealed), `mmd-fixed[:ETA:ALPHA]`, `mmd-moving[:ETA:ALPHA:RATE]`.
+    ///
+    /// Modifiers: `/predict`, `/delay:N`, `/sim`, and for the scheduled rules `/eq3`.
+    pub fn parse(text: &str) -> Result<Rule, String> {
+        let mut parts = text.split('/');
+        let base = parts.next().unwrap_or("");
+        let number = |s: &str| -> Result<f64, String> { s.parse().map_err(|_| format!("Bad number in {}: {}", text, s)) };
+        let fields: Vec<&str> = base.split(':').collect();
+        let mut rule = if let Some(rule) = Rule::preset(base) {
+            rule
+        } else if fields[0] == "hs-dcfr" || fields[0] == "hs-pcfr+" {
+            if fields.len() > 3 {
+                return Err(format!("Too many fields in {}", text));
             }
+            let schedule = Schedule {
+                gamma: fields.get(1).map(|g| number(g)).transpose()?.unwrap_or(30.0),
+                regrets: fields[0] == "hs-dcfr",
+                horizon: match fields.get(2) {
+                    Some(n) => n.parse().map_err(|_| format!("Bad horizon in {}: {}", text, n))?,
+                    None => 0,
+                },
+                as_printed: false,
+            };
+            let floor = !schedule.regrets;
+            Rule { floor, predict: floor, schedule: Some(schedule), ..Rule::vanilla() }
+        } else if fields[0].starts_with("mmd") {
+            let defaults: &[f64] = match fields[0] {
+                "mmd" => &[1.0, 1.0],
+                "mmd-fixed" => &[0.1, 1.0],
+                "mmd-moving" => &[0.1, 1.0, 0.05],
+                _ => return Err(format!("Unknown algorithm: {}", text)),
+            };
+            let mut values = defaults.to_vec();
+            if fields.len() > 1 {
+                if fields.len() != 1 + defaults.len() {
+                    return Err(format!("{} takes {} numbers", fields[0], defaults.len()));
+                }
+                values = fields[1..].iter().map(|f| number(f)).collect::<Result<_, _>>()?;
+            }
+            if values.iter().any(|&v| v <= 0.0 || v.is_nan()) {
+                return Err(format!("{}'s numbers must be positive", text));
+            }
+            let mmd = Mmd {
+                eta: values[0],
+                alpha: values[1],
+                anneal: fields[0] == "mmd",
+                magnet_rate: values.get(2).copied().unwrap_or(0.0),
+            };
+            Rule { simultaneous: true, mmd: Some(mmd), ..Rule::vanilla() }
+        } else {
+            let (body, floor) = match base.strip_suffix('+') {
+                Some(body) => (body, true),
+                None => (base, false),
+            };
+            let mut rule = match Rule::preset(body) {
+                Some(rule) => rule,
+                None => {
+                    let fields: Vec<&str> = body.split(':').collect();
+                    if fields.len() != 4 || fields[0] != "dcfr" {
+                        return Err(format!("Unknown algorithm: {}", text));
+                    }
+                    let exponent = |s: &str| -> Result<Option<f64>, String> { if s == "-" { Ok(None) } else { number(s).map(Some) } };
+                    Rule { alpha: exponent(fields[1])?, beta: exponent(fields[2])?, gamma: exponent(fields[3])?.unwrap_or(0.0), ..Rule::vanilla() }
+                }
+            };
+            rule.floor |= floor;
+            rule
         };
-        rule.floor |= floor;
+        for modifier in parts {
+            if rule.mmd.is_some() {
+                return Err(format!("{} takes no modifiers", base));
+            }
+            match modifier.split_once(':') {
+                None if modifier == "predict" => rule.predict = true,
+                None if modifier == "sim" => rule.simultaneous = true,
+                None if modifier == "eq3" && rule.schedule.is_some() => rule.schedule.as_mut().unwrap().as_printed = true,
+                Some(("delay", n)) => rule.delay = n.parse().map_err(|_| format!("Bad delay in {}: {}", text, n))?,
+                _ => return Err(format!("Unknown modifier in {}: {}", text, modifier)),
+            }
+        }
         Ok(rule)
     }
 
     /// The text `parse` reads back
     pub fn label(&self) -> String {
-        for name in ["cfr", "linear", "dcfr", "plus"] {
-            if Rule::parse(name).as_ref() == Ok(self) {
-                return name.to_string();
-            }
+        if let Some(mmd) = &self.mmd {
+            return match (mmd.anneal, mmd.magnet_rate > 0.0) {
+                (true, _) => format!("mmd:{}:{}", mmd.eta, mmd.alpha),
+                (false, false) => format!("mmd-fixed:{}:{}", mmd.eta, mmd.alpha),
+                (false, true) => format!("mmd-moving:{}:{}:{}", mmd.eta, mmd.alpha, mmd.magnet_rate),
+            };
         }
-        let exponent = |e: Option<f64>| e.map(|e| e.to_string()).unwrap_or_else(|| String::from("-"));
-        format!("dcfr:{}:{}:{}{}", exponent(self.alpha), exponent(self.beta), self.gamma, if self.floor { "+" } else { "" })
+        // the rule without its modifiers, by name if it has one
+        let mut core = Rule { delay: 0, simultaneous: false, ..self.clone() };
+        let mut predict = false;
+        let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
+        let mut label = if let Some(schedule) = &self.schedule {
+            // the scheduled bases fix the rest
+            predict = self.predict && schedule.regrets;
+            let base = if schedule.regrets { "hs-dcfr" } else { "hs-pcfr+" };
+            match schedule.horizon {
+                0 => format!("{}:{}", base, schedule.gamma),
+                n => format!("{}:{}:{}", base, schedule.gamma, n),
+            }
+        } else if let Some(name) = name(&core) {
+            name
+        } else {
+            predict = core.predict;
+            core.predict = false;
+            name(&core).unwrap_or_else(|| {
+                let exponent = |e: Option<f64>| e.map(|e| e.to_string()).unwrap_or_else(|| String::from("-"));
+                format!("dcfr:{}:{}:{}{}", exponent(core.alpha), exponent(core.beta), core.gamma, if core.floor { "+" } else { "" })
+            })
+        };
+        if predict {
+            label += "/predict";
+        }
+        if self.schedule.as_ref().is_some_and(|s| s.as_printed) {
+            label += "/eq3";
+        }
+        if self.delay > 0 {
+            label += &format!("/delay:{}", self.delay);
+        }
+        if self.simultaneous {
+            label += "/sim";
+        }
+        label
+    }
+
+    /// Whether this is one of the rules the `Game`-walking solvers have (`to_config`)
+    pub fn is_basic(&self) -> bool {
+        !self.predict && self.delay == 0 && !self.simultaneous && self.schedule.is_none() && self.mmd.is_none()
     }
 
     /// The same rule for the `Game`-walking solvers
     pub fn to_config(&self) -> RegretConfig {
+        assert!(self.is_basic(), "{} isn't a rule the Game-walking solvers have", self.label());
         RegretConfig {
             alpha: self.alpha.map(|a| a as f32),
             beta: self.beta.map(|b| b as f32),
             gamma: self.gamma as f32,
             floor: self.floor,
             is_strategy: false,
+        }
+    }
+
+    /// Sets a scheduled rule's horizon if it has none yet
+    pub fn with_horizon(mut self, iterations: u64) -> Rule {
+        if let Some(schedule) = &mut self.schedule
+            && schedule.horizon == 0
+        {
+            schedule.horizon = iterations;
+        }
+        self
+    }
+
+    pub fn needs_horizon(&self) -> bool {
+        self.schedule.as_ref().is_some_and(|s| s.horizon == 0)
+    }
+
+    /// Whether regrets are ever discounted
+    fn discounts(&self) -> bool {
+        match &self.schedule {
+            Some(schedule) => schedule.regrets,
+            None => self.alpha.is_some() || self.beta.is_some(),
+        }
+    }
+
+    /// What regrets brought up to date at iteration `from` owe at iteration `to`: the
+    /// factors for positive and for negative ones
+    fn discount(&self, from: u64, to: u64) -> (f64, f64) {
+        match &self.schedule {
+            Some(schedule) if schedule.regrets => {
+                let (mut positive, mut negative) = (1.0, 1.0);
+                for t in from.max(1)..to {
+                    positive *= discount::factor(schedule.alpha(t), t);
+                    negative *= discount::factor(schedule.beta(t), t);
+                }
+                (positive, negative)
+            }
+            Some(_) => (1.0, 1.0),
+            None => (
+                self.alpha.map_or(1.0, |e| discount::product(e, from, to)),
+                self.beta.map_or(1.0, |e| discount::product(e, from, to)),
+            ),
         }
     }
 }
@@ -145,25 +391,50 @@ pub struct Algo {
     pub batch: u64,
 }
 
+impl Algo {
+    /// Whether the solver has this combination
+    pub fn check(&self) -> Result<(), String> {
+        let rule = &self.rule;
+        if self.estimator != Estimator::Full && (rule.predict || rule.simultaneous || rule.mmd.is_some()) {
+            return Err(format!("{} needs --est full: prediction, simultaneous updates and MMD aren't there for sampling yet", rule.label()));
+        }
+        if rule.needs_horizon() {
+            return Err(format!("{} needs a horizon (the run's iterations)", rule.label()));
+        }
+        Ok(())
+    }
+}
+
 pub struct Solver<'g> {
     game: &'g GameTree,
     algo: Algo,
-    /// Accumulated regrets and average-strategy sums, per action (`GameTree::actions`)
+    /// Accumulated regrets per action (`GameTree::actions`); under MMD, the strategy's
+    /// log-probabilities
     pub regrets: Vec<f64>,
+    /// Average-strategy sums, per action
     pub strategy_sums: Vec<f64>,
     /// The iteration each infoset's regrets are discounted up to (0 = never touched)
     last: Vec<u64>,
+    /// The regrets the last iteration added, per action: the prediction, and MMD's feedback
+    instant: Vec<f64>,
+    /// Per infoset: the opponent's and chance's reach, summed over its histories (MMD)
+    reach_sum: Vec<f64>,
+    /// MMD's magnet, as log-probabilities, if it moves
+    magnet: Vec<f64>,
+    /// The average's weight for iteration `weight_at`, where it is built up step by step
+    weight_at: u64,
+    weight: f64,
     rng: FastRng,
     /// Nodes visited so far: the measure of work that doesn't depend on the machine
     pub touches: u64,
-    /// Full-width iterations (a pass per player each), or sampled traversals
+    /// Full-width iterations (a pass per player each, or one for both), or sampled traversals
     pub steps: u64,
-    /// Play this strategy instead of regret matching, to measure what the updates expect
+    /// Play this strategy instead of the rule's, to measure what the updates expect
     pub frozen: Option<Vec<f64>>,
-    // a full pass's buffers: the current strategy per action, then per node
+    // a full pass's buffers: the current strategy per action, then per node and player
     sigma: Vec<f64>,
-    reach_cf: Vec<f64>,
-    reach_own: Vec<f64>,
+    reach_cf: [Vec<f64>; 2],
+    reach_own: [Vec<f64>; 2],
     values: Vec<f64>,
     // a traversal's buffers, as a stack
     scratch: Vec<f64>,
@@ -173,20 +444,32 @@ pub struct Solver<'g> {
 impl<'g> Solver<'g> {
     pub fn new(game: &'g GameTree, algo: Algo, seed: u64) -> Solver<'g> {
         assert!(algo.batch >= 1, "batch must be at least 1");
+        if let Err(message) = algo.check() {
+            panic!("{}", message);
+        }
         let actions = game.num_actions();
         let nodes = if algo.estimator == Estimator::Full { game.nodes.len() } else { 0 };
+        let rule = &algo.rule;
+        let instant = rule.predict || rule.mmd.is_some();
+        let moving = rule.mmd.as_ref().is_some_and(|m| m.magnet_rate > 0.0);
         Solver {
             game,
             regrets: vec![0.0; actions],
             strategy_sums: vec![0.0; actions],
             last: vec![0; game.infosets()],
+            instant: vec![0.0; if instant { actions } else { 0 }],
+            reach_sum: vec![0.0; if rule.mmd.is_some() { game.infosets() } else { 0 }],
+            // uniform: the constant doesn't matter
+            magnet: vec![0.0; if moving { actions } else { 0 }],
+            weight_at: 1,
+            weight: 1.0,
             rng: FastRng::from_seed(seed),
             touches: 0,
             steps: 0,
             frozen: None,
             sigma: vec![0.0; if nodes > 0 { actions } else { 0 }],
-            reach_cf: vec![0.0; nodes],
-            reach_own: vec![0.0; nodes],
+            reach_cf: [vec![0.0; nodes], vec![0.0; nodes]],
+            reach_own: [vec![0.0; nodes], vec![0.0; nodes]],
             values: vec![0.0; nodes],
             scratch: vec![],
             top: 0,
@@ -218,16 +501,41 @@ impl<'g> Solver<'g> {
         ((self.steps % 2) as u8, self.steps / (2 * self.algo.batch) + 1)
     }
 
-    /// Iteration t's weight in the average strategy
-    fn weight(&self, t: u64) -> f64 {
-        let gamma = self.algo.rule.gamma;
-        if gamma == 0.0 { 1.0 } else { (t as f64).powf(gamma) }
+    /// The iteration the next step belongs to
+    fn next_iteration(&self) -> u64 {
+        match self.algo.estimator {
+            Estimator::Full => self.steps + 1,
+            _ => self.traversal().1,
+        }
+    }
+
+    /// Iteration t's weight in the average strategy. (Iterations only go forward.)
+    fn weight(&mut self, t: u64) -> f64 {
+        let rule = &self.algo.rule;
+        match &rule.schedule {
+            Some(schedule) if !schedule.as_printed => (t as f64).powf(schedule.gamma(t)),
+            // A sum that shrinks by (t / (t + 1))^gamma before iteration t + 1 is added:
+            // dividing that out, iteration t + 1 weighs ((t + 1) / t)^gamma times what
+            // iteration t did
+            Some(schedule) => {
+                while self.weight_at < t {
+                    let at = self.weight_at as f64;
+                    self.weight *= ((at + 1.0) / at).powf(schedule.gamma(self.weight_at));
+                    self.weight_at += 1;
+                }
+                self.weight
+            }
+            None => {
+                let counted = t.saturating_sub(rule.delay) as f64;
+                if rule.gamma == 0.0 { if counted > 0.0 { 1.0 } else { 0.0 } } else { counted.powf(rule.gamma) }
+            }
+        }
     }
 
     /// Applies the discounts an infoset's regrets owe at iteration `t`
     fn catch_up(&mut self, infoset: usize, t: u64) {
         let rule = &self.algo.rule;
-        if rule.alpha.is_none() && rule.beta.is_none() {
+        if !rule.discounts() {
             return;
         }
         let last = self.last[infoset];
@@ -238,22 +546,35 @@ impl<'g> Solver<'g> {
         if last == 0 {
             return;
         }
-        let positive = rule.alpha.map_or(1.0, |e| discount::product(e, last, t));
-        let negative = rule.beta.map_or(1.0, |e| discount::product(e, last, t));
+        let (positive, negative) = rule.discount(last, t);
         for r in self.regrets[self.game.actions(infoset)].iter_mut() {
             *r *= if *r > 0.0 { positive } else { negative };
         }
     }
 
-    /// The strategy an infoset plays at iteration `t`, into `out`
-    fn strategy_at(&mut self, infoset: usize, t: u64, out: &mut [f64]) {
+    /// The strategy an infoset's state gives (its regrets already discounted), into `out`
+    fn strategy_of(&self, infoset: usize, out: &mut [f64]) {
         let range = self.game.actions(infoset);
         if let Some(frozen) = &self.frozen {
             out.copy_from_slice(&frozen[range]);
-            return;
+        } else if self.algo.rule.mmd.is_some() {
+            softmax(&self.regrets[range], out);
+        } else if self.algo.rule.predict {
+            for ((o, &r), &guess) in out.iter_mut().zip(&self.regrets[range.clone()]).zip(&self.instant[range]) {
+                *o = r + guess;
+            }
+            normalise_positive(out);
+        } else {
+            regret_match(&self.regrets[range], out);
         }
-        self.catch_up(infoset, t);
-        regret_match(&self.regrets[range], out);
+    }
+
+    /// The strategy an infoset plays at iteration `t`, into `out`
+    fn strategy_at(&mut self, infoset: usize, t: u64, out: &mut [f64]) {
+        if self.frozen.is_none() {
+            self.catch_up(infoset, t);
+        }
+        self.strategy_of(infoset, out);
     }
 
     fn add_regret(&mut self, slot: usize, regret: f64) {
@@ -264,72 +585,103 @@ impl<'g> Solver<'g> {
         }
     }
 
-    /// A pass for P1, then one for P2 against P1's updated strategy
+    /// A pass for P1, then one for P2 against P1's updated strategy; or, with simultaneous
+    /// updates, one pass for both
     fn full_iteration(&mut self) {
         let t = self.steps + 1;
         let w = self.weight(t);
-        let game = self.game;
-        for player in 0..2u8 {
-            // The strategies come from the regrets as they stand, and only then are the
-            // player's own discounted: the same strategies either way, but in this order
-            // the arithmetic is `full_width::FullWidth`'s to the last bit.
-            for infoset in 0..game.infosets() {
-                let range = game.actions(infoset);
-                match &self.frozen {
-                    Some(frozen) => self.sigma[range.clone()].copy_from_slice(&frozen[range]),
-                    None => regret_match(&self.regrets[range.clone()], &mut self.sigma[range]),
-                }
-            }
-            for (infoset, &owner) in game.info_player.iter().enumerate() {
-                if owner == player {
-                    self.catch_up(infoset, t);
-                }
-            }
-            self.full_pass(player, w);
-            self.touches += game.nodes.len() as u64;
+        let passes: &[[bool; 2]] = if self.algo.rule.simultaneous { &[[true, true]] } else { &[[true, false], [false, true]] };
+        for &active in passes {
+            self.set_strategies(t, active);
+            self.full_pass(active, t, w);
+            self.touches += self.game.nodes.len() as u64;
         }
         self.steps += 1;
     }
 
-    /// Updates `player`'s regrets and strategy sums with the strategy in `sigma`
-    fn full_pass(&mut self, player: u8, w: f64) {
+    /// Fills `sigma` with every infoset's strategy at iteration `t`, and brings the
+    /// `active` players' regrets up to date for the pass
+    fn set_strategies(&mut self, t: u64, active: [bool; 2]) {
+        let game = self.game;
+        // A prediction is added to the regrets after they're discounted, so they are
+        // discounted first. Without one, discounting doesn't change the strategy, and the
+        // strategies are taken from the regrets as they stand: in that order the
+        // arithmetic is `full_width::FullWidth`'s to the last bit.
+        let first = self.algo.rule.predict;
+        if first {
+            for infoset in 0..game.infosets() {
+                self.catch_up(infoset, t);
+            }
+        }
+        let mut sigma = std::mem::take(&mut self.sigma);
+        for infoset in 0..game.infosets() {
+            self.strategy_of(infoset, &mut sigma[game.actions(infoset)]);
+        }
+        self.sigma = sigma;
+        if !first {
+            for (infoset, &owner) in game.info_player.iter().enumerate() {
+                if active[owner as usize] {
+                    self.catch_up(infoset, t);
+                }
+            }
+        }
+    }
+
+    /// Updates the `active` players' regrets and strategy sums with the strategy in `sigma`
+    fn full_pass(&mut self, active: [bool; 2], t: u64, w: f64) {
         let g = self.game;
         // Forward: reach, parents before children
-        self.reach_cf[0] = 1.0;
-        self.reach_own[0] = 1.0;
-        for (i, n) in g.nodes.iter().enumerate() {
-            let (cf, own) = (self.reach_cf[i], self.reach_own[i]);
-            match n.kind {
-                Kind::Terminal => {}
-                Kind::Chance => {
-                    for e in g.edges(i) {
-                        let c = g.children[e] as usize;
-                        self.reach_cf[c] = cf * g.chance[e];
-                        self.reach_own[c] = own;
+        for player in 0..2 {
+            if !active[player] {
+                continue;
+            }
+            let (reach_cf, reach_own) = (&mut self.reach_cf[player], &mut self.reach_own[player]);
+            reach_cf[0] = 1.0;
+            reach_own[0] = 1.0;
+            for (i, n) in g.nodes.iter().enumerate() {
+                let (cf, own) = (reach_cf[i], reach_own[i]);
+                match n.kind {
+                    Kind::Terminal => {}
+                    Kind::Chance => {
+                        for e in g.edges(i) {
+                            let c = g.children[e] as usize;
+                            reach_cf[c] = cf * g.chance[e];
+                            reach_own[c] = own;
+                        }
                     }
-                }
-                Kind::Decision(q) => {
-                    let start = g.info_offset[n.infoset as usize] as usize;
-                    for (k, e) in g.edges(i).enumerate() {
-                        let s = self.sigma[start + k];
-                        let c = g.children[e] as usize;
-                        if q == player {
-                            self.reach_cf[c] = cf;
-                            self.reach_own[c] = own * s;
-                        } else {
-                            self.reach_cf[c] = cf * s;
-                            self.reach_own[c] = own;
+                    Kind::Decision(q) => {
+                        let start = g.info_offset[n.infoset as usize] as usize;
+                        for (k, e) in g.edges(i).enumerate() {
+                            let s = self.sigma[start + k];
+                            let c = g.children[e] as usize;
+                            if q as usize == player {
+                                reach_cf[c] = cf;
+                                reach_own[c] = own * s;
+                            } else {
+                                reach_cf[c] = cf * s;
+                                reach_own[c] = own;
+                            }
                         }
                     }
                 }
             }
         }
-        // Backward: values, children before parents; regrets at the player's decisions
-        let sign = if player == 0 { 1.0 } else { -1.0 };
+        // Where the pass's regrets go: straight into the accumulated ones, or set apart
+        let apart = !self.instant.is_empty();
+        if apart {
+            for (infoset, &owner) in g.info_player.iter().enumerate() {
+                if active[owner as usize] {
+                    self.instant[g.actions(infoset)].fill(0.0);
+                }
+            }
+            self.reach_sum.fill(0.0);
+        }
+        // Backward: values to P1, children before parents; regrets at the active players'
+        // decisions
         for i in (0..g.nodes.len()).rev() {
             let n = &g.nodes[i];
             self.values[i] = match n.kind {
-                Kind::Terminal => sign * n.value,
+                Kind::Terminal => n.value,
                 Kind::Chance => g.edges(i).map(|e| g.chance[e] * self.values[g.children[e] as usize]).sum(),
                 Kind::Decision(q) => {
                     let start = g.info_offset[n.infoset as usize] as usize;
@@ -337,10 +689,19 @@ impl<'g> Solver<'g> {
                     for (k, e) in g.edges(i).enumerate() {
                         v += self.sigma[start + k] * self.values[g.children[e] as usize];
                     }
-                    if q == player {
-                        let (cf, own) = (self.reach_cf[i], self.reach_own[i]);
+                    if active[q as usize] {
+                        let sign = if q == 0 { 1.0 } else { -1.0 };
+                        let (cf, own) = (self.reach_cf[q as usize][i], self.reach_own[q as usize][i]);
+                        if !self.reach_sum.is_empty() {
+                            self.reach_sum[n.infoset as usize] += cf;
+                        }
                         for (k, e) in g.edges(i).enumerate() {
-                            self.regrets[start + k] += cf * (self.values[g.children[e] as usize] - v);
+                            let regret = cf * (sign * (self.values[g.children[e] as usize] - v));
+                            if apart {
+                                self.instant[start + k] += regret;
+                            } else {
+                                self.regrets[start + k] += regret;
+                            }
                             // Summed over the infoset's histories; with perfect recall every
                             // history has the same own reach, so this only scales the sum.
                             self.strategy_sums[start + k] += w * own * self.sigma[start + k];
@@ -350,12 +711,43 @@ impl<'g> Solver<'g> {
                 }
             };
         }
-        if self.algo.rule.floor {
-            for infoset in 0..g.infosets() {
-                if g.info_player[infoset] == player {
-                    for r in self.regrets[g.actions(infoset)].iter_mut() {
-                        *r = r.max(0.0);
+        let rule = &self.algo.rule;
+        for (infoset, &owner) in g.info_player.iter().enumerate() {
+            if !active[owner as usize] {
+                continue;
+            }
+            let range = g.actions(infoset);
+            if let Some(mmd) = &rule.mmd {
+                let anneal = if mmd.anneal { (t as f64).sqrt() } else { 1.0 };
+                let (eta, alpha) = (mmd.eta / anneal, mmd.alpha / anneal);
+                // the regrets over the reach are the actions' values given the infoset
+                // was reached, less the strategy's: the constant doesn't matter
+                let reach = self.reach_sum[infoset];
+                let logits = &mut self.regrets[range.clone()];
+                for (k, logit) in logits.iter_mut().enumerate() {
+                    let q = if reach > 0.0 { self.instant[range.start + k] / reach } else { 0.0 };
+                    // a uniform magnet only adds a constant
+                    let pull = if self.magnet.is_empty() { 0.0 } else { alpha * eta * self.magnet[range.start + k] };
+                    *logit = (*logit + pull + eta * q) / (1.0 + alpha * eta);
+                }
+                log_normalise(logits);
+                if !self.magnet.is_empty() {
+                    let magnet = &mut self.magnet[range];
+                    for (m, &logit) in magnet.iter_mut().zip(logits.iter()) {
+                        *m = (1.0 - mmd.magnet_rate) * *m + mmd.magnet_rate * logit;
                     }
+                    log_normalise(magnet);
+                }
+                continue;
+            }
+            if apart {
+                for (r, &added) in self.regrets[range.clone()].iter_mut().zip(&self.instant[range.clone()]) {
+                    *r += added;
+                }
+            }
+            if rule.floor {
+                for r in self.regrets[range].iter_mut() {
+                    *r = r.max(0.0);
                 }
             }
         }
@@ -485,11 +877,26 @@ impl<'g> Solver<'g> {
     /// The strategy the next iteration would play, per action
     pub fn current_strategy(&self, out: &mut Vec<f64>) {
         out.resize(self.regrets.len(), 0.0);
+        let rule = &self.algo.rule;
+        let t = self.next_iteration();
         for infoset in 0..self.game.infosets() {
             let range = self.game.actions(infoset);
-            // discounts still owed scale an infoset's positive regrets alike, so they don't
-            // change this
-            regret_match(&self.regrets[range.clone()], &mut out[range]);
+            if rule.mmd.is_some() {
+                softmax(&self.regrets[range.clone()], &mut out[range]);
+            } else if rule.predict {
+                // the discounts still owed come before the prediction is added
+                let last = self.last[infoset];
+                let (positive, negative) = if rule.discounts() && last > 0 { rule.discount(last, t) } else { (1.0, 1.0) };
+                for a in range.clone() {
+                    let r = self.regrets[a];
+                    out[a] = r * if r > 0.0 { positive } else { negative } + self.instant[a];
+                }
+                normalise_positive(&mut out[range]);
+            } else {
+                // discounts still owed scale an infoset's positive regrets alike, so they
+                // don't change this
+                regret_match(&self.regrets[range.clone()], &mut out[range]);
+            }
         }
     }
 
@@ -509,18 +916,47 @@ impl<'g> Solver<'g> {
 
 /// Positive regrets normalised, or uniform if there are none
 fn regret_match(regrets: &[f64], out: &mut [f64]) {
+    out.copy_from_slice(regrets);
+    normalise_positive(out);
+}
+
+/// The positive parts over their sum, in place; uniform if there are none
+fn normalise_positive(values: &mut [f64]) {
     let mut total = 0.0;
-    for (o, &r) in out.iter_mut().zip(regrets) {
+    for v in values.iter_mut() {
         // max also turns a NaN into 0
-        *o = r.max(0.0);
-        total += *o;
+        *v = v.max(0.0);
+        total += *v;
     }
     if total > 0.0 {
-        for o in out.iter_mut() {
-            *o /= total;
+        for v in values.iter_mut() {
+            *v /= total;
         }
     } else {
-        out.fill(1.0 / regrets.len() as f64);
+        values.fill(1.0 / values.len() as f64);
+    }
+}
+
+/// exp of each, over their sum
+fn softmax(logits: &[f64], out: &mut [f64]) {
+    let top = logits.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+    let mut total = 0.0;
+    for (o, &l) in out.iter_mut().zip(logits) {
+        *o = (l - top).exp();
+        total += *o;
+    }
+    for o in out.iter_mut() {
+        *o /= total;
+    }
+}
+
+/// Shifts log-probabilities so their exps sum to 1
+fn log_normalise(logits: &mut [f64]) {
+    let top = logits.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
+    let total: f64 = logits.iter().map(|l| (l - top).exp()).sum();
+    let shift = top + total.ln();
+    for l in logits.iter_mut() {
+        *l -= shift;
     }
 }
 
@@ -563,7 +999,12 @@ mod tests {
 
     #[test]
     fn labels_parse_back() {
-        for text in ["cfr", "linear", "dcfr", "plus", "dcfr:2:0.5:3", "dcfr:-:-:2+", "dcfr:1.5:0:2+"] {
+        for text in [
+            "cfr", "linear", "dcfr", "plus", "dcfr:2:0.5:3", "dcfr:-:-:2+", "dcfr:1.5:0:2+",
+            "pcfr+", "dcfr+", "pdcfr+", "cfr/sim", "plus/delay:100", "dcfr/predict", "dcfr:2:-:3+/predict/delay:5/sim",
+            "hs-dcfr:30", "hs-dcfr:15:1000", "hs-pcfr+:30:500", "hs-dcfr:30:1000/predict/eq3/sim",
+            "mmd:1:5", "mmd-fixed:0.1:1", "mmd-moving:0.1:1:0.05",
+        ] {
             let rule = Rule::parse(text).unwrap();
             assert_eq!(rule.label(), text);
             assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
@@ -573,6 +1014,21 @@ mod tests {
             assert_eq!(Estimator::parse(text).unwrap().label(), text);
         }
         assert!(Rule::parse("dcfr:1:2").is_err());
+        assert!(Rule::parse("cfr/eq3").is_err());
+        assert!(Rule::parse("mmd/sim").is_err());
+        assert_eq!(Rule::parse("pcfr+").unwrap(), Rule::predictive_plus());
+        assert_eq!(Rule::parse("dcfr+").unwrap(), Rule::discounted_plus());
+        assert_eq!(Rule::parse("plus/predict").unwrap(), Rule { gamma: 1.0, ..Rule::predictive_plus() });
+        assert_eq!(Rule::parse("hs-dcfr").unwrap().with_horizon(200).label(), "hs-dcfr:30:200");
+        assert_eq!(Rule::parse("mmd").unwrap().label(), "mmd:1:1");
+        // what isn't there for sampling yet is refused, as is a schedule without its length
+        let sampled = |text: &str| Algo { rule: Rule::parse(text).unwrap(), estimator: Estimator::External, batch: 1 };
+        assert!(sampled("pcfr+").check().is_err());
+        assert!(sampled("cfr/sim").check().is_err());
+        assert!(sampled("mmd").check().is_err());
+        assert!(sampled("hs-dcfr").check().is_err());
+        assert!(sampled("hs-dcfr:30:100").check().is_ok());
+        assert!(sampled("plus/delay:10").check().is_ok());
         assert!(Estimator::parse("os:0").is_err());
     }
 
@@ -696,6 +1152,214 @@ mod tests {
             }
             let e = exploitability(&game, &solver);
             assert!(e < 0.15, "{}: {}", rule.label(), e);
+        }
+    }
+
+    /// A matrix game as a tree: P1 picks a row, then P2, not knowing it, a column
+    fn matrix_tree(payoffs: &[[f64; 3]; 3]) -> GameTree {
+        use crate::lab::tree::{NO_INFOSET, Node};
+        let mut nodes = vec![Node { kind: Kind::Decision(0), num_edges: 3, first_edge: 0, infoset: 0, value: 0.0 }];
+        let mut children = vec![1, 5, 9];
+        for (row, values) in payoffs.iter().enumerate() {
+            let first_edge = children.len() as u32;
+            nodes.push(Node { kind: Kind::Decision(1), num_edges: 3, first_edge, infoset: 1, value: 0.0 });
+            for (column, &value) in values.iter().enumerate() {
+                children.push((2 + 4 * row + column) as u32);
+                nodes.push(Node { kind: Kind::Terminal, num_edges: 0, first_edge: first_edge + 3, infoset: NO_INFOSET, value });
+            }
+        }
+        let chance = vec![0.0; children.len()];
+        GameTree::from_parts("matrix", nodes, children, chance, vec![0, 1], vec![1, 2])
+    }
+
+    const MATRIX: [[f64; 3]; 3] = [[0.0, -0.4, 0.9], [0.7, 0.0, -0.5], [-1.0, 0.6, 0.2]];
+
+    /// The regret-matching rules written out for a matrix game, as their papers give
+    /// them, alternating: returns both players' accumulated regrets and strategy sums
+    fn matrix_reference(rule: &Rule, iterations: u64) -> ([[f64; 3]; 2], [[f64; 3]; 2]) {
+        let strategy = |regrets: &[f64; 3], guess: &[f64; 3]| {
+            let mut s = [0.0; 3];
+            for k in 0..3 {
+                s[k] = (regrets[k] + if rule.predict { guess[k] } else { 0.0 }).max(0.0);
+            }
+            let total: f64 = s.iter().sum();
+            s.map(|x| if total > 0.0 { x / total } else { 1.0 / 3.0 })
+        };
+        let mut regrets = [[0.0; 3]; 2];
+        let mut guesses = [[0.0; 3]; 2];
+        let mut sums = [[0.0; 3]; 2];
+        for t in 1..=iterations {
+            let weight = (t.saturating_sub(rule.delay) as f64).powf(rule.gamma);
+            if t > 1 {
+                let s = (t - 1) as f64;
+                let factor = |e: Option<f64>| e.map_or(1.0, |e| s.powf(e) / (s.powf(e) + 1.0));
+                for r in regrets.iter_mut().flatten() {
+                    *r *= if *r > 0.0 { factor(rule.alpha) } else { factor(rule.beta) };
+                }
+            }
+            for player in 0..2 {
+                let x = strategy(&regrets[0], &guesses[0]);
+                let y = strategy(&regrets[1], &guesses[1]);
+                // each action's value against the other's strategy, and the strategy's own
+                let mut values = [0.0; 3];
+                for (row, payoffs) in MATRIX.iter().enumerate() {
+                    for (column, &payoff) in payoffs.iter().enumerate() {
+                        if player == 0 {
+                            values[row] += y[column] * payoff;
+                        } else {
+                            values[column] -= x[row] * payoff;
+                        }
+                    }
+                }
+                let mine = if player == 0 { x } else { y };
+                let expected: f64 = (0..3).map(|k| mine[k] * values[k]).sum();
+                for k in 0..3 {
+                    let regret = values[k] - expected;
+                    regrets[player][k] += regret;
+                    if rule.floor {
+                        regrets[player][k] = regrets[player][k].max(0.0);
+                    }
+                    guesses[player][k] = regret;
+                    sums[player][k] += weight * mine[k];
+                }
+            }
+        }
+        (regrets, sums)
+    }
+
+    /// Prediction, discounting, flooring and the averaging delay, each as published
+    #[test]
+    fn rules_match_their_definitions_on_a_matrix_game() {
+        let game = matrix_tree(&MATRIX);
+        for text in ["cfr", "linear", "dcfr", "plus", "pcfr+", "dcfr+", "pdcfr+", "plus/delay:7", "dcfr/predict", "cfr/predict"] {
+            let rule = Rule::parse(text).unwrap();
+            let mut solver = Solver::new(&game, Algo { rule: rule.clone(), estimator: Estimator::Full, batch: 1 }, 0);
+            for _ in 0..40 {
+                solver.step();
+            }
+            let (regrets, sums) = matrix_reference(&rule, 40);
+            for player in 0..2 {
+                for k in 0..3 {
+                    let (got, want) = (solver.regrets[3 * player + k], regrets[player][k]);
+                    assert!((got - want).abs() < 1e-9 * want.abs().max(1.0), "{} regret {} {}: {} vs {}", text, player, k, got, want);
+                    // P2's infoset has a history per row, and each adds to its sums
+                    let (got, want) = (solver.strategy_sums[3 * player + k], sums[player][k] * if player == 1 { 3.0 } else { 1.0 });
+                    assert!((got - want).abs() < 1e-9 * want.abs().max(1.0), "{} sum {} {}: {} vs {}", text, player, k, got, want);
+                }
+            }
+            // and the strategy reported as the next one is the one the next iteration plays
+            let mut next = vec![];
+            solver.current_strategy(&mut next);
+            solver.set_strategies(41, [true, true]);
+            for k in 0..6 {
+                assert!((next[k] - solver.sigma[k]).abs() < 1e-12, "{} next strategy {}: {} vs {}", text, k, next[k], solver.sigma[k]);
+            }
+        }
+    }
+
+    /// With simultaneous updates both players' regrets come from the strategies the
+    /// iteration started with, in one walk of the tree
+    #[test]
+    fn simultaneous_updates_use_the_same_strategies() {
+        let game = tree_of("leduc");
+        let full = |text: &str| Algo { rule: Rule::parse(text).unwrap(), estimator: Estimator::Full, batch: 1 };
+        let mut together = Solver::new(&game, full("cfr/sim"), 0);
+        together.step();
+        assert_eq!(together.touches, game.nodes.len() as u64);
+        // alternating with the strategy held at the starting one sees the same thing
+        let mut held = Solver::new(&game, full("cfr"), 0);
+        held.frozen = Some(game.uniform());
+        held.step();
+        // and without holding it, P2 has answered a different P1
+        let mut alternating = Solver::new(&game, full("cfr"), 0);
+        alternating.step();
+        let mut differs = false;
+        for (infoset, &owner) in game.info_player.iter().enumerate() {
+            for a in game.actions(infoset) {
+                assert!((together.regrets[a] - held.regrets[a]).abs() < 1e-12);
+                if owner == 0 {
+                    assert!((together.regrets[a] - alternating.regrets[a]).abs() < 1e-12);
+                } else {
+                    differs |= (together.regrets[a] - alternating.regrets[a]).abs() > 1e-6;
+                }
+            }
+        }
+        assert!(differs);
+    }
+
+    /// At a fixed temperature MMD's iterates settle on the strategies that answer each
+    /// other's values with a softmax at that temperature (the regularised equilibrium)
+    #[test]
+    fn mmd_finds_the_regularised_equilibrium_of_a_matrix_game() {
+        let game = matrix_tree(&MATRIX);
+        for (text, alpha) in [("mmd-fixed:0.2:0.5", 0.5), ("mmd-fixed:0.1:1", 1.0)] {
+            let mut solver = Solver::new(&game, Algo { rule: Rule::parse(text).unwrap(), estimator: Estimator::Full, batch: 1 }, 0);
+            for _ in 0..3000 {
+                solver.step();
+            }
+            let mut sigma = vec![];
+            solver.current_strategy(&mut sigma);
+            let (x, y) = (&sigma[..3], &sigma[3..]);
+            let mut row_values = [0.0; 3];
+            let mut column_values = [0.0; 3];
+            for (row, payoffs) in MATRIX.iter().enumerate() {
+                for (column, &payoff) in payoffs.iter().enumerate() {
+                    row_values[row] += y[column] * payoff / alpha;
+                    column_values[column] -= x[row] * payoff / alpha;
+                }
+            }
+            let mut answer = [0.0; 3];
+            softmax(&row_values, &mut answer);
+            for k in 0..3 {
+                assert!((x[k] - answer[k]).abs() < 1e-9, "{} row {}: {} vs {}", text, k, x[k], answer[k]);
+            }
+            softmax(&column_values, &mut answer);
+            for k in 0..3 {
+                assert!((y[k] - answer[k]).abs() < 1e-9, "{} column {}: {} vs {}", text, k, y[k], answer[k]);
+            }
+        }
+    }
+
+    /// Every rule gets to an equilibrium of Kuhn poker (value -1/18 to P1) and makes
+    /// headway on Leduc; the bounds are loose, to catch a rule that is broken, not slow
+    #[test]
+    fn every_rule_converges() {
+        let kuhn = tree_of("kuhn");
+        let leduc = tree_of("leduc");
+        // NashConv of the better of the average and the last iterate after 2000 iterations
+        let run = |game: &GameTree, text: &str| {
+            let rule = Rule::parse(text).unwrap().with_horizon(2000);
+            let mut solver = Solver::new(game, Algo { rule, estimator: Estimator::Full, batch: 1 }, 0);
+            for _ in 0..2000 {
+                solver.step();
+            }
+            let mut evaluator = Evaluator::new(game);
+            let mut sigma = vec![];
+            solver.average_strategy(&mut sigma);
+            let average = evaluator.exploitability(&sigma);
+            solver.current_strategy(&mut sigma);
+            let last = evaluator.exploitability(&sigma);
+            if average.nash_conv() <= last.nash_conv() { average } else { last }
+        };
+        for (text, kuhn_bound, leduc_bound) in [
+            ("cfr/sim", 0.02, 0.1),
+            ("plus/delay:500", 1e-3, 1e-3),
+            ("pcfr+", 1e-6, 5e-3),
+            ("dcfr+", 1e-3, 1e-3),
+            ("pdcfr+", 1e-6, 5e-3),
+            ("dcfr/predict", 1e-3, 5e-3),
+            ("hs-dcfr", 1e-3, 1e-3),
+            ("hs-dcfr/eq3", 1e-3, 2e-3),
+            ("hs-pcfr+", 1e-6, 5e-3),
+            ("mmd", 0.02, 0.2),
+            ("mmd:1:5", 0.1, 0.2),
+            ("mmd-moving", 0.02, 0.1),
+        ] {
+            let result = run(&kuhn, text);
+            assert!(result.nash_conv() < kuhn_bound, "{} on Kuhn: {}", text, result.nash_conv());
+            assert!((result.profile_value + 1.0 / 18.0).abs() < kuhn_bound, "{} on Kuhn: value {}", text, result.profile_value);
+            let result = run(&leduc, text);
+            assert!(result.nash_conv() < leduc_bound, "{} on Leduc: {}", text, result.nash_conv());
         }
     }
 }

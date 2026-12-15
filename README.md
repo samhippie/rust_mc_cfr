@@ -179,11 +179,54 @@ widened. It runs at below-normal priority.
 
 - `tree.rs`: `GameTree`, a game as flat arrays with infosets numbered densely, built from
   any `Game` or read from a file, and `Evaluator`, exact best responses on it.
-- `solver.rs`: the update rules (regret matching with DCFR's discounts and an optional
-  floor) under full passes, external sampling or outcome sampling. Full passes match
-  `full_width` bit for bit; sampling is `cfr`'s algorithm, about 10 times faster on arrays.
+- `solver.rs`: the update rules under full passes, external sampling or outcome sampling.
+  Full passes match `full_width` bit for bit; sampling is `cfr`'s algorithm, about 10
+  times faster on arrays.
+- `games/`: the games by name, and Liar's dice with any number of sides (`liars-dice:4`).
 - `runner.rs`: runs, checkpoints and the job pool. `--engine reference` runs `cfr` itself
   on one thread instead, to check the lab against it.
+
+The update rules (`--algos`), all with full passes; the first four also with sampling:
+
+| Rule | What it is |
+|---|---|
+| `cfr`, `linear`, `dcfr`, `plus` | As in the trainer. `dcfr:ALPHA:BETA:GAMMA` sets the exponents, `-` for none, a trailing `+` to floor |
+| `plus/delay:N` | CFR+ as published: the first N iterations are left out of the average (Tammelin 2014) |
+| `pcfr+` | Predictive CFR+: plays regret matching+ on the regrets plus the last iteration's, quadratic averaging (Farina, Kroer & Sandholm 2021) |
+| `dcfr+`, `pdcfr+` | Discounted and floored (α 1.5, γ 4), and that with prediction (α 2.3, γ 5) (Xu et al. 2022, 2024) |
+| `hs-dcfr[:GAMMA]`, `hs-pcfr+[:GAMMA]` | Hyperparameter schedules: exponents that move over the run, γ from 30 or 15 (Zhang, McAleer & Sandholm 2026) |
+| `mmd[:ETA:ALPHA]`, `mmd-fixed`, `mmd-moving` | Magnetic mirror descent at every infoset: annealed, at a fixed temperature, or with a magnet that follows the iterates (Sokota et al. 2023) |
+| `RULE/sim`, `RULE/predict` | Both players update from the same strategies in one walk; prediction added to any rule |
+
+NashConv after 10,000 iterations, the average strategy and then the last iterate
+(`results/phase2-full-width.csv` has the curves):
+
+| Rule | Leduc | Liar's dice, 4 sides | 5 sides | 6 sides |
+|---|---|---|---|---|
+| `cfr` | 4.2e-3, 0.86 | 3.6e-4, 1.0e-2 | 4.4e-4, 3.6e-2 | 6.6e-4, 5.6e-2 |
+| `cfr/sim` | 2.0e-2, 3.2 | | | 8.1e-3, 0.70 |
+| `dcfr` | 1.6e-5, 1.1e-2 | 8.6e-6, 4.1e-3 | 5.3e-6, 3.3e-3 | 2.2e-6, 1.0e-3 |
+| `plus` | 1.4e-5, 7.7e-3 | 1.0e-5, 6.3e-3 | 9.1e-6, 4.0e-3 | 4.7e-6, 1.3e-3 |
+| `dcfr+` | 8.2e-6, 3.4e-3 | 1.3e-5, 5.5e-3 | 4.3e-6, 3.4e-3 | 1.1e-6, 8.2e-4 |
+| `pcfr+` | 3.3e-5, 2.7e-5 | 2.9e-9, 0 | 5.9e-6, 4.5e-15 | 8.5e-5, 8.3e-5 |
+| `pdcfr+` | 6.0e-6, 2.4e-5 | 6.0e-16, 0 | 2.0e-12, 6.2e-17 | 2.0e-4, 6.0e-4 |
+| `hs-dcfr:30` | 1.1e-5, 5.4e-3 | 2.7e-6, 4.6e-3 | 8.1e-6, 6.0e-3 | 2.0e-6, 1.3e-3 |
+| `hs-pcfr+:30` | 5.0e-5, 2.7e-5 | 9.6e-16, 0 | 9.9e-6, 4.5e-15 | 1.3e-4, 8.3e-5 |
+| `mmd:1:5` on Leduc, `mmd:2:1` on dice | 7.5e-2, 3.4e-2 | 1.3e-2, 2.2e-3 | 1.9e-2, 7.3e-3 | 2.4e-2, 9.6e-3 |
+| `mmd-moving` | 1.5e-2, 7.3e-2 | 1.3e-2, 3.8e-4 | 1.4e-2, 6.9e-2 | 1.6e-2, 5.3e-2 |
+
+- The predictive rules' last iterate converges, and once it does they leave the rest
+  behind by many orders of magnitude. When that happens depends on the game: after a few
+  hundred iterations with 4-sided dice, a few thousand with 5, and not yet by 10,000 with
+  6 or (for the average) on Leduc. Until then DCFR and CFR+ are ahead.
+- Simultaneous updates halve an iteration's cost and lose far more than that.
+- The schedules' average weighs iteration t by t^γ(t), which is what reproduces the
+  paper's ordering (a larger starting γ is better). As the paper prints the average, a
+  sum that shrinks by (t / (t + 1))^γ each iteration, the ordering comes out reversed;
+  `/eq3` selects that form.
+- MMD has the step sizes and temperatures its paper gives for Leduc and for 4-sided
+  dice. It is a last-iterate method, and on exact feedback it is far behind the CFR
+  family, as the paper also found against CFR+.
 
 Discounted schemes magnify rounding: walking Leduc's tree in a different order (which
 `FullWidth::new` does from one thread count to another) moves Linear CFR's exploitability

@@ -18,9 +18,20 @@ Commands:
 
 lab run options:
   --games A,B      Games (see below; default kuhn)
-  --algos A,B      cfr | linear | dcfr | plus | dcfr:ALPHA:BETA:GAMMA, where - is an
-                   exponent that never discounts; a trailing + floors regrets at 0
-                   (default cfr)
+  --algos A,B      Update rules (default cfr):
+                   cfr | linear | dcfr | plus (regret matching+, linear averaging)
+                   dcfr:ALPHA:BETA:GAMMA, where - is an exponent that never discounts
+                     and a trailing + floors regrets at 0
+                   pcfr+ | dcfr+ | pdcfr+     predictive and discounted variants
+                   hs-dcfr[:GAMMA[:HORIZON]] | hs-pcfr+[:GAMMA[:HORIZON]]
+                     hyperparameter schedules: gamma starts at GAMMA (30) and the
+                     schedules span HORIZON iterations (the run's, unless given)
+                   mmd[:ETA:ALPHA]            magnetic mirror descent, annealed
+                   mmd-fixed[:ETA:ALPHA]      fixed temperature and step
+                   mmd-moving[:ETA:ALPHA:RATE]  fixed, the magnet following the iterates
+                   Modifiers, after a rule: /predict, /delay:N (iterations left out of
+                   the average), /sim (both players update from the same strategies).
+                   Prediction, /sim and mmd need --est full.
   --est A,B        full: a pass over the whole tree per player and iteration
                    es: external sampling          os[:EPSILON]: outcome sampling
                    (default es)
@@ -141,6 +152,21 @@ fn run(args: &[String]) -> Result<(), String> {
                 // a full pass has no batch and nothing random
                 let full = estimator == Estimator::Full;
                 for &batch in if full { &batches[..1] } else { &batches[..] } {
+                    // a schedule without a horizon spans the run
+                    let rule = if rule.needs_horizon() {
+                        let passes = if rule.simultaneous { 1 } else { 2 };
+                        let iterations = match (budget, full) {
+                            (Budget::Steps(n), true) => n,
+                            (Budget::Steps(n), false) => n.div_ceil(2 * batch),
+                            (Budget::Touches(n), true) => n.div_ceil(passes * trees[game].nodes.len() as u64),
+                            (Budget::Touches(_), false) => return Err(format!("{} needs --steps, or its horizon spelled out", rule.label())),
+                        };
+                        rule.clone().with_horizon(iterations)
+                    } else {
+                        rule.clone()
+                    };
+                    let algo = Algo { rule, estimator, batch: if full { 1 } else { batch } };
+                    algo.check()?;
                     for &seed in if full { &seed_list[..1] } else { &seed_list[..] } {
                         let default_first = match (budget, full) {
                             (Budget::Steps(_), true) => 1,
@@ -149,7 +175,7 @@ fn run(args: &[String]) -> Result<(), String> {
                         };
                         specs.push(RunSpec {
                             game: game.clone(),
-                            algo: Algo { rule: rule.clone(), estimator, batch: if full { 1 } else { batch } },
+                            algo: algo.clone(),
                             engine,
                             seed: if full { 0 } else { seed },
                             budget,

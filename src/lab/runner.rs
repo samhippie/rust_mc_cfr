@@ -103,8 +103,10 @@ pub fn checkpoints(first: u64, budget: u64, per_decade: f64) -> Vec<u64> {
 }
 
 pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
+    spec.algo.check()?;
     match spec.engine {
         Engine::Lab => Ok(lab_curve(game, spec)),
+        Engine::Reference if !spec.algo.rule.is_basic() => Err(format!("The reference engine doesn't have {}", spec.algo.rule.label())),
         Engine::Reference => games::reference_run(game, spec),
     }
 }

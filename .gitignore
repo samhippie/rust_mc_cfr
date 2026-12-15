@@ -3,3 +3,5 @@
 .vscode
 *.txt
 *.csv
+# the lab's result files are small and the README quotes them
+!/results/*.csv
