@@ -173,8 +173,38 @@ impl GameTree {
             nodes, children, chance, info_player, info_offset, info_key, hist_start, hist_nodes,
             order: [vec![], vec![]],
         };
+        if let Err(message) = tree.check_perfect_recall() {
+            panic!("{}", message);
+        }
         tree.order = [tree.evaluation_order(0), tree.evaluation_order(1)];
         tree
+    }
+
+    /// Checks that every history of an infoset has the same last own action, at the
+    /// same infoset, which by induction from the root is perfect recall
+    pub fn check_perfect_recall(&self) -> Result<(), String> {
+        // per node, each player's last (infoset + 1, action) on the way down, 0 for none
+        let mut last = vec![[0u64; 2]; self.nodes.len()];
+        for (i, n) in self.nodes.iter().enumerate() {
+            let here = last[i];
+            for (k, e) in self.edges(i).enumerate() {
+                let mut below = here;
+                if let Kind::Decision(p) = n.kind {
+                    below[p as usize] = ((n.infoset as u64 + 1) << 32) | k as u64;
+                }
+                last[self.children[e] as usize] = below;
+            }
+        }
+        for infoset in 0..self.infosets() {
+            let p = self.info_player[infoset] as usize;
+            let histories = self.histories(infoset);
+            let first = last[histories[0] as usize][p];
+            if let Some(&h) = histories.iter().find(|&&h| last[h as usize][p] != first) {
+                return Err(format!("The game doesn't have perfect recall: infoset {} is reached by node {} and by node {} after different own moves",
+                    infoset, histories[0], h));
+            }
+        }
+        Ok(())
     }
 
     pub fn infosets(&self) -> usize {
@@ -408,6 +438,105 @@ impl GameTree {
 }
 
 const MAGIC: &[u8; 8] = b"CFRTREE1";
+
+/// Makes a tree node by node, in preorder: add a node, then each of its children in
+/// order, linking each to its edge. Infosets are numbered as their keys first appear.
+pub struct Builder {
+    nodes: Vec<Node>,
+    children: Vec<u32>,
+    chance: Vec<f64>,
+    info_player: Vec<u8>,
+    info_key: Vec<u64>,
+    ids: HashMap<(u8, u64), u32>,
+    /// The most nodes allowed; adding more is an error
+    limit: usize,
+}
+
+impl Builder {
+    pub fn new(limit: usize) -> Builder {
+        Builder { nodes: vec![], children: vec![], chance: vec![], info_player: vec![], info_key: vec![], ids: HashMap::new(), limit }
+    }
+
+    fn add(&mut self, kind: Kind, infoset: u32, edges: usize, value: f64) -> Result<u32, String> {
+        if self.nodes.len() >= self.limit {
+            return Err(format!("The game has more than {} nodes", self.limit));
+        }
+        let first_edge = self.children.len() as u32;
+        self.nodes.push(Node { kind, num_edges: edges as u32, first_edge, infoset, value });
+        self.children.resize(self.children.len() + edges, 0);
+        Ok(self.nodes.len() as u32 - 1)
+    }
+
+    /// A terminal with P1's payoff
+    pub fn terminal(&mut self, value: f64) -> Result<u32, String> {
+        self.add(Kind::Terminal, NO_INFOSET, 0, value)
+    }
+
+    /// A chance node with these outcome probabilities
+    pub fn chance(&mut self, probs: &[f64]) -> Result<u32, String> {
+        let node = self.add(Kind::Chance, NO_INFOSET, probs.len(), 0.0)?;
+        self.chance.extend_from_slice(probs);
+        Ok(node)
+    }
+
+    /// A decision of `player` (0 or 1) in the infoset `key` names
+    pub fn decision(&mut self, player: u8, key: u64, actions: usize) -> Result<u32, String> {
+        let next = self.info_player.len() as u32;
+        let id = *self.ids.entry((player, key)).or_insert(next);
+        if id == next {
+            self.info_player.push(player);
+            self.info_key.push(key);
+        }
+        let node = self.add(Kind::Decision(player), id, actions, 0.0)?;
+        self.chance.resize(self.children.len(), 0.0);
+        Ok(node)
+    }
+
+    /// Makes `child` the `k`th edge's child of `node`
+    pub fn link(&mut self, node: u32, k: usize, child: u32) {
+        let n = &self.nodes[node as usize];
+        assert!(k < n.num_edges as usize);
+        self.children[n.first_edge as usize + k] = child;
+    }
+
+    pub fn len(&self) -> usize {
+        self.nodes.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.nodes.is_empty()
+    }
+
+    /// The finished tree (see `GameTree::from_parts` for what it checks)
+    pub fn finish(self, name: &str) -> GameTree {
+        GameTree::from_parts(name, self.nodes, self.children, self.chance, self.info_player, self.info_key)
+    }
+}
+
+/// Mixes words into a well-spread 64-bit hash (for seeded choices and infoset keys)
+pub fn mix(words: &[u64]) -> u64 {
+    let mut h = 0x243f_6a88_85a3_08d3u64;
+    for &w in words {
+        h = (h ^ w).wrapping_add(0x9e37_79b9_7f4a_7c15);
+        h = (h ^ (h >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        h = (h ^ (h >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        h ^= h >> 31;
+    }
+    h
+}
+
+/// Uniform in [0, 1), fixed by the words
+pub fn uniform(words: &[u64]) -> f64 {
+    (mix(words) >> 11) as f64 / (1u64 << 53) as f64
+}
+
+/// Standard normal, fixed by the words (Box-Muller)
+pub fn gaussian(words: &[u64]) -> f64 {
+    let h = mix(words);
+    let u = ((h >> 11) as f64 + 0.5) / (1u64 << 53) as f64;
+    let v = uniform(&[h]);
+    (-2.0 * u.ln()).sqrt() * (std::f64::consts::TAU * v).cos()
+}
 
 /// Exact values of strategies on one tree, keeping its buffers between calls
 ///

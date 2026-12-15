@@ -75,7 +75,10 @@ pub fn main() {
         eprintln!("{}\n\n{}", message, USAGE);
         eprintln!("Games:");
         for (name, about) in games::GAMES {
-            eprintln!("  {:<14} {}", name, about);
+            eprintln!("  {:<16} {}", name, about);
+        }
+        for (name, about) in super::transform::TRANSFORMS {
+            eprintln!("    +{:<22} {}", name, about);
         }
         std::process::exit(2);
     }

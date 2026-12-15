@@ -182,7 +182,8 @@ widened. It runs at below-normal priority.
 - `solver.rs`: the update rules under full passes, external sampling or outcome sampling.
   Full passes match `full_width` bit for bit; sampling is `cfr`'s algorithm, about 10
   times faster on arrays.
-- `games/`: the games by name, and Liar's dice with any number of sides (`liars-dice:4`).
+- `games/`: the games by name, with their rules as parameters, and the generators.
+- `transform.rs`: changes to any game's tree, written after a `+`.
 - `runner.rs`: runs, checkpoints and the job pool. `--engine reference` runs `cfr` itself
   on one thread instead, to check the lab against it.
 
@@ -275,6 +276,42 @@ Liar's dice with 4 sides, the same budget (`results/phase3-sampled-dice4.csv`):
   one traversal estimates it falls from 5 to 60 without a baseline to 1e-3 or less with
   one: the rest of the regrets' variance is which infosets a traversal happens to reach,
   which no baseline can remove.
+
+### The game space
+
+Games take their rules as parameters, generators draw games from a seed, and transforms
+change any game's tree; `lab` with no command lists them all. Every tree is checked when
+it is made: perfect recall, the same actions at every history of an infoset, chance
+probabilities summing to 1.
+
+| Family | Parameters |
+|---|---|
+| `kuhn:N`, `leduc:KEY=V:..` | One poker family: `ranks`, `suits`, `rounds` (1 to 3, a public card before each after the first), `bets` (raise sizes, `2-4`), `cap`, `ante`, `independent=1` (cards dealt with replacement), `table=SEED` (a seeded showdown table). With no parameters, Kuhn's and Leduc's trees exactly |
+| `liars-dice:sides=N:dice=A-B:wild=0` | Sides, dice per player (may differ), wild face on or off |
+| `goofspiel:N:order=random:info=winners:payoff=points` | Cards; prize order fixed or random; bids revealed or only who won; win/loss or points |
+| `signal:seed=S` | Generator: a poker-family game with rules drawn from the seed (any poker key overrides) |
+| `duel:seed=S` | Generator: hidden types, simultaneous choices, chance moves of a shared level, a score at a stage limit; keys `stages`, `actions`, `types`, `levels`, `see`, `draw`, `stay`, `spread` (how far apart the actions are), `edge` (how much the types matter) |
+| `matrix:seed=S` | Random matrix games: `rows`, `cols`, `dist=normal\|uniform\|sign`, `rank` |
+
+Transforms, applied in order: `leduc+mistake:10:0.5+noise:0.1`.
+
+| Transform | Effect |
+|---|---|
+| `scale:K`, `clip:A`, `draw:D` | Payoffs times K, clipped to ±A, within D of 0 made 0 |
+| `noise:S[:SEED]` | Normal noise on each payoff (breaks ties) |
+| `depth:K` | The game ends K edges down; cut nodes pay their value under uniform play |
+| `skew:S[:SEED]` | Chance probabilities reweighted by exp(S·g), g normal |
+| `reveal:P` | With probability P, drawn first and seen by both, the game is played with perfect information |
+| `mistake:M[:Q[:SEED]]` | At a share Q of infosets, an extra action that loses M at once |
+| `dup:K[:Q[:SEED]]`, `drop[:Q[:SEED]]` | Extra copies of the first action (the actor remembers which it took), or the last action removed |
+| `mix:P:SCALE:GAME` | A first chance node picks this game with probability P, else GAME scaled |
+
+A first look (`results/phase4-smoke.csv`; one run each, 1000 full iterations, so a smoke
+test rather than a result): DCFR and PCFR+ beat CFR by one to four orders of magnitude on
+every new game. A mistake action worth 100 at every infoset of Leduc hurts CFR+ and PCFR+
+thirtyfold against a mistake worth 10 (NashConv 1.7e-2 and 1.3e-2) but not DCFR (3.8e-4), whose
+negative regrets are not floored: a floored mistake comes back into play whenever the
+other actions' regrets fall to zero too. This is the effect the DCFR paper describes.
 
 Discounted schemes magnify rounding: walking Leduc's tree in a different order (which
 `FullWidth::new` does from one thread count to another) moves Linear CFR's exploitability
