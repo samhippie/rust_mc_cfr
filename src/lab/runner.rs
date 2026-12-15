@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use super::games;
-use super::solver::{Algo, Estimator, Solver};
+use super::solver::{Algo, Baseline, Estimator, Rule, Solver};
 use super::tree::{Evaluator, GameTree};
 use crate::cfr::{CounterFactualRegret, Sampling};
 use crate::game::{Game, Infoset, Player};
@@ -53,15 +53,15 @@ impl RunSpec {
     /// Names the run in result files: a hash of everything that decides its curve
     pub fn id(&self) -> String {
         let text = format!("{}|{:?}|{}|{}|{}|{}|{:?}|{}|{}",
-            self.game, self.engine, self.algo.rule.label(), self.algo.estimator.label(), self.algo.batch,
+            self.game, self.engine, self.algo.rule.label(), self.algo.estimator_label(), self.algo.clock_label(),
             self.seed, self.budget, self.first, self.points_per_decade);
         format!("{:016x}", Infoset::new(text.as_str()).hash)
     }
 
     fn describe(&self) -> String {
         let sampled = self.algo.estimator != Estimator::Full;
-        format!("{} {} {}{}{}{}", self.game, self.algo.rule.label(), self.algo.estimator.label(),
-            if sampled { format!(" batch {}", self.algo.batch) } else { String::new() },
+        format!("{} {} {}{}{}{}", self.game, self.algo.rule.label(), self.algo.estimator_label(),
+            if sampled { format!(" batch {}", self.algo.clock_label()) } else { String::new() },
             if sampled { format!(" seed {}", self.seed) } else { String::new() },
             if self.engine == Engine::Reference { " (reference engine)" } else { "" })
     }
@@ -107,6 +107,8 @@ pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
     match spec.engine {
         Engine::Lab => Ok(lab_curve(game, spec)),
         Engine::Reference if !spec.algo.rule.is_basic() => Err(format!("The reference engine doesn't have {}", spec.algo.rule.label())),
+        Engine::Reference if spec.algo.baseline != Baseline::None || spec.algo.clock_nodes > 0 || spec.algo.stop > 0 || spec.algo.estimator == Estimator::Chance =>
+            Err(String::from("The reference engine has external and outcome sampling only, without baselines, and clocks only by batch")),
         Engine::Reference => games::reference_run(game, spec),
     }
 }
@@ -149,7 +151,7 @@ pub fn reference_curve<G: Game + Clone>(make: fn() -> G, tree: &GameTree, spec: 
     let sampling = match spec.algo.estimator {
         Estimator::External => Sampling::External,
         Estimator::Outcome { epsilon } => Sampling::Outcome { epsilon: epsilon as f32 },
-        Estimator::Full => panic!("The reference engine samples: use --est es or os"),
+        Estimator::Full | Estimator::Chance => panic!("The reference engine samples: use --est es or os"),
     };
     let mut config = spec.algo.rule.to_config();
     let mut regrets = SharedRegretProvider::new(&config);
@@ -196,6 +198,84 @@ pub fn reference_curve<G: Game + Clone>(make: fn() -> G, tree: &GameTree, spec: 
     curve
 }
 
+/// How noisy a sampling scheme's regrets are, at one strategy
+#[derive(Clone, Copy, Debug)]
+pub struct ProbeResult {
+    /// The variance of one traversal's sampled regrets, summed over every infoset and
+    /// action of both players
+    pub variance: f64,
+    /// The same for the exact regrets' squares: the signal the noise is set against
+    pub signal: f64,
+    /// Nodes visited per traversal
+    pub nodes: f64,
+    /// The variance of each traversal's estimate of the game's value (NaN without a
+    /// baseline, which is a different code path: give the zero baseline)
+    pub root_variance: f64,
+    /// The largest gap between an action's mean sampled regret and its exact one, in
+    /// standard errors of the mean (or in absolute terms, if it has no variance). A few is
+    /// normal over hundreds of actions. More can mean bias, but also heavy tails: with
+    /// a predictive baseline under outcome sampling nearly all the noise left is in paths
+    /// too rare to have been sampled yet, and an action can sit tens of standard errors
+    /// off until one is (on Leduc: 17 after 1M samples, 29 after 3M, 3 after 10M).
+    pub max_z: f64,
+}
+
+/// Runs `warm` steps of `algo`, then holds the strategy there and measures `samples`
+/// traversals' sampled regrets against the exact ones. The baseline goes on learning.
+pub fn probe(game: &GameTree, algo: &Algo, seed: u64, warm: u64, samples: u64) -> ProbeResult {
+    let mut solver = Solver::new(game, algo.clone(), seed);
+    for _ in 0..warm {
+        solver.step();
+    }
+    let mut sigma = vec![];
+    solver.current_strategy(&mut sigma);
+    let mut exact = Solver::new(game, Algo::new(Rule::vanilla(), Estimator::Full, 1), 0);
+    exact.frozen = Some(sigma.clone());
+    exact.step();
+    solver.frozen = Some(sigma);
+    solver.start_probe();
+    let touches = solver.touches;
+    for _ in 0..samples {
+        solver.step();
+    }
+    let probe = solver.probe().unwrap();
+    let [n, sum, squares] = probe.root;
+    let root_variance = if n > 0.0 { (squares / n - (sum / n).powi(2)).max(0.0) } else { f64::NAN };
+    let mut result = ProbeResult { variance: 0.0, signal: 0.0, nodes: (solver.touches - touches) as f64 / samples as f64, root_variance, max_z: 0.0 };
+    for infoset in 0..game.infosets() {
+        let n = probe.traversals[game.info_player[infoset] as usize].max(1) as f64;
+        for slot in game.actions(infoset) {
+            let mean = probe.sum[slot] / n;
+            let variance = (probe.squares[slot] / n - mean * mean).max(0.0);
+            result.variance += variance;
+            result.signal += exact.regrets[slot] * exact.regrets[slot];
+            let gap = (mean - exact.regrets[slot]).abs();
+            let z = if variance > 1e-24 { gap / (variance / n).sqrt() } else { gap * 1e9 };
+            result.max_z = result.max_z.max(z);
+        }
+    }
+    result
+}
+
+/// `f` on each item, on `jobs` threads; results in the items' order
+pub fn parallel<T: Sync, R: Send>(items: &[T], jobs: usize, f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let next = AtomicUsize::new(0);
+    let results: Mutex<Vec<(usize, R)>> = Mutex::new(vec![]);
+    std::thread::scope(|scope| {
+        for _ in 0..jobs.clamp(1, items.len().max(1)) {
+            std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, || loop {
+                let index = next.fetch_add(1, Ordering::Relaxed);
+                let Some(item) = items.get(index) else { break };
+                let result = f(item);
+                results.lock().unwrap().push((index, result));
+            }).expect("Couldn't start a job thread");
+        }
+    });
+    let mut results = results.into_inner().unwrap();
+    results.sort_by_key(|r| r.0);
+    results.into_iter().map(|r| r.1).collect()
+}
+
 pub const CSV_HEADER: &str = "run_id,game,engine,rule,estimator,batch,seed,steps,touches,seconds,nash_conv,nash_conv_last,value";
 
 /// A run's curve as CSV lines (each ending in a newline)
@@ -208,7 +288,7 @@ pub fn csv_rows(spec: &RunSpec, curve: &[Point]) -> String {
     let mut rows = String::new();
     for p in curve {
         rows += &format!("{},{},{},{},{},{},{},{},{},{:.4},{:e},{:e},{:.9}\n",
-            id, spec.game, engine, spec.algo.rule.label(), spec.algo.estimator.label(), spec.algo.batch, spec.seed,
+            id, spec.game, engine, spec.algo.rule.label(), spec.algo.estimator_label(), spec.algo.clock_label(), spec.seed,
             p.steps, p.touches, p.seconds, p.nash_conv, p.nash_conv_last, p.value);
     }
     rows
@@ -301,7 +381,7 @@ mod tests {
     fn spec(game: &str, engine: Engine, rule: Rule, batch: u64, seed: u64, steps: u64) -> RunSpec {
         RunSpec {
             game: game.to_string(),
-            algo: Algo { rule, estimator: Estimator::External, batch },
+            algo: Algo::new(rule, Estimator::External, batch),
             engine, seed,
             budget: Budget::Steps(steps),
             first: steps,

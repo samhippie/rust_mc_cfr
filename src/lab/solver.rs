@@ -357,18 +357,21 @@ pub enum Estimator {
     /// One sampled path, the updating player exploring uniformly with probability
     /// `epsilon`; regrets and the average strategy are importance weighted
     Outcome { epsilon: f64 },
+    /// Chance is sampled; both players try every action (Zinkevich et al. 2007)
+    Chance,
 }
 
 impl Estimator {
-    /// `full`, `es`, `os` (epsilon 0.6) or `os:EPSILON`
+    /// `full`, `es`, `cs`, `os` (epsilon 0.6) or `os:EPSILON`
     pub fn parse(text: &str) -> Result<Estimator, String> {
         match text {
             "full" => Ok(Estimator::Full),
             "es" | "external" => Ok(Estimator::External),
+            "cs" | "chance" => Ok(Estimator::Chance),
             "os" | "outcome" => Ok(Estimator::Outcome { epsilon: 0.6 }),
             _ => match text.strip_prefix("os:").map(|e| e.parse::<f64>()) {
                 Some(Ok(epsilon)) if epsilon > 0.0 && epsilon <= 1.0 => Ok(Estimator::Outcome { epsilon }),
-                _ => Err(format!("Unknown estimator: {} (full, es, os or os:EPSILON)", text)),
+                _ => Err(format!("Unknown estimator: {} (full, es, cs, os or os:EPSILON)", text)),
             },
         }
     }
@@ -378,6 +381,57 @@ impl Estimator {
             Estimator::Full => String::from("full"),
             Estimator::External => String::from("es"),
             Estimator::Outcome { epsilon } => format!("os:{}", epsilon),
+            Estimator::Chance => String::from("cs"),
+        }
+    }
+}
+
+/// A control variate for sampled values (Schmid et al. 2019; Davis, Schmid & Bowling 2020)
+///
+/// Each edge of the tree (a history and an action) has a baseline value b. Where a
+/// traversal samples an action with probability q, the sampled action's value is estimated
+/// as b + (v - b) / q and the others' as b, where v is the value sampled below. That stays
+/// unbiased for any b fixed before the sample, and the closer b is to the action's true
+/// value, the smaller the variance. Values are P1's, so both players share the baseline.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Baseline {
+    /// Plain Monte Carlo estimates
+    None,
+    /// The baseline machinery with b = 0: the same estimates as `None`, a different code path
+    Zero,
+    /// An exponentially decaying average of the values sampled below the edge (the
+    /// learned history baseline, with weight `alpha` on the newest)
+    Learned { alpha: f64 },
+    /// The plain average of the values sampled below the edge
+    Mean,
+    /// The value sampled below the edge, re-evaluated under the strategy after this
+    /// traversal's updates (the predictive baseline)
+    Predictive,
+}
+
+impl Baseline {
+    /// `none`, `zero`, `learned` (alpha 0.5), `learned:ALPHA`, `mean` or `predict`
+    pub fn parse(text: &str) -> Result<Baseline, String> {
+        Ok(match text {
+            "none" => Baseline::None,
+            "zero" => Baseline::Zero,
+            "learned" => Baseline::Learned { alpha: 0.5 },
+            "mean" => Baseline::Mean,
+            "predict" | "predictive" => Baseline::Predictive,
+            _ => match text.strip_prefix("learned:").map(|a| a.parse::<f64>()) {
+                Some(Ok(alpha)) if alpha > 0.0 && alpha <= 1.0 => Baseline::Learned { alpha },
+                _ => return Err(format!("Unknown baseline: {} (none, zero, learned[:ALPHA], mean or predict)", text)),
+            },
+        })
+    }
+
+    pub fn label(&self) -> String {
+        match self {
+            Baseline::None => String::from("none"),
+            Baseline::Zero => String::from("zero"),
+            Baseline::Learned { alpha } => format!("learned:{}", alpha),
+            Baseline::Mean => String::from("mean"),
+            Baseline::Predictive => String::from("predict"),
         }
     }
 }
@@ -389,14 +443,76 @@ pub struct Algo {
     /// With sampling: traversals per player in one iteration. The discounts and the
     /// average's weights advance once per iteration; players alternate every traversal.
     pub batch: u64,
+    pub baseline: Baseline,
+    /// With sampling, if not 0: an iteration is this many nodes visited, in place of `batch`
+    /// traversals (the discount clock runs on work done)
+    pub clock_nodes: u64,
+    /// With sampling, if not 0: the clock stops at this iteration, and with it discounting
+    /// and the growth of the average's weights (as Pluribus stopped discounting)
+    pub stop: u64,
+}
+
+impl Default for Algo {
+    fn default() -> Algo {
+        Algo { rule: Rule::vanilla(), estimator: Estimator::External, batch: 1, baseline: Baseline::None, clock_nodes: 0, stop: 0 }
+    }
 }
 
 impl Algo {
+    pub fn new(rule: Rule, estimator: Estimator, batch: u64) -> Algo {
+        Algo { rule, estimator, batch, ..Algo::default() }
+    }
+
+    /// The estimator, and the baseline after a slash if there is one: `es/predict`
+    pub fn estimator_label(&self) -> String {
+        match self.baseline {
+            Baseline::None => self.estimator.label(),
+            baseline => format!("{}/{}", self.estimator.label(), baseline.label()),
+        }
+    }
+
+    /// Reads `estimator_label`'s form
+    pub fn parse_estimator(text: &str) -> Result<(Estimator, Baseline), String> {
+        match text.split_once('/') {
+            Some((estimator, baseline)) => Ok((Estimator::parse(estimator)?, Baseline::parse(baseline)?)),
+            None => Ok((Estimator::parse(text)?, Baseline::None)),
+        }
+    }
+
+    /// What an iteration is: `BATCH` traversals per player or `nodes:N`, then `/stop:T`
+    pub fn clock_label(&self) -> String {
+        let mut label = if self.clock_nodes > 0 { format!("nodes:{}", self.clock_nodes) } else { self.batch.to_string() };
+        if self.stop > 0 {
+            label += &format!("/stop:{}", self.stop);
+        }
+        label
+    }
+
+    /// Reads `clock_label`'s form into (batch, clock_nodes, stop)
+    pub fn parse_clock(text: &str) -> Result<(u64, u64, u64), String> {
+        let bad = || format!("Bad clock: {} (BATCH or nodes:N, then optionally /stop:T)", text);
+        let (clock, stop) = match text.split_once('/') {
+            Some((clock, stop)) => (clock, stop.strip_prefix("stop:").and_then(|t| t.parse::<u64>().ok()).filter(|&t| t > 0).ok_or_else(bad)?),
+            None => (text, 0),
+        };
+        let (batch, nodes) = match clock.strip_prefix("nodes:") {
+            Some(n) => (1, n.parse::<u64>().ok().filter(|&n| n > 0).ok_or_else(bad)?),
+            None => (clock.parse::<u64>().ok().filter(|&b| b > 0).ok_or_else(bad)?, 0),
+        };
+        Ok((batch, nodes, stop))
+    }
+
     /// Whether the solver has this combination
     pub fn check(&self) -> Result<(), String> {
         let rule = &self.rule;
-        if self.estimator != Estimator::Full && (rule.predict || rule.simultaneous || rule.mmd.is_some()) {
-            return Err(format!("{} needs --est full: prediction, simultaneous updates and MMD aren't there for sampling yet", rule.label()));
+        if self.estimator != Estimator::Full && (rule.simultaneous || rule.mmd.is_some()) {
+            return Err(format!("{} needs --est full: simultaneous updates and MMD aren't there for sampling", rule.label()));
+        }
+        if self.estimator == Estimator::Full && (self.baseline != Baseline::None || self.clock_nodes > 0 || self.stop > 0 || self.batch != 1) {
+            return Err(String::from("A full pass has no baseline, batch or clock"));
+        }
+        if self.batch == 0 {
+            return Err(String::from("The batch must be at least 1"));
         }
         if rule.needs_horizon() {
             return Err(format!("{} needs a horizon (the run's iterations)", rule.label()));
@@ -417,6 +533,13 @@ pub struct Solver<'g> {
     last: Vec<u64>,
     /// The regrets the last iteration added, per action: the prediction, and MMD's feedback
     instant: Vec<f64>,
+    /// With sampling and prediction: the iteration whose regrets `instant` holds, per infoset
+    instant_at: Vec<u64>,
+    /// Per edge (`GameTree::children`): the baseline, and for `Baseline::Mean` the samples
+    baseline: Vec<f64>,
+    visits: Vec<u32>,
+    /// Statistics of the sampled regrets, when measuring their variance
+    probe: Option<Box<Probe>>,
     /// Per infoset: the opponent's and chance's reach, summed over its histories (MMD)
     reach_sum: Vec<f64>,
     /// MMD's magnet, as log-probabilities, if it moves
@@ -443,7 +566,6 @@ pub struct Solver<'g> {
 
 impl<'g> Solver<'g> {
     pub fn new(game: &'g GameTree, algo: Algo, seed: u64) -> Solver<'g> {
-        assert!(algo.batch >= 1, "batch must be at least 1");
         if let Err(message) = algo.check() {
             panic!("{}", message);
         }
@@ -452,12 +574,18 @@ impl<'g> Solver<'g> {
         let rule = &algo.rule;
         let instant = rule.predict || rule.mmd.is_some();
         let moving = rule.mmd.as_ref().is_some_and(|m| m.magnet_rate > 0.0);
+        let sampled_prediction = rule.predict && algo.estimator != Estimator::Full;
+        let edges = if algo.baseline != Baseline::None { game.children.len() } else { 0 };
         Solver {
             game,
             regrets: vec![0.0; actions],
             strategy_sums: vec![0.0; actions],
             last: vec![0; game.infosets()],
             instant: vec![0.0; if instant { actions } else { 0 }],
+            instant_at: vec![0; if sampled_prediction { game.infosets() } else { 0 }],
+            baseline: vec![0.0; edges],
+            visits: vec![0; if algo.baseline == Baseline::Mean { edges } else { 0 }],
+            probe: None,
             reach_sum: vec![0.0; if rule.mmd.is_some() { game.infosets() } else { 0 }],
             // uniform: the constant doesn't matter
             magnet: vec![0.0; if moving { actions } else { 0 }],
@@ -481,24 +609,39 @@ impl<'g> Solver<'g> {
     pub fn step(&mut self) {
         match self.algo.estimator {
             Estimator::Full => self.full_iteration(),
-            Estimator::External => {
+            estimator => {
                 let (player, t) = self.traversal();
                 let w = self.weight(t);
-                self.external(0, player, t, w);
+                match (estimator, self.algo.baseline) {
+                    (Estimator::External, Baseline::None) => {
+                        self.external(0, player, t, w);
+                    }
+                    (Estimator::Outcome { epsilon }, Baseline::None) => {
+                        self.outcome(0, player, t, w, epsilon, 1.0);
+                    }
+                    _ => {
+                        let (value, _) = self.walk(0, player, t, w, 1.0);
+                        if let Some(probe) = &mut self.probe {
+                            probe.root[0] += 1.0;
+                            probe.root[1] += value;
+                            probe.root[2] += value * value;
+                        }
+                    }
+                }
                 self.steps += 1;
-            }
-            Estimator::Outcome { epsilon } => {
-                let (player, t) = self.traversal();
-                let w = self.weight(t);
-                self.outcome(0, player, t, w, epsilon, 1.0);
-                self.steps += 1;
+                if let Some(probe) = &mut self.probe {
+                    probe.flush(player);
+                }
             }
         }
     }
 
     /// The next traversal's player and iteration (counted from 1)
     fn traversal(&self) -> (u8, u64) {
-        ((self.steps % 2) as u8, self.steps / (2 * self.algo.batch) + 1)
+        let algo = &self.algo;
+        // a clock of 0 nodes means the clock runs on traversals
+        let t = self.touches.checked_div(algo.clock_nodes).unwrap_or(self.steps / (2 * algo.batch)) + 1;
+        ((self.steps % 2) as u8, if algo.stop > 0 { t.min(algo.stop) } else { t })
     }
 
     /// The iteration the next step belongs to
@@ -583,6 +726,162 @@ impl<'g> Solver<'g> {
         if self.algo.rule.floor && *r < 0.0 {
             *r = 0.0;
         }
+        if !self.instant_at.is_empty() {
+            self.instant[slot] += regret;
+        }
+        if let Some(probe) = &mut self.probe {
+            probe.add(slot, regret);
+        }
+    }
+
+    /// Under sampling with prediction: an infoset's prediction is what its latest iteration
+    /// added, so the first update of an iteration clears what the one before added
+    fn start_instant(&mut self, infoset: usize, t: u64) {
+        if self.instant_at.is_empty() || self.instant_at[infoset] == t {
+            return;
+        }
+        self.instant_at[infoset] = t;
+        self.instant[self.game.actions(infoset)].fill(0.0);
+    }
+
+    fn baseline_at(&self, edge: usize) -> f64 {
+        if self.baseline.is_empty() { 0.0 } else { self.baseline[edge] }
+    }
+
+    /// Teaches an edge's baseline what was sampled below it: `value` under the strategies
+    /// the traversal played, `next` under the ones it leaves
+    fn learn(&mut self, edge: usize, value: f64, next: f64) {
+        match self.algo.baseline {
+            Baseline::None | Baseline::Zero => {}
+            Baseline::Learned { alpha } => {
+                let b = &mut self.baseline[edge];
+                *b += alpha * (value - *b);
+            }
+            Baseline::Mean => {
+                self.visits[edge] += 1;
+                let b = &mut self.baseline[edge];
+                *b += (value - *b) / self.visits[edge] as f64;
+            }
+            Baseline::Predictive => self.baseline[edge] = next,
+        }
+    }
+
+    /// A sampled traversal for `player` below `node` that can use a baseline. Chance and,
+    /// except under chance sampling, the opponent are sampled; `player` tries every action,
+    /// or under outcome sampling one. `ratio` is the probability that the opponent and
+    /// chance play to here over the probability that the traversal got here: what a
+    /// regret here is weighted by.
+    ///
+    /// Returns the node's value to P1 under the current strategies, estimated with the
+    /// baseline as a control variate, and the same under the strategies this traversal
+    /// leaves (which the predictive baseline learns).
+    fn walk(&mut self, node: usize, player: u8, t: u64, w: f64, ratio: f64) -> (f64, f64) {
+        let g = self.game;
+        self.touches += 1;
+        let n = &g.nodes[node];
+        let first = n.first_edge as usize;
+        let count = n.num_edges as usize;
+        let infoset = match n.kind {
+            Kind::Terminal => return (n.value, n.value),
+            Kind::Chance => {
+                let k = sample(&mut self.rng, &g.chance[first..first + count]);
+                let (v, v_next) = self.walk(g.children[first + k] as usize, player, t, w, ratio);
+                let expected: f64 = (first..first + count).map(|e| g.chance[e] * self.baseline_at(e)).sum();
+                let b = self.baseline_at(first + k);
+                // chance's probability over the sampling's is 1
+                self.learn(first + k, v, v_next);
+                return (expected + v - b, expected + v_next - b);
+            }
+            Kind::Decision(_) => n.infoset as usize,
+        };
+        let Kind::Decision(q) = n.kind else { unreachable!() };
+        let start = g.info_offset[infoset] as usize;
+        // the strategy, then each action's estimated value now and after the traversal
+        let base = self.reserve(3 * count);
+        self.strategy_to_scratch(infoset, t, base, count);
+        self.top = base + 3 * count;
+        if q != player {
+            // The opponent's current strategy goes into its average, weighted by its and
+            // chance's reach over the sampling's
+            for k in 0..count {
+                self.strategy_sums[start + k] += w * ratio * self.scratch[base + k];
+            }
+            let (value, next) = if self.algo.estimator == Estimator::Chance {
+                let (mut value, mut next) = (0.0, 0.0);
+                for k in 0..count {
+                    let s = self.scratch[base + k];
+                    let (v, v_next) = self.walk(g.children[first + k] as usize, player, t, w, ratio * s);
+                    self.learn(first + k, v, v_next);
+                    value += s * v;
+                    next += s * v_next;
+                }
+                (value, next)
+            } else {
+                let k = sample(&mut self.rng, &self.scratch[base..base + count]);
+                let (v, v_next) = self.walk(g.children[first + k] as usize, player, t, w, ratio);
+                let expected: f64 = (0..count).map(|j| self.scratch[base + j] * self.baseline_at(first + j)).sum();
+                let b = self.baseline_at(first + k);
+                self.learn(first + k, v, v_next);
+                // sampled on the strategy: its probability over the sampling's is 1
+                (expected + v - b, expected + v_next - b)
+            };
+            self.top = base;
+            return (value, next);
+        }
+        // the player's own decision: each action's value, now and after
+        let (now, after) = (base + count, base + 2 * count);
+        if let Estimator::Outcome { epsilon } = self.algo.estimator {
+            let a = if self.rng.next_f64() < epsilon {
+                self.rng.below(count)
+            } else {
+                sample(&mut self.rng, &self.scratch[base..base + count])
+            };
+            let q_a = epsilon / count as f64 + (1.0 - epsilon) * self.scratch[base + a];
+            let (v, v_next) = self.walk(g.children[first + a] as usize, player, t, w, ratio / q_a);
+            for k in 0..count {
+                let b = self.baseline_at(first + k);
+                self.scratch[now + k] = b;
+                self.scratch[after + k] = b;
+            }
+            let b = self.baseline_at(first + a);
+            self.scratch[now + a] = b + (v - b) / q_a;
+            self.scratch[after + a] = b + (v_next - b) / q_a;
+            self.learn(first + a, v, v_next);
+        } else {
+            for k in 0..count {
+                let (v, v_next) = self.walk(g.children[first + k] as usize, player, t, w, ratio);
+                self.scratch[now + k] = v;
+                self.scratch[after + k] = v_next;
+                self.learn(first + k, v, v_next);
+            }
+        }
+        let value: f64 = (0..count).map(|k| self.scratch[base + k] * self.scratch[now + k]).sum();
+        let sign = if player == 0 { 1.0 } else { -1.0 };
+        self.start_instant(infoset, t);
+        for k in 0..count {
+            let regret = ratio * sign * (self.scratch[now + k] - value);
+            self.add_regret(start + k, regret);
+        }
+        let next = if self.algo.baseline == Baseline::Predictive {
+            // the strategy the update leaves, in place of the one played
+            let mut scratch = std::mem::take(&mut self.scratch);
+            self.strategy_of(infoset, &mut scratch[base..base + count]);
+            self.scratch = scratch;
+            (0..count).map(|k| self.scratch[base + k] * self.scratch[after + k]).sum()
+        } else {
+            value
+        };
+        self.top = base;
+        (value, next)
+    }
+
+    /// Starts measuring the regrets sampling adds: their mean and variance per traversal
+    pub fn start_probe(&mut self) {
+        self.probe = Some(Box::new(Probe::new(self.regrets.len())));
+    }
+
+    pub fn probe(&self) -> Option<&Probe> {
+        self.probe.as_deref()
     }
 
     /// A pass for P1, then one for P2 against P1's updated strategy; or, with simultaneous
@@ -806,6 +1105,7 @@ impl<'g> Solver<'g> {
                         for k in 0..count {
                             expected += self.scratch[base + k] * self.scratch[base + count + k];
                         }
+                        self.start_instant(infoset, t);
                         for k in 0..count {
                             self.add_regret(start + k, self.scratch[base + count + k] - expected);
                         }
@@ -857,6 +1157,7 @@ impl<'g> Solver<'g> {
                         // the sampled action's counterfactual value; divided by `reach` so
                         // the expected update is external sampling's
                         let value_a = u * rho / sample_a;
+                        self.start_instant(infoset, t);
                         for k in 0..count {
                             // against the infoset's value, sigma_a * value_a (the other actions' samples are 0)
                             let regret = if k == a { value_a * (1.0 - sigma_a) } else { -sigma_a * value_a };
@@ -911,6 +1212,48 @@ impl<'g> Solver<'g> {
                 out[a] = if total > 0.0 { self.strategy_sums[a] / total } else { 1.0 / count };
             }
         }
+    }
+}
+
+/// What sampled traversals added to each regret, traversal by traversal
+pub struct Probe {
+    /// This traversal's additions so far, and which slots they touched
+    now: Vec<f64>,
+    marked: Vec<bool>,
+    touched: Vec<usize>,
+    /// Per slot: the sum and the sum of squares of each traversal's addition
+    pub sum: Vec<f64>,
+    pub squares: Vec<f64>,
+    /// Traversals per player
+    pub traversals: [u64; 2],
+    /// The count, sum and sum of squares of the game's value as each traversal estimated it
+    /// (traversals with baselines only)
+    pub root: [f64; 3],
+}
+
+impl Probe {
+    fn new(slots: usize) -> Probe {
+        Probe { now: vec![0.0; slots], marked: vec![false; slots], touched: vec![], sum: vec![0.0; slots], squares: vec![0.0; slots], traversals: [0; 2], root: [0.0; 3] }
+    }
+
+    fn add(&mut self, slot: usize, regret: f64) {
+        if !self.marked[slot] {
+            self.marked[slot] = true;
+            self.touched.push(slot);
+        }
+        self.now[slot] += regret;
+    }
+
+    fn flush(&mut self, player: u8) {
+        self.traversals[player as usize] += 1;
+        for &slot in &self.touched {
+            let x = self.now[slot];
+            self.sum[slot] += x;
+            self.squares[slot] += x * x;
+            self.now[slot] = 0.0;
+            self.marked[slot] = false;
+        }
+        self.touched.clear();
     }
 }
 
@@ -1022,8 +1365,8 @@ mod tests {
         assert_eq!(Rule::parse("hs-dcfr").unwrap().with_horizon(200).label(), "hs-dcfr:30:200");
         assert_eq!(Rule::parse("mmd").unwrap().label(), "mmd:1:1");
         // what isn't there for sampling yet is refused, as is a schedule without its length
-        let sampled = |text: &str| Algo { rule: Rule::parse(text).unwrap(), estimator: Estimator::External, batch: 1 };
-        assert!(sampled("pcfr+").check().is_err());
+        let sampled = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::External, 1);
+        assert!(sampled("pcfr+").check().is_ok());
         assert!(sampled("cfr/sim").check().is_err());
         assert!(sampled("mmd").check().is_err());
         assert!(sampled("hs-dcfr").check().is_err());
@@ -1046,7 +1389,7 @@ mod tests {
                     "kuhn" => FullWidth::with_threads(&KuhnPoker::new(), rule.to_config(), 1),
                     _ => FullWidth::with_threads(&Leduc::new(), rule.to_config(), 1),
                 };
-                let algo = Algo { rule: rule.clone(), estimator: Estimator::Full, batch: 1 };
+                let algo = Algo::new(rule.clone(), Estimator::Full, 1);
                 let mut solver = Solver::new(&game, algo, 0);
                 for _ in 0..iterations {
                     reference.iterate();
@@ -1074,7 +1417,7 @@ mod tests {
             frozen[range.start] += tilt;
             frozen[range.end - 1] -= tilt;
         }
-        let mut exact = Solver::new(&game, Algo { rule: Rule::vanilla(), estimator: Estimator::Full, batch: 1 }, 0);
+        let mut exact = Solver::new(&game, Algo::new(Rule::vanilla(), Estimator::Full, 1), 0);
         exact.frozen = Some(frozen.clone());
         exact.step();
         // what sampling adds to an infoset's average: the sum over its histories of
@@ -1098,11 +1441,19 @@ mod tests {
                 }
             }
         }
-        for (estimator, traversals, tolerance) in [
+        let baselines = [Baseline::None, Baseline::Zero, Baseline::Learned { alpha: 0.5 }, Baseline::Mean, Baseline::Predictive];
+        let schemes = [
             (Estimator::External, 400_000u64, 0.01),
+            (Estimator::Chance, 200_000, 0.01),
             (Estimator::Outcome { epsilon: 0.6 }, 2_000_000, 0.03),
-        ] {
-            let mut solver = Solver::new(&game, Algo { rule: Rule::vanilla(), estimator, batch: 1 }, 11);
+        ];
+        for (estimator, traversals, tolerance) in schemes {
+          for baseline in baselines {
+            if estimator == Estimator::Chance && baseline == Baseline::None {
+                continue;
+            }
+            let estimator = Algo { baseline, ..Algo::new(Rule::vanilla(), estimator, 1) };
+            let mut solver = Solver::new(&game, estimator.clone(), 11);
             solver.frozen = Some(frozen.clone());
             for _ in 0..traversals {
                 solver.step();
@@ -1117,6 +1468,113 @@ mod tests {
                 assert!((sum - sums[slot]).abs() < tolerance,
                     "{:?} strategy sum {}: {} vs {}", estimator, slot, sum, sums[slot]);
             }
+          }
+        }
+    }
+
+    /// The baseline machinery with a zero baseline is plain sampling: external sampling
+    /// draws the same samples and adds the same regrets; outcome sampling adds them in a
+    /// different order of arithmetic
+    #[test]
+    fn a_zero_baseline_changes_nothing() {
+        let game = tree_of("leduc");
+        for (estimator, tolerance) in [(Estimator::External, 0.0), (Estimator::Outcome { epsilon: 0.6 }, 1e-9)] {
+            let run = |baseline| {
+                let mut solver = Solver::new(&game, Algo { baseline, ..Algo::new(Rule::linear(), estimator, 10) }, 5);
+                for _ in 0..20_000 {
+                    solver.step();
+                }
+                (solver.regrets, solver.strategy_sums, solver.touches)
+            };
+            let (plain, zero) = (run(Baseline::None), run(Baseline::Zero));
+            assert_eq!(plain.2, zero.2);
+            for (a, b) in plain.0.iter().chain(&plain.1).zip(zero.0.iter().chain(&zero.1)) {
+                assert!((a - b).abs() <= tolerance * a.abs().max(1.0), "{:?}: {} vs {}", estimator, a, b);
+            }
+        }
+    }
+
+    /// With the strategy held fixed, the predictive baseline learns every value exactly
+    /// once everything below has been sampled, and from then on each traversal's estimate
+    /// of the game's value has no variance at all (Davis, Schmid & Bowling 2020); the
+    /// learned average only gets close. (Outcome sampling takes far longer to see all of
+    /// Leduc, so it is tried on Kuhn.)
+    #[test]
+    fn the_predictive_baseline_reaches_zero_variance() {
+        let schemes = [("leduc", Estimator::External), ("leduc", Estimator::Chance), ("kuhn", Estimator::Outcome { epsilon: 0.6 })];
+        for (name, estimator) in schemes {
+            let game = tree_of(name);
+            let mut frozen = game.uniform();
+            for infoset in 0..game.infosets() {
+                let range = game.actions(infoset);
+                frozen[range.start] += 0.1;
+                frozen[range.end - 1] -= 0.1;
+            }
+            let value = Evaluator::new(&game).profile_value(&frozen);
+            for (baseline, bound) in [(Baseline::Predictive, 1e-20), (Baseline::Learned { alpha: 0.5 }, f64::INFINITY)] {
+                let mut solver = Solver::new(&game, Algo { baseline, ..Algo::new(Rule::vanilla(), estimator, 1) }, 3);
+                solver.frozen = Some(frozen.clone());
+                for _ in 0..400_000 {
+                    solver.step();
+                }
+                solver.start_probe();
+                for _ in 0..10_000 {
+                    solver.step();
+                }
+                let [n, sum, squares] = solver.probe().unwrap().root;
+                let (mean, variance) = (sum / n, squares / n - (sum / n).powi(2));
+                assert!((mean - value).abs() < 0.05, "{:?} {:?}: {} vs {}", estimator, baseline, mean, value);
+                assert!(variance < bound, "{:?} {:?}: variance {}", estimator, baseline, variance);
+                if baseline == Baseline::Predictive {
+                    assert!((mean - value).abs() < 1e-9, "{:?}: {} vs {}", estimator, mean, value);
+                }
+            }
+        }
+    }
+
+    /// The discount clock can run on traversals, on nodes visited, and stop
+    #[test]
+    fn discount_clocks() {
+        let game = tree_of("kuhn");
+        let iterations = |algo: Algo, steps: u64| {
+            let mut solver = Solver::new(&game, algo, 1);
+            let mut seen = vec![];
+            for _ in 0..steps {
+                seen.push(solver.traversal().1);
+                solver.step();
+            }
+            (seen, solver.touches)
+        };
+        let (batched, _) = iterations(Algo::new(Rule::linear(), Estimator::External, 3), 13);
+        assert_eq!(batched, vec![1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3]);
+        let (stopped, _) = iterations(Algo { stop: 2, ..Algo::new(Rule::linear(), Estimator::External, 3) }, 13);
+        assert_eq!(stopped, vec![1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2]);
+        let (by_nodes, touches) = iterations(Algo { clock_nodes: 20, ..Algo::new(Rule::linear(), Estimator::External, 1) }, 200);
+        assert_eq!(*by_nodes.last().unwrap(), 1 + (touches - 1) / 20 - (touches - 1) % 20 / 20);
+        assert!(by_nodes.windows(2).all(|w| w[1] >= w[0]) && *by_nodes.last().unwrap() > 40);
+        for (text, clock) in [("1000", (1000, 0, 0)), ("nodes:500", (1, 500, 0)), ("7/stop:30", (7, 0, 30)), ("nodes:9/stop:2", (1, 9, 2))] {
+            assert_eq!(Algo::parse_clock(text).unwrap(), clock);
+            let (batch, clock_nodes, stop) = clock;
+            assert_eq!(Algo { batch, clock_nodes, stop, ..Algo::default() }.clock_label(), text);
+        }
+        assert!(Algo::parse_clock("0").is_err() && Algo::parse_clock("5/stop:0").is_err() && Algo::parse_clock("nodes:").is_err());
+        assert_eq!(Algo::parse_estimator("os:0.6/learned:0.5").unwrap(), (Estimator::Outcome { epsilon: 0.6 }, Baseline::Learned { alpha: 0.5 }));
+        assert_eq!(Algo { baseline: Baseline::Predictive, ..Algo::new(Rule::vanilla(), Estimator::Chance, 1) }.estimator_label(), "cs/predict");
+    }
+
+    /// Sampled rules with baselines and prediction still get to the equilibrium
+    #[test]
+    fn sampled_rules_with_baselines_converge_on_kuhn() {
+        let game = tree_of("kuhn");
+        for (rule, estimator) in [("plus", "es/predict"), ("pcfr+", "es/predict"), ("pcfr+", "es"), ("dcfr", "os/learned"), ("plus", "os/predict"), ("pdcfr+", "cs/predict")] {
+            let (estimator, baseline) = Algo::parse_estimator(estimator).unwrap();
+            let algo = Algo { baseline, ..Algo::new(Rule::parse(rule).unwrap(), estimator, 1) };
+            let mut solver = Solver::new(&game, algo, 9);
+            for _ in 0..300_000 {
+                solver.step();
+            }
+            let e = exploitability(&game, &solver);
+            assert!(e < 0.02, "{} {:?} {:?}: {}", rule, estimator, baseline, e);
         }
     }
 
@@ -1124,7 +1582,7 @@ mod tests {
     fn sampling_converges_on_kuhn_and_repeats_with_its_seed() {
         let game = tree_of("kuhn");
         let run = |estimator, traversals: u64, seed| {
-            let mut solver = Solver::new(&game, Algo { rule: Rule::vanilla(), estimator, batch: 1 }, seed);
+            let mut solver = Solver::new(&game, Algo::new(Rule::vanilla(), estimator, 1), seed);
             for _ in 0..traversals {
                 solver.step();
             }
@@ -1145,7 +1603,7 @@ mod tests {
     fn sampled_schemes_converge_on_leduc() {
         let game = tree_of("leduc");
         for rule in [Rule::linear(), Rule::discounted(), Rule::plus()] {
-            let algo = Algo { rule: rule.clone(), estimator: Estimator::External, batch: 1000 };
+            let algo = Algo::new(rule.clone(), Estimator::External, 1000);
             let mut solver = Solver::new(&game, algo, 3);
             for _ in 0..200_000 {
                 solver.step();
@@ -1233,7 +1691,7 @@ mod tests {
         let game = matrix_tree(&MATRIX);
         for text in ["cfr", "linear", "dcfr", "plus", "pcfr+", "dcfr+", "pdcfr+", "plus/delay:7", "dcfr/predict", "cfr/predict"] {
             let rule = Rule::parse(text).unwrap();
-            let mut solver = Solver::new(&game, Algo { rule: rule.clone(), estimator: Estimator::Full, batch: 1 }, 0);
+            let mut solver = Solver::new(&game, Algo::new(rule.clone(), Estimator::Full, 1), 0);
             for _ in 0..40 {
                 solver.step();
             }
@@ -1262,7 +1720,7 @@ mod tests {
     #[test]
     fn simultaneous_updates_use_the_same_strategies() {
         let game = tree_of("leduc");
-        let full = |text: &str| Algo { rule: Rule::parse(text).unwrap(), estimator: Estimator::Full, batch: 1 };
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
         let mut together = Solver::new(&game, full("cfr/sim"), 0);
         together.step();
         assert_eq!(together.touches, game.nodes.len() as u64);
@@ -1293,7 +1751,7 @@ mod tests {
     fn mmd_finds_the_regularised_equilibrium_of_a_matrix_game() {
         let game = matrix_tree(&MATRIX);
         for (text, alpha) in [("mmd-fixed:0.2:0.5", 0.5), ("mmd-fixed:0.1:1", 1.0)] {
-            let mut solver = Solver::new(&game, Algo { rule: Rule::parse(text).unwrap(), estimator: Estimator::Full, batch: 1 }, 0);
+            let mut solver = Solver::new(&game, Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1), 0);
             for _ in 0..3000 {
                 solver.step();
             }
@@ -1329,7 +1787,7 @@ mod tests {
         // NashConv of the better of the average and the last iterate after 2000 iterations
         let run = |game: &GameTree, text: &str| {
             let rule = Rule::parse(text).unwrap().with_horizon(2000);
-            let mut solver = Solver::new(game, Algo { rule, estimator: Estimator::Full, batch: 1 }, 0);
+            let mut solver = Solver::new(game, Algo::new(rule, Estimator::Full, 1), 0);
             for _ in 0..2000 {
                 solver.step();
             }

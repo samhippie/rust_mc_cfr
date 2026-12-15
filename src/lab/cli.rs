@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use super::games;
 use super::runner::{self, Budget, Engine, RunSpec};
-use super::solver::{Algo, Estimator, Rule};
+use super::solver::{Algo, Baseline, Estimator, Rule};
 use super::tree::{Evaluator, GameTree, Kind};
 
 const USAGE: &str = "\
@@ -31,12 +31,17 @@ lab run options:
                    mmd-moving[:ETA:ALPHA:RATE]  fixed, the magnet following the iterates
                    Modifiers, after a rule: /predict, /delay:N (iterations left out of
                    the average), /sim (both players update from the same strategies).
-                   Prediction, /sim and mmd need --est full.
+                   /sim and mmd need --est full.
   --est A,B        full: a pass over the whole tree per player and iteration
                    es: external sampling          os[:EPSILON]: outcome sampling
-                   (default es)
-  --batch A,B      With sampling: traversals per player in one iteration, the unit the
-                   discounts and average weights advance by (default 1)
+                   cs: chance sampling (default es)
+                   A sampling scheme can take a baseline after a slash: es/predict.
+                   Baselines: zero, learned[:ALPHA] (decaying average, 0.5), mean,
+                   predict (the predictive baseline)
+  --batch A,B      With sampling, the discount clock (default 1): traversals per player
+                   in one iteration, the unit the discounts and average weights advance
+                   by; or nodes:N, an iteration per N nodes visited. /stop:T after
+                   either stops the clock at iteration T (no discounting after it).
   --seeds A-B      Seeds, as a range or a list; a sampled run repeats exactly from its
                    seed (default 1)
   --steps N        Budget in full-width iterations or sampled traversals
@@ -50,6 +55,13 @@ lab run options:
   --out FILE       Append the curves to this CSV file and skip runs it already holds;
                    without it they are printed
 
+lab probe [run's options] --warm N --samples M
+                   Runs N steps, then holds the strategy and measures M traversals'
+                   regrets against the exact ones: their variance, the exact regrets'
+                   squares (the signal), nodes per traversal, and the largest gap
+                   between a mean and the exact value in standard errors; with a
+                   baseline (zero for none), the variance of the game's value as one
+                   traversal estimates it
 lab info GAME...
 lab export GAME FILE
 
@@ -71,7 +83,8 @@ pub fn main() {
 
 fn dispatch(args: &[String]) -> Result<(), String> {
     match args.first().map(|s| s.as_str()) {
-        Some("run") => run(&args[1..]),
+        Some("run") => run(&args[1..], false),
+        Some("probe") => run(&args[1..], true),
         Some("info") => info(&args[1..]),
         Some("export") => export(&args[1..]),
         Some("--help") | Some("-h") | None => Err(String::from("lab: experiments with CFR variants on small games")),
@@ -95,11 +108,13 @@ fn seeds(text: &str) -> Result<Vec<u64>, String> {
     Ok(seeds)
 }
 
-fn run(args: &[String]) -> Result<(), String> {
+fn run(args: &[String], probing: bool) -> Result<(), String> {
     let mut game_names = vec![String::from("kuhn")];
     let mut rules = vec![Rule::vanilla()];
-    let mut estimators = vec![Estimator::External];
-    let mut batches = vec![1u64];
+    let mut estimators = vec![(Estimator::External, Baseline::None)];
+    let mut clocks = vec![(1u64, 0u64, 0u64)];
+    let mut warm = 0u64;
+    let mut samples = 100_000u64;
     let mut seed_list = vec![1u64];
     let mut budget = Budget::Touches(1_000_000);
     let mut first = None;
@@ -114,8 +129,10 @@ fn run(args: &[String]) -> Result<(), String> {
         match flag.as_str() {
             "--games" => game_names = value.split(',').map(String::from).collect(),
             "--algos" => rules = value.split(',').map(Rule::parse).collect::<Result<_, _>>()?,
-            "--est" => estimators = value.split(',').map(Estimator::parse).collect::<Result<_, _>>()?,
-            "--batch" => batches = value.split(',').map(|b| number(flag, b)).collect::<Result<_, _>>()?,
+            "--est" => estimators = value.split(',').map(Algo::parse_estimator).collect::<Result<_, _>>()?,
+            "--batch" => clocks = value.split(',').map(Algo::parse_clock).collect::<Result<_, _>>()?,
+            "--warm" if probing => warm = number(flag, value)?,
+            "--samples" if probing => samples = number(flag, value)?,
             "--seeds" => seed_list = seeds(value)?,
             "--steps" => budget = Budget::Steps(number(flag, value)?),
             "--touches" => budget = Budget::Touches(number(flag, value)?),
@@ -131,10 +148,7 @@ fn run(args: &[String]) -> Result<(), String> {
             _ => return Err(format!("Unknown option: {}", flag)),
         }
     }
-    if batches.contains(&0) {
-        return Err(String::from("--batch must be at least 1"));
-    }
-    if engine == Engine::Reference && (!matches!(budget, Budget::Steps(_)) || estimators.contains(&Estimator::Full)) {
+    if engine == Engine::Reference && (!matches!(budget, Budget::Steps(_)) || estimators.iter().any(|e| e.0 == Estimator::Full)) {
         return Err(String::from("--engine reference needs --steps and a sampling estimator"));
     }
 
@@ -148,15 +162,16 @@ fn run(args: &[String]) -> Result<(), String> {
     let mut specs = vec![];
     for game in &game_names {
         for rule in &rules {
-            for &estimator in &estimators {
+            for &(estimator, baseline) in &estimators {
                 // a full pass has no batch and nothing random
                 let full = estimator == Estimator::Full;
-                for &batch in if full { &batches[..1] } else { &batches[..] } {
+                for &(batch, clock_nodes, stop) in if full { &clocks[..1] } else { &clocks[..] } {
                     // a schedule without a horizon spans the run
                     let rule = if rule.needs_horizon() {
                         let passes = if rule.simultaneous { 1 } else { 2 };
                         let iterations = match (budget, full) {
                             (Budget::Steps(n), true) => n,
+                            (Budget::Steps(_), false) if clock_nodes > 0 => return Err(format!("{} needs its horizon spelled out under a clock of nodes", rule.label())),
                             (Budget::Steps(n), false) => n.div_ceil(2 * batch),
                             (Budget::Touches(n), true) => n.div_ceil(passes * trees[game].nodes.len() as u64),
                             (Budget::Touches(_), false) => return Err(format!("{} needs --steps, or its horizon spelled out", rule.label())),
@@ -165,7 +180,11 @@ fn run(args: &[String]) -> Result<(), String> {
                     } else {
                         rule.clone()
                     };
-                    let algo = Algo { rule, estimator, batch: if full { 1 } else { batch } };
+                    let algo = if full {
+                        Algo { baseline, ..Algo::new(rule, estimator, 1) }
+                    } else {
+                        Algo { rule, estimator, batch, baseline, clock_nodes, stop }
+                    };
                     algo.check()?;
                     for &seed in if full { &seed_list[..1] } else { &seed_list[..] } {
                         let default_first = match (budget, full) {
@@ -186,6 +205,18 @@ fn run(args: &[String]) -> Result<(), String> {
                 }
             }
         }
+    }
+    if probing {
+        if specs.iter().any(|s| s.algo.estimator == Estimator::Full) {
+            return Err(String::from("lab probe measures sampling: leave out --est full"));
+        }
+        println!("game,rule,estimator,batch,seed,warm,samples,nodes,variance,signal,root_variance,max_z");
+        let results = runner::parallel(&specs, jobs, |spec| runner::probe(&trees[&spec.game], &spec.algo, spec.seed, warm, samples));
+        for (spec, r) in specs.iter().zip(results) {
+            println!("{},{},{},{},{},{},{},{:.1},{:.4e},{:.4e},{:.4e},{:.2}", spec.game, spec.algo.rule.label(), spec.algo.estimator_label(),
+                spec.algo.clock_label(), spec.seed, warm, samples, r.nodes, r.variance, r.signal, r.root_variance, r.max_z);
+        }
+        return Ok(());
     }
     runner::run_all(&specs, &trees, jobs, out.as_deref());
     Ok(())

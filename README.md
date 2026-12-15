@@ -228,6 +228,54 @@ NashConv after 10,000 iterations, the average strategy and then the last iterate
   dice. It is a last-iterate method, and on exact feedback it is far behind the CFR
   family, as the paper also found against CFR+.
 
+Sampling (`--est`): external (`es`), outcome (`os[:EPSILON]`) and chance sampling (`cs`),
+each optionally with a baseline after a slash: a value per history and action used as a
+control variate, which leaves the estimates unbiased and cuts their variance. `learned` is
+a decaying average of what was sampled below (Schmid et al. 2019, kept per history as
+Davis et al. 2020 do), `mean` a plain average, `predict` Davis et al.'s predictive
+baseline. `--batch` sets the discount clock: traversals per iteration, `nodes:N`, and
+`/stop:T` to stop discounting at iteration T. `lab probe` measures a scheme's noise.
+
+Leduc, 300M nodes visited, NashConv of the average (geometric mean of 4 seeds;
+`results/phase3-sampled-leduc.csv`):
+
+| Sampling | `cfr` | `linear` | `dcfr` | `plus` | `pcfr+` |
+|---|---|---|---|---|---|
+| `es` | 1.06e-2 | 1.23e-2 | 1.63e-2 | 1.71e-2 | 1.62e-2 |
+| `es/predict` | 6.1e-3 | 6.8e-3 | 8.1e-3 | 8.7e-3 | 8.8e-3 |
+| `es/predict`, batch 10,000 | | 6.6e-3 | 7.0e-3 | 8.7e-3 | 7.4e-3 |
+| `os` | 2.18e-2 | 2.49e-2 | 5.25e-2 | 4.71e-2 | 4.91e-2 |
+| `os/learned` | 7.2e-3 | 8.1e-3 | 9.9e-3 | 9.5e-3 | 9.6e-3 |
+| `os/predict` | 6.8e-3 | 6.8e-3 | 9.9e-3 | 9.2e-3 | 9.4e-3 |
+| `cs` | 1.65e-2 | 1.77e-2 | 1.83e-2 | 1.82e-2 | 1.85e-2 |
+| `cs/predict` | 9.8e-3 | 1.09e-2 | 9.0e-3 | 9.2e-3 | 9.3e-3 |
+
+Liar's dice with 4 sides, the same budget (`results/phase3-sampled-dice4.csv`):
+
+| Sampling | `cfr` | `linear` | `dcfr` | `plus` | `pcfr+` |
+|---|---|---|---|---|---|
+| `es` | 2.1e-3 | 2.6e-3 | 4.6e-3 | 5.1e-3 | 4.9e-3 |
+| `es/predict` | 2.0e-3 | 2.3e-3 | 4.1e-3 | 4.0e-3 | 4.2e-3 |
+| `os/predict` | 1.2e-3 | 8.4e-4 | 1.6e-3 | 1.6e-3 | 1.7e-3 |
+| `os/predict`, batch 1,000 | | 1.1e-3 | 9.6e-4 | 1.6e-3 | 1.0e-3 |
+
+- A baseline helps every rule: about 1.7 times with external sampling and 3 to 5 times with
+  outcome sampling, which it brings level with external sampling on Leduc and well ahead
+  of it on the dice. The learned and predictive baselines are close; the predictive one
+  is slightly ahead with outcome sampling.
+- Under sampling the rules that win with full passes (DCFR, CFR+, PCFR+) still don't beat
+  plain CFR at this budget, with or without a baseline. Batching narrows the gap. Sampled
+  PCFR+ keeps none of its full-pass lead on the dice.
+- Stopping the discount clock early (`10000/stop:100`, `1/stop:100000`) removes DCFR's
+  per-traversal penalty and lands it level with plain CFR (12 seeds: 5.6e-3 against 5.7e-3).
+- `lab probe` on Leduc (CFR's strategy after 1M traversals, held there): the variance of
+  one traversal's regrets, summed over every action, is about 330 for external sampling,
+  250 with either baseline; 16,000 for outcome sampling, 1,700 to 2,400 with one; 360 for
+  chance sampling, 110 with the predictive baseline. The variance of the game's value as
+  one traversal estimates it falls from 5 to 60 without a baseline to 1e-3 or less with
+  one: the rest of the regrets' variance is which infosets a traversal happens to reach,
+  which no baseline can remove.
+
 Discounted schemes magnify rounding: walking Leduc's tree in a different order (which
 `FullWidth::new` does from one thread count to another) moves Linear CFR's exploitability
 after 200 iterations by a quarter. Compare such curves over a range of iterations, not at a
