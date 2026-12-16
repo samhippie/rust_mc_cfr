@@ -8,3 +8,6 @@
 # the big sweeps are kept gzipped (analysis reads either form)
 /results/e1b-li.csv
 /results/e1c-baselines.csv
+/results/e2a-rung?.csv
+/results/e2b-estimators.csv
+/results/e2c-full.csv

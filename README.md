@@ -390,6 +390,76 @@ beats CFR's.
   from an action no sampled path reached in 10^6 traversals (gap 1e-3, no variance), not
   from bias.
 
+`experiments/e2.py` runs E2, a search over DCFR's exponents (α, β, γ), the discount clock,
+outcome sampling's ε and the baselines. `analysis/e2.py` writes `results/e2-tables.md` and
+`results/plots/e2c-grid.png`. E2 took 6 h 29 min on 4 threads, about 26 core-hours. The grid
+is α ∈ {-, 0.5, 1, 1.5, 2, 3}, β ∈ {floor, 0, 0.5, 1, -} and γ ∈ {0, 1, 2, 4}: 120 rules,
+240 with `/predict`.
+
+**E2c, the grid with full passes** (5,000 iterations, six games). The fast settings are
+large α, γ 4 and prediction, nearly everywhere:
+
+| Game | Best of 240 | NashConv | `dcfr`'s rank | `pcfr+`'s rank | `cfr`'s rank |
+|---|---|---|---|---|---|
+| Kuhn | `dcfr:3:-:4/predict` | 2.4e-15 | 111 | 16 | 186 |
+| Leduc | `dcfr:2:-:2+` | 1.0e-5 | 3 | 52 | 158 |
+| One-card poker | `dcfr:3:1:4/predict` | 3.4e-16 | 65 | 20 | 198 |
+| Liar's dice, 4 sides | `dcfr:-:0.5:4/predict` | 9.6e-13 | 65 | 34 | 150 |
+| Goofspiel 4, `info=winners` | `dcfr:2:0:4/predict` | 2.5e-14 | 82 | 20 | 163 |
+| Goofspiel 4, `order=random` | `dcfr:3:-:4+/predict` | 4.0e-14 | 94 | 16 | 175 |
+
+- **Prediction:** it lowers log10 NashConv by 2 to 2.7 on average on every game but Leduc,
+  where it changes nothing.
+- **γ:** γ 4 is best and γ 0 worst everywhere except Leduc, where γ matters little.
+- **α:** α 0.5 is the worst setting on every game, by more than any other choice.
+- **β:** never discounting negative regrets (β "-") hurts on Leduc and Goofspiel. Floor, 0
+  and 0.5 are about equal.
+- **Leduc is the odd one out:** the published DCFR exponents rank 3rd there but 65th to 111th
+  elsewhere. Its rule ranking correlates 0.56 to 0.69 with the other games', where the others
+  agree with each other at 0.81 to 0.94. Tuning on Leduc, as the DCFR paper did, picks a rule
+  for Leduc.
+
+**E2a, the grid and the clock under sampling.** Each game and estimator (`es/predict`,
+`os:0.6/predict`) ran successive halving over 120 rules × 4 clocks (1, 100, 1,000 and
+10,000 traversals): 4 seeds at 3×10^6 nodes, the best quarter with 8 seeds at 3×10^7, the
+best fifth of those with 30 seeds at 3×10^8.
+
+| Ratio to plain MCCFR at 3×10^8 nodes | Best rule found | Published `dcfr` (batch 1 / 1,000) | `plus` | `linear` |
+|---|---|---|---|---|
+| Leduc, `es/predict` | 0.87 (`dcfr:-:1:0` @ 1,000) | 1.47 / 1.22 | 1.49 | 1.23 |
+| Leduc, `os:0.6/predict` | 0.72 (`dcfr:-:1:0` @ 100) | 1.42 / 1.19 | 1.39 | 1.06 |
+| Liar's dice 4, `es/predict` | 0.84 (`dcfr:-:0.5:1` @ 10,000) | 1.89 / 1.18 | 1.95 | 0.98 |
+| Liar's dice 4, `os:0.6/predict` | 0.64 (`dcfr:2:0.5:1` @ 10,000) | 1.23 / 0.79 | 1.35 | 0.78 |
+| Goofspiel 4 winners, `es/predict` | 0.82 (`dcfr:1.5:0.5:1` @ 1) | 1.13 / 1.05 | 0.97 | 1.26 |
+| Goofspiel 4 winners, `os:0.6/predict` | 0.60 (`dcfr:-:0.5:1` @ 100) | 0.87 / 0.89 | 0.79 | 1.16 |
+
+- **Under sampling the good settings turn over:** γ 0 or 1 and β 0.5 or 1 win. Only 3 of the
+  177 finalists have γ 4, which is the best value with full passes. Floored regrets (7) and
+  β "-" (10) also barely survive.
+- **The gain is modest:** tuned DCFR beats plain MCCFR by 13 to 18% with external sampling
+  and 28 to 40% with outcome sampling. The published exponents and CFR+ are mostly behind.
+- **Clock:** batching 100 to 10,000 traversals per discount step wins in 5 of the 6 cases.
+- **The order of the finalists isn't settled:** the top 8 in each case overlap within their
+  intervals. Rung 1's ranks of the finalists correlate 0.02 to 0.57 with rung 3's, rung 2's
+  0.36 to 0.69; the finalists are close, which caps these numbers. The factor pattern above
+  is stable; the exact winner is not.
+
+**E2b, ε and the baselines** (10 seeds at 10^8 nodes; `cfr` and `linear` per traversal,
+`dcfr` batched 1,000; Leduc, liar's dice 4 and Goofspiel 4 winners).
+
+- **Baselines:** at ε 0.4 or more, any baseline cuts outcome sampling's NashConv 2 to 5
+  times. For external sampling the cut is at most 2.3 times, and with `cfr` or `linear` on
+  liar's dice there is none.
+- **ε:** without a baseline ε 0.4 to 0.6 is best and ε 0.1 is 1.5 to 7.5 times worse. With a
+  learned or mean baseline the curve flattens: ε 0.4 to 1 are close, and with batched `dcfr`
+  even ε 0.1 is fine.
+- **The learned baseline's rate** (0.1 to 0.9) makes no consistent difference.
+- **The predictive baseline can fail at small ε:** at ε 0.1 it is worse than no baseline on
+  liar's dice (0.082 against 0.039 for `cfr`, 0.62 against 0.013 for batched `dcfr`). I
+  haven't found why yet. At ε ≥ 0.4 it is as good as the others.
+- **Which estimator:** on Leduc external sampling with a baseline is best. On liar's dice and
+  Goofspiel outcome sampling with a baseline beats it by about 2 times.
+
 ## Limitations
 
 - Exact best response assumes perfect recall and every chance event in `chance_outcomes`.
