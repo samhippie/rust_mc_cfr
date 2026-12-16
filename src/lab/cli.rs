@@ -30,7 +30,8 @@ lab run options:
                    mmd-fixed[:ETA:ALPHA]      fixed temperature and step
                    mmd-moving[:ETA:ALPHA:RATE]  fixed, the magnet following the iterates
                    Modifiers, after a rule: /predict, /delay:N (iterations left out of
-                   the average), /sim (both players update from the same strategies).
+                   the average), /sim (both players update from the same strategies),
+                   /initial:F (multiply everything by F once iteration 1 ends).
                    /sim and mmd need --est full.
   --est A,B        full: a pass over the whole tree per player and iteration
                    es: external sampling          os[:EPSILON]: outcome sampling
@@ -55,7 +56,7 @@ lab run options:
   --out FILE       Append the curves to this CSV file and skip runs it already holds;
                    without it they are printed
 
-lab probe [run's options] --warm N --samples M
+lab probe [run's options] --warm N --samples M [--out FILE]
                    Runs N steps, then holds the strategy and measures M traversals'
                    regrets against the exact ones: their variance, the exact regrets'
                    squares (the signal), nodes per traversal, and the largest gap
@@ -213,11 +214,23 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
         if specs.iter().any(|s| s.algo.estimator == Estimator::Full) {
             return Err(String::from("lab probe measures sampling: leave out --est full"));
         }
-        println!("game,rule,estimator,batch,seed,warm,samples,nodes,variance,signal,root_variance,max_z");
+        const HEADER: &str = "game,rule,estimator,batch,seed,warm,samples,nodes,variance,signal,root_variance,max_z";
         let results = runner::parallel(&specs, jobs, |spec| runner::probe(&trees[&spec.game], &spec.algo, spec.seed, warm, samples));
+        let mut lines = vec![];
         for (spec, r) in specs.iter().zip(results) {
-            println!("{},{},{},{},{},{},{},{:.1},{:.4e},{:.4e},{:.4e},{:.2}", spec.game, spec.algo.rule.label(), spec.algo.estimator_label(),
-                spec.algo.clock_label(), spec.seed, warm, samples, r.nodes, r.variance, r.signal, r.root_variance, r.max_z);
+            lines.push(format!("{},{},{},{},{},{},{},{:.1},{:.4e},{:.4e},{:.4e},{:.2}", spec.game, spec.algo.rule.label(), spec.algo.estimator_label(),
+                spec.algo.clock_label(), spec.seed, warm, samples, r.nodes, r.variance, r.signal, r.root_variance, r.max_z));
+        }
+        match &out {
+            // appended, with the header if the file is new
+            Some(path) => {
+                use std::io::Write;
+                let new = !path.exists();
+                let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path).map_err(|e| format!("Couldn't open {}: {}", path.display(), e))?;
+                let text = if new { format!("{}\n", HEADER) } else { String::new() } + &lines.join("\n") + "\n";
+                file.write_all(text.as_bytes()).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?;
+            }
+            None => println!("{}\n{}", HEADER, lines.join("\n")),
         }
         return Ok(());
     }

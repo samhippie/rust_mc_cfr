@@ -39,6 +39,10 @@ pub struct Rule {
     pub schedule: Option<Schedule>,
     /// Magnetic mirror descent in place of regret matching
     pub mmd: Option<Mmd>,
+    /// Once iteration 1 ends, multiply regrets and the average's sums by this factor, on
+    /// top of any other discount ("Initial Discount MCCFR": Brown & Sandholm 2019 used
+    /// 1/10 after the first period)
+    pub initial: Option<f64>,
 }
 
 /// Hyperparameter schedules (Zhang, McAleer & Sandholm 2026): over `horizon` iterations
@@ -107,7 +111,7 @@ const PRESETS: &[&str] = &["cfr", "linear", "dcfr", "plus", "pcfr+", "dcfr+", "p
 
 impl Rule {
     pub fn vanilla() -> Rule {
-        Rule { alpha: None, beta: None, gamma: 0.0, floor: false, predict: false, delay: 0, simultaneous: false, schedule: None, mmd: None }
+        Rule { alpha: None, beta: None, gamma: 0.0, floor: false, predict: false, delay: 0, simultaneous: false, schedule: None, mmd: None, initial: None }
     }
 
     pub fn linear() -> Rule {
@@ -160,7 +164,7 @@ impl Rule {
     /// `hs-pcfr+[:GAMMA[:HORIZON]]` (gamma starts at 30 unless given); `mmd[:ETA:ALPHA]`
     /// (annealed), `mmd-fixed[:ETA:ALPHA]`, `mmd-moving[:ETA:ALPHA:RATE]`.
     ///
-    /// Modifiers: `/predict`, `/delay:N`, `/sim`, and for the scheduled rules `/eq3`.
+    /// Modifiers: `/predict`, `/delay:N`, `/sim`, `/initial:F`, and for the scheduled rules `/eq3`.
     pub fn parse(text: &str) -> Result<Rule, String> {
         let mut parts = text.split('/');
         let base = parts.next().unwrap_or("");
@@ -235,6 +239,9 @@ impl Rule {
                 None if modifier == "sim" => rule.simultaneous = true,
                 None if modifier == "eq3" && rule.schedule.is_some() => rule.schedule.as_mut().unwrap().as_printed = true,
                 Some(("delay", n)) => rule.delay = n.parse().map_err(|_| format!("Bad delay in {}: {}", text, n))?,
+                Some(("initial", f)) => {
+                    rule.initial = Some(number(f).ok().filter(|&f| f > 0.0 && f < 1.0).ok_or_else(|| format!("{}: an initial discount is a factor between 0 and 1", text))?)
+                }
                 _ => return Err(format!("Unknown modifier in {}: {}", text, modifier)),
             }
         }
@@ -251,7 +258,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -284,12 +291,15 @@ impl Rule {
         if self.simultaneous {
             label += "/sim";
         }
+        if let Some(f) = self.initial {
+            label += &format!("/initial:{}", f);
+        }
         label
     }
 
     /// Whether this is one of the rules the `Game`-walking solvers have (`to_config`)
     pub fn is_basic(&self) -> bool {
-        !self.predict && self.delay == 0 && !self.simultaneous && self.schedule.is_none() && self.mmd.is_none()
+        !self.predict && self.delay == 0 && !self.simultaneous && self.schedule.is_none() && self.mmd.is_none() && self.initial.is_none()
     }
 
     /// The same rule for the `Game`-walking solvers
@@ -320,7 +330,8 @@ impl Rule {
 
     /// Whether regrets are ever discounted
     fn discounts(&self) -> bool {
-        match &self.schedule {
+        self.initial.is_some()
+            || match &self.schedule {
             Some(schedule) => schedule.regrets,
             None => self.alpha.is_some() || self.beta.is_some(),
         }
@@ -329,7 +340,7 @@ impl Rule {
     /// What regrets brought up to date at iteration `from` owe at iteration `to`: the
     /// factors for positive and for negative ones
     fn discount(&self, from: u64, to: u64) -> (f64, f64) {
-        match &self.schedule {
+        let (positive, negative) = match &self.schedule {
             Some(schedule) if schedule.regrets => {
                 let (mut positive, mut negative) = (1.0, 1.0);
                 for t in from.max(1)..to {
@@ -343,6 +354,18 @@ impl Rule {
                 self.alpha.map_or(1.0, |e| discount::product(e, from, to)),
                 self.beta.map_or(1.0, |e| discount::product(e, from, to)),
             ),
+        };
+        match self.initial {
+            Some(f) if from <= 1 && to > 1 => (positive * f, negative * f),
+            _ => (positive, negative),
+        }
+    }
+
+    /// The initial discount's share of iteration t's weight in the average
+    fn initial_weight(&self, t: u64) -> f64 {
+        match self.initial {
+            Some(f) if t <= 1 => f,
+            _ => 1.0,
         }
     }
 }
@@ -654,6 +677,11 @@ impl<'g> Solver<'g> {
 
     /// Iteration t's weight in the average strategy. (Iterations only go forward.)
     fn weight(&mut self, t: u64) -> f64 {
+        let initial = self.algo.rule.initial_weight(t);
+        initial * self.base_weight(t)
+    }
+
+    fn base_weight(&mut self, t: u64) -> f64 {
         let rule = &self.algo.rule;
         match &rule.schedule {
             Some(schedule) if !schedule.as_printed => (t as f64).powf(schedule.gamma(t)),
@@ -1530,6 +1558,38 @@ mod tests {
                 }
             }
         }
+    }
+
+    /// An initial discount scales what iteration 1 left by its factor, and nothing after
+    #[test]
+    fn an_initial_discount_scales_the_first_iteration() {
+        let game = tree_of("kuhn");
+        let regrets_after = |rule: &str, iterations: usize| {
+            let mut solver = Solver::new(&game, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 1);
+            for _ in 0..iterations {
+                solver.step();
+            }
+            // bring every infoset up to the next iteration's discount
+            let t = solver.next_iteration();
+            for infoset in 0..solver.last.len() {
+                solver.catch_up(infoset, t);
+            }
+            solver.regrets.clone()
+        };
+        // regret matching ignores a common scale, so with simultaneous updates iteration 2
+        // plays the same either way
+        let (one, two, discounted) = (regrets_after("cfr/sim", 1), regrets_after("cfr/sim", 2), regrets_after("cfr/sim/initial:0.25", 2));
+        for i in 0..one.len() {
+            assert!((discounted[i] - (two[i] - 0.75 * one[i])).abs() < 1e-12);
+        }
+        // the factor is owed once, by whatever was last brought up to date in iteration 1
+        let rule = Rule::parse("linear/initial:0.25").unwrap();
+        let close = |(a, b): (f64, f64), (c, d): (f64, f64)| assert!((a - c).abs() < 1e-12 && (b - d).abs() < 1e-12);
+        close(rule.discount(1, 4), (0.25 * 0.25, 0.25 * 0.25));
+        close(rule.discount(2, 4), Rule::linear().discount(2, 4));
+        assert_eq!((rule.initial_weight(1), rule.initial_weight(2)), (0.25, 1.0));
+        assert_eq!(Rule::parse("linear/initial:0.1").unwrap().label(), "linear/initial:0.1");
+        assert!(Rule::parse("cfr/initial:2").is_err() && !Rule::parse("cfr/initial:0.5").unwrap().is_basic());
     }
 
     /// The discount clock can run on traversals, on nodes visited, and stop

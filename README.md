@@ -198,6 +198,7 @@ The update rules (`--algos`), all with full passes; the first four also with sam
 | `hs-dcfr[:GAMMA]`, `hs-pcfr+[:GAMMA]` | Hyperparameter schedules: exponents that move over the run, γ from 30 or 15 (Zhang, McAleer & Sandholm 2026) |
 | `mmd[:ETA:ALPHA]`, `mmd-fixed`, `mmd-moving` | Magnetic mirror descent at every infoset: annealed, at a fixed temperature, or with a magnet that follows the iterates (Sokota et al. 2023) |
 | `RULE/sim`, `RULE/predict` | Both players update from the same strategies in one walk; prediction added to any rule |
+| `RULE/initial:F` | Once the first iteration (or clock period) ends, everything so far is multiplied by F: Initial Discount MCCFR, which used 1/10 (Brown & Sandholm 2019) |
 
 NashConv after 10,000 iterations, the average strategy and then the last iterate
 (`results/phase2-full-width.csv` has the curves):
@@ -317,6 +318,77 @@ Discounted schemes magnify rounding: walking Leduc's tree in a different order (
 `FullWidth::new` does from one thread count to another) moves Linear CFR's exploitability
 after 200 iterations by a quarter. Compare such curves over a range of iterations, not at a
 single one.
+
+### Experiments
+
+`experiments/e1.sh` runs E1, which replicates the experiments the literature review suggested.
+`analysis/e1.py` turns its CSV files into `results/e1-tables.md` and `results/plots/`.
+The analysis needs pandas and matplotlib. E1 took 2 h 26 min on 4 threads, about 10
+core-hours, nearly all of it E1c. Values are NashConv. Medians carry 95% bootstrap
+intervals, and a ratio is the geometric mean over seeds of a run's NashConv over plain
+MCCFR's on the same seed.
+
+**E1b, Li, Chen and Huang's small-budget protocol** (external sampling on Leduc, 100 seeds).
+The 2026 preprint's figures come out closely. Their numbers are NashConv: vanilla 0.395 at
+3×10^5 nodes, against 0.392 here.
+
+| Leduc, ratio to plain MCCFR | 10^4 nodes | 10^5 | 3×10^5 | 1.5×10^6 |
+|---|---|---|---|---|
+| `linear`, per traversal | 0.89 | 0.78 | 0.90 | 1.01 |
+| `dcfr`, per traversal | 0.91 | 0.99 | 1.15 | 1.34 |
+| `plus` | 0.91 | 1.01 | 1.17 | 1.35 |
+| `linear`, `nodes:10000/stop:40` (discount early, then stop) | 1.00 | 0.77 | 0.90 | 0.92 |
+| `dcfr`, `nodes:3000/stop:40` | 0.89 | 0.88 | 0.89 | 0.91 |
+| `cfr/initial:0.1`, `nodes:10000` (Initial Discount MCCFR) | 1.00 | 0.88 | 0.91 | 0.96 |
+
+- **Linear:** its gain over vanilla is 11% at 10^4 nodes and 22% at 10^5, then gone by
+  1.5×10^6. The preprint reports 12.6%, 21.5% and "narrows".
+- **DCFR:** per-traversal DCFR is harmful from 3×10^5 on.
+- **Kuhn:** nothing beats vanilla. Linear is 1.1 to 1.2 times worse and DCFR 1.3 to 1.4;
+  the stopped clocks come back to about 1.0. The preprint likewise found neither helps on
+  Kuhn.
+- **Stopping the clock:** stopping the discount clock early is the one change that is
+  still ahead at 1.5×10^6, by about 9%. Initial Discount helps a little.
+
+**E1c, the faster rules under sampling, with and without the predictive baseline**
+(30 seeds; 3×10^8 nodes, 10^8 for Goofspiel). The VR-MCCFR prediction is that CFR+ starts
+to help once a baseline cuts the variance. Whether it holds depends on the game:
+
+| Game | Best configuration | Faster rules against plain MCCFR at the same sampling |
+|---|---|---|
+| Leduc | `cfr`, `es/predict` (NashConv 2.96e-3) | All behind, with or without a baseline: `linear` 1.07–1.23, `dcfr` batched 1.2–1.4, `pcfr+` 1.3–1.5, `plus` 1.4–2.1. The baseline narrows `plus`'s gap (outcome sampling: 2.14 to 1.39) without closing it |
+| Liar's dice, 4 sides | `dcfr`, batch 1,000, `os/predict` (4.97e-4) | Ahead only with outcome sampling and the baseline: `dcfr` batched 0.79, `linear` 0.78, `pcfr+` batched 0.95. Behind with external sampling |
+| Goofspiel, 4 cards | `pdcfr+`, `es/predict` (3e-15) | With the baseline, every floored, discounted or predictive rule is ahead by 10^2 to 10^10. Without one, per-traversal `dcfr`, `pcfr+` and `plus` are 8 to 13 times behind, while `dcfr` batched is 50 times ahead |
+
+- **Batching:** batching the clock (1,000 traversals) helps DCFR in every case and PCFR+ in
+  most. It changes nothing for `plus`, as the review predicted for linear weighting.
+- **Goofspiel is degenerate:** fixed-order 4-card Goofspiel has a pure equilibrium (my
+  inference). Every rule's last iterate there has NashConv 0, and the value one traversal
+  estimates has no variance at a warmed-up strategy. Rules that weight recent iterates win
+  hugely on such a game, so it shows the effect rather than a typical case. Use
+  `info=winners` or `order=random` for a Goofspiel with mixed play.
+
+**E1a, full passes on Goofspiel.** The predictive rules lead on all five variants, as
+reported for non-poker games. `pdcfr+` and `hs-pcfr+` reach NashConv 1e-14 or less by
+10,000 iterations, where `dcfr` gets to 5e-6 to 7e-5 and `cfr` to about 1e-3. Magnetic
+mirror descent is last on the average. On the variants with mixed play its last iterate
+beats CFR's.
+
+**E1d, estimator variance.**
+
+- **Outcome against external sampling:** an outcome-sampled traversal's regrets are 4 to 120
+  times noisier than an externally sampled one's. That is 3 to 16 times noisier per node
+  visited.
+- **The predictive baseline:** it cuts outcome sampling's variance 2.6 to 11 times and
+  external sampling's 1.1 to 1.9 times. It also leaves the game value's estimate almost
+  noiseless.
+- **Variance doesn't pick the estimator:** variance per node visited doesn't predict which
+  estimator converges faster. On 4-sided dice it favours external sampling threefold, yet
+  outcome sampling with the baseline converged nearly twice as fast. Phase 6's features should
+  not lean on it alone.
+- **A large `max_z` isn't bias:** on the dice under outcome sampling, `max_z` reaches 10^6
+  from an action no sampled path reached in 10^6 traversals (gap 1e-3, no variance), not
+  from bias.
 
 ## Limitations
 
