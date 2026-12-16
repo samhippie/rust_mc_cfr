@@ -501,6 +501,55 @@ winner `dcfr:2:0.5:1` batched 1,000. `analysis/e3.py` writes `results/e3-tables.
   -0.5 to -0.7 with external sampling and -0.5 to -1.2 with outcome sampling. Outcome
   sampling is still in its early, faster phase at 10^8 nodes on most of these games.
 
+`experiments/e4.py` runs E4, a sweep over a corpus of 276 games of 20 to 100,000 nodes,
+written to `results/e4-corpus.csv` with each game's `lab info`: 70 generated poker games
+(`signal`), 70 generated simultaneous-move duels (`duel`), 20 matrix games, 12 classic poker
+games and variants, 14 liar's dice and 20 Goofspiel variants, and 70 transformed games (a
+random base game with one or two random transforms). Each game ran the 7 rules of E3 with
+full passes (5,000 iterations) and 12 sampled configurations (5 seeds at 10^8 nodes): `cfr`
+with `es` and `os` with and without the predictive baseline, and `linear`, `plus`, `dcfr`
+batched 1,000 and `dcfr:2:0.5:1` batched 1,000 with `es/predict` and `os/predict`.
+`analysis/e4.py` writes `results/e4-tables.md`, `results/plots/e4-ratios.png` and
+`results/e4-targets.csv`, the dataset for predicting performance: per game and configuration,
+the median NashConv over seeds at 10^6, 10^7 and 10^8 nodes, divided by the game's payoff
+range, and the median log-log slope. E4 took 4 hours on 4 threads, about 16 core-hours; the
+full passes took 8 minutes of it.
+
+- **Many generated games are degenerate.** A game counts as degenerate when plain CFR's last
+  iterate reaches relative NashConv 10^-12, which happens only with a pure equilibrium: 84 of
+  the 276, among them half the duels, 9 of the 14 dice games and 11 of the 20 Goofspiels, but
+  none of the classic games and 1 of the 20 matrix games. The tables below report the other
+  192 separately where it matters.
+- **The predictive rules' last iterates converge.** With full passes, `pcfr+`, `pdcfr+` and
+  `dcfr:3:0.5:4/predict` reach relative NashConv 10^-12 at the last iterate in 119 to 128 of
+  the 192 mixed games. No rule without prediction does in more than 3 of them.
+- **With full passes `pdcfr+` wins** on 194 of the 276 games, and in every family its median
+  is 10^-10.7 to 10^-15 (the floor), against 10^-3.6 to 10^-4.4 for `cfr`. Its rival is
+  `dcfr:3:0.5:4/predict`, best on 45 games. `pcfr+` is far behind both (10^-7.8 to 10^-10.4).
+- **Under sampling one configuration is a fair default.** On the 192 mixed games,
+  `dcfr:2:0.5:1 os/predict` batched 1,000 is within 1.5 times of the best of the twelve on
+  75% of them, with a median of 1.12 times the best. `linear os/predict` comes next (1.30,
+  66%). Plain MCCFR with outcome sampling and no baseline is 4.7 times behind the best in the
+  median.
+- **Its failures follow the payoffs.** Its three worst cases (6 to 36 times behind the best)
+  are liar's dice with a mistake worth 30 or 100, or with a reveal and skewed payoffs; the
+  other outcome-sampling configurations fail on the same games, and `cfr os/predict` also on
+  a Goofspiel with a mistake worth 100. External sampling wins all of them: a large payoff
+  at a rarely sampled leaf is what outcome sampling handles worst.
+- **Outcome sampling wins most mixed games:** the best configuration samples outcomes on 64 to
+  100% of the games in every family but the classic games (50%).
+- **The predictive baseline always helps outcome sampling,** 2 to 3.8 times in every family
+  and 14 times on the duels. With external sampling it helps 1.2 to 1.6 times, except on
+  the duels (11 times) and the dice (no change).
+- **Discounting is worth less on mixed games than the all-games table suggests.** Across all
+  the duels every discounting rule is 2 to 6 times ahead of plain MCCFR, but that comes from
+  the degenerate ones. On the mixed games, with the same estimator, `dcfr:2:0.5:1` is 0.51 to
+  0.95 times plain MCCFR's NashConv under outcome sampling (1.19 on the matrix games) and
+  0.83 to 1.14 under external sampling; `linear` is 0.79 to 1.22; `plus` is level or behind in
+  every family but the Goofspiels (up to 2.2 times behind).
+- **Rate:** on the mixed games the median slope of log NashConv against log nodes from 10^6
+  to 10^8 is -0.50 to -0.67 for every configuration.
+
 ## Limitations
 
 - Exact best response assumes perfect recall and every chance event in `chance_outcomes`.
