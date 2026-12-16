@@ -191,8 +191,9 @@ widened. It runs at below-normal priority.
 - `runner.rs`: runs, checkpoints and the job pool. `--engine reference` runs `cfr` itself
   on one thread instead, to check the lab against it.
 
-The update rules (`--algos`), all with full passes and all but `/sim` with sampling too;
-the last five rows are for sampling only:
+The update rules (`--algos`), all with full passes and all but `/sim` with sampling too,
+except the last eight rows: the five from `/guess` to `mmd...` are for sampling only, and the
+last three for full passes only:
 
 | Rule | What it is |
 |---|---|
@@ -210,6 +211,9 @@ the last five rows are for sampling only:
 | `RULE/predict/shrink[:K]` | Each infoset multiplies its `cur` guess by signal² / (signal² + K·noise²), from the running mean and variance of its actions' regrets over the iterations it was visited in; no guess before two such iterations (new) |
 | `RULE/floor:K` | Regrets are floored at −K times the root mean square of the action's recent updates, where `+` floors at 0 (new) |
 | `mmd...` under sampling | Each infoset collects the reach-weighted mean of its sampled action values over an iteration and takes MMD's step at its next visit; annealing counts the infoset's own steps (new) |
+| `RULE/chop:K` | For floored rules: each infoset's regrets, and the point a predictive rule plays, are projected onto {R ≥ 0, ΣR ≥ K·s}, where s is the largest regret vector (L1) an iteration has added at the infoset: Smooth Predictive RM+'s chopped orthant (Farina et al. 2023), scaled per infoset (new) |
+| `RULE/restart:K` | For floored rules: when every regret at an infoset is at most K·s, they are all set to K·s and the next guess is dropped: Stable Predictive RM+'s restart (Farina et al. 2023), scaled per infoset (new) |
+| `RULE/sim/greedy[:F]` | Greedy weights (Zhang, Lerer & Brown 2022): each iteration's regrets and strategies get the weight that minimises the regret-matching potential of the weighted average regret over both players' infosets, at least F (1) times the mean weight so far; needs `/sim`, as the guarantee needs one weight for both players, and no discounting or prediction |
 
 NashConv after 10,000 iterations, the average strategy and then the last iterate
 (`results/phase2-full-width.csv` has the curves):
@@ -717,6 +721,39 @@ It writes `results/e8-tables.md`.
 - **The threshold hardly matters:** anything from 30 to 300 gives 0.66 on the held-out games
   with a worst case of 1.26. Higher thresholds lose the worst case first (1.41 at 1,000, 1.50
   from 10,000).
+
+### Stabilised predictive RM+ and greedy weights (E9)
+
+With full passes `pdcfr+` stops short of the floating-point floor on 69 of E4's 192 games
+with mixed equilibria, some with only 4 to 6 infosets. On some of them its last iterate
+plateaus, the instability Farina et al. (2023) describe for predictive RM+. `experiments/e9.py`
+runs their two fixes, adapted per infoset (`/chop:K`, `/restart:K`, K 0.01 and 0.1, on `pdcfr+`
+and `pcfr+`), and greedy weights (`cfr/sim/greedy`, floors 1 and 0.5, against `cfr/sim`), on all
+192 games at 5,000 iterations, E4's budget. E4's predictive rules are rerun as references,
+bit-identical to E4's runs. Each modifier's K is chosen on a seeded half of the games and
+reported on the other. `analysis/e9.py` writes `results/e9-tables.md`. E9 took about 15
+minutes on 4 threads.
+
+- **The fixes don't help.** On the reporting half, where neither run reaches the floor, the
+  chosen variants have 0.96 to 1.73 times their base rule's NashConv, and each reaches the
+  floor on the same number of games as its base, give or take one. Single games move a long
+  way either way (a variant reaching the floor where its base stopped at 1e-6, or the
+  reverse), but those moves split evenly: ahead on 5–10% of the games, behind on 3–10%.
+  The run's outcome is that sensitive to small changes in the arithmetic.
+- **A five-game screen agreed:** on the duels where `pdcfr+`'s last iterate plateaus, every
+  variant plateaus at the same level, so those stalls aren't the near-zero instability the
+  fixes are for. The one gain was `/restart:0.01` on Leduc (6.9e-5 against 1.4e-4), which
+  doesn't generalise.
+- **`pdcfr+` stays the full-pass rule to use:** it is at the floor on 118 of the 192 games,
+  `pcfr+` also on 118 and `dcfr:3:0.5:4/predict` on 111, and where neither is at the floor
+  those two are 4.2 and 3.2 times behind it.
+- **Greedy weights help simultaneous CFR, but simultaneous updates cost more than that.**
+  `cfr/sim/greedy:0.5` has 0.80 times `cfr/sim`'s NashConv on the reporting half (ahead on
+  69% of games). But `cfr/sim` is about 6 times behind alternating `cfr` (median log10
+  NashConv -2.0 against -2.8), and every regret-matching rule without prediction is many
+  orders of magnitude behind `pdcfr+`. Weighting each player separately, so alternation can
+  stay, does not converge (0.146 on Kuhn after 2,000 iterations): the guarantee needs one
+  weight for both players.
 
 ## Limitations
 

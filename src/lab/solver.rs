@@ -59,6 +59,21 @@ pub struct Rule {
     /// by signal^2 / (signal^2 + K noise^2), from the running mean and variance of its
     /// actions' regrets per iteration visited
     pub shrink: Option<f64>,
+    /// With full passes, for floored rules: project each infoset's regrets (and the guess
+    /// plus regrets it plays) onto {R >= 0, sum R >= K s}, where s is the largest regret
+    /// vector (L1) an iteration has added there: Smooth Predictive RM+'s chopped orthant
+    /// (Farina et al. 2023), scaled per infoset
+    pub chop: Option<f64>,
+    /// With full passes, for floored rules: when every regret at an infoset is at most
+    /// K s, set them all to K s and drop the next guess: Stable Predictive RM+'s restart
+    /// (Farina et al. 2023), scaled per infoset
+    pub restart: Option<f64>,
+    /// With full passes and simultaneous updates: each iteration weighs its regrets and
+    /// strategies by the weight that minimises the regret-matching potential of the
+    /// weighted average regret, summed over both players' infosets, at least F times the
+    /// mean weight so far (Zhang, Lerer & Brown 2022; one weight for both players is what
+    /// their guarantee needs)
+    pub greedy: Option<f64>,
 }
 
 /// The guess predictive regret matching adds to the accumulated regrets, under sampling
@@ -219,6 +234,9 @@ impl Rule {
             soft_floor: None,
             fit: false,
             shrink: None,
+            chop: None,
+            restart: None,
+            greedy: None,
         }
     }
 
@@ -349,6 +367,16 @@ impl Rule {
                 None if modifier == "local" => rule.local = true,
                 None if modifier == "fit" => rule.fit = true,
                 None if modifier == "shrink" => rule.shrink = Some(1.0),
+                None if modifier == "greedy" => rule.greedy = Some(1.0),
+                Some(("greedy", f)) => {
+                    rule.greedy = Some(number(f).ok().filter(|&f| f >= 0.0).ok_or_else(|| format!("{}: a weight floor is a multiple of the mean weight, at least 0", text))?)
+                }
+                Some(("chop", k)) => {
+                    rule.chop = Some(number(k).ok().filter(|&k| k >= 0.0).ok_or_else(|| format!("{}: chopping takes a multiple of the regret scale, at least 0", text))?)
+                }
+                Some(("restart", k)) => {
+                    rule.restart = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: restarting takes a multiple of the regret scale, above 0", text))?)
+                }
                 Some(("shrink", k)) => {
                     rule.shrink = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: shrinking weighs the noise by a factor above 0", text))?)
                 }
@@ -376,7 +404,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -429,6 +457,17 @@ impl Rule {
             Some(k) => label += &format!("/shrink:{}", k),
             None => {}
         }
+        if let Some(k) = self.chop {
+            label += &format!("/chop:{}", k);
+        }
+        if let Some(k) = self.restart {
+            label += &format!("/restart:{}", k);
+        }
+        match self.greedy {
+            Some(f) if f == 1.0 => label += "/greedy",
+            Some(f) => label += &format!("/greedy:{}", f),
+            None => {}
+        }
         label
     }
 
@@ -445,6 +484,9 @@ impl Rule {
             && self.soft_floor.is_none()
             && !self.fit
             && self.shrink.is_none()
+            && self.chop.is_none()
+            && self.restart.is_none()
+            && self.greedy.is_none()
     }
 
     /// Iteration t's weight in the average, for the rules without a schedule
@@ -692,6 +734,14 @@ impl Algo {
         if (rule.fit || rule.shrink.is_some()) && !(sampled && rule.predict && rule.guess.source == GuessSource::Current) {
             return Err(format!("{}: fitting or shrinking the guess is for sampled prediction from the current iteration", rule.label()));
         }
+        if (rule.chop.is_some() || rule.restart.is_some()) && (sampled || !rule.floor || rule.greedy.is_some()) {
+            return Err(format!("{}: chopping and restarting are for floored rules with full passes", rule.label()));
+        }
+        if rule.greedy.is_some()
+            && (sampled || rule.predict || rule.discounts() || rule.schedule.is_some() || rule.delay > 0 || !rule.simultaneous || rule.local)
+        {
+            return Err(format!("{}: greedy weights are for full passes with /sim (one weight for both players), without prediction or discounts", rule.label()));
+        }
         if rule.soft_floor.is_some() && !sampled {
             return Err(format!("{}: a floor set by the noise is for sampling", rule.label()));
         }
@@ -749,6 +799,14 @@ pub struct Solver<'g> {
     shrink_mean: Vec<f64>,
     shrink_square: Vec<f64>,
     shrink_count: Vec<u32>,
+    /// With chopping or restarts: per infoset, the largest regret vector (L1) an iteration
+    /// has added
+    scale_max: Vec<f64>,
+    /// With greedy weights: per action, the pass's own-reach-weighted strategy, before
+    /// it is weighted; the weights so far and how many
+    sums_now: Vec<f64>,
+    greedy_sum: f64,
+    greedy_count: u64,
     /// Per edge (`GameTree::children`): the baseline, and for `Baseline::Mean` the samples
     baseline: Vec<f64>,
     visits: Vec<u32>,
@@ -786,7 +844,7 @@ impl<'g> Solver<'g> {
         let actions = game.num_actions();
         let nodes = if algo.estimator == Estimator::Full { game.nodes.len() } else { 0 };
         let rule = &algo.rule;
-        let instant = rule.predict || rule.mmd.is_some();
+        let instant = rule.predict || rule.mmd.is_some() || rule.chop.is_some() || rule.restart.is_some() || rule.greedy.is_some();
         let moving = rule.mmd.as_ref().is_some_and(|m| m.magnet_rate > 0.0);
         let sampled = algo.estimator != Estimator::Full;
         let sampled_prediction = rule.predict && sampled;
@@ -812,6 +870,10 @@ impl<'g> Solver<'g> {
             shrink_mean: vec![0.0; if rule.shrink.is_some() { actions } else { 0 }],
             shrink_square: vec![0.0; if rule.shrink.is_some() { actions } else { 0 }],
             shrink_count: vec![0; if rule.shrink.is_some() { infosets } else { 0 }],
+            scale_max: vec![0.0; if rule.chop.is_some() || rule.restart.is_some() { infosets } else { 0 }],
+            sums_now: vec![0.0; if rule.greedy.is_some() { actions } else { 0 }],
+            greedy_sum: 0.0,
+            greedy_count: 0,
             baseline: vec![0.0; edges],
             visits: vec![0; if algo.baseline == Baseline::Mean { edges } else { 0 }],
             probe: None,
@@ -966,6 +1028,9 @@ impl<'g> Solver<'g> {
             let scale = self.guess_scale(infoset);
             for ((o, &r), &guess) in out.iter_mut().zip(&self.regrets[range.clone()]).zip(&self.instant[range]) {
                 *o = r + scale * guess;
+            }
+            if let Some(k) = self.algo.rule.chop {
+                chop(out, k * self.scale_max[infoset]);
             }
             normalise_positive(out);
         } else {
@@ -1379,9 +1444,13 @@ impl<'g> Solver<'g> {
         // Where the pass's regrets go: straight into the accumulated ones, or set apart
         let apart = !self.instant.is_empty();
         if apart {
+            let greedy = !self.sums_now.is_empty();
             for (infoset, &owner) in g.info_player.iter().enumerate() {
                 if active[owner as usize] {
                     self.instant[g.actions(infoset)].fill(0.0);
+                    if greedy {
+                        self.sums_now[g.actions(infoset)].fill(0.0);
+                    }
                 }
             }
             self.reach_sum.fill(0.0);
@@ -1414,7 +1483,11 @@ impl<'g> Solver<'g> {
                             }
                             // Summed over the infoset's histories; with perfect recall every
                             // history has the same own reach, so this only scales the sum.
-                            self.strategy_sums[start + k] += w * own * self.sigma[start + k];
+                            if self.sums_now.is_empty() {
+                                self.strategy_sums[start + k] += w * own * self.sigma[start + k];
+                            } else {
+                                self.sums_now[start + k] += own * self.sigma[start + k];
+                            }
                         }
                     }
                     v
@@ -1422,6 +1495,8 @@ impl<'g> Solver<'g> {
             };
         }
         let (floor, mmd) = (self.algo.rule.floor, self.algo.rule.mmd.is_some());
+        let (chop_k, restart_k) = (self.algo.rule.chop, self.algo.rule.restart);
+        let weight = if self.algo.rule.greedy.is_some() { self.greedy_weight(active) } else { 1.0 };
         for (infoset, &owner) in g.info_player.iter().enumerate() {
             if !active[owner as usize] {
                 continue;
@@ -1433,15 +1508,99 @@ impl<'g> Solver<'g> {
             }
             if apart {
                 for (r, &added) in self.regrets[range.clone()].iter_mut().zip(&self.instant[range.clone()]) {
-                    *r += added;
+                    *r += weight * added;
+                }
+            }
+            if !self.sums_now.is_empty() {
+                for (s, &now) in self.strategy_sums[range.clone()].iter_mut().zip(&self.sums_now[range.clone()]) {
+                    *s += weight * now;
                 }
             }
             if floor {
-                for r in self.regrets[range].iter_mut() {
+                for r in self.regrets[range.clone()].iter_mut() {
                     *r = r.max(0.0);
                 }
             }
+            if !self.scale_max.is_empty() {
+                let size: f64 = self.instant[range.clone()].iter().map(|r| r.abs()).sum();
+                let scale = &mut self.scale_max[infoset];
+                *scale = scale.max(size);
+                let scale = *scale;
+                if let Some(k) = chop_k {
+                    chop(&mut self.regrets[range.clone()], k * scale);
+                }
+                if let Some(k) = restart_k {
+                    let level = k * scale;
+                    if level > 0.0 && self.regrets[range.clone()].iter().all(|&r| r <= level) {
+                        self.regrets[range.clone()].fill(level);
+                        // the next guess is dropped too
+                        self.instant[range].fill(0.0);
+                    }
+                }
+            }
         }
+    }
+
+    /// Greedy weights: the weight for this pass's regrets and strategies, from the regrets
+    /// in `instant`, for the `active` players' infosets (both: greedy weights need `/sim`).
+    /// It minimises the sum of the squared positive parts of (R + w r) / (W + w), where W
+    /// is the weights so far, and is at least the floor times W's mean. A weight above 1
+    /// is applied by scaling the regrets, strategy sums and W down by it instead.
+    fn greedy_weight(&mut self, active: [bool; 2]) -> f64 {
+        let g = self.game;
+        let infosets: Vec<usize> = (0..g.infosets()).filter(|&i| active[g.info_player[i] as usize]).collect();
+        let total = self.greedy_sum;
+        let mut w = 1.0;
+        if total > 0.0 {
+            let floor = self.algo.rule.greedy.unwrap_or(1.0) * total / self.greedy_count as f64;
+            let low = floor.max(total * 1e-12);
+            let potential = |w: f64| -> f64 {
+                let mut sum = 0.0;
+                for &i in &infosets {
+                    for a in g.actions(i) {
+                        let r = (self.regrets[a] + w * self.instant[a]).max(0.0);
+                        sum += r * r;
+                    }
+                }
+                sum / ((total + w) * (total + w))
+            };
+            // a coarse grid in log w over 12 decades from the floor, then golden section
+            // around the best point
+            let at = |k: f64| low * 10f64.powf(k / 4.0);
+            let mut best = (0.0, potential(low));
+            for k in 1..=48 {
+                let value = potential(at(k as f64));
+                if value < best.1 {
+                    best = (k as f64, value);
+                }
+            }
+            let (mut a, mut b) = ((best.0 - 1.0).max(0.0), (best.0 + 1.0).min(48.0));
+            let phi = (5f64.sqrt() - 1.0) / 2.0;
+            for _ in 0..30 {
+                let (c, d) = (b - phi * (b - a), a + phi * (b - a));
+                if potential(at(c)) < potential(at(d)) {
+                    b = d;
+                } else {
+                    a = c;
+                }
+            }
+            let refined = at((a + b) / 2.0);
+            w = if potential(refined) < best.1 { refined } else { at(best.0) };
+        }
+        if w > 1.0 {
+            let shrink = 1.0 / w;
+            for &i in &infosets {
+                for a in g.actions(i) {
+                    self.regrets[a] *= shrink;
+                    self.strategy_sums[a] *= shrink;
+                }
+            }
+            self.greedy_sum *= shrink;
+            w = 1.0;
+        }
+        self.greedy_sum += w;
+        self.greedy_count += 1;
+        w
     }
 
     /// MMD's step at an infoset, from the feedback in `instant` summed over histories with
@@ -1621,6 +1780,9 @@ impl<'g> Solver<'g> {
                     let r = self.regrets[a];
                     out[a] = r * if r > 0.0 { positive } else { negative } + scale * out[a];
                 }
+                if let Some(k) = rule.chop {
+                    chop(&mut out[range.clone()], k * self.scale_max[infoset]);
+                }
                 normalise_positive(&mut out[range]);
             } else {
                 // discounts still owed scale an infoset's positive regrets alike, so they
@@ -1693,6 +1855,31 @@ fn regret_match(regrets: &[f64], out: &mut [f64]) {
 }
 
 /// The positive parts over their sum, in place; uniform if there are none
+/// Projects `values` onto {x >= 0, sum x >= `level`}: the positive parts if they reach
+/// the level, otherwise the point of the scaled simplex nearest them
+fn chop(values: &mut [f64], level: f64) {
+    let positive: f64 = values.iter().map(|v| v.max(0.0)).sum();
+    if !(level > 0.0) || positive >= level {
+        for v in values.iter_mut() {
+            *v = v.max(0.0);
+        }
+        return;
+    }
+    let mut sorted = values.to_vec();
+    sorted.sort_by(|a, b| b.total_cmp(a));
+    let (mut sum, mut shift) = (0.0, 0.0);
+    for (k, &u) in sorted.iter().enumerate() {
+        sum += u;
+        let candidate = (level - sum) / (k + 1) as f64;
+        if u + candidate > 0.0 {
+            shift = candidate;
+        }
+    }
+    for v in values.iter_mut() {
+        *v = (*v + shift).max(0.0);
+    }
+}
+
 fn normalise_positive(values: &mut [f64]) {
     let mut total = 0.0;
     for v in values.iter_mut() {
@@ -2245,7 +2432,8 @@ mod tests {
             "pcfr+/guess:prev", "pcfr+/guess:prev:0.25", "pdcfr+/guess:base:0.5:0.5", "dcfr:2:0.5:1/predict/guess:cur:1:0.5",
             "dcfr:2:0.5:1/local", "plus/floor:3", "dcfr:2:0.5:1+/predict/guess:base/local/floor:0.5",
             "dcfr:2:0.5:1/predict/fit", "pcfr+/guess:cur:1:0.5/local/fit", "dcfr:2:0.5:1/predict/shrink",
-            "pcfr+/shrink:3", "dcfr:2:0.5:1/predict/fit/shrink:0.5",
+            "pcfr+/shrink:3", "dcfr:2:0.5:1/predict/fit/shrink:0.5", "pcfr+/chop:0.1", "pdcfr+/restart:0.01",
+            "cfr/sim/greedy", "plus/sim/greedy:0.5", "dcfr+/chop:1/restart:0.5",
         ] {
             let rule = Rule::parse(text).unwrap();
             assert_eq!(rule.label(), text);
@@ -2273,6 +2461,17 @@ mod tests {
         assert!(algo("pcfr+/shrink", "full").check().is_err());
         assert!(algo("plus/shrink:2", "es").check().is_err());
         assert!(Rule::parse("pcfr+/shrink:0").is_err());
+        assert!(algo("pcfr+/chop:0.1", "full").check().is_ok());
+        assert!(algo("cfr/chop:0.1", "full").check().is_err());
+        assert!(algo("pcfr+/chop:0.1", "es").check().is_err());
+        assert!(algo("pdcfr+/restart:1", "full").check().is_ok());
+        assert!(algo("cfr/sim/greedy", "full").check().is_ok());
+        assert!(algo("cfr/greedy", "full").check().is_err());
+        assert!(algo("cfr/sim/greedy", "es").check().is_err());
+        assert!(algo("pcfr+/sim/greedy", "full").check().is_err());
+        assert!(algo("linear/sim/greedy", "full").check().is_err());
+        assert!(algo("plus/sim/greedy/chop:1", "full").check().is_err());
+        assert!(Rule::parse("pcfr+/restart:0").is_err());
         assert!(algo("hs-dcfr:30:100/local", "es").check().is_err());
         assert!(algo("mmd", "os/predict").check().is_ok());
         assert!(algo("cfr/sim", "es").check().is_err());
@@ -2388,6 +2587,60 @@ mod tests {
             means.push(scales.iter().sum::<f64>() / scales.len() as f64);
         }
         assert!(means[1] < means[0], "{:?}", means);
+    }
+
+    /// The chopped orthant's projection: the positive parts when they reach the level,
+    /// otherwise a point at exactly the level that keeps the order of the values
+    #[test]
+    fn chopping_projects_onto_the_chopped_orthant() {
+        let mut v = [3.0, -1.0, 0.5];
+        chop(&mut v, 2.0);
+        assert_eq!(v, [3.0, 0.0, 0.5]);
+        let mut v = [0.2, -1.0, 0.1, 0.0];
+        chop(&mut v, 1.0);
+        assert!((v.iter().sum::<f64>() - 1.0).abs() < 1e-12, "{:?}", v);
+        assert!(v.iter().all(|&x| x >= 0.0));
+        assert!(v[0] > v[2] && v[2] > v[3] && v[3] >= v[1], "{:?}", v);
+        let mut v = [0.0; 3];
+        chop(&mut v, 3.0);
+        assert_eq!(v, [1.0; 3]);
+    }
+
+    /// With a level of 0 chopping is the floor, so `/chop:0` is the rule it modifies: to
+    /// the last bit with prediction, and up to rounding without (the regrets are then
+    /// summed over an infoset's histories before they are added)
+    #[test]
+    fn chopping_at_zero_changes_nothing() {
+        let game = tree_of("leduc");
+        let run = |rule: &str, steps: usize| {
+            let mut solver = Solver::new(&game, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 1);
+            for _ in 0..steps {
+                solver.step();
+            }
+            (solver.regrets.clone(), solver.strategy_sums.clone())
+        };
+        assert_eq!(run("pcfr+", 50), run("pcfr+/chop:0", 50));
+        // a few iterations, before the floor's switching can amplify the rounding
+        let (a, b) = (run("dcfr+", 5), run("dcfr+/chop:0", 5));
+        for (x, y) in a.0.iter().chain(&a.1).zip(b.0.iter().chain(&b.1)) {
+            assert!((x - y).abs() <= 1e-12 * (1.0 + x.abs()), "{} {}", x, y);
+        }
+    }
+
+    #[test]
+    fn stabilised_and_greedy_rules_converge_on_kuhn() {
+        let game = tree_of("kuhn");
+        // greedy weights need simultaneous updates, which on their own are about ten
+        // times behind alternating ones here
+        for (rule, bound) in [("pcfr+/chop:0.1", 2e-3), ("pdcfr+/chop:1", 2e-3), ("pcfr+/restart:0.01", 2e-3),
+                              ("pdcfr+/restart:0.1", 2e-3), ("cfr/sim/greedy", 1e-2), ("plus/sim/greedy:0.5", 1e-2)] {
+            let mut solver = Solver::new(&game, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 1);
+            for _ in 0..2000 {
+                solver.step();
+            }
+            let e = exploitability(&game, &solver);
+            assert!(e < bound, "{}: {}", rule, e);
+        }
     }
 
     /// Sampled MMD at a fixed temperature, with batches big enough to average the noise

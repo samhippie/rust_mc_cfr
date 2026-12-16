@@ -35,6 +35,11 @@ lab run options:
                    /initial:F (multiply everything by F once iteration 1 ends),
                    /local (discount and weigh each infoset by its own count of
                    iterations visited). /sim needs --est full.
+                   With full passes: /chop:K (floored rules) projects each infoset's
+                   regrets, and the point it plays, onto sum >= K times its largest
+                   regret per iteration; /restart:K resets them to that level when
+                   all fall to it; /sim/greedy[:F] chooses each iteration's weight to
+                   minimise the regret potential, at least F (1) times the mean.
                    Under sampling: /guess:SOURCE[:SMOOTH[:SCALE]] picks prediction's
                    guess: cur (this or the last iteration's regrets, the default),
                    prev (the last finished iteration's, averaged over iterations with
