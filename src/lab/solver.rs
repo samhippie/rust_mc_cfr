@@ -51,6 +51,10 @@ pub struct Rule {
     /// Under sampling: floor accumulated regret at -K times the root mean square of the
     /// updates the action has had, in place of 0 (or of no floor)
     pub soft_floor: Option<f64>,
+    /// Under sampling with prediction from the current iteration: scale each infoset's guess
+    /// by how well its past guesses predicted the next iteration's regrets (a least-squares
+    /// fit, kept within [0, 1])
+    pub fit: bool,
 }
 
 /// The guess predictive regret matching adds to the accumulated regrets, under sampling
@@ -187,6 +191,9 @@ pub struct Mmd {
     pub magnet_rate: f64,
 }
 
+/// How many iterations a fitted guess's running means are over, at most
+const FIT_MEMORY: u32 = 1000;
+
 /// Names for whole rules; anything else is spelled out
 const PRESETS: &[&str] = &["cfr", "linear", "dcfr", "plus", "pcfr+", "dcfr+", "pdcfr+"];
 
@@ -206,6 +213,7 @@ impl Rule {
             guess: Guess::default(),
             local: false,
             soft_floor: None,
+            fit: false,
         }
     }
 
@@ -334,6 +342,7 @@ impl Rule {
                 None if modifier == "sim" => rule.simultaneous = true,
                 None if modifier == "eq3" && rule.schedule.is_some() => rule.schedule.as_mut().unwrap().as_printed = true,
                 None if modifier == "local" => rule.local = true,
+                None if modifier == "fit" => rule.fit = true,
                 Some(("guess", g)) => rule.guess = Guess::parse(g)?,
                 Some(("floor", k)) => {
                     rule.soft_floor = Some(number(k).ok().filter(|&k| k >= 0.0).ok_or_else(|| format!("{}: a floor is a multiple of the noise, at least 0", text))?)
@@ -358,7 +367,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -403,6 +412,9 @@ impl Rule {
         if let Some(k) = self.soft_floor {
             label += &format!("/floor:{}", k);
         }
+        if self.fit {
+            label += "/fit";
+        }
         label
     }
 
@@ -417,6 +429,7 @@ impl Rule {
             && self.guess == Guess::default()
             && !self.local
             && self.soft_floor.is_none()
+            && !self.fit
     }
 
     /// Iteration t's weight in the average, for the rules without a schedule
@@ -661,6 +674,9 @@ impl Algo {
         if rule.guess.source == GuessSource::Baseline && self.baseline == Baseline::None {
             return Err(format!("{}: guessing from the baseline needs one", rule.label()));
         }
+        if rule.fit && !(sampled && rule.predict && rule.guess.source == GuessSource::Current) {
+            return Err(format!("{}: fitting the guess is for sampled prediction from the current iteration", rule.label()));
+        }
         if rule.soft_floor.is_some() && !sampled {
             return Err(format!("{}: a floor set by the noise is for sampling", rule.label()));
         }
@@ -706,6 +722,13 @@ pub struct Solver<'g> {
     /// and how many it is over (capped, so it follows the latest thousand)
     noise: Vec<f64>,
     noise_count: Vec<u32>,
+    /// With a fitted guess: per action, the regrets of the iteration before the one in
+    /// `instant`; per infoset, running means of that guess times what followed it and of its
+    /// square, and how many iterations they are over (capped, so they follow the latest)
+    fit_before: Vec<f64>,
+    fit_cross: Vec<f64>,
+    fit_square: Vec<f64>,
+    fit_count: Vec<u32>,
     /// Per edge (`GameTree::children`): the baseline, and for `Baseline::Mean` the samples
     baseline: Vec<f64>,
     visits: Vec<u32>,
@@ -762,6 +785,10 @@ impl<'g> Solver<'g> {
             local_count: vec![0; if rule.local || sampled_mmd { infosets } else { 0 }],
             noise: vec![0.0; if rule.soft_floor.is_some() { actions } else { 0 }],
             noise_count: vec![0; if rule.soft_floor.is_some() { actions } else { 0 }],
+            fit_before: vec![0.0; if rule.fit { actions } else { 0 }],
+            fit_cross: vec![0.0; if rule.fit { infosets } else { 0 }],
+            fit_square: vec![0.0; if rule.fit { infosets } else { 0 }],
+            fit_count: vec![0; if rule.fit { infosets } else { 0 }],
             baseline: vec![0.0; edges],
             visits: vec![0; if algo.baseline == Baseline::Mean { edges } else { 0 }],
             probe: None,
@@ -913,7 +940,7 @@ impl<'g> Solver<'g> {
         } else if self.algo.rule.mmd.is_some() {
             softmax(&self.regrets[range], out);
         } else if self.algo.rule.predict {
-            let scale = self.algo.rule.guess.scale;
+            let scale = self.guess_scale(infoset);
             for ((o, &r), &guess) in out.iter_mut().zip(&self.regrets[range.clone()]).zip(&self.instant[range]) {
                 *o = r + scale * guess;
             }
@@ -1029,8 +1056,34 @@ impl<'g> Solver<'g> {
         if self.instant_at.is_empty() || !self.pending.is_empty() || self.instant_at[infoset] == t {
             return;
         }
+        let range = self.game.actions(infoset);
+        if self.algo.rule.fit && self.instant_at[infoset] > 0 {
+            // how well the iteration before predicted the one `instant` holds
+            let (mut cross, mut square) = (0.0, 0.0);
+            for (&before, &after) in self.fit_before[range.clone()].iter().zip(&self.instant[range.clone()]) {
+                cross += before * after;
+                square += before * before;
+            }
+            let count = &mut self.fit_count[infoset];
+            *count = (*count + 1).min(FIT_MEMORY);
+            let rate = 1.0 / *count as f64;
+            self.fit_cross[infoset] += rate * (cross - self.fit_cross[infoset]);
+            self.fit_square[infoset] += rate * (square - self.fit_square[infoset]);
+            self.fit_before[range.clone()].copy_from_slice(&self.instant[range.clone()]);
+        }
         self.instant_at[infoset] = t;
-        self.instant[self.game.actions(infoset)].fill(0.0);
+        self.instant[range].fill(0.0);
+    }
+
+    /// What an infoset's guess is multiplied by: the rule's scale, and with a fitted guess
+    /// the fit (1 until there is one)
+    fn guess_scale(&self, infoset: usize) -> f64 {
+        let scale = self.algo.rule.guess.scale;
+        if !self.algo.rule.fit {
+            return scale;
+        }
+        let square = self.fit_square[infoset];
+        if square > 0.0 { scale * (self.fit_cross[infoset] / square).clamp(0.0, 1.0) } else { scale }
     }
 
     fn baseline_at(&self, edge: usize) -> f64 {
@@ -1511,9 +1564,10 @@ impl<'g> Solver<'g> {
                     rule.discount(last, t)
                 };
                 self.guess_at(infoset, t, &mut out[range.clone()]);
+                let scale = self.guess_scale(infoset);
                 for a in range.clone() {
                     let r = self.regrets[a];
-                    out[a] = r * if r > 0.0 { positive } else { negative } + rule.guess.scale * out[a];
+                    out[a] = r * if r > 0.0 { positive } else { negative } + scale * out[a];
                 }
                 normalise_positive(&mut out[range]);
             } else {
@@ -2138,6 +2192,7 @@ mod tests {
         for text in [
             "pcfr+/guess:prev", "pcfr+/guess:prev:0.25", "pdcfr+/guess:base:0.5:0.5", "dcfr:2:0.5:1/predict/guess:cur:1:0.5",
             "dcfr:2:0.5:1/local", "plus/floor:3", "dcfr:2:0.5:1+/predict/guess:base/local/floor:0.5",
+            "dcfr:2:0.5:1/predict/fit", "pcfr+/guess:cur:1:0.5/local/fit",
         ] {
             let rule = Rule::parse(text).unwrap();
             assert_eq!(rule.label(), text);
@@ -2157,6 +2212,10 @@ mod tests {
         assert!(algo("pcfr+/guess:base", "es").check().is_err());
         assert!(algo("pcfr+/guess:base", "es/predict").check().is_ok());
         assert!(algo("plus/floor:1", "full").check().is_err());
+        assert!(algo("pcfr+/fit", "os/predict").check().is_ok());
+        assert!(algo("pcfr+/fit", "full").check().is_err());
+        assert!(algo("plus/fit", "es").check().is_err());
+        assert!(algo("pcfr+/guess:prev/fit", "es").check().is_err());
         assert!(algo("hs-dcfr:30:100/local", "es").check().is_err());
         assert!(algo("mmd", "os/predict").check().is_ok());
         assert!(algo("cfr/sim", "es").check().is_err());
@@ -2222,6 +2281,8 @@ mod tests {
             ("dcfr:2:0.5:1/local", "os/predict", 100),
             ("plus/floor:2", "es", 1),
             ("dcfr:2:0.5:1/floor:3", "os/predict", 100),
+            ("pcfr+/fit", "es", 10),
+            ("dcfr:2:0.5:1/predict/fit", "os/predict", 100),
         ] {
             let (estimator, baseline) = Algo::parse_estimator(estimator).unwrap();
             let algo = Algo { baseline, ..Algo::new(Rule::parse(rule).unwrap(), estimator, batch) };
@@ -2232,6 +2293,22 @@ mod tests {
             let e = exploitability(&game, &solver);
             assert!(e < 0.02, "{} {:?} {:?}: {}", rule, estimator, baseline, e);
         }
+    }
+
+    /// A fitted guess's scale stays within [0, 1], and the noise of outcome sampling on
+    /// Leduc pulls it below 1 somewhere
+    #[test]
+    fn fitted_scales_stay_in_range() {
+        let game = tree_of("leduc");
+        let (estimator, baseline) = Algo::parse_estimator("os/predict").unwrap();
+        let algo = Algo { baseline, ..Algo::new(Rule::parse("dcfr:2:0.5:1/predict/fit").unwrap(), estimator, 10) };
+        let mut solver = Solver::new(&game, algo, 3);
+        for _ in 0..200_000 {
+            solver.step();
+        }
+        let scales: Vec<f64> = (0..game.infosets()).map(|i| solver.guess_scale(i)).collect();
+        assert!(scales.iter().all(|&s| (0.0..=1.0).contains(&s)));
+        assert!(scales.iter().any(|&s| s < 0.5), "{:?}", scales);
     }
 
     /// Sampled MMD at a fixed temperature, with batches big enough to average the noise

@@ -192,7 +192,7 @@ widened. It runs at below-normal priority.
   on one thread instead, to check the lab against it.
 
 The update rules (`--algos`), all with full passes and all but `/sim` with sampling too;
-the last three rows are for sampling only:
+the last four rows are for sampling only:
 
 | Rule | What it is |
 |---|---|
@@ -206,6 +206,7 @@ the last three rows are for sampling only:
 | `RULE/initial:F` | Once the first iteration (or clock period) ends, everything so far is multiplied by F: Initial Discount MCCFR, which used 1/10 (Brown & Sandholm 2019) |
 | `RULE/local` | Each infoset is discounted and its strategies weighted by its own count of iterations visited, not the global clock (new; the same as the global clock with full passes) |
 | `RULE/predict/guess:SOURCE[:SMOOTH[:SCALE]]` | Where sampled prediction's guess comes from: `cur` (the regrets this iteration has added so far, or the last one's: the default), `prev` (the last finished iteration's, averaged over iterations with weight SMOOTH on the newest), `base` (the regrets the baseline implies, with no sampled value in them); SCALE multiplies the guess (new) |
+| `RULE/predict/fit` | Each infoset multiplies its `cur` guess by a least-squares fit of how well its past guesses predicted the next iteration's regrets, kept within [0, 1] (new) |
 | `RULE/floor:K` | Regrets are floored at −K times the root mean square of the action's recent updates, where `+` floors at 0 (new) |
 | `mmd...` under sampling | Each infoset collects the reach-weighted mean of its sampled action values over an iteration and takes MMD's step at its next visit; annealing counts the infoset's own steps (new) |
 
@@ -637,6 +638,35 @@ E5 took about an hour on 4 threads.
 - **The average scores, not the last iterate,** in all but 1% of confirmation runs.
 - **The rungs agree only roughly:** the rank correlation of rung 1's means with rung 2's is
   0.68, and plain `/predict` rose from 14th to 1st.
+
+### Prediction across game sizes (E6)
+
+On E5's 55 games, `/predict`'s gain over the default shrank as games grew (rank correlation
++0.72 with the number of infosets). `experiments/e6.py` tests that on a ladder of sizes:
+Kuhn with 3 to 13 cards, liar's dice (one die each, wild ones) with 2 to 6 sides, Leduc with
+3 to 8 ranks and Goofspiel (random order, bids seen) with 3 and 4 cards: 12 to 34,952
+infosets. Each runs the default, `/predict`, `/predict/fit`, `/predict/guess:base:0.3`, and the
+default and `/predict` batched 10,000, all `os/predict`, at 5 seeds and 10^8 nodes. The 2- and
+3-sided dice and 3-card Goofspiel have pure equilibria and are left out of the means.
+`analysis/e6.py` writes `results/e6-tables.md` and `results/plots/e6-ladder.png`. E6 took
+about 10 minutes on 4 threads.
+
+- **What breaks `/predict` is noise, not size.** It is 3.4 and 4.5 times behind the default
+  on the 6- and 5-sided dice, but level on Leduc up to 1,968 infosets and on 4-card Goofspiel
+  (34,952). The 5-sided dice have by far the highest variance-to-signal ratio `lab probe`
+  measured in Phase 6 among the ladder's games: about 21,000, against 700 to 1,800 for
+  3-rank Leduc, 4-card Goofspiel and the 4-sided dice (the rest weren't probed).
+- **`/fit` halves the damage and costs the small games.** It is 2.8 and 1.4 times behind on
+  the 5- and 6-sided dice, but gives up most of `/predict`'s gain under 500 infosets (0.93
+  against 0.79). The fit measures how one iteration's regrets predict the next, while within
+  a batch the guess is mostly the regrets the iteration has added so far, so it shrinks the
+  guess where it helps too.
+- **`/guess:base:0.3` is the safe choice:** 0.86 times the default over the mixed games (0.78
+  under 500 infosets, 0.93 above), and at worst 1.12 times. The baseline's guess has no
+  sampled value in it, so the noise can't blow it up. In E5's confirmation it was 0.81 times
+  the default with a worst case of 1.4, against `/predict`'s 0.71 and 4.2.
+- **A batch of 10,000** helps `/predict` on Leduc (0.66–0.83) but not on the noisy dice (2.3
+  and 2.6). The default batched 10,000 is 0.93 times the default, at worst 1.16.
 
 ## Limitations
 

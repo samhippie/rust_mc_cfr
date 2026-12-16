@@ -39,7 +39,9 @@ lab run options:
                    guess: cur (this or the last iteration's regrets, the default),
                    prev (the last finished iteration's, averaged over iterations with
                    weight SMOOTH on the newest) or base (the regrets the baseline
-                   implies); /floor:K floors regrets at -K times their updates' RMS.
+                   implies); /floor:K floors regrets at -K times their updates' RMS;
+                   /fit scales each infoset's cur guess by how well its past guesses
+                   predicted the next iteration (least squares, within [0, 1]).
   --est A,B        full: a pass over the whole tree per player and iteration
                    es: external sampling          os[:EPSILON]: outcome sampling
                    cs: chance sampling (default es)
