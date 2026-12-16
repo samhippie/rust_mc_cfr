@@ -755,6 +755,43 @@ minutes on 4 threads.
   stay, does not converge (0.146 on Kuhn after 2,000 iterations): the guarantee needs one
   weight for both players.
 
+### Why PDCFR+ stalls: the equilibrium's sharpness
+
+`analysis/equilibria.py` solves a small game exactly: it builds the sequence form from
+`lab export`'s tree and solves the LP with scipy's HiGHS. For each player it also finds the
+range each sequence's probability spans over all equilibrium strategies, and the actions no
+equilibrium plays that tie the best one. `analysis/sharpness.py` uses it to measure each
+game's sharpness: how fast a strategy's guaranteed value falls, over the payoff range, as it
+leaves the equilibrium set. It takes this from how the ranges of near-optimal strategies grow
+between 10^-6 and 10^-5 of the payoff range below the value, which leaves out the size of the
+equilibrium set itself. It covers the 136 of E4's mixed games with at most 400 sequences a
+player (a few minutes on 4 processes) and writes `results/sharpness.csv` and
+`results/sharpness.md`.
+
+- **The stalls are long slow phases, not a floor.** Run to 300,000 iterations, `pdcfr+` on
+  `duel:seed=11` crawls from about 1,000 to 10,000 iterations (the last iterate from 2e-4
+  only to 3e-5), then speeds up and reaches the floating-point floor. On `duel:seed=24` and `duel:seed=64` it is still
+  crawling (average 2e-10, last iterate 1e-8 to 3e-8).
+- **They aren't the usual suspects.** The stuck duels have unique equilibria, and no action
+  outside the equilibrium ties the best: neither a set of equilibria nor a failure of
+  strict complementarity explains them.
+- **Sharpness does.** Its rank correlation with `pdcfr+`'s log NashConv after 5,000
+  iterations is -0.67 for the average and -0.62 for the last iterate (size: +0.32 and
+  +0.42). By quarters of sharpness, the last iterate reaches the floor on 97% of the
+  sharpest games, then 91%, 74%, and 24% of the flattest. The three duels measure 7.6e-4
+  (converges after its plateau), 6.9e-5 and 1.3e-5 (still crawling); Kuhn and a fast matrix
+  game about 1e-2; Leduc 2.7e-5.
+- **It governs the linear-rate methods only.** Holding the number of infosets fixed (partial
+  rank correlation), sharpness still correlates -0.52 to -0.63 with `pdcfr+`, `pcfr+` and
+  `dcfr:3:0.5:4/predict`, but +0.14 to +0.40 with `cfr` and `cfr/sim`, whose rate is
+  sublinear anyway. That is what the theory of linear last-iterate rates in saddle-point
+  problems predicts: the rate's constant depends on a sharpness-like property of the
+  problem, which a flat equilibrium makes tiny.
+- **So no update rule tried here fixes it,** which matches E9. In a flat game a strategy
+  far from the equilibrium already guarantees nearly the value, so a stalled run is still
+  close in NashConv: the flattest quarter's median is 10^-6.1 of the payoff range for the
+  average after 5,000 iterations.
+
 ## Limitations
 
 - Exact best response assumes perfect recall and every chance event in `chance_outcomes`.
