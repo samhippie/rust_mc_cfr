@@ -460,6 +460,47 @@ best fifth of those with 30 seeds at 3×10^8.
 - **Which estimator:** on Leduc external sampling with a baseline is best. On liar's dice and
   Goofspiel outcome sampling with a baseline beats it by about 2 times.
 
+`experiments/e3.py` runs E3, which changes one rule of a base game at a time: a mistake
+action's size, a draw band, the chance the game is revealed and payoff noise on Leduc;
+Leduc's ranks and Kuhn's cards; the dice's sides and count. Each of the 32 games ran 7 rules
+with full passes (5,000 iterations) and 5 under sampling (`es/predict` and `os/predict`,
+20 seeds at 10^8 nodes): `cfr`, `linear`, `plus`, `dcfr` batched 1,000, and E2a's typical
+winner `dcfr:2:0.5:1` batched 1,000. `analysis/e3.py` writes `results/e3-tables.md` and
+`results/plots/e3-*.png`. E3 took 1 h 46 min on 4 threads, about 7 core-hours.
+
+- **Some knobs make the game degenerate.** Any draw band on Leduc (which zeroes the ±1
+  outcomes) and 3-sided liar's dice have pure equilibria: every rule's last iterate reaches
+  NashConv 0. Plain MCCFR's average then converges at rate 1/T, and discounted rules faster,
+  up to 1/T^3: on draw-band Leduc they end hundreds to a million times ahead, on 3-sided dice
+  2 to 700 times. `plus` is the exception under sampling on 3-sided dice: 10 to 30 times
+  *behind*.
+- **Revealing the game helps the faster rules steadily.** As the chance of a
+  perfect-information game rises from 0 to 0.9, `dcfr:2:0.5:1`'s ratio to plain MCCFR falls
+  from 0.67 to 0.18 under outcome sampling and from 0.90 to 0.50 under external sampling.
+  `linear`, `plus` and batched `dcfr` follow it. Under outcome sampling, plain MCCFR gets
+  *worse* the moment any reveal is added (NashConv 0.013 to 0.029 at P 0.1): the revealed
+  copies' infosets are rarely sampled, and the rules that forget their early iterates do
+  better there.
+- **Mistake actions:** with full passes, going from a mistake worth 10 to one worth 100 makes
+  `cfr` 3 times worse, `plus` 12 times and `dcfr` 4 times. That bears out the DCFR paper's
+  argument against floored regrets, though less sharply than the Phase 4 smoke test. Under outcome
+  sampling the faster rules' lead grows with the mistake (`dcfr:2:0.5:1` 0.67 to 0.40). A
+  mistake of 1 or 3 is not a mistake in Leduc: it ends the game for less than folding after
+  a bet costs, so it gets played and changes the game's value.
+- **Bigger decks favour plain MCCFR under sampling.** On Kuhn from 3 to 13 cards `plus` goes
+  from 1.1 to 2.4–2.6 times behind and batched `dcfr` from 1.1 to 1.3–1.5. On Leduc from 3 to 6
+  ranks `plus` goes from 1.4 to 2.1 under external sampling. `linear` is the exception: under
+  outcome sampling on Leduc it improves with the ranks (1.05 to 0.70).
+- **Part of Leduc's oddity in E2c is its three ranks.** With full passes on 3 ranks `pcfr+`
+  and `pdcfr+` are 9 times behind `dcfr`; on 4 to 6 ranks they draw level with it (within
+  2 times). They still don't win by orders of magnitude, as they do on Kuhn of any size
+  (`pdcfr+` about 1e-15 at 3 to 13 cards) and on the dice.
+- **Payoff noise:** small noise (up to 0.3, against payoffs of 1 to 13) changes little.
+  Noise of 3 makes `plus` 1.9 to 2.6 times behind and batched `dcfr` 1.2 to 1.6.
+- **Rate:** where the game is not degenerate, the slope of log NashConv against log nodes is
+  -0.5 to -0.7 with external sampling and -0.5 to -1.2 with outcome sampling. Outcome
+  sampling is still in its early, faster phase at 10^8 nodes on most of these games.
+
 ## Limitations
 
 - Exact best response assumes perfect recall and every chance event in `chance_outcomes`.
