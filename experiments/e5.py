@@ -136,9 +136,12 @@ def run_all(cands, games, seeds, touches, out):
         print(f"  {i + 1}/{len(cands)} {name}", flush=True)
 
 
-def scores(path, cands, games):
-    """Per candidate and game: the median over seeds of log10 of the final score"""
+def scores(path, cands, games, seeds=None):
+    """Per candidate and game: the median over seeds of log10 of the final score (over the
+    seeds given, if any)"""
     df = pd.read_csv(path)
+    if seeds is not None:
+        df = df[df.seed.isin(seeds)]
     df = df.loc[df.groupby(["game", "rule", "estimator", "batch", "seed"]).touches.idxmax()]
     df["score"] = np.log10(np.maximum(np.minimum(df.nash_conv, df.nash_conv_last), 1e-15))
     estimator = {"os/predict": "os:0.6/predict", "es/predict": "es/predict"}

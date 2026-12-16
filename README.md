@@ -192,7 +192,7 @@ widened. It runs at below-normal priority.
   on one thread instead, to check the lab against it.
 
 The update rules (`--algos`), all with full passes and all but `/sim` with sampling too;
-the last four rows are for sampling only:
+the last five rows are for sampling only:
 
 | Rule | What it is |
 |---|---|
@@ -207,6 +207,7 @@ the last four rows are for sampling only:
 | `RULE/local` | Each infoset is discounted and its strategies weighted by its own count of iterations visited, not the global clock (new; the same as the global clock with full passes) |
 | `RULE/predict/guess:SOURCE[:SMOOTH[:SCALE]]` | Where sampled prediction's guess comes from: `cur` (the regrets this iteration has added so far, or the last one's: the default), `prev` (the last finished iteration's, averaged over iterations with weight SMOOTH on the newest), `base` (the regrets the baseline implies, with no sampled value in them); SCALE multiplies the guess (new) |
 | `RULE/predict/fit` | Each infoset multiplies its `cur` guess by a least-squares fit of how well its past guesses predicted the next iteration's regrets, kept within [0, 1] (new) |
+| `RULE/predict/shrink[:K]` | Each infoset multiplies its `cur` guess by signal² / (signal² + K·noise²), from the running mean and variance of its actions' regrets over the iterations it was visited in; no guess before two such iterations (new) |
 | `RULE/floor:K` | Regrets are floored at −K times the root mean square of the action's recent updates, where `+` floors at 0 (new) |
 | `mmd...` under sampling | Each infoset collects the reach-weighted mean of its sampled action values over an iteration and takes MMD's step at its next visit; annealing counts the infoset's own steps (new) |
 
@@ -667,6 +668,30 @@ about 10 minutes on 4 threads.
   the default with a worst case of 1.4, against `/predict`'s 0.71 and 4.2.
 - **A batch of 10,000** helps `/predict` on Leduc (0.66–0.83) but not on the noisy dice (2.3
   and 2.6). The default batched 10,000 is 0.93 times the default, at worst 1.16.
+
+### Shrinking the guess by its noise (E7)
+
+`/shrink:K` aims at what E6 found: it scales each infoset's guess by signal² / (signal² +
+K·noise²), from the running mean and variance of its actions' regrets per iteration visited.
+`experiments/e7.py` sets the test in advance. It selects K from 0.3, 1 and 3 by the lowest
+geometric-mean ratio to the default over 27 games with mixed equilibria (E6's ladder and E5's
+panel, seeds 1–5), then runs that K on E5's 39 held-out games (seeds 11–15) against E5's runs of
+the default, `/predict` and `/guess:base:0.3`. Two held-out games are also on E6's ladder
+(4-card Goofspiel and the 5-sided dice), so the results are also given without them.
+`analysis/e7.py` writes `results/e7-tables.md`. E7 took about 15 minutes on 4 threads.
+
+- **`/shrink` fixes the blow-ups but not the trade-off.** `/shrink:1` was chosen (0.95 times the
+  default in selection, at worst 1.61; `/shrink:3` tied on the mean). On the held-out games it
+  has 0.80 times the default's NashConv (95% interval 0.69–0.92), at worst 1.64. That is
+  1.14 times plain `/predict` (0.98–1.32) and level with `/guess:base:0.3` (1.00, 0.82–1.18),
+  which was also better in selection (0.84, at worst 1.21).
+- **The two keep different gains.** `/shrink` keeps `/predict`'s gain on the matrix games
+  (0.34 against 0.33) and loses most of it on the classic poker games, the duels and the
+  generated poker games (0.89–0.95 against 0.51–0.76). `/guess:base:0.3` keeps more of those (0.65–0.80) and gives
+  up part of the matrix games' (0.70). A small game's guess is noisy from one iteration to the
+  next and still worth adding, so the measured noise shrinks it where it helps.
+- **So the robust sampled choice is still `/guess:base:0.3`,** and the fastest on average is
+  still plain `/predict`.
 
 ## Limitations
 

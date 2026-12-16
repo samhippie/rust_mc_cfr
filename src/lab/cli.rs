@@ -41,7 +41,9 @@ lab run options:
                    weight SMOOTH on the newest) or base (the regrets the baseline
                    implies); /floor:K floors regrets at -K times their updates' RMS;
                    /fit scales each infoset's cur guess by how well its past guesses
-                   predicted the next iteration (least squares, within [0, 1]).
+                   predicted the next iteration (least squares, within [0, 1]);
+                   /shrink[:K] scales it by signal^2 / (signal^2 + K noise^2), from
+                   the mean and variance of its regrets per iteration (K 1).
   --est A,B        full: a pass over the whole tree per player and iteration
                    es: external sampling          os[:EPSILON]: outcome sampling
                    cs: chance sampling (default es)
