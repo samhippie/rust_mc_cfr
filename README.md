@@ -687,11 +687,36 @@ the default, `/predict` and `/guess:base:0.3`. Two held-out games are also on E6
   which was also better in selection (0.84, at worst 1.21).
 - **The two keep different gains.** `/shrink` keeps `/predict`'s gain on the matrix games
   (0.34 against 0.33) and loses most of it on the classic poker games, the duels and the
-  generated poker games (0.89–0.95 against 0.51–0.76). `/guess:base:0.3` keeps more of those (0.65–0.80) and gives
-  up part of the matrix games' (0.70). A small game's guess is noisy from one iteration to the
-  next and still worth adding, so the measured noise shrinks it where it helps.
+  generated poker games (0.89–0.95 against 0.51–0.76). `/guess:base:0.3` keeps more of those
+  (0.65–0.80) and gives up part of the matrix games' (0.70). A small game's guess is noisy from
+  one iteration to the next and still worth adding, so the measured noise shrinks it where it
+  helps.
 - **So the robust sampled choice is still `/guess:base:0.3`,** and the fastest on average is
   still plain `/predict`.
+
+### Choosing the guess from the probe (E8)
+
+`analysis/e8.py` tests a rule that needs no new solver: probe the game with `lab probe`
+(outcome sampling, after 10,000 traversals of plain CFR, as in Phase 6), then run
+`dcfr:2:0.5:1/predict` if the variance-to-signal ratio is below a threshold and
+`/predict/guess:base:0.3` otherwise. The threshold is chosen on E7's selection games (seeds
+1–5) and tested on E5's held-out games (seeds 11–15) without the two also on E6's ladder. The
+only new runs are the ladder's probes (`results/e8-probe.csv`, under a second on 4 threads).
+It writes `results/e8-tables.md`.
+
+- **The noise predicts which guess wins.** The rank correlation of the probe's ratio with
+  `/predict`'s ratio to `/guess:base:0.3` is +0.59 on the selection games and +0.59 on the
+  held-out ones. `/predict` loses by 3 to 4 times only on the two games above 20,000 (the 5-
+  and 6-sided dice); between 100 and 4,000 the baseline's guess is usually ahead by 1.0 to
+  1.8 times.
+- **The rule gets most of what hindsight would.** Its threshold came out at 65. On the 37
+  held-out games it has 0.66 times the default's NashConv (95% interval 0.56–0.76), at worst
+  1.26. Always `/predict` has 0.67 (worst 1.50), always `/guess:base:0.3` 0.81 (worst 1.40),
+  and picking the better of the two for each game afterwards 0.62 (worst 1.26). On the
+  selection games, which hold the noisy dice, the rule has 0.77 against `/predict`'s 0.90.
+- **The threshold hardly matters:** anything from 30 to 300 gives 0.66 on the held-out games
+  with a worst case of 1.26. Higher thresholds lose the worst case first (1.41 at 1,000, 1.50
+  from 10,000).
 
 ## Limitations
 

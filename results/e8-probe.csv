@@ -1,0 +1,16 @@
+game,rule,estimator,batch,seed,warm,samples,nodes,variance,signal,root_variance,max_z
+kuhn:3,cfr,os:0.6/predict,1,1,10000,10000,4.5,4.9919e0,3.8577e-1,1.9345e-7,2.32
+kuhn:5,cfr,os:0.6/predict,1,1,10000,10000,4.3,3.7297e0,1.5002e-1,2.5285e-7,1.30
+kuhn:8,cfr,os:0.6/predict,1,1,10000,10000,4.4,5.4999e0,8.4519e-2,1.1460e-16,2.69
+kuhn:13,cfr,os:0.6/predict,1,1,10000,10000,4.3,9.4714e0,9.3765e-2,3.2338e-4,2.60
+liars-dice:sides=2:dice=1-1:wild=1,cfr,os:0.6/predict,1,1,10000,10000,4.7,1.1669e1,2.0984e0,0.0000e0,1.13
+liars-dice:sides=3:dice=1-1:wild=1,cfr,os:0.6/predict,1,1,10000,10000,4.6,1.6119e2,1.8047e0,2.6125e-15,3.09
+liars-dice:sides=4:dice=1-1:wild=1,cfr,os:0.6/predict,1,1,10000,10000,5.4,2.4014e3,1.8660e0,6.0204e-1,210226426.90
+liars-dice:sides=5:dice=1-1:wild=1,cfr,os:0.6/predict,1,1,10000,10000,5.0,3.4010e4,1.6084e0,5.9813e0,47636576.48
+liars-dice:sides=6:dice=1-1:wild=1,cfr,os:0.6/predict,1,1,10000,10000,5.7,7.0065e4,2.7638e0,1.8406e1,68155365.30
+leduc:ranks=3,cfr,os:0.6/predict,1,1,10000,10000,6.8,8.1802e3,1.1877e1,5.4204e0,146713071.02
+leduc:ranks=4,cfr,os:0.6/predict,1,1,10000,10000,6.6,1.6195e4,4.4112e0,8.4695e1,214285714.29
+leduc:ranks=6,cfr,os:0.6/predict,1,1,10000,10000,6.8,1.3587e4,1.4469e0,1.6682e2,79720325.16
+leduc:ranks=8,cfr,os:0.6/predict,1,1,10000,10000,6.6,2.0322e4,1.9282e0,2.9671e2,66296382.62
+goofspiel:3:order=random:info=bids:payoff=points,cfr,os:0.6/predict,1,1,10000,10000,10.0,6.5199e1,3.2961e0,0.0000e0,2.60
+goofspiel:4:order=random:info=bids:payoff=points,cfr,os:0.6/predict,1,1,10000,10000,13.0,9.9548e3,5.4539e0,1.0970e1,80823438.89
