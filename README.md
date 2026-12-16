@@ -171,6 +171,7 @@ lab run --games leduc --algos cfr,linear,dcfr,plus --est full --steps 1000
 lab run --games leduc,liars-dice --algos cfr,dcfr:2:0.5:3 --est es,os:0.4 \
         --batch 1,1000 --seeds 1-30 --touches 100000000 --jobs 4 --out results/sweep.csv
 lab export leduc leduc.tree        # then --games file:leduc.tree
+lab features leduc goofspiel:4     # features for predicting performance (CSV)
 ```
 
 `lab run` does every combination of what it's given. With `--out`, curves are appended to a
@@ -184,6 +185,9 @@ widened. It runs at below-normal priority.
   times faster on arrays.
 - `games/`: the games by name, with their rules as parameters, and the generators.
 - `transform.rs`: changes to any game's tree, written after a `+`.
+- `features.rs`: `lab features`, a game's features in three tiers by cost: the tree alone,
+  a solved game (2,000 iterations of full-width PDCFR+) and a short probe (plain CFR's first
+  1,000 full-width iterations).
 - `runner.rs`: runs, checkpoints and the job pool. `--engine reference` runs `cfr` itself
   on one thread instead, to check the lab against it.
 
@@ -549,6 +553,45 @@ full passes took 8 minutes of it.
   every family but the Goofspiels (up to 2.2 times behind).
 - **Rate:** on the mixed games the median slope of log NashConv against log nodes from 10^6
   to 10^8 is -0.50 to -0.67 for every configuration.
+
+### Predicting performance
+
+`experiments/features.py` measures every game in E4's corpus. It runs `lab features`; short
+sampled runs of three configurations at 10^6 nodes on other seeds than E4's; and `lab probe`'s
+variance of the sampled regrets. That took about 15 minutes on 4 threads. `analysis/predict.py`
+fits models of E4's NashConv at 10^8 nodes (log10, over the payoff range) for each of the 12
+configurations, and writes `results/predict-tables.md` and `results/plots/predict-scatter.png`.
+The test that counts holds out a whole family: fit on six, predict the seventh.
+
+- **Accuracy:** with every feature, gradient-boosted trees predict a held-out family's
+  NashConv within 3 times on 79% of the mixed games' predictions (median error 1.7 times),
+  64% on all games. Without the probe it is 63%, from the tree alone 43%, and a constant per
+  configuration manages 20%. Ridge regression trails the trees in every tier (49% with
+  every feature).
+- **The MCCFR bound's shape** (NashConv ∝ M √A / √traversals, one constant per
+  configuration) is barely better than the constant. Its term correlates with the results (ρ
+  0.58 to 0.84), but the slope is 0.5 to 0.9, not 1: the bound overstates how much bigger
+  games suffer. The residuals fall with every measure of size (ρ about -0.6) and rise with how
+  much the equilibrium mixes (ρ +0.4).
+- **What the trees use:** chiefly whether plain CFR's last iterate settles (the degenerate
+  games), then PDCFR+'s NashConv after 100 full-width iterations, the tree's size and the
+  equilibrium's entropy. Spotting a degenerate game takes the probe: plain CFR's last
+  iterate after 1,000 iterations gets 99% right. Tree features get 75%, which barely beats
+  always guessing "mixed" (70%).
+- **Choosing a configuration on mixed games doesn't beat the default,** and can't with this
+  data. The models choose best when trained on how configurations differ on a game, not on
+  each one's level. With every feature they choose within 1.5 times of the best on 71% of a
+  held-out family's mixed games, against 65% for the configuration that does best on the
+  other families. Within the same families they tie the default. The noise sets the
+  ceiling: choosing with the real results on two of E4's seeds and scoring on the other three
+  lands within 1.5 times on 73% of the mixed games, and the default scored the same way on
+  74%. Across those games the twelve configurations are mostly within noise of each other
+  at 5 seeds.
+- **On all games, including the degenerate ones, choosing pays.** Holding out a family,
+  the trees with every feature choose within 1.5 times on 67% of games, against 50% for the
+  default.
+- **Running the three sampled probes for 10^6 nodes and keeping the best** does worse than
+  the default: 67% within 1.5 times on mixed games and 47% on all.
 
 ## Limitations
 

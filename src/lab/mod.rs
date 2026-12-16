@@ -15,4 +15,5 @@ pub mod solver;
 pub mod games;
 pub mod transform;
 pub mod runner;
+pub mod features;
 pub mod cli;

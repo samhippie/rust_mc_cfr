@@ -15,6 +15,7 @@ Commands:
            given, and report exact NashConv along each run
   info     Print the size of each game's tree
   export   Write a game's tree to a file (a game can then be given as file:PATH)
+  features Measure each game's features, for predicting how algorithms do on it
 
 lab run options:
   --games A,B      Games (see below; default kuhn)
@@ -65,6 +66,10 @@ lab probe [run's options] --warm N --samples M [--out FILE]
                    traversal estimates it
 lab info GAME...
 lab export GAME FILE
+lab features GAME... [--solve N] [--probe N] [--jobs N] [--out FILE]
+                   The tree's features, a solved game's (N iterations of full-width
+                   PDCFR+, default 2000) and a probe's (N of plain CFR, default 1000), as
+                   CSV; --out appends and skips games the file holds. See src/lab/features.rs.
 
 Every run reports NashConv (the sum of both best-response gains) of the average strategy
 and of the last iterate. Exploitability, as the trainer prints it, is NashConv / 2.
@@ -91,6 +96,7 @@ fn dispatch(args: &[String]) -> Result<(), String> {
         Some("probe") => run(&args[1..], true),
         Some("info") => info(&args[1..]),
         Some("export") => export(&args[1..]),
+        Some("features") => features(&args[1..]),
         Some("--help") | Some("-h") | None => Err(String::from("lab: experiments with CFR variants on small games")),
         Some(other) => Err(format!("Unknown command: {}", other)),
     }
@@ -252,6 +258,77 @@ fn info(args: &[String]) -> Result<(), String> {
         println!("{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {:.6}",
             name, tree.nodes.len(), count(|k| *k == Kind::Terminal), count(|k| *k == Kind::Chance),
             p1, tree.infosets() - p1, tree.num_actions(), tree.max_actions(), tree.depth(), low, high, uniform);
+    }
+    Ok(())
+}
+
+fn features(args: &[String]) -> Result<(), String> {
+    use super::features::{self as f, Options};
+    let mut names = vec![];
+    let mut options = Options { solve: 2000, probe: 1000 };
+    let mut jobs = 4usize;
+    let mut out: Option<std::path::PathBuf> = None;
+    let mut args = args.iter();
+    while let Some(arg) = args.next() {
+        if !arg.starts_with("--") {
+            names.push(arg.clone());
+            continue;
+        }
+        let value = args.next().ok_or(format!("{} needs a value", arg))?;
+        match arg.as_str() {
+            "--solve" => options.solve = number(arg, value)?,
+            "--probe" => options.probe = number(arg, value)?,
+            "--jobs" => jobs = number(arg, value)?,
+            "--out" => out = Some(std::path::PathBuf::from(value)),
+            _ => return Err(format!("Unknown option: {}", arg)),
+        }
+    }
+    if names.is_empty() {
+        return Err(String::from("lab features needs a game"));
+    }
+    if let Some(path) = &out {
+        // skip the games the file already holds
+        if let Ok(text) = std::fs::read_to_string(path) {
+            let done: std::collections::HashSet<&str> = text.lines().skip(1).filter_map(|l| l.split(',').next()).collect();
+            names.retain(|n| !done.contains(n.as_str()));
+        }
+    }
+    lower_priority();
+    let header = f::HEADER.join(",");
+    let mut file = match &out {
+        Some(path) => {
+            let new = !path.exists();
+            let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path).map_err(|e| format!("Couldn't open {}: {}", path.display(), e))?;
+            if new {
+                use std::io::Write;
+                writeln!(file, "{}", header).map_err(|e| e.to_string())?;
+            }
+            Some(std::sync::Mutex::new(file))
+        }
+        None => {
+            println!("{}", header);
+            None
+        }
+    };
+    let results = runner::parallel(&names, jobs, |name| -> Result<(), String> {
+        let tree = games::build(name, 1)?;
+        let line = f::features(name, &tree, &options).join(",");
+        match &file {
+            Some(file) => {
+                use std::io::Write;
+                writeln!(file.lock().unwrap(), "{}", line).map_err(|e| e.to_string())
+            }
+            None => {
+                println!("{}", line);
+                Ok(())
+            }
+        }
+    });
+    file.take();
+    for (name, r) in names.iter().zip(results) {
+        if let Err(message) = r {
+            eprintln!("{}: {}", name, message);
+        }
     }
     Ok(())
 }
