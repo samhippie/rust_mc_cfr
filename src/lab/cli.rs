@@ -16,6 +16,8 @@ Commands:
   info     Print the size of each game's tree
   export   Write a game's tree to a file (a game can then be given as file:PATH)
   features Measure each game's features, for predicting how algorithms do on it
+  trace    Run full passes and report how far each checkpoint's strategies are from
+           where the run ends
 
 lab run options:
   --games A,B      Games (see below; default kuhn)
@@ -40,6 +42,14 @@ lab run options:
                    regret per iteration; /restart:K resets them to that level when
                    all fall to it; /sim/greedy[:F] chooses each iteration's weight to
                    minimise the regret potential, at least F (1) times the mean.
+                   /restart-avg:F[:G] (floored rules) restarts from the average since
+                   the last restart when its NashConv is at most F times the NashConv
+                   at that restart, keeping each infoset's regret sum; with
+                   /extrapolate:M:S it also tries an extrapolation of the last M
+                   snapshots of the iterates, taken every S iterations. Each check
+                   is an exact NashConv and counts as an iteration in --steps;
+                   checks come a factor G (1.2) apart. /observe leaves the regrets
+                   alone: what would be restarted from is only kept as the answer.
                    Under sampling: /guess:SOURCE[:SMOOTH[:SCALE]] picks prediction's
                    guess: cur (this or the last iteration's regrets, the default),
                    prev (the last finished iteration's, averaged over iterations with
@@ -79,6 +89,12 @@ lab probe [run's options] --warm N --samples M [--out FILE]
                    between a mean and the exact value in standard errors; with a
                    baseline (zero for none), the variance of the game's value as one
                    traversal estimates it
+lab trace --games A,B [--algos A,B] [--steps N] [--points N] [--jobs N] [--out FILE]
+                   Full-pass runs (default pdcfr+, 1000 iterations) as CSV: each
+                   checkpoint's NashConv and the largest gap between a sequence's
+                   probability there and in the run's final strategy (the better of its
+                   average and last iterate), for the average and the last iterate.
+                   NashConv over that gap estimates the equilibrium's sharpness.
 lab info GAME...
 lab export GAME FILE
 lab features GAME... [--solve N] [--probe N] [--jobs N] [--out FILE]
@@ -112,6 +128,7 @@ fn dispatch(args: &[String]) -> Result<(), String> {
         Some("info") => info(&args[1..]),
         Some("export") => export(&args[1..]),
         Some("features") => features(&args[1..]),
+        Some("trace") => trace(&args[1..]),
         Some("--help") | Some("-h") | None => Err(String::from("lab: experiments with CFR variants on small games")),
         Some(other) => Err(format!("Unknown command: {}", other)),
     }
@@ -344,6 +361,59 @@ fn features(args: &[String]) -> Result<(), String> {
         if let Err(message) = r {
             eprintln!("{}: {}", name, message);
         }
+    }
+    Ok(())
+}
+
+fn trace(args: &[String]) -> Result<(), String> {
+    let mut game_names = vec![];
+    let mut rules = vec![Rule::predictive_discounted_plus()];
+    let (mut steps, mut points, mut jobs) = (1000u64, 4.0, 4usize);
+    let mut out: Option<std::path::PathBuf> = None;
+    let mut args = args.iter();
+    while let Some(flag) = args.next() {
+        let value = args.next().ok_or(format!("{} needs a value", flag))?;
+        match flag.as_str() {
+            "--games" => game_names = value.split(',').map(String::from).collect(),
+            "--algos" => rules = value.split(',').map(Rule::parse).collect::<Result<_, _>>()?,
+            "--steps" => steps = number(flag, value)?,
+            "--points" => points = number(flag, value)?,
+            "--jobs" => jobs = number(flag, value)?,
+            "--out" => out = Some(std::path::PathBuf::from(value)),
+            _ => return Err(format!("Unknown option: {}", flag)),
+        }
+    }
+    if game_names.is_empty() {
+        return Err(String::from("lab trace needs --games"));
+    }
+    let mut runs = vec![];
+    for game in &game_names {
+        for rule in &rules {
+            let rule = if rule.needs_horizon() { rule.clone().with_horizon(steps) } else { rule.clone() };
+            let algo = Algo::new(rule, Estimator::Full, 1);
+            algo.check()?;
+            runs.push((game.clone(), algo));
+        }
+    }
+    lower_priority();
+    let results = runner::parallel(&runs, jobs, |(name, algo)| -> Result<String, String> {
+        let tree = games::build(name, 1)?;
+        let (low, high) = tree.payoff_range();
+        let (curve, reference) = runner::trace(&tree, algo, steps, points);
+        let mut rows = String::new();
+        for p in curve {
+            rows += &format!("{},{},{},{:e},{:e},{:e},{:e},{:e},{}\n", name, algo.rule.label(), p.steps,
+                p.nash_conv, p.nash_conv_last, p.distance, p.distance_last, reference, high - low);
+        }
+        Ok(rows)
+    });
+    let mut text = String::from("game,rule,steps,nash_conv,nash_conv_last,distance,distance_last,reference_nash_conv,payoff_range\n");
+    for r in results {
+        text += &r?;
+    }
+    match out {
+        Some(path) => std::fs::write(&path, text).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?,
+        None => print!("{}", text),
     }
     Ok(())
 }

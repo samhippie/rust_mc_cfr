@@ -172,6 +172,7 @@ lab run --games leduc,liars-dice --algos cfr,dcfr:2:0.5:3 --est es,os:0.4 \
         --batch 1,1000 --seeds 1-30 --touches 100000000 --jobs 4 --out results/sweep.csv
 lab export leduc leduc.tree        # then --games file:leduc.tree
 lab features leduc goofspiel:4     # features for predicting performance (CSV)
+lab trace --games leduc --steps 1000   # a run's distance to where it ends (CSV)
 ```
 
 `lab run` does every combination of what it's given. With `--out`, curves are appended to a
@@ -192,8 +193,8 @@ widened. It runs at below-normal priority.
   on one thread instead, to check the lab against it.
 
 The update rules (`--algos`), all with full passes and all but `/sim` with sampling too,
-except the last eight rows: the five from `/guess` to `mmd...` are for sampling only, and the
-last three for full passes only:
+except the last eleven rows: the five from `/guess` to `mmd...` are for sampling only, and the
+last six for full passes only:
 
 | Rule | What it is |
 |---|---|
@@ -214,6 +215,9 @@ last three for full passes only:
 | `RULE/chop:K` | For floored rules: each infoset's regrets, and the point a predictive rule plays, are projected onto {R ≥ 0, ΣR ≥ K·s}, where s is the largest regret vector (L1) an iteration has added at the infoset: Smooth Predictive RM+'s chopped orthant (Farina et al. 2023), scaled per infoset (new) |
 | `RULE/restart:K` | For floored rules: when every regret at an infoset is at most K·s, they are all set to K·s and the next guess is dropped: Stable Predictive RM+'s restart (Farina et al. 2023), scaled per infoset (new) |
 | `RULE/sim/greedy[:F]` | Greedy weights (Zhang, Lerer & Brown 2022): each iteration's regrets and strategies get the weight that minimises the regret-matching potential of the weighted average regret over both players' infosets, at least F (1) times the mean weight so far; needs `/sim`, as the guarantee needs one weight for both players, and no discounting or prediction |
+| `RULE/restart-avg:F[:G]` | For floored rules: restart from the average of the strategies played since the last restart when its exact NashConv is at most F times the NashConv at that restart (the scheme of restarted first-order LP solvers: Applegate et al. 2023). A restart sets each infoset's regrets to the new strategy times their sum as it stood, and drops the guess. If the current iterate is better still, only the average starts again. Checks come a factor G (1.2) apart in iterations since the last restart; each is an exact NashConv and counts as an iteration in `--steps` (new here for CFR, as far as the literature review goes) |
+| `RULE/restart-avg:F/extrapolate:M:S` | Also tries an extrapolation as the point to restart from: the affine combination of the last M snapshots of the realisation plans played, taken every S iterations, whose combined step is smallest (reduced rank extrapolation, a form of Anderson acceleration). The exact NashConv decides whether it is used (new) |
+| `RULE/restart-avg:F/.../observe` | Leaves the regrets alone: a candidate that would be restarted from only becomes the run's answer |
 
 NashConv after 10,000 iterations, the average strategy and then the last iterate
 (`results/phase2-full-width.csv` has the curves):
@@ -787,10 +791,96 @@ player (a few minutes on 4 processes) and writes `results/sharpness.csv` and
   sublinear anyway. That is what the theory of linear last-iterate rates in saddle-point
   problems predicts: the rate's constant depends on a sharpness-like property of the
   problem, which a flat equilibrium makes tiny.
-- **So no update rule tried here fixes it,** which matches E9. In a flat game a strategy
+- **So no update rule tried up to E9 fixes it** (E10, below, restarts the run instead). In a flat game a strategy
   far from the equilibrium already guarantees nearly the value, so a stalled run is still
   close in NashConv: the flattest quarter's median is 10^-6.1 of the payoff range for the
   average after 5,000 iterations.
+
+### Restarts and extrapolation for flat equilibria (E10)
+
+Three follow-ups to the diagnosis above: a stand-in for sharpness that needs no LP, the
+step-size explanation, and rules that restart the run from a better point.
+
+**A stand-in for sharpness.** `lab trace` reports, at each checkpoint of a full-pass run, the
+NashConv and the largest gap between a sequence's probability there and in the strategy the
+run ends with. NashConv is at least the sharpness times the distance to the equilibria, so
+the smallest ratio along the way bounds the sharpness from above (as far as the run's end
+stands in for an equilibrium). `analysis/trace_sharpness.py` takes it from 1,000 iterations
+of `pdcfr+` on all 192 mixed games (22 seconds) and writes `results/trace-sharpness.md`:
+
+- **It ranks games as the LP does:** rank correlation +0.82 with the LP's sharpness on the
+  136 games that have one. Which checkpoints to use was picked by that correlation among a
+  dozen close variants (0.67 to 0.82).
+- **It is not the best predictor of a longer run.** For `pdcfr+`'s score after 5,000
+  iterations, the short run's own NashConv at 1,000 does better than either measure of
+  sharpness: rank correlation +0.82 on the 136 games, against -0.63 for the LP's sharpness
+  and -0.42 for the stand-in, and +0.91 against -0.52 on the 56 games too big for the LP.
+  Among the 87 games not finished at 1,000 it explains 49% of the rank variance; the
+  stand-in adds 1 point to that. Sharpness explains the stalls, but to flag a slow game a
+  short run's NashConv is enough.
+
+**Not the step size.** `analysis/prototype.py` is a sequence-form prototype of predictive CFR
+for small games, with the exact equilibrium from the LP to measure distance against. Its
+`pcfr+` matches `lab run`'s. On the stuck duels the regrets' sum at an infoset stays at 1.3
+to 1.8 times the largest regret vector an iteration added, all run long: the effective step
+does not shrink. Forcing a longer step (a cap on the regrets' sum, a constant discount, or
+optimistic gradient ascent with step 2 in those units) makes the iterates cycle at 10^-2 to
+10^-4 without converging. Rescaling an infoset's payoffs changes nothing in regret matching,
+so diagonal preconditioning has nothing to act on.
+
+**Restarts.** Restarted first-order LP solvers get a better dependence on sharpness by
+restarting from the running average when its gap has fallen enough. `/restart-avg` does that
+with CFR's average and the exact NashConv, and `/extrapolate` adds an extrapolated point as a
+second candidate: once the support is found the iterates follow a linear recurrence, which a
+few snapshots can solve for its fixed point. In the prototype, on five small stuck games,
+extrapolated restarts reached rounding error within 1,000 iterations on two duels where
+`pdcfr+` was at 10^-4 to 10^-5; restarts from the average alone helped less, and later.
+Restarting with each infoset's regret sum kept, not reset to a fixed level, mattered:
+a fixed level cost several orders of magnitude on one game early on. Extrapolating the
+regrets themselves did no better than extrapolating the plans.
+
+`experiments/e10.py` runs the rules on all 192 mixed games with full passes and a budget of
+5,000 iterations, a restart rule's checks included (19 minutes on 4 threads for both rounds). A run scores
+the lower NashConv of its answer (its average, or its last restart point if better) and its
+last iterate. The rule is chosen on E9's half A of the games and reported on half B
+(`results/e10-tables.md`). The first round held seven `pcfr+` variants, set in advance; the
+second, set after the first round's results on both halves were seen, added checks further
+apart and `/observe`. `pcfr+` and `pdcfr+` rerun bit-identically to E9 (6,144 of 6,144
+checkpoints).
+
+| On half B, against `pdcfr+` | Games | NashConv ratio, geo. mean | Median | Ahead | Behind | Worst | At the floor: `pdcfr+`, rule |
+|---|---|---|---|---|---|---|---|
+| Round 1: `pcfr+/restart-avg:0.5/extrapolate:20:10`, 5,000 | 96 | 0.10 | 1 | 25% | 23% | 4.9e8 | 55, 62 |
+| ... where `pdcfr+` stops short of the floor | 38 | 0.0019 | 0.55 | 55% | 42% | 407 | 0, 11 |
+| ... at 1,000 iterations | 96 | 0.39 | 1 | 23% | 48% | 5.1e4 | 42, 32 |
+| Both rounds: `pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10`, 5,000 | 96 | 0.074 | 1 | 29% | 11% | 221 | 55, 70 |
+| ... where `pdcfr+` stops short of the floor | 38 | 0.0014 | 0.11 | 66% | 29% | 221 | 0, 12 |
+| ... without the two games developed on | 94 | 0.11 | 1 | 28% | 12% | 221 | 55, 68 |
+| ... larger than 400 sequences a player | 29 | 0.13 | 1 | 31% | 21% | 11 | 12, 15 |
+| ... at 1,000 iterations | 96 | 0.053 | 1 | 33% | 28% | 56 | 42, 44 |
+
+- **Extrapolated restarts take more games to the floor and lose on fewer.** The rule chosen
+  over both rounds has a fourteenth of `pdcfr+`'s NashConv on the reporting half as a
+  geometric mean, reaches the floor on 70 of 96 games against 55, and is behind on 11%. The
+  median is 1 because most games are at the floor either way. Its second-round choice was
+  made with the first round's half-B results known, so its numbers are less clean than the
+  first round's.
+- **The extrapolation does most of it.** `pcfr+/restart-avg:0.5` alone has 0.50 times
+  `pdcfr+`'s NashConv on half B and the same count at the floor as `pcfr+` (58).
+- **The restart matters, not only the answer.** With `/observe` the run is untouched and
+  the candidates are only kept as answers: mean log10 NashConv -11.8 on half B, against
+  -11.6 for `pdcfr+` and -12.7 for the restarting rule.
+- **Checks cost early.** With checks a factor 1.2 apart the first-round rule is behind
+  `pdcfr+` on 48% of games at 1,000 iterations, and 1.9 times its NashConv on the larger
+  games. A factor of 1.5 and `pdcfr+` as the base bring that to 28% behind.
+- **A restart can throw a run off.** On `signal:seed=53` plain `pcfr+`'s last iterate drops
+  from 10^-3 to 10^-12 between 1,800 and 3,200 iterations; the first-round rule restarts
+  before that and is still at 10^-6 at 5,000. The chosen rule's worst loss is 221 times
+  (`signal:seed=43`: 10^-4.6 against 10^-7.0).
+- **Flat games improve but aren't solved.** By quarter of the LP's sharpness (136 games),
+  from flattest to sharpest, the chosen rule reaches the floor on 32%, 82%, 97% and 100%
+  against `pdcfr+`'s 21%, 68%, 88% and 94%; the flattest quarter's median NashConv goes
+  from 10^-5.6 to 10^-7.5.
 
 ## Limitations
 

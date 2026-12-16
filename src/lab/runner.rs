@@ -125,16 +125,24 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     let mut sigma = vec![];
     for target in checkpoints(spec.first, budget, spec.points_per_decade) {
         let start = Instant::now();
-        while (if by_touches { solver.touches } else { solver.steps }) < target {
+        // a restart's checks count as iterations
+        while (if by_touches { solver.touches } else { solver.steps + solver.checks }) < target {
             solver.step();
         }
         solving += start.elapsed();
         solver.average_strategy(&mut sigma);
-        let average = evaluator.exploitability(&sigma);
+        let mut average = evaluator.exploitability(&sigma);
+        // a restarted run answers with the better of its average and its last restart point
+        if let Some(point) = solver.restart_point() {
+            let restarted = evaluator.exploitability(point);
+            if restarted.nash_conv() < average.nash_conv() {
+                average = restarted;
+            }
+        }
         solver.current_strategy(&mut sigma);
         let last = evaluator.best_response(0, &sigma) + evaluator.best_response(1, &sigma);
         curve.push(Point {
-            steps: solver.steps,
+            steps: solver.steps + solver.checks,
             touches: solver.touches,
             seconds: solving.as_secs_f64(),
             nash_conv: average.nash_conv(),
@@ -143,6 +151,61 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
         });
     }
     curve
+}
+
+/// A checkpoint of a traced run
+#[derive(Clone, Copy, Debug)]
+pub struct TracePoint {
+    pub steps: u64,
+    pub nash_conv: f64,
+    pub nash_conv_last: f64,
+    /// The largest gap between a sequence's probability under the last iterate and under
+    /// the run's reference strategy
+    pub distance_last: f64,
+    /// The same for the average strategy
+    pub distance: f64,
+}
+
+/// A full-pass run's checkpoints with how far its strategies are from where it ends:
+/// the reference is the better of the final average and last iterate, whose NashConv is
+/// returned with the points. NashConv over distance along the way estimates how sharp
+/// the equilibrium is (analysis/sharpness.py measures that exactly, by LP).
+pub fn trace(game: &GameTree, algo: &Algo, steps: u64, per_decade: f64) -> (Vec<TracePoint>, f64) {
+    let mut solver = Solver::new(game, algo.clone(), 0);
+    let mut evaluator = Evaluator::new(game);
+    let mut sigma = vec![];
+    let mut kept = vec![];
+    let mut points = vec![];
+    for target in checkpoints(1, steps, per_decade) {
+        while solver.steps + solver.checks < target {
+            solver.step();
+        }
+        solver.average_strategy(&mut sigma);
+        let mut nash_conv = evaluator.exploitability(&sigma).nash_conv();
+        if let Some(point) = solver.restart_point() {
+            let restarted = evaluator.exploitability(point).nash_conv();
+            if restarted < nash_conv {
+                nash_conv = restarted;
+                sigma.copy_from_slice(point);
+            }
+        }
+        let average = game.plans(&sigma);
+        solver.current_strategy(&mut sigma);
+        let nash_conv_last = evaluator.best_response(0, &sigma) + evaluator.best_response(1, &sigma);
+        kept.push((average, game.plans(&sigma)));
+        points.push(TracePoint { steps: solver.steps + solver.checks, nash_conv, nash_conv_last, distance_last: 0.0, distance: 0.0 });
+    }
+    let end = points.last().expect("a run has a checkpoint");
+    let from_last = end.nash_conv_last < end.nash_conv;
+    let reference_gap = end.nash_conv.min(end.nash_conv_last);
+    let (average, last) = kept.last().unwrap().clone();
+    let reference = if from_last { last } else { average };
+    let gap = |a: &[f64]| a.iter().zip(&reference).map(|(x, y)| (x - y).abs()).fold(0.0, f64::max);
+    for (point, (average, last)) in points.iter_mut().zip(&kept) {
+        point.distance = gap(average);
+        point.distance_last = gap(last);
+    }
+    (points, reference_gap)
 }
 
 /// A run of the `Game`-walking sampler, measured on `tree` (the same game's)

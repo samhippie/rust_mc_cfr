@@ -268,6 +268,27 @@ impl GameTree {
         sigma
     }
 
+    /// A strategy's realisation plans, as a per-action array: the chance that the acting
+    /// player's own choices lead to the infoset and then take the action
+    pub fn plans(&self, sigma: &[f64]) -> Vec<f64> {
+        let mut plans = vec![0.0; self.num_actions()];
+        let mut own = vec![[1.0f64; 2]; self.nodes.len()];
+        for (i, n) in self.nodes.iter().enumerate() {
+            let here = own[i];
+            for (k, e) in self.edges(i).enumerate() {
+                let mut next = here;
+                if let Kind::Decision(p) = n.kind {
+                    let slot = self.info_offset[n.infoset as usize] as usize + k;
+                    next[p as usize] *= sigma[slot];
+                    // the same at each of the infoset's histories, with perfect recall
+                    plans[slot] = next[p as usize];
+                }
+                own[self.children[e] as usize] = next;
+            }
+        }
+        plans
+    }
+
     /// See `order`. A node's rank is one more than the largest rank among what its value
     /// needs; sorting by rank gives the order. With perfect recall the best responder's
     /// infosets form a forest, so the ranks are well defined; a cycle means imperfect recall.
