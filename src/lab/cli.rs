@@ -32,8 +32,14 @@ lab run options:
                    mmd-moving[:ETA:ALPHA:RATE]  fixed, the magnet following the iterates
                    Modifiers, after a rule: /predict, /delay:N (iterations left out of
                    the average), /sim (both players update from the same strategies),
-                   /initial:F (multiply everything by F once iteration 1 ends).
-                   /sim and mmd need --est full.
+                   /initial:F (multiply everything by F once iteration 1 ends),
+                   /local (discount and weigh each infoset by its own count of
+                   iterations visited). /sim needs --est full.
+                   Under sampling: /guess:SOURCE[:SMOOTH[:SCALE]] picks prediction's
+                   guess: cur (this or the last iteration's regrets, the default),
+                   prev (the last finished iteration's, averaged over iterations with
+                   weight SMOOTH on the newest) or base (the regrets the baseline
+                   implies); /floor:K floors regrets at -K times their updates' RMS.
   --est A,B        full: a pass over the whole tree per player and iteration
                    es: external sampling          os[:EPSILON]: outcome sampling
                    cs: chance sampling (default es)

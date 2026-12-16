@@ -191,7 +191,8 @@ widened. It runs at below-normal priority.
 - `runner.rs`: runs, checkpoints and the job pool. `--engine reference` runs `cfr` itself
   on one thread instead, to check the lab against it.
 
-The update rules (`--algos`), all with full passes; the first four also with sampling:
+The update rules (`--algos`), all with full passes and all but `/sim` with sampling too;
+the last three rows are for sampling only:
 
 | Rule | What it is |
 |---|---|
@@ -203,6 +204,10 @@ The update rules (`--algos`), all with full passes; the first four also with sam
 | `mmd[:ETA:ALPHA]`, `mmd-fixed`, `mmd-moving` | Magnetic mirror descent at every infoset: annealed, at a fixed temperature, or with a magnet that follows the iterates (Sokota et al. 2023) |
 | `RULE/sim`, `RULE/predict` | Both players update from the same strategies in one walk; prediction added to any rule |
 | `RULE/initial:F` | Once the first iteration (or clock period) ends, everything so far is multiplied by F: Initial Discount MCCFR, which used 1/10 (Brown & Sandholm 2019) |
+| `RULE/local` | Each infoset is discounted and its strategies weighted by its own count of iterations visited, not the global clock (new; the same as the global clock with full passes) |
+| `RULE/predict/guess:SOURCE[:SMOOTH[:SCALE]]` | Where sampled prediction's guess comes from: `cur` (the regrets this iteration has added so far, or the last one's: the default), `prev` (the last finished iteration's, averaged over iterations with weight SMOOTH on the newest), `base` (the regrets the baseline implies, with no sampled value in them); SCALE multiplies the guess (new) |
+| `RULE/floor:K` | Regrets are floored at −K times the root mean square of the action's recent updates, where `+` floors at 0 (new) |
+| `mmd...` under sampling | Each infoset collects the reach-weighted mean of its sampled action values over an iteration and takes MMD's step at its next visit; annealing counts the infoset's own steps (new) |
 
 NashConv after 10,000 iterations, the average strategy and then the last iterate
 (`results/phase2-full-width.csv` has the curves):
@@ -592,6 +597,46 @@ The test that counts holds out a whole family: fit on six, predict the seventh.
   default.
 - **Running the three sampled probes for 10^6 nodes and keeping the best** does worse than
   the default: 67% within 1.5 times on mixed games and 47% on all.
+
+### New sampled algorithms (E5)
+
+`experiments/e5.py` tests the modifiers in the rule table's last rows (`/guess`, `/local`,
+`/floor`, sampled MMD) and a batch tied to each game's sampling noise (`auto:C`: C times
+`probe`'s variance over signal, snapped to 1, 3, 10, …). It compares 54 sampled configurations
+with the default, `dcfr:2:0.5:1 os/predict` batched 1,000, game by game on the same seeds. A
+run scores the lower NashConv of its average and its last iterate. The stages are set in
+advance:
+
+- **Rung 1:** all 54 candidates on a panel of 16 games, 3 seeds at 3×10^7 nodes.
+- **Rung 2:** the best 15 and five references, 5 seeds at 10^8 nodes.
+- **Confirmation:** the best 5 of rung 2 that beat the default, on 39 held-out mixed games
+  from E4's corpus, seeds 11–15 at 10^8 nodes.
+
+One reference, `dcfr:2:0.5:1/predict` (predictive regret matching with no new guess), led
+rung 2 but was kept out of confirmation by the plan, so it was run on the held-out games
+afterwards. `analysis/e5.py` writes `results/e5-tables.md` and `results/plots/e5-confirm.png`.
+E5 took about an hour on 4 threads.
+
+- **Adding `/predict` to the default beats it,** and the new guesses don't beat that. On the
+  held-out games `dcfr:2:0.5:1/predict os/predict` batched 1,000 has 0.71 times the default's
+  NashConv (geometric mean, 95% interval 0.59–0.85), ahead on 82% of them. The five
+  finalists, all `/predict` with a `/guess`, have 0.75 to 0.92 times the default's but 1.06
+  to 1.30 times plain `/predict`'s.
+- **Plain `/predict` has a weak spot.** It is 1.6 times behind the default on the dice games
+  and 4.2 times on its worst game. `/guess:base:0.3` (the baseline's guess, smoothed) gives up
+  some of the mean (0.81) to stay level on the dice (0.99), and its worst game is 1.4 times
+  behind.
+- **The other modifiers don't help.** Per-infoset clocks (`/local`) are level with the global
+  clock (0.94–0.95 in rung 1, ahead on about half the games). The noise floor makes `dcfr`
+  worse (1.06–1.25); it narrows `plus`'s gap (1.28 to 1.06 with `/floor:3`) without closing
+  it. A batch set from the noise does no better than a fixed 1,000 (0.94–1.03).
+- **Sampled MMD fails:** 1.75 times behind the default at best, and up to 21 times on
+  average with other batches and temperatures.
+- **Guesses hurt external sampling** (1.24–1.29 in rung 1, up to 22 times behind on one
+  game), and help `pcfr+` (1.14 to 0.91 with `/guess:base`) but not `pdcfr+` (1.22–1.28).
+- **The average scores, not the last iterate,** in all but 1% of confirmation runs.
+- **The rungs agree only roughly:** the rank correlation of rung 1's means with rung 2's is
+  0.68, and plain `/predict` rose from 14th to 1st.
 
 ## Limitations
 

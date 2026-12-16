@@ -43,6 +43,87 @@ pub struct Rule {
     /// top of any other discount ("Initial Discount MCCFR": Brown & Sandholm 2019 used
     /// 1/10 after the first period)
     pub initial: Option<f64>,
+    /// Under sampling with prediction: where the guess at the next regrets comes from
+    pub guess: Guess,
+    /// Discount an infoset's regrets and weigh its strategies by the iterations it has been
+    /// visited in, not by the global clock
+    pub local: bool,
+    /// Under sampling: floor accumulated regret at -K times the root mean square of the
+    /// updates the action has had, in place of 0 (or of no floor)
+    pub soft_floor: Option<f64>,
+}
+
+/// The guess predictive regret matching adds to the accumulated regrets, under sampling
+///
+/// With full passes it is always the regrets the last iteration added. Under sampling
+/// that is a noisy estimate, and these are the alternatives.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Guess {
+    pub source: GuessSource,
+    /// Each finished iteration's estimate enters the guess with this weight, the rest
+    /// carried over (1 = only the last iteration; iterations an infoset wasn't visited in
+    /// count as zero)
+    pub smooth: f64,
+    /// The guess is multiplied by this before it is added
+    pub scale: f64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum GuessSource {
+    /// What this iteration has added so far, or the last iteration that added anything
+    /// (the original behaviour)
+    Current,
+    /// What the last finished iteration added
+    Previous,
+    /// The regrets the baseline implies at each history visited: each action's baseline
+    /// value against the strategy's, with no sampled value in it
+    Baseline,
+}
+
+impl Default for Guess {
+    fn default() -> Guess {
+        Guess { source: GuessSource::Current, smooth: 1.0, scale: 1.0 }
+    }
+}
+
+impl Guess {
+    /// `cur`, `prev` or `base`, then optionally `:SMOOTH` and `:SCALE`
+    fn parse(text: &str) -> Result<Guess, String> {
+        let fields: Vec<&str> = text.split(':').collect();
+        let source = match fields[0] {
+            "cur" => GuessSource::Current,
+            "prev" => GuessSource::Previous,
+            "base" => GuessSource::Baseline,
+            _ => return Err(format!("Unknown guess: {} (cur, prev or base)", text)),
+        };
+        if fields.len() > 3 {
+            return Err(format!("Too many fields in guess:{}", text));
+        }
+        let number = |i: usize, default: f64| -> Result<f64, String> {
+            fields.get(i).map_or(Ok(default), |s| s.parse().map_err(|_| format!("Bad number in guess:{}", text)))
+        };
+        let (smooth, scale) = (number(1, 1.0)?, number(2, 1.0)?);
+        if !(smooth > 0.0 && smooth <= 1.0) || !(scale >= 0.0) {
+            return Err(format!("guess:{}: the smoothing is in (0, 1] and the scale at least 0", text));
+        }
+        if source == GuessSource::Current && smooth != 1.0 {
+            return Err(String::from("The current iteration's guess can't be smoothed: use prev"));
+        }
+        Ok(Guess { source, smooth, scale })
+    }
+
+    fn label(&self) -> String {
+        let source = match self.source {
+            GuessSource::Current => "cur",
+            GuessSource::Previous => "prev",
+            GuessSource::Baseline => "base",
+        };
+        match (self.smooth, self.scale) {
+            (_, scale) if scale != 1.0 => format!("{}:{}:{}", source, self.smooth, scale),
+            (1.0, _) => source.to_string(),
+            (smooth, _) => format!("{}:{}", source, smooth),
+        }
+    }
 }
 
 /// Hyperparameter schedules (Zhang, McAleer & Sandholm 2026): over `horizon` iterations
@@ -111,7 +192,21 @@ const PRESETS: &[&str] = &["cfr", "linear", "dcfr", "plus", "pcfr+", "dcfr+", "p
 
 impl Rule {
     pub fn vanilla() -> Rule {
-        Rule { alpha: None, beta: None, gamma: 0.0, floor: false, predict: false, delay: 0, simultaneous: false, schedule: None, mmd: None, initial: None }
+        Rule {
+            alpha: None,
+            beta: None,
+            gamma: 0.0,
+            floor: false,
+            predict: false,
+            delay: 0,
+            simultaneous: false,
+            schedule: None,
+            mmd: None,
+            initial: None,
+            guess: Guess::default(),
+            local: false,
+            soft_floor: None,
+        }
     }
 
     pub fn linear() -> Rule {
@@ -238,6 +333,11 @@ impl Rule {
                 None if modifier == "predict" => rule.predict = true,
                 None if modifier == "sim" => rule.simultaneous = true,
                 None if modifier == "eq3" && rule.schedule.is_some() => rule.schedule.as_mut().unwrap().as_printed = true,
+                None if modifier == "local" => rule.local = true,
+                Some(("guess", g)) => rule.guess = Guess::parse(g)?,
+                Some(("floor", k)) => {
+                    rule.soft_floor = Some(number(k).ok().filter(|&k| k >= 0.0).ok_or_else(|| format!("{}: a floor is a multiple of the noise, at least 0", text))?)
+                }
                 Some(("delay", n)) => rule.delay = n.parse().map_err(|_| format!("Bad delay in {}: {}", text, n))?,
                 Some(("initial", f)) => {
                     rule.initial = Some(number(f).ok().filter(|&f| f > 0.0 && f < 1.0).ok_or_else(|| format!("{}: an initial discount is a factor between 0 and 1", text))?)
@@ -258,7 +358,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -294,12 +394,35 @@ impl Rule {
         if let Some(f) = self.initial {
             label += &format!("/initial:{}", f);
         }
+        if self.guess != Guess::default() {
+            label += &format!("/guess:{}", self.guess.label());
+        }
+        if self.local {
+            label += "/local";
+        }
+        if let Some(k) = self.soft_floor {
+            label += &format!("/floor:{}", k);
+        }
         label
     }
 
     /// Whether this is one of the rules the `Game`-walking solvers have (`to_config`)
     pub fn is_basic(&self) -> bool {
-        !self.predict && self.delay == 0 && !self.simultaneous && self.schedule.is_none() && self.mmd.is_none() && self.initial.is_none()
+        !self.predict
+            && self.delay == 0
+            && !self.simultaneous
+            && self.schedule.is_none()
+            && self.mmd.is_none()
+            && self.initial.is_none()
+            && self.guess == Guess::default()
+            && !self.local
+            && self.soft_floor.is_none()
+    }
+
+    /// Iteration t's weight in the average, for the rules without a schedule
+    fn plain_weight(&self, t: u64) -> f64 {
+        let counted = t.saturating_sub(self.delay) as f64;
+        if self.gamma == 0.0 { if counted > 0.0 { 1.0 } else { 0.0 } } else { counted.powf(self.gamma) }
     }
 
     /// The same rule for the `Game`-walking solvers
@@ -528,8 +651,21 @@ impl Algo {
     /// Whether the solver has this combination
     pub fn check(&self) -> Result<(), String> {
         let rule = &self.rule;
-        if self.estimator != Estimator::Full && (rule.simultaneous || rule.mmd.is_some()) {
-            return Err(format!("{} needs --est full: simultaneous updates and MMD aren't there for sampling", rule.label()));
+        let sampled = self.estimator != Estimator::Full;
+        if sampled && rule.simultaneous && rule.mmd.is_none() {
+            return Err(format!("{} needs --est full: simultaneous updates aren't there for sampling", rule.label()));
+        }
+        if rule.guess != Guess::default() && !(sampled && rule.predict) {
+            return Err(format!("{}: a guess is for prediction under sampling", rule.label()));
+        }
+        if rule.guess.source == GuessSource::Baseline && self.baseline == Baseline::None {
+            return Err(format!("{}: guessing from the baseline needs one", rule.label()));
+        }
+        if rule.soft_floor.is_some() && !sampled {
+            return Err(format!("{}: a floor set by the noise is for sampling", rule.label()));
+        }
+        if rule.local && rule.schedule.is_some() {
+            return Err(format!("{}: local clocks and schedules don't go together", rule.label()));
         }
         if self.estimator == Estimator::Full && (self.baseline != Baseline::None || self.clock_nodes > 0 || self.stop > 0 || self.batch != 1) {
             return Err(String::from("A full pass has no baseline, batch or clock"));
@@ -556,8 +692,20 @@ pub struct Solver<'g> {
     last: Vec<u64>,
     /// The regrets the last iteration added, per action: the prediction, and MMD's feedback
     instant: Vec<f64>,
-    /// With sampling and prediction: the iteration whose regrets `instant` holds, per infoset
+    /// With sampling and prediction: the iteration whose regrets `instant` holds, per
+    /// infoset; with a guess that isn't the current one, the iteration `pending` is
+    /// collecting; under sampled MMD, the iteration whose feedback `instant` collects
     instant_at: Vec<u64>,
+    /// With a guess from the previous iteration or the baseline: what the iteration in
+    /// `instant_at` has given so far, per action (`instant` holds the guess)
+    pending: Vec<f64>,
+    /// With local clocks or sampled MMD: the iterations each infoset has been visited in,
+    /// or (MMD) has taken a step in
+    local_count: Vec<u64>,
+    /// With a floor set by the noise: the running mean square of each action's updates,
+    /// and how many it is over (capped, so it follows the latest thousand)
+    noise: Vec<f64>,
+    noise_count: Vec<u32>,
     /// Per edge (`GameTree::children`): the baseline, and for `Baseline::Mean` the samples
     baseline: Vec<f64>,
     visits: Vec<u32>,
@@ -597,15 +745,23 @@ impl<'g> Solver<'g> {
         let rule = &algo.rule;
         let instant = rule.predict || rule.mmd.is_some();
         let moving = rule.mmd.as_ref().is_some_and(|m| m.magnet_rate > 0.0);
-        let sampled_prediction = rule.predict && algo.estimator != Estimator::Full;
+        let sampled = algo.estimator != Estimator::Full;
+        let sampled_prediction = rule.predict && sampled;
+        let sampled_mmd = rule.mmd.is_some() && sampled;
+        let pending = sampled_prediction && rule.guess.source != GuessSource::Current;
         let edges = if algo.baseline != Baseline::None { game.children.len() } else { 0 };
+        let infosets = game.infosets();
         Solver {
             game,
             regrets: vec![0.0; actions],
             strategy_sums: vec![0.0; actions],
-            last: vec![0; game.infosets()],
+            last: vec![0; infosets],
             instant: vec![0.0; if instant { actions } else { 0 }],
-            instant_at: vec![0; if sampled_prediction { game.infosets() } else { 0 }],
+            instant_at: vec![0; if sampled_prediction || sampled_mmd { infosets } else { 0 }],
+            pending: vec![0.0; if pending { actions } else { 0 }],
+            local_count: vec![0; if rule.local || sampled_mmd { infosets } else { 0 }],
+            noise: vec![0.0; if rule.soft_floor.is_some() { actions } else { 0 }],
+            noise_count: vec![0; if rule.soft_floor.is_some() { actions } else { 0 }],
             baseline: vec![0.0; edges],
             visits: vec![0; if algo.baseline == Baseline::Mean { edges } else { 0 }],
             probe: None,
@@ -635,11 +791,13 @@ impl<'g> Solver<'g> {
             estimator => {
                 let (player, t) = self.traversal();
                 let w = self.weight(t);
+                // sampled MMD collects its feedback in the walk that takes baselines
+                let mmd = self.algo.rule.mmd.is_some();
                 match (estimator, self.algo.baseline) {
-                    (Estimator::External, Baseline::None) => {
+                    (Estimator::External, Baseline::None) if !mmd => {
                         self.external(0, player, t, w);
                     }
-                    (Estimator::Outcome { epsilon }, Baseline::None) => {
+                    (Estimator::Outcome { epsilon }, Baseline::None) if !mmd => {
                         self.outcome(0, player, t, w, epsilon, 1.0);
                     }
                     _ => {
@@ -681,6 +839,17 @@ impl<'g> Solver<'g> {
         initial * self.base_weight(t)
     }
 
+    /// The weight strategies at `infoset` enter the average with: the iteration's `w`, or
+    /// with local clocks the weight of the infoset's own iteration count
+    fn weight_here(&self, infoset: usize, w: f64) -> f64 {
+        let rule = &self.algo.rule;
+        if !rule.local {
+            return w;
+        }
+        let n = self.local_count[infoset];
+        rule.initial_weight(n) * rule.plain_weight(n)
+    }
+
     fn base_weight(&mut self, t: u64) -> f64 {
         let rule = &self.algo.rule;
         match &rule.schedule {
@@ -696,16 +865,29 @@ impl<'g> Solver<'g> {
                 }
                 self.weight
             }
-            None => {
-                let counted = t.saturating_sub(rule.delay) as f64;
-                if rule.gamma == 0.0 { if counted > 0.0 { 1.0 } else { 0.0 } } else { counted.powf(rule.gamma) }
-            }
+            None => rule.plain_weight(t),
         }
     }
 
     /// Applies the discounts an infoset's regrets owe at iteration `t`
     fn catch_up(&mut self, infoset: usize, t: u64) {
         let rule = &self.algo.rule;
+        if rule.local {
+            // the infoset's own clock: one tick per iteration it is visited in
+            if self.last[infoset] >= t {
+                return;
+            }
+            self.last[infoset] = t;
+            self.local_count[infoset] += 1;
+            let n = self.local_count[infoset];
+            if n > 1 && rule.discounts() {
+                let (positive, negative) = rule.discount(n - 1, n);
+                for r in self.regrets[self.game.actions(infoset)].iter_mut() {
+                    *r *= if *r > 0.0 { positive } else { negative };
+                }
+            }
+            return;
+        }
         if !rule.discounts() {
             return;
         }
@@ -731,8 +913,9 @@ impl<'g> Solver<'g> {
         } else if self.algo.rule.mmd.is_some() {
             softmax(&self.regrets[range], out);
         } else if self.algo.rule.predict {
+            let scale = self.algo.rule.guess.scale;
             for ((o, &r), &guess) in out.iter_mut().zip(&self.regrets[range.clone()]).zip(&self.instant[range]) {
-                *o = r + guess;
+                *o = r + scale * guess;
             }
             normalise_positive(out);
         } else {
@@ -744,18 +927,96 @@ impl<'g> Solver<'g> {
     fn strategy_at(&mut self, infoset: usize, t: u64, out: &mut [f64]) {
         if self.frozen.is_none() {
             self.catch_up(infoset, t);
+            self.fold(infoset, t);
         }
         self.strategy_of(infoset, out);
     }
 
+    /// At an infoset's first visit in a new iteration, under sampling: a guess that isn't
+    /// the current one takes in the iterations since it last did, and sampled MMD takes the
+    /// step its collected feedback calls for
+    fn fold(&mut self, infoset: usize, t: u64) {
+        if self.instant_at.is_empty() {
+            return;
+        }
+        let at = self.instant_at[infoset];
+        if at >= t {
+            return;
+        }
+        let range = self.game.actions(infoset);
+        if self.algo.rule.mmd.is_some() {
+            let reach = self.reach_sum[infoset];
+            if reach > 0.0 {
+                self.local_count[infoset] += 1;
+                self.mmd_step(infoset, self.local_count[infoset], reach);
+                self.instant[range].fill(0.0);
+                self.reach_sum[infoset] = 0.0;
+            }
+            self.instant_at[infoset] = t;
+            return;
+        }
+        let guess = self.algo.rule.guess;
+        if guess.source == GuessSource::Current {
+            // `start_instant` keeps this guess
+            return;
+        }
+        if at > 0 {
+            let lambda = guess.smooth;
+            // the iterations between added nothing here
+            let decay = (1.0 - lambda).powf((t - at - 1) as f64);
+            for slot in range {
+                self.instant[slot] = decay * ((1.0 - lambda) * self.instant[slot] + lambda * self.pending[slot]);
+                self.pending[slot] = 0.0;
+            }
+        }
+        self.instant_at[infoset] = t;
+    }
+
+    /// The guess an infoset would play with at iteration `t`, per action, into `out`
+    fn guess_at(&self, infoset: usize, t: u64, out: &mut [f64]) {
+        let range = self.game.actions(infoset);
+        let guess = self.algo.rule.guess;
+        out.copy_from_slice(&self.instant[range.clone()]);
+        if self.pending.is_empty() {
+            return;
+        }
+        let at = self.instant_at[infoset];
+        if at > 0 && at < t {
+            let lambda = guess.smooth;
+            let decay = (1.0 - lambda).powf((t - at - 1) as f64);
+            for (o, &p) in out.iter_mut().zip(&self.pending[range]) {
+                *o = decay * ((1.0 - lambda) * *o + lambda * p);
+            }
+        }
+    }
+
     fn add_regret(&mut self, slot: usize, regret: f64) {
+        let rule = &self.algo.rule;
+        let floor = match rule.soft_floor {
+            Some(k) => {
+                let count = &mut self.noise_count[slot];
+                *count = (*count + 1).min(1000);
+                let rate = 1.0 / *count as f64;
+                let mean_square = &mut self.noise[slot];
+                *mean_square += rate * (regret * regret - *mean_square);
+                Some(-k * mean_square.sqrt())
+            }
+            None if rule.floor => Some(0.0),
+            None => None,
+        };
         let r = &mut self.regrets[slot];
         *r += regret;
-        if self.algo.rule.floor && *r < 0.0 {
-            *r = 0.0;
+        if let Some(floor) = floor
+            && *r < floor
+        {
+            *r = floor;
         }
         if !self.instant_at.is_empty() {
-            self.instant[slot] += regret;
+            if self.pending.is_empty() {
+                self.instant[slot] += regret;
+            } else if rule.guess.source == GuessSource::Previous {
+                self.pending[slot] += regret;
+            }
         }
         if let Some(probe) = &mut self.probe {
             probe.add(slot, regret);
@@ -765,7 +1026,7 @@ impl<'g> Solver<'g> {
     /// Under sampling with prediction: an infoset's prediction is what its latest iteration
     /// added, so the first update of an iteration clears what the one before added
     fn start_instant(&mut self, infoset: usize, t: u64) {
-        if self.instant_at.is_empty() || self.instant_at[infoset] == t {
+        if self.instant_at.is_empty() || !self.pending.is_empty() || self.instant_at[infoset] == t {
             return;
         }
         self.instant_at[infoset] = t;
@@ -831,6 +1092,7 @@ impl<'g> Solver<'g> {
         if q != player {
             // The opponent's current strategy goes into its average, weighted by its and
             // chance's reach over the sampling's
+            let w = self.weight_here(infoset, w);
             for k in 0..count {
                 self.strategy_sums[start + k] += w * ratio * self.scratch[base + k];
             }
@@ -885,10 +1147,26 @@ impl<'g> Solver<'g> {
         }
         let value: f64 = (0..count).map(|k| self.scratch[base + k] * self.scratch[now + k]).sum();
         let sign = if player == 0 { 1.0 } else { -1.0 };
-        self.start_instant(infoset, t);
-        for k in 0..count {
-            let regret = ratio * sign * (self.scratch[now + k] - value);
-            self.add_regret(start + k, regret);
+        if self.algo.rule.mmd.is_some() {
+            // MMD's feedback: the actions' values given the infoset was reached, as a
+            // reach-weighted mean over the visits of the iteration (`fold` takes the step)
+            for k in 0..count {
+                self.instant[start + k] += ratio * sign * (self.scratch[now + k] - value);
+            }
+            self.reach_sum[infoset] += ratio;
+        } else {
+            self.start_instant(infoset, t);
+            for k in 0..count {
+                let regret = ratio * sign * (self.scratch[now + k] - value);
+                self.add_regret(start + k, regret);
+            }
+            if self.algo.rule.guess.source == GuessSource::Baseline && !self.pending.is_empty() {
+                // the regrets the baselines (as they now stand) imply, without the samples
+                let implied: f64 = (0..count).map(|k| self.scratch[base + k] * self.baseline_at(first + k)).sum();
+                for k in 0..count {
+                    self.pending[start + k] += ratio * sign * (self.baseline_at(first + k) - implied);
+                }
+            }
         }
         let next = if self.algo.baseline == Baseline::Predictive {
             // the strategy the update leaves, in place of the one played
@@ -1038,33 +1316,14 @@ impl<'g> Solver<'g> {
                 }
             };
         }
-        let rule = &self.algo.rule;
+        let (floor, mmd) = (self.algo.rule.floor, self.algo.rule.mmd.is_some());
         for (infoset, &owner) in g.info_player.iter().enumerate() {
             if !active[owner as usize] {
                 continue;
             }
             let range = g.actions(infoset);
-            if let Some(mmd) = &rule.mmd {
-                let anneal = if mmd.anneal { (t as f64).sqrt() } else { 1.0 };
-                let (eta, alpha) = (mmd.eta / anneal, mmd.alpha / anneal);
-                // the regrets over the reach are the actions' values given the infoset
-                // was reached, less the strategy's: the constant doesn't matter
-                let reach = self.reach_sum[infoset];
-                let logits = &mut self.regrets[range.clone()];
-                for (k, logit) in logits.iter_mut().enumerate() {
-                    let q = if reach > 0.0 { self.instant[range.start + k] / reach } else { 0.0 };
-                    // a uniform magnet only adds a constant
-                    let pull = if self.magnet.is_empty() { 0.0 } else { alpha * eta * self.magnet[range.start + k] };
-                    *logit = (*logit + pull + eta * q) / (1.0 + alpha * eta);
-                }
-                log_normalise(logits);
-                if !self.magnet.is_empty() {
-                    let magnet = &mut self.magnet[range];
-                    for (m, &logit) in magnet.iter_mut().zip(logits.iter()) {
-                        *m = (1.0 - mmd.magnet_rate) * *m + mmd.magnet_rate * logit;
-                    }
-                    log_normalise(magnet);
-                }
+            if mmd {
+                self.mmd_step(infoset, t, self.reach_sum[infoset]);
                 continue;
             }
             if apart {
@@ -1072,11 +1331,37 @@ impl<'g> Solver<'g> {
                     *r += added;
                 }
             }
-            if rule.floor {
+            if floor {
                 for r in self.regrets[range].iter_mut() {
                     *r = r.max(0.0);
                 }
             }
+        }
+    }
+
+    /// MMD's step at an infoset, from the feedback in `instant` summed over histories with
+    /// weights summing to `reach`; `n` is the step's count, which annealing divides by
+    fn mmd_step(&mut self, infoset: usize, n: u64, reach: f64) {
+        let mmd = self.algo.rule.mmd.clone().expect("an MMD step without MMD");
+        let range = self.game.actions(infoset);
+        let anneal = if mmd.anneal { (n as f64).sqrt() } else { 1.0 };
+        let (eta, alpha) = (mmd.eta / anneal, mmd.alpha / anneal);
+        // the regrets over the reach are the actions' values given the infoset
+        // was reached, less the strategy's: the constant doesn't matter
+        let logits = &mut self.regrets[range.clone()];
+        for (k, logit) in logits.iter_mut().enumerate() {
+            let q = if reach > 0.0 { self.instant[range.start + k] / reach } else { 0.0 };
+            // a uniform magnet only adds a constant
+            let pull = if self.magnet.is_empty() { 0.0 } else { alpha * eta * self.magnet[range.start + k] };
+            *logit = (*logit + pull + eta * q) / (1.0 + alpha * eta);
+        }
+        log_normalise(logits);
+        if !self.magnet.is_empty() {
+            let magnet = &mut self.magnet[range];
+            for (m, &logit) in magnet.iter_mut().zip(logits.iter()) {
+                *m = (1.0 - mmd.magnet_rate) * *m + mmd.magnet_rate * logit;
+            }
+            log_normalise(magnet);
         }
     }
 
@@ -1141,6 +1426,7 @@ impl<'g> Solver<'g> {
                     }
                     // The opponent's current strategy goes into its average; sampling its
                     // actions already weights this by its reach
+                    let w = self.weight_here(infoset, w);
                     for k in 0..count {
                         self.strategy_sums[start + k] += w * self.scratch[base + k];
                     }
@@ -1193,6 +1479,7 @@ impl<'g> Solver<'g> {
                         }
                         return (u, rho * sigma_a / sample_a);
                     }
+                    let w = self.weight_here(infoset, w);
                     for k in 0..count {
                         self.strategy_sums[start + k] += w * self.scratch[base + k] / reach;
                     }
@@ -1215,10 +1502,18 @@ impl<'g> Solver<'g> {
             } else if rule.predict {
                 // the discounts still owed come before the prediction is added
                 let last = self.last[infoset];
-                let (positive, negative) = if rule.discounts() && last > 0 { rule.discount(last, t) } else { (1.0, 1.0) };
+                let (positive, negative) = if !rule.discounts() || last == 0 || last >= t {
+                    (1.0, 1.0)
+                } else if rule.local {
+                    let n = self.local_count[infoset];
+                    rule.discount(n, n + 1)
+                } else {
+                    rule.discount(last, t)
+                };
+                self.guess_at(infoset, t, &mut out[range.clone()]);
                 for a in range.clone() {
                     let r = self.regrets[a];
-                    out[a] = r * if r > 0.0 { positive } else { negative } + self.instant[a];
+                    out[a] = r * if r > 0.0 { positive } else { negative } + rule.guess.scale * out[a];
                 }
                 normalise_positive(&mut out[range]);
             } else {
@@ -1396,7 +1691,7 @@ mod tests {
         let sampled = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::External, 1);
         assert!(sampled("pcfr+").check().is_ok());
         assert!(sampled("cfr/sim").check().is_err());
-        assert!(sampled("mmd").check().is_err());
+        assert!(sampled("mmd").check().is_ok());
         assert!(sampled("hs-dcfr").check().is_err());
         assert!(sampled("hs-dcfr:30:100").check().is_ok());
         assert!(sampled("plus/delay:10").check().is_ok());
@@ -1836,6 +2131,144 @@ mod tests {
                 assert!((y[k] - answer[k]).abs() < 1e-9, "{} column {}: {} vs {}", text, k, y[k], answer[k]);
             }
         }
+    }
+
+    #[test]
+    fn phase_7_modifiers_parse_back() {
+        for text in [
+            "pcfr+/guess:prev", "pcfr+/guess:prev:0.25", "pdcfr+/guess:base:0.5:0.5", "dcfr:2:0.5:1/predict/guess:cur:1:0.5",
+            "dcfr:2:0.5:1/local", "plus/floor:3", "dcfr:2:0.5:1+/predict/guess:base/local/floor:0.5",
+        ] {
+            let rule = Rule::parse(text).unwrap();
+            assert_eq!(rule.label(), text);
+            assert!(!rule.is_basic());
+        }
+        assert_eq!(Rule::parse("pcfr+/guess:cur").unwrap(), Rule::predictive_plus());
+        for bad in ["pcfr+/guess:cur:0.5", "pcfr+/guess:prev:0", "pcfr+/guess:last", "plus/floor:-1", "pcfr+/guess:prev:1:1:1"] {
+            assert!(Rule::parse(bad).is_err(), "{}", bad);
+        }
+        let algo = |rule: &str, estimator: &str| {
+            let (estimator, baseline) = Algo::parse_estimator(estimator).unwrap();
+            Algo { baseline, ..Algo::new(Rule::parse(rule).unwrap(), estimator, 1) }
+        };
+        assert!(algo("pcfr+/guess:prev", "es").check().is_ok());
+        assert!(algo("pcfr+/guess:prev", "full").check().is_err());
+        assert!(algo("plus/guess:prev", "es").check().is_err());
+        assert!(algo("pcfr+/guess:base", "es").check().is_err());
+        assert!(algo("pcfr+/guess:base", "es/predict").check().is_ok());
+        assert!(algo("plus/floor:1", "full").check().is_err());
+        assert!(algo("hs-dcfr:30:100/local", "es").check().is_err());
+        assert!(algo("mmd", "os/predict").check().is_ok());
+        assert!(algo("cfr/sim", "es").check().is_err());
+    }
+
+    /// With full passes every infoset is visited every iteration, so its own clock is the
+    /// global one
+    #[test]
+    fn local_clocks_match_the_global_one_with_full_passes() {
+        let game = tree_of("leduc");
+        for text in ["linear", "dcfr", "pdcfr+", "plus/delay:5", "dcfr/initial:0.5"] {
+            let run = |text: &str| {
+                let mut solver = Solver::new(&game, Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1), 0);
+                for _ in 0..50 {
+                    solver.step();
+                }
+                (solver.regrets, solver.strategy_sums)
+            };
+            let (global, local) = (run(text), run(&format!("{}/local", text)));
+            for (a, b) in global.0.iter().chain(&global.1).zip(local.0.iter().chain(&local.1)) {
+                assert!((a - b).abs() <= 1e-12 * a.abs().max(1.0), "{}: {} vs {}", text, a, b);
+            }
+        }
+    }
+
+    /// A floor at no multiple of the noise is regret matching+'s floor at 0; the original
+    /// guess's spelled-out form is the original guess
+    #[test]
+    fn the_new_modifiers_reduce_to_the_old_rules() {
+        let game = tree_of("leduc");
+        let run = |rule: &str, estimator: &str| {
+            let (estimator, baseline) = Algo::parse_estimator(estimator).unwrap();
+            let mut solver = Solver::new(&game, Algo { baseline, ..Algo::new(Rule::parse(rule).unwrap(), estimator, 10) }, 4);
+            for _ in 0..20_000 {
+                solver.step();
+            }
+            (solver.regrets, solver.strategy_sums)
+        };
+        for (old, new, estimator) in [
+            ("plus", "plus/floor:0", "os/predict"),
+            ("dcfr+", "dcfr:1.5:-:4/floor:0", "es"),
+            ("pcfr+", "pcfr+/guess:cur:1:1", "es/predict"),
+        ] {
+            let (a, b) = (run(old, estimator), run(new, estimator));
+            assert_eq!(a, b, "{} vs {}", old, new);
+        }
+        // a guess scaled to nothing is no guess
+        let (none, zero) = (run("plus", "es/predict"), run("plus/predict/guess:prev:1:0", "es/predict"));
+        assert_eq!(none.0, zero.0);
+    }
+
+    /// The new rules still get to an equilibrium under sampling
+    #[test]
+    fn phase_7_rules_converge_on_kuhn() {
+        let game = tree_of("kuhn");
+        for (rule, estimator, batch) in [
+            ("pcfr+/guess:prev", "es", 10),
+            ("pcfr+/guess:prev:0.2", "os/predict", 10),
+            ("pdcfr+/guess:base", "es/predict", 10),
+            ("pdcfr+/guess:base:0.5", "os/predict", 100),
+            ("dcfr:2:0.5:1/predict/guess:cur:1:0.5", "os/predict", 100),
+            ("dcfr/local", "es", 1),
+            ("dcfr:2:0.5:1/local", "os/predict", 100),
+            ("plus/floor:2", "es", 1),
+            ("dcfr:2:0.5:1/floor:3", "os/predict", 100),
+        ] {
+            let (estimator, baseline) = Algo::parse_estimator(estimator).unwrap();
+            let algo = Algo { baseline, ..Algo::new(Rule::parse(rule).unwrap(), estimator, batch) };
+            let mut solver = Solver::new(&game, algo, 9);
+            for _ in 0..300_000 {
+                solver.step();
+            }
+            let e = exploitability(&game, &solver);
+            assert!(e < 0.02, "{} {:?} {:?}: {}", rule, estimator, baseline, e);
+        }
+    }
+
+    /// Sampled MMD at a fixed temperature, with batches big enough to average the noise
+    /// out, settles near the regularised equilibrium full passes find; annealed, its last
+    /// iterate heads for Kuhn's equilibrium
+    #[test]
+    fn sampled_mmd_follows_the_full_one() {
+        let game = matrix_tree(&MATRIX);
+        let mut full = Solver::new(&game, Algo::new(Rule::parse("mmd-fixed:0.2:0.5").unwrap(), Estimator::Full, 1), 0);
+        for _ in 0..3000 {
+            full.step();
+        }
+        let mut want = vec![];
+        full.current_strategy(&mut want);
+        for estimator in ["es", "os/predict", "cs/predict"] {
+            let (estimator, baseline) = Algo::parse_estimator(estimator).unwrap();
+            let algo = Algo { baseline, ..Algo::new(Rule::parse("mmd-fixed:0.2:0.5").unwrap(), estimator, 2000) };
+            let mut solver = Solver::new(&game, algo, 2);
+            for _ in 0..2 * 2000 * 300 {
+                solver.step();
+            }
+            let mut got = vec![];
+            solver.current_strategy(&mut got);
+            for k in 0..6 {
+                assert!((got[k] - want[k]).abs() < 0.03, "{:?} {:?} action {}: {} vs {}", estimator, baseline, k, got[k], want[k]);
+            }
+        }
+        let kuhn = tree_of("kuhn");
+        let algo = Algo { baseline: Baseline::Predictive, ..Algo::new(Rule::parse("mmd").unwrap(), Estimator::External, 100) };
+        let mut solver = Solver::new(&kuhn, algo, 5);
+        for _ in 0..400_000 {
+            solver.step();
+        }
+        let mut sigma = vec![];
+        solver.current_strategy(&mut sigma);
+        let e = Evaluator::new(&kuhn).exploitability(&sigma).exploitability();
+        assert!(e < 0.03, "sampled annealed MMD's last iterate on Kuhn: {}", e);
     }
 
     /// Every rule gets to an equilibrium of Kuhn poker (value -1/18 to P1) and makes
