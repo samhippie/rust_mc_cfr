@@ -76,9 +76,10 @@ lab run options:
                    regrets that came next (within [-1, 1], averaged over about M
                    iterations, kept within [LOW, 1]); /flip:M[:LOW] cuts it toward LOW
                    where the actions played flip back and forth with period two;
-                   with restarts too, /switch:SCALE:F switches the guess's scale
-                   between the rule's and SCALE whenever F times the iterations of
-                   the last restart pass without another.
+                   with restarts too, /switch:SCALE:F[:MIN] switches the guess's
+                   scale between the rule's and SCALE whenever F times the
+                   iterations of the last restart (at least MIN, 100) pass without
+                   another.
   --est A,B        full: a pass over the whole tree per player and iteration
                    es: external sampling          os[:EPSILON]: outcome sampling
                    cs: chance sampling (default es)

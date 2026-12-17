@@ -131,9 +131,10 @@ pub struct Rule {
     pub flip: Option<(u32, f64)>,
     /// With full passes, prediction and exact restart checks: (SCALE, F): when the run goes
     /// F times as many iterations as it had at its last restart (or reanchor, or switch;
-    /// at least 100) without another, the guess's scale switches between the rule's and
+    /// counted as at least MIN, 100 unless given) without another, the guess's scale
+    /// switches between the rule's and
     /// SCALE
-    pub switch: Option<(f64, f64)>,
+    pub switch: Option<(f64, f64, u64)>,
 }
 
 /// What decides a restart from the average since the last one
@@ -514,8 +515,13 @@ impl Rule {
                     }
                 }
                 Some(("switch", spec)) => {
-                    let pair = spec.split_once(':').and_then(|(k, f)| Some((number(k).ok()?, number(f).ok()?)));
-                    rule.switch = Some(pair.filter(|&(k, f)| k >= 0.0 && f > 0.0).ok_or_else(|| format!("{}: switching takes SCALE:F, SCALE at least 0 and F above 0", text))?)
+                    let parts: Vec<&str> = spec.split(':').collect();
+                    let triple = match parts[..] {
+                        [k, f] => number(k).ok().zip(number(f).ok()).map(|(k, f)| (k, f, 100)),
+                        [k, f, m] => number(k).ok().zip(number(f).ok()).zip(m.parse::<u64>().ok()).map(|((k, f), m)| (k, f, m)),
+                        _ => None,
+                    };
+                    rule.switch = Some(triple.filter(|&(k, f, m)| k >= 0.0 && f > 0.0 && m >= 1).ok_or_else(|| format!("{}: switching takes SCALE:F[:MIN], SCALE at least 0, F above 0 and MIN at least 1", text))?)
                 }
                 Some(("floor", k)) => {
                     rule.soft_floor = Some(number(k).ok().filter(|&k| k >= 0.0).ok_or_else(|| format!("{}: a floor is a multiple of the noise, at least 0", text))?)
@@ -649,8 +655,10 @@ impl Rule {
             Trigger::Double(10) => label += "/trigger:double",
             Trigger::Double(n) => label += &format!("/trigger:double:{}", n),
         }
-        if let Some((k, f)) = self.switch {
-            label += &format!("/switch:{}:{}", k, f);
+        match self.switch {
+            Some((k, f, 100)) => label += &format!("/switch:{}:{}", k, f),
+            Some((k, f, m)) => label += &format!("/switch:{}:{}:{}", k, f, m),
+            None => {}
         }
         label
     }
@@ -1509,7 +1517,7 @@ impl<'g> Solver<'g> {
     fn guess_scale(&self, infoset: usize) -> f64 {
         let rule = &self.algo.rule;
         let mut scale = match rule.switch {
-            Some((other, _)) if self.switched => other,
+            Some((other, _, _)) if self.switched => other,
             _ => rule.guess.scale,
         };
         if let Some((_, low)) = rule.adapt {
@@ -1727,8 +1735,8 @@ impl<'g> Solver<'g> {
     /// from the best candidate if its NashConv is low enough
     fn renew(&mut self) {
         let rule = &self.algo.rule;
-        if let Some((_, factor)) = rule.switch
-            && (self.steps - self.switch_mark) as f64 > factor * self.switch_mark.max(100) as f64
+        if let Some((_, factor, least)) = rule.switch
+            && (self.steps - self.switch_mark) as f64 > factor * self.switch_mark.max(least) as f64
         {
             // restarts have stopped coming: try the other scale
             self.switched = !self.switched;
@@ -2931,6 +2939,9 @@ mod tests {
         assert!(full("dcfr+/flip:10").check().is_err());
         assert!(Algo::new(Rule::parse("pdcfr+/adapt:10").unwrap(), Estimator::External, 1).check().is_err());
         assert!(full("pdcfr+/switch:0.25:3").check().is_err());
+        assert_eq!(Rule::parse("pdcfr+/restart-avg:0.5/switch:0.25:3:100").unwrap().label(), "pdcfr+/restart-avg:0.5/switch:0.25:3");
+        assert_eq!(Rule::parse("pdcfr+/restart-avg:0.5/switch:0.25:3:1000").unwrap().label(), "pdcfr+/restart-avg:0.5/switch:0.25:3:1000");
+        assert!(Rule::parse("pdcfr+/restart-avg:0.5/switch:0.25:3:0").is_err());
         assert!(Rule::parse("pdcfr+/adapt:0").is_err());
         assert!(Rule::parse("pdcfr+/adapt:10:2").is_err());
         let game = tree_of("leduc");

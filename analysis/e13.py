@@ -27,8 +27,8 @@ CHOSEN = e12a.CHOSEN
 T = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse"
 QUARTER = "pdcfr+/guess:cur:1:0.25" + T
 NAMES = {"pdcfr+": "`pdcfr+`", CHOSEN: "R/sparse", QUARTER: "quarter", CHOSEN + "/switch:0.25:3": "switch, F 3",
-         CHOSEN + "/switch:0.25:1": "switch, F 1", "pdcfr+/adapt:10" + T: "fit, 10"}
-NEW = [CHOSEN + "/switch:0.25:3", CHOSEN + "/switch:0.25:1", "pdcfr+/adapt:10" + T]
+         CHOSEN + "/switch:0.25:1": "switch, F 1", "pdcfr+/adapt:10" + T: "fit, 10", CHOSEN + "/switch:0.25:3:1000": "switch, F 3, min 1,000"}
+NEW = [CHOSEN + "/switch:0.25:3", CHOSEN + "/switch:0.25:1", "pdcfr+/adapt:10" + T, CHOSEN + "/switch:0.25:3:1000"]
 
 
 def compare(out, q, rules, against, games, title):
@@ -108,6 +108,8 @@ def big(out):
     d = read("e13-big.csv")
     if d is None:
         return
+    if read("e13-bigmin.csv") is not None:
+        d = pd.concat([d, read("e13-bigmin.csv")], ignore_index=True)
     base = pd.concat([read("e12-big.csv"), read("e12-bigscale.csv")], ignore_index=True)
     allr = pd.concat([d, base], ignore_index=True)
     budgets = {}
@@ -145,7 +147,7 @@ def main():
     for part in (hard, mixed, long, big):
         part(out)
     (RESULTS / "e13-tables.md").write_text("\n".join(out), encoding="utf-8")
-    for name in ["e13-hard.csv", "e13-mixed.csv", "e13-long.csv", "e13-big.csv", "e13-big-events.csv", "e13-probe.csv", "e13-probe2.csv"]:
+    for name in ["e13-hard.csv", "e13-mixed.csv", "e13-long.csv", "e13-big.csv", "e13-big-events.csv", "e13-bigmin.csv", "e13-bigmin-events.csv", "e13-probe.csv", "e13-probe2.csv"]:
         raw = RESULTS / name
         packed = Path(str(raw) + ".gz")
         if raw.exists():

@@ -244,7 +244,7 @@ full passes only:
 | `RULE/predict/shrink[:K]` | Each infoset multiplies its `cur` guess by signal² / (signal² + K·noise²), from the running mean and variance of its actions' regrets over the iterations it was visited in; no guess before two such iterations (new) |
 | `RULE/adapt:M[:LOW]` | With full passes and prediction: each infoset multiplies its guess by how well the guess it played predicted the regrets the pass added (least squares, within [−1, 1]), averaged over about M iterations and kept within [LOW, 1]. A cycle of period two shows as a fit near −1 (new; E13) |
 | `RULE/flip:M[:LOW]` | With full passes and prediction: each infoset cuts its guess toward LOW by the share of iterations (over about M) whose played actions flip back and forth with period two (new; E13) |
-| `RULE/restart-avg:F/.../switch:SCALE:G` | With full passes, prediction and exact checks: whenever G times the iterations of the last restart (or reanchor, or switch; at least 100) pass without another, the guess's scale switches between the rule's and SCALE (new; E13) |
+| `RULE/restart-avg:F/.../switch:SCALE:G[:MIN]` | With full passes, prediction and exact checks: whenever G times the iterations of the last restart (or reanchor, or switch; counted as at least MIN, 100 unless given) pass without another, the guess's scale switches between the rule's and SCALE (new; E13) |
 | `RULE/floor:K` | Regrets are floored at −K times the root mean square of the action's recent updates, where `+` floors at 0 (new) |
 | `mmd...` under sampling | Each infoset collects the reach-weighted mean of its sampled action values over an iteration and takes MMD's step at its next visit; annealing counts the infoset's own steps (new) |
 | `RULE/chop:K` | For floored rules: each infoset's regrets, and the point a predictive rule plays, are projected onto {R ≥ 0, ΣR ≥ K·s}, where s is the largest regret vector (L1) an iteration has added at the infoset: Smooth Predictive RM+'s chopped orthant (Farina et al. 2023), scaled per infoset (new) |
@@ -1332,6 +1332,7 @@ geometric means, below 1 in the rule's favour:
 | quarter | 6 | | | | | | |
 | switch, 3 | 8 | 0.44, 0.54 | 2.75, 2.03 | 0.21 | 0.94 | 0.91 | 0.011 |
 | switch, 1 | 9 | 0.48, 0.52 | 2.98, 1.96 | 0.13 | 0.59 | 17.8 | 0.21 |
+| switch, 3, min 1,000 | 9 | 0.80, 0.83 | 4.97, 3.12 | 0.14 | 0.65 | 1.13 | 0.013 |
 | adapt, 10 | 3 | 1.64, 5.87 | 10.2, 22.1 | 8.4 | 38 | | |
 
 - **The per-infoset fit fails.** It helps on a few hard games but is 1.6 to 8 times worse
@@ -1346,14 +1347,14 @@ geometric means, below 1 in the rule's favour:
 - **On the six big games the switch at 3 is even with R/sparse and two orders of magnitude
   ahead of the quarter.**
 
-  | Game, budget | R/sparse | Quarter | Switch, 3 | Switch, 1 |
-  |---|---|---|---|---|
-  | `goofspiel:6:order=fixed`, 5k | −14.90 | −5.76 | −14.25 | −10.95 |
-  | `liars-dice:sides=8`, 10k | −4.97 | −6.98 | −5.19 | −5.74 |
-  | `leduc:ranks=13`, 20k | −5.97 | −6.03 | −6.06 | −5.94 |
-  | `liars-dice:sides=7`, 20k | −14.46 | −7.39 | −6.37 | −6.01 |
-  | `leduc:ranks=10`, 50k | −6.04 | −8.62 | −14.73 | −13.87 |
-  | `liars-dice:dice=2-1:sides=4`, 50k | −15 | −15 | −15 | −11.34 |
+  | Game, budget | R/sparse | Quarter | Switch, 3 | Switch, 1 | Switch, 3, min 1,000 |
+  |---|---|---|---|---|---|
+  | `goofspiel:6:order=fixed`, 5k | −14.90 | −5.76 | −14.25 | −10.95 | −14.90 |
+  | `liars-dice:sides=8`, 10k | −4.97 | −6.98 | −5.19 | −5.74 | −4.97 |
+  | `leduc:ranks=13`, 20k | −5.97 | −6.03 | −6.06 | −5.94 | −5.77 |
+  | `liars-dice:sides=7`, 20k | −14.46 | −7.39 | −6.37 | −6.01 | −14.46 |
+  | `leduc:ranks=10`, 50k | −6.04 | −8.62 | −14.73 | −13.87 | −5.91 |
+  | `liars-dice:dice=2-1:sides=4`, 50k | −15 | −15 | −15 | −11.34 | −15 |
 
   On Goofspiel its restarts keep coming, it seldom switches, and it ends near R/sparse. On
   `leduc:ranks=10`, where R/sparse makes no restart after 5,938, it switches to the quarter
@@ -1364,13 +1365,24 @@ geometric means, below 1 in the rule's favour:
   sits through R/sparse's stall (no restart from 9,073 to 36,383), switches about 90
   iterations before R/sparse's own cascade begins, and ends with it at the floor by 50,000,
   not by 5,623 like the quarter. At 1 it switches too often: 17.8 times behind R/sparse.
+- **A minimum before switching trades one big game for another.** `/switch:0.25:3:1000`
+  counts the last restart as at least 1,000 iterations, so no switch comes before about
+  3,000. It keeps `liars-dice:sides=7` on R/sparse's path to −14.46, and is the best switch
+  on the 69 stalled games (0.14 times R/sparse, 0.65 times the quarter) and the hard games
+  (9 solved). But on `leduc:ranks=10` it switches to the quarter only at about 3,240
+  (against 950), gets three restarts there, and switches back at about 18,040 after none
+  from 4,509; it ends at −5.91, and the cascade the earlier switch found from 23,877 never
+  comes. On the six big games it is R/sparse to within a factor of 1.6 on every game, and
+  on the 192 mixed games at 5,000 iterations it rarely switches at all (0.80 and 0.83 times
+  R/sparse).
 - **What changes.** `/switch:0.25:3` on R/sparse is the most even full-pass rule found
   across the lab's sets: on small games it sits between R/sparse and the quarter, nearer the
   quarter, and on big ones it is even with R/sparse while avoiding the quarter's losses. It
-  doesn't remove the gamble; a lull early in a run can still switch it away from a cascade
-  that would have come. Switching only after a minimum count of iterations (here 100) of a
-  few thousand is the obvious next variant. It is in the lab only, not the crate's
-  `FullWidth`.
+  doesn't remove the gamble: switching early can leave a cascade that would have come, and
+  switching late can miss one the other scale would have found, and the six big games have
+  one of each. With a minimum of 1,000 it is safer on big games (never more than a factor
+  of 1.6 from R/sparse) but gives up most of the gain. It is in the lab only, not the
+  crate's `FullWidth`.
 
 ## Limitations
 
