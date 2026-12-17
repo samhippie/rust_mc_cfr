@@ -70,6 +70,19 @@ struct Renewal {
     snapshots: Snapshots,
 }
 
+/// One infoset as `FullWidth` numbers them: what the per-action strategies
+/// (`current_strategy`, `average_strategy`, `best_strategy`) hold for it, at `actions`
+#[derive(Clone, Debug, PartialEq)]
+pub struct InfosetEntry {
+    /// The player to act
+    pub player: Player,
+    /// The game's infoset hash (`Game::get_infoset(player).hash` at its histories); with
+    /// `player` it is the infoset's key
+    pub key: u64,
+    /// Where its actions are, in the order the game lists them at each of its histories
+    pub actions: std::ops::Range<usize>,
+}
+
 pub struct FullWidth {
     tree: Tree,
     config: RegretConfig,
@@ -234,6 +247,21 @@ impl FullWidth {
 
     pub fn infosets(&self) -> usize {
         self.players.len()
+    }
+
+    /// Every infoset, in the order the per-action strategies use: a strategy's entry
+    /// `entries[i].actions` is infoset i's
+    pub fn infoset_entries(&self) -> Vec<InfosetEntry> {
+        let mut keys = vec![None; self.players.len()];
+        for (i, n) in self.tree.nodes.iter().enumerate() {
+            if let Kind::Decision(_) = n.kind {
+                keys[self.infoset_of[i] as usize].get_or_insert(n.infoset);
+            }
+        }
+        keys.into_iter()
+            .enumerate()
+            .map(|(i, key)| InfosetEntry { player: self.players[i], key: key.expect("each infoset has a history"), actions: self.actions(i) })
+            .collect()
     }
 
     fn actions(&self, infoset: usize) -> std::ops::Range<usize> {
@@ -608,7 +636,16 @@ impl FullWidth {
     /// last restart started from. Predictive rules and restarts are judged by this: their
     /// averages lag far behind.
     pub fn best_exploitability(&mut self) -> Exploitability {
-        let mut best = self.exploitability();
+        self.best_strategy().1
+    }
+
+    /// The strategy `best_exploitability` judges by (the average, the current strategy or
+    /// the last restart's, whichever has the lowest NashConv; the average on a tie), per
+    /// action as `infoset_entries` lays them out, and its exploitability. Each candidate is
+    /// evaluated exactly, which costs about an iteration's work apiece.
+    pub fn best_strategy(&mut self) -> (Vec<f64>, Exploitability) {
+        let mut best = self.average_strategy();
+        let mut result = self.exploitability_of(&best);
         let mut others = vec![self.current_strategy()];
         if let Some(state) = &self.renewal
             && !state.answer.is_empty()
@@ -616,12 +653,12 @@ impl FullWidth {
             others.push(state.answer.clone());
         }
         for strategy in others {
-            let result = self.exploitability_of(&strategy);
-            if result.nash_conv() < best.nash_conv() {
-                best = result;
+            let other = self.exploitability_of(&strategy);
+            if other.nash_conv() < result.nash_conv() {
+                (best, result) = (strategy, other);
             }
         }
-        best
+        (best, result)
     }
 }
 
@@ -629,6 +666,35 @@ impl FullWidth {
 mod tests {
     use super::*;
     use crate::game::{KuhnPoker, Leduc};
+
+    /// The layout covers every action once, in order, with one entry per (player, key);
+    /// the best strategy is a strategy and scores as `best_exploitability` says
+    #[test]
+    fn layout_and_best_strategy() {
+        let mut solver = FullWidth::new(&Leduc::new(), RegretConfig::predictive_discounted_plus()).with_restarts(Restarts::default());
+        for _ in 0..200 {
+            solver.iterate();
+        }
+        let entries = solver.infoset_entries();
+        assert_eq!(entries.len(), solver.infosets());
+        let mut next = 0;
+        let mut seen = std::collections::HashSet::new();
+        for e in &entries {
+            assert_eq!(e.actions.start, next);
+            assert!(e.actions.end > e.actions.start);
+            next = e.actions.end;
+            assert!(seen.insert((e.player == Player::P1, e.key)));
+        }
+        let (best, result) = solver.best_strategy();
+        assert_eq!(next, best.len());
+        for e in &entries {
+            let sum: f64 = best[e.actions.clone()].iter().sum();
+            assert!((sum - 1.0).abs() < 1e-9, "{}", sum);
+        }
+        assert_eq!(solver.best_exploitability().nash_conv(), result.nash_conv());
+        assert_eq!(solver.exploitability_of(&best).nash_conv(), result.nash_conv());
+        assert!(result.nash_conv() <= solver.exploitability().nash_conv());
+    }
 
     fn converges(config: RegretConfig, iterations: usize, below: f64) {
         let mut solver = FullWidth::new(&Leduc::new(), config);
