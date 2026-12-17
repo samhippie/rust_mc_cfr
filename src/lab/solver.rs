@@ -5,9 +5,8 @@
 //! implement on `Game`s (the tests hold them to the same answers), restated on arrays.
 //! Discounts are exact however long an infoset goes unvisited (see `regret::discount`).
 
-use std::collections::VecDeque;
-
 use super::tree::{Evaluator, GameTree, Kind};
+use crate::extrapolation::Snapshots;
 use crate::regret::{RegretConfig, discount};
 use crate::rng::FastRng;
 
@@ -90,6 +89,13 @@ pub struct Rule {
     /// With restarts: leave the regrets alone. A candidate that would have been restarted
     /// from only becomes the run's answer, and the average starts again.
     pub observe: bool,
+    /// With restarts: a candidate gives no weight to an action the current iterate
+    /// doesn't play, so a restart never brings back an action the run has dropped
+    pub sparse: bool,
+    /// With restarts: keep the regrets as they stood before each restart, and go back to
+    /// them if the run then goes this many times the last stretch between restarts (at
+    /// least 100 iterations) without another
+    pub rollback: Option<f64>,
     /// With restarts: also try the affine combination of the last M snapshots of the
     /// iterates' realisation plans, taken every S iterations, whose combined step is
     /// smallest (reduced rank extrapolation, a form of Anderson acceleration): (M, S)
@@ -260,6 +266,8 @@ impl Rule {
             average_restart: None,
             check_growth: 1.2,
             observe: false,
+            sparse: false,
+            rollback: None,
             extrapolate: None,
         }
     }
@@ -402,6 +410,10 @@ impl Rule {
                     rule.restart = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: restarting takes a multiple of the regret scale, above 0", text))?)
                 }
                 None if modifier == "observe" => rule.observe = true,
+                None if modifier == "sparse" => rule.sparse = true,
+                Some(("rollback", r)) => {
+                    rule.rollback = Some(number(r).ok().filter(|&r| r > 1.0).ok_or_else(|| format!("{}: rolling back takes a multiple of the last stretch between restarts, above 1", text))?)
+                }
                 Some(("restart-avg", fields)) => {
                     let (f, growth) = fields.split_once(':').unwrap_or((fields, "1.2"));
                     rule.average_restart = Some(number(f).ok().filter(|&f| f > 0.0 && f < 1.0).ok_or_else(|| format!("{}: restarting from the average takes a share of the NashConv, between 0 and 1", text))?);
@@ -439,7 +451,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, extrapolate: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, rollback: None, extrapolate: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -514,6 +526,12 @@ impl Rule {
         if self.observe {
             label += "/observe";
         }
+        if self.sparse {
+            label += "/sparse";
+        }
+        if let Some(r) = self.rollback {
+            label += &format!("/rollback:{}", r);
+        }
         label
     }
 
@@ -536,6 +554,8 @@ impl Rule {
             && self.average_restart.is_none()
             && self.extrapolate.is_none()
             && !self.observe
+            && !self.sparse
+            && self.rollback.is_none()
     }
 
     /// Iteration t's weight in the average, for the rules without a schedule
@@ -794,8 +814,11 @@ impl Algo {
         if rule.average_restart.is_some() && (sampled || !rule.floor || rule.greedy.is_some() || rule.mmd.is_some()) {
             return Err(format!("{}: restarting from the average is for floored rules with full passes", rule.label()));
         }
-        if (rule.extrapolate.is_some() || rule.observe) && rule.average_restart.is_none() {
-            return Err(format!("{}: extrapolating and observing need /restart-avg, which checks what is proposed", rule.label()));
+        if (rule.extrapolate.is_some() || rule.observe || rule.sparse || rule.rollback.is_some()) && rule.average_restart.is_none() {
+            return Err(format!("{}: /extrapolate, /observe, /sparse and /rollback change what /restart-avg does", rule.label()));
+        }
+        if rule.observe && rule.rollback.is_some() {
+            return Err(format!("{}: observing never restarts, so there is nothing to roll back", rule.label()));
         }
         if rule.soft_floor.is_some() && !sampled {
             return Err(format!("{}: a floor set by the noise is for sampling", rule.label()));
@@ -869,6 +892,8 @@ pub struct Solver<'g> {
     pub checks: u64,
     /// Restarts from the average or an extrapolation
     pub restarts: u64,
+    /// Restarts undone (`Rule::rollback`)
+    pub rollbacks: u64,
     /// Per edge (`GameTree::children`): the baseline, and for `Baseline::Mean` the samples
     baseline: Vec<f64>,
     visits: Vec<u32>,
@@ -940,6 +965,7 @@ impl<'g> Solver<'g> {
             renewal: renew.then(|| Box::new(Renewal::new(game))),
             checks: 0,
             restarts: 0,
+            rollbacks: 0,
             baseline: vec![0.0; edges],
             visits: vec![0; if algo.baseline == Baseline::Mean { edges } else { 0 }],
             probe: None,
@@ -1450,7 +1476,7 @@ impl<'g> Solver<'g> {
         let g = self.game;
         let rule = &self.algo.rule;
         let (share, extrapolate) = (rule.average_restart.expect("restarts are on"), rule.extrapolate);
-        let (growth, observe) = (rule.check_growth, rule.observe);
+        let (growth, observe, sparse, rollback) = (rule.check_growth, rule.observe, rule.sparse, rule.rollback);
         let mut state = self.renewal.take().expect("restarts are on");
         let mut sigma = std::mem::take(&mut state.sigma);
         let mut checks = 0;
@@ -1463,6 +1489,19 @@ impl<'g> Solver<'g> {
             *sum += now;
         }
         state.count += 1;
+        if let Some(factor) = rollback
+            && state.count as f64 > factor * state.stretch.max(100) as f64
+            && let Some((regrets, instant)) = state.saved.take()
+        {
+            // the restart led nowhere: carry on from where the run was before it
+            self.regrets = regrets;
+            self.instant = instant;
+            state.sums.fill(0.0);
+            state.count = 0;
+            state.next_check = 1;
+            state.snapshots.clear();
+            self.rollbacks += 1;
+        }
         if let Some((memory, spacing)) = extrapolate
             && state.count % spacing as u64 == 0
         {
@@ -1474,7 +1513,7 @@ impl<'g> Solver<'g> {
                     *x /= histories;
                 }
             }
-            state.snapshot(plans, memory as usize);
+            state.snapshots.push(plans, memory as usize);
         }
         if state.count >= state.next_check && state.gap > state.floor {
             state.next_check = (state.count + 1).max((state.count as f64 * growth) as u64);
@@ -1482,8 +1521,15 @@ impl<'g> Solver<'g> {
             self.current_strategy(&mut current);
             // the best candidate: (its NashConv, what to restart from, the strategy that is)
             let mut found: Option<(f64, Vec<f64>, Vec<f64>)> = None;
-            let candidates = [Some(state.sums.clone()), if extrapolate.is_some() { state.extrapolated() } else { None }];
-            for target in candidates.into_iter().flatten() {
+            let candidates = [Some(state.sums.clone()), if extrapolate.is_some() { state.snapshots.extrapolated() } else { None }];
+            for mut target in candidates.into_iter().flatten() {
+                if sparse {
+                    for (x, &now) in target.iter_mut().zip(&current) {
+                        if now <= 0.0 {
+                            *x = 0.0;
+                        }
+                    }
+                }
                 self.strategy_from(&target, &current, &mut sigma);
                 let gap = state.nash_conv(&sigma);
                 checks += 1;
@@ -1500,8 +1546,13 @@ impl<'g> Solver<'g> {
                     // the iterate is better than either: only the average starts again
                     state.gap = now;
                     state.answer = current;
+                    state.saved = None;
                 } else {
                     if !observe {
+                        if rollback.is_some() {
+                            state.saved = Some((self.regrets.clone(), self.instant.clone()));
+                            state.stretch = state.count;
+                        }
                         self.restart_from(&target);
                     }
                     state.gap = gap;
@@ -1512,9 +1563,7 @@ impl<'g> Solver<'g> {
                 state.next_check = 1;
                 if !observe {
                     // the snapshots are of a run that has been left
-                    state.last.clear();
-                    state.diffs.clear();
-                    state.gram.clear();
+                    state.snapshots.clear();
                 }
                 self.restarts += 1;
             }
@@ -2015,11 +2064,12 @@ struct Renewal<'g> {
     floor: f64,
     /// The strategy the last restart started from (empty before the first)
     answer: Vec<f64>,
-    /// For extrapolation: the latest snapshot, the steps between the snapshots kept, and
-    /// the steps' inner products
-    last: Vec<f64>,
-    diffs: VecDeque<Vec<f64>>,
-    gram: Vec<Vec<f64>>,
+    /// With rollback: the regrets and guesses as they stood before the last restart, until
+    /// the next restart or a rollback, and how many iterations the stretch before it took
+    saved: Option<(Vec<f64>, Vec<f64>)>,
+    stretch: u64,
+    /// For extrapolation: snapshots of the plans played
+    snapshots: Snapshots,
     sigma: Vec<f64>,
 }
 
@@ -2036,9 +2086,9 @@ impl<'g> Renewal<'g> {
                 1e-15 * (high - low)
             },
             answer: vec![],
-            last: vec![],
-            diffs: VecDeque::new(),
-            gram: vec![],
+            saved: None,
+            stretch: 0,
+            snapshots: Snapshots::new(),
             sigma: vec![],
         }
     }
@@ -2046,96 +2096,6 @@ impl<'g> Renewal<'g> {
     fn nash_conv(&mut self, sigma: &[f64]) -> f64 {
         self.evaluator.best_response(0, sigma) + self.evaluator.best_response(1, sigma)
     }
-
-    /// Keeps a snapshot, and the steps between the last `memory` + 1 of them
-    fn snapshot(&mut self, plans: Vec<f64>, memory: usize) {
-        if !self.last.is_empty() {
-            let step: Vec<f64> = plans.iter().zip(&self.last).map(|(new, old)| new - old).collect();
-            if self.diffs.len() == memory {
-                self.diffs.pop_front();
-                self.gram.remove(0);
-                for row in &mut self.gram {
-                    row.remove(0);
-                }
-            }
-            let dot = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(x, y)| x * y).sum::<f64>();
-            let mut row: Vec<f64> = self.diffs.iter().map(|d| dot(d, &step)).collect();
-            for (old, &product) in self.gram.iter_mut().zip(&row) {
-                old.push(product);
-            }
-            row.push(dot(&step, &step));
-            self.gram.push(row);
-            self.diffs.push_back(step);
-        }
-        self.last = plans;
-    }
-
-    /// The extrapolation from the snapshots, per action and at least 0, if there are at
-    /// least three: with steps d_j between snapshots z_0..z_m, the weights c (summing to
-    /// 1) that make the combined step sum c_i d_i smallest, applied to z_1..z_m
-    fn extrapolated(&self) -> Option<Vec<f64>> {
-        let weights = extrapolation_weights(&self.gram)?;
-        // sum c_i z_(i+1) = z_m - sum_j d_j (c_0 + .. + c_(j-1))
-        let mut point = self.last.clone();
-        let mut before = 0.0;
-        for (step, &c) in self.diffs.iter().zip(&weights) {
-            for (x, &d) in point.iter_mut().zip(step) {
-                *x -= before * d;
-            }
-            before += c;
-        }
-        for x in &mut point {
-            *x = x.max(0.0);
-        }
-        Some(point)
-    }
-}
-
-/// Reduced rank extrapolation's weights from the inner products of the steps between
-/// snapshots: the c summing to 1 that minimises |sum c_i d_i|, by solving G c = 1 (with a
-/// small ridge) and scaling. None with fewer than two steps or when there is nothing to
-/// solve.
-fn extrapolation_weights(gram: &[Vec<f64>]) -> Option<Vec<f64>> {
-    let m = gram.len();
-    if m < 2 {
-        return None;
-    }
-    let trace: f64 = (0..m).map(|i| gram[i][i]).sum();
-    if !(trace > 0.0) {
-        return None;
-    }
-    let mut a: Vec<Vec<f64>> = gram.iter().map(|row| row.to_vec()).collect();
-    for (i, row) in a.iter_mut().enumerate() {
-        row[i] += 1e-10 * trace / m as f64;
-        row.push(1.0);
-    }
-    // Gaussian elimination with partial pivoting on [G | 1]
-    for col in 0..m {
-        let pivot = (col..m).max_by(|&x, &y| a[x][col].abs().total_cmp(&a[y][col].abs()))?;
-        if !(a[pivot][col].abs() > 0.0) {
-            return None;
-        }
-        a.swap(col, pivot);
-        for row in col + 1..m {
-            let factor = a[row][col] / a[col][col];
-            for k in col..=m {
-                a[row][k] -= factor * a[col][k];
-            }
-        }
-    }
-    let mut c = vec![0.0; m];
-    for row in (0..m).rev() {
-        let rest: f64 = (row + 1..m).map(|k| a[row][k] * c[k]).sum();
-        c[row] = (a[row][m] - rest) / a[row][row];
-    }
-    let total: f64 = c.iter().sum();
-    if !(total.abs() > 1e-300) || !total.is_finite() {
-        return None;
-    }
-    for x in &mut c {
-        *x /= total;
-    }
-    Some(c)
 }
 
 /// What sampled traversals added to each regret, traversal by traversal
@@ -2347,6 +2307,57 @@ mod tests {
                 let got = exploitability(&game, &solver);
                 assert!((got - want).abs() <= 1e-9 * want, "{} {}: {} vs {}", name, rule.label(), got, want);
                 assert_eq!(solver.touches, 2 * iterations * game.nodes.len() as u64);
+            }
+        }
+    }
+
+    /// The crate's full-width solver has prediction and restarts too: the same runs as the
+    /// lab's rules, check for check
+    #[test]
+    fn full_width_s_prediction_and_restarts_match() {
+        use crate::full_width::Restarts;
+        let game = tree_of("leduc");
+        let restarts = |sparse| Restarts { share: 0.5, growth: 1.5, snapshots: 10, spacing: 10, sparse };
+        let cases = [
+            ("pcfr+", RegretConfig::predictive_plus(), None),
+            ("pdcfr+", RegretConfig::predictive_discounted_plus(), None),
+            ("pcfr+/restart-avg:0.5:1.5", RegretConfig::predictive_plus(), Some(Restarts { snapshots: 0, ..restarts(false) })),
+            ("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10", RegretConfig::predictive_discounted_plus(), Some(restarts(false))),
+            ("pcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_plus(), Some(restarts(true))),
+            ("plus/restart-avg:0.5:1.5/extrapolate:10:10", RegretConfig::plus(), Some(restarts(false))),
+        ];
+        for (label, config, options) in cases {
+            // `RegretConfig` holds its exponents as f32, and PDCFR+'s 2.3 isn't one: the
+            // difference in the last bits is magnified like any other
+            let mut rule = Rule::parse(label).unwrap();
+            rule.alpha = rule.alpha.map(|a| a as f32 as f64);
+            let mut reference = FullWidth::with_threads(&Leduc::new(), config, 1);
+            if rule.predict {
+                reference = reference.predictive();
+            }
+            if let Some(options) = options {
+                reference = reference.with_restarts(options);
+            }
+            let mut solver = Solver::new(&game, Algo::new(rule, Estimator::Full, 1), 0);
+            for _ in 0..300 {
+                reference.iterate();
+                solver.step();
+            }
+            assert_eq!((reference.checks, reference.restarts), (solver.checks, solver.restarts), "{}", label);
+            let mut evaluator = Evaluator::new(&game);
+            let mut nash_conv = |sigma: &[f64]| evaluator.best_response(0, sigma) + evaluator.best_response(1, sigma);
+            let mut last = vec![0.0; game.num_actions()];
+            solver.current_strategy(&mut last);
+            let mut average = vec![];
+            solver.average_strategy(&mut average);
+            let mut got = nash_conv(&average).min(nash_conv(&last));
+            if let Some(point) = solver.restart_point() {
+                got = got.min(nash_conv(point));
+            }
+            let want = reference.best_exploitability().nash_conv();
+            assert!((got - want).abs() <= 1e-6 * want, "{}: {} vs {}", label, got, want);
+            if label.contains("restart") {
+                assert!(solver.restarts > 0, "{}", label);
             }
         }
     }
@@ -2768,6 +2779,7 @@ mod tests {
             "cfr/sim/greedy", "plus/sim/greedy:0.5", "dcfr+/chop:1/restart:0.5",
             "pcfr+/restart-avg:0.5", "pdcfr+/restart-avg:0.2/extrapolate:10:10", "plus/chop:1/restart-avg:0.8/extrapolate:2:1",
             "pcfr+/restart-avg:0.5:2/extrapolate:10:10/observe", "pdcfr+/restart-avg:0.5/observe",
+            "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse", "pcfr+/restart-avg:0.5/sparse/rollback:3",
         ] {
             let rule = Rule::parse(text).unwrap();
             assert_eq!(rule.label(), text);
@@ -2811,6 +2823,10 @@ mod tests {
         assert!(algo("cfr/restart-avg:0.5", "full").check().is_err());
         assert!(algo("pcfr+/extrapolate:10:10", "full").check().is_err());
         assert!(algo("pcfr+/observe", "full").check().is_err());
+        assert!(algo("pcfr+/sparse", "full").check().is_err());
+        assert!(algo("pcfr+/rollback:3", "full").check().is_err());
+        assert!(algo("pcfr+/restart-avg:0.5/observe/rollback:3", "full").check().is_err());
+        assert!(Rule::parse("pcfr+/restart-avg:0.5/rollback:1").is_err());
         assert_eq!(Rule::parse("pcfr+/restart-avg:0.5:1.2").unwrap().label(), "pcfr+/restart-avg:0.5");
         for bad in ["pcfr+/restart-avg:1", "pcfr+/restart-avg:0", "pcfr+/restart-avg:0.5:0.9", "pcfr+/restart-avg:0.5/extrapolate:1:10", "pcfr+/restart-avg:0.5/extrapolate:10:0", "pcfr+/restart-avg:0.5/extrapolate:10"] {
             assert!(Rule::parse(bad).is_err(), "{}", bad);
@@ -2986,35 +3002,6 @@ mod tests {
         }
     }
 
-    /// Extrapolation is exact on a linear iteration with fewer modes than snapshots: here
-    /// z -> M z + b in three dimensions, from five snapshots
-    #[test]
-    fn extrapolation_finds_a_linear_iteration_s_fixed_point() {
-        let m = [[0.5, 0.3, 0.0], [-0.3, 0.5, 0.1], [0.0, 0.2, 0.7]];
-        let b = [1.0, 2.0, 0.5];
-        let step = |z: &[f64]| -> Vec<f64> { (0..3).map(|i| b[i] + (0..3).map(|j| m[i][j] * z[j]).sum::<f64>()).collect() };
-        let game = tree_of("kuhn");
-        let mut state = Renewal::new(&game);
-        let mut z = vec![3.0, 1.0, 2.0];
-        for _ in 0..5 {
-            state.snapshot(z.clone(), 10);
-            z = step(&z);
-        }
-        let point = state.extrapolated().unwrap();
-        let after = step(&point);
-        for (x, y) in point.iter().zip(&after) {
-            assert!((x - y).abs() < 1e-6, "{:?} -> {:?}", point, after);
-        }
-        // and the iteration itself is nowhere near after five steps
-        assert!(z.iter().zip(&step(&z)).any(|(x, y)| (x - y).abs() > 1e-3));
-        // only the last `memory` steps are kept
-        for _ in 0..20 {
-            state.snapshot(z.clone(), 4);
-            z = step(&z);
-        }
-        assert_eq!((state.diffs.len(), state.gram.len(), state.gram[0].len()), (4, 4, 4));
-    }
-
     /// Restarts from the average or an extrapolation still converge on Kuhn, and on a
     /// small game with a flat equilibrium, where the rules they modify crawl, they reach
     /// rounding error; the checks they make are counted
@@ -3040,7 +3027,8 @@ mod tests {
             (nash_conv(game, &solver), solver.checks, solver.restarts)
         };
         let kuhn = tree_of("kuhn");
-        for rule in ["pcfr+/restart-avg:0.5", "pcfr+/restart-avg:0.5/extrapolate:10:10", "pdcfr+/restart-avg:0.5/extrapolate:5:3", "plus/restart-avg:0.5"] {
+        for rule in ["pcfr+/restart-avg:0.5", "pcfr+/restart-avg:0.5/extrapolate:10:10", "pdcfr+/restart-avg:0.5/extrapolate:5:3", "plus/restart-avg:0.5",
+                     "pcfr+/restart-avg:0.5/extrapolate:10:10/sparse", "pcfr+/restart-avg:0.5/extrapolate:10:10/rollback:1.5"] {
             let (gap, checks, restarts) = run(&kuhn, rule, 2000);
             assert!(gap < 1e-3, "{}: {}", rule, gap);
             assert!(checks > 0 && restarts > 0, "{}: {} checks, {} restarts", rule, checks, restarts);

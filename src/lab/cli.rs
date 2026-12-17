@@ -50,6 +50,9 @@ lab run options:
                    is an exact NashConv and counts as an iteration in --steps;
                    checks come a factor G (1.2) apart. /observe leaves the regrets
                    alone: what would be restarted from is only kept as the answer.
+                   /sparse never restarts onto an action the iterate has dropped;
+                   /rollback:R goes back to the regrets before a restart if the run
+                   then goes R times the last stretch between restarts without one.
                    Under sampling: /guess:SOURCE[:SMOOTH[:SCALE]] picks prediction's
                    guess: cur (this or the last iteration's regrets, the default),
                    prev (the last finished iteration's, averaged over iterations with

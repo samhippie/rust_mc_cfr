@@ -12,6 +12,7 @@ pub mod regret;
 pub mod rng;
 mod mcts_exploit;
 pub mod best_response;
+pub mod extrapolation;
 pub mod full_width;
 pub mod lab;
 
@@ -44,7 +45,8 @@ Options:
   --max-infosets N Stop training once the regret table holds N infosets (with the shared
                    or compact store), with a last report then: a memory limit for big games, where
                    each infoset costs a few hundred bytes across the two tables
-  --algorithm A    cfr | linear | dcfr | plus (default cfr)
+  --algorithm A    cfr | linear | dcfr | plus (default cfr); with --full-width also
+                   pcfr+ | pdcfr+ (predictive regret matching)
   --sampling S     external: the updating player tries every action (default)
                    outcome: one sampled path per traversal (see --epsilon)
   --epsilon E      With --sampling outcome, how often the updating player explores
@@ -52,6 +54,10 @@ Options:
   --full-width     Full-width CFR instead of sampling: --iterations counts iterations,
                    each updating every infoset (one pass per player); needs the whole tree
                    in memory, so only for games with exact exploitability
+  --restarts       With --full-width and plus, pcfr+ or pdcfr+: restart from the average or
+                   an extrapolation of the latest iterates when one has half the
+                   exploitability of the last restart. Each check costs about an iteration
+                   and counts as one; the report is then of the best strategy the run has
   --batch N        Traversals per player in one iteration, for the discounts and average
                    weights of linear, dcfr and plus (default 1: every traversal pair)
   --threads N      Worker threads (default: one per CPU, minus provider threads)
@@ -90,6 +96,8 @@ pub struct Options {
     eval_growth: Option<f64>,
     max_seconds: Option<f64>,
     full_width: bool,
+    predict: bool,
+    restarts: bool,
     sampling: cfr::Sampling,
     max_infosets: Option<u64>,
 }
@@ -132,6 +140,8 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         eval_growth: None,
         max_seconds: None,
         full_width: false,
+        predict: false,
+        restarts: false,
         sampling: cfr::Sampling::External,
         max_infosets: None,
     };
@@ -158,6 +168,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--strategy" => options.print_strategy = true,
             "--human" => options.play_human = true,
             "--full-width" => options.full_width = true,
+            "--restarts" => options.restarts = true,
             "--epsilon" => epsilon = number(flag, args.next())?,
             "--sampling" => match args.next().map(|s| s.as_str()) {
                 Some("external") => outcome = false,
@@ -174,8 +185,11 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--strategy-buffer-mb" => options.strategy_buffer_mb = number(flag, args.next())?,
             "--algorithm" => {
                 let name = args.next().ok_or("--algorithm needs a value")?;
-                options.regret_config = regret::RegretConfig::from_name(name)
-                    .ok_or(format!("Unknown algorithm: {}", name))?;
+                (options.regret_config, options.predict) = match name.as_str() {
+                    "pcfr+" => (regret::RegretConfig::predictive_plus(), true),
+                    "pdcfr+" => (regret::RegretConfig::predictive_discounted_plus(), true),
+                    _ => (regret::RegretConfig::from_name(name).ok_or(format!("Unknown algorithm: {}", name))?, false),
+                };
                 options.algorithm = name.clone();
             }
             _ => return Err(format!("Unknown option: {}", flag)),
@@ -195,6 +209,12 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
     }
     if options.shards == 0 {
         return Err(String::from("--shards must be at least 1"));
+    }
+    if options.predict && !options.full_width {
+        return Err(format!("--algorithm {} needs --full-width", options.algorithm));
+    }
+    if options.restarts && !(options.full_width && options.regret_config.floor) {
+        return Err(String::from("--restarts needs --full-width and a floored algorithm: plus, pcfr+ or pdcfr+"));
     }
     Ok(options)
 }
@@ -520,6 +540,10 @@ pub fn train_with<G>(options: &Options, make_game: fn() -> G, exact: bool, mut r
 ///
 /// `--iterations`, `--eval-every` and `--eval-growth` count full iterations; `--algorithm`
 /// picks the discounts, as for sampling. The tree walk before training isn't timed.
+///
+/// With `pcfr+`, `pdcfr+` or `--restarts` the report is of the best strategy the run has
+/// (`FullWidth::best_exploitability`), and with `--restarts` the iterations include the
+/// checks restarts make.
 pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: Option<Report>) -> full_width::FullWidth
     where G: Game + Clone + Send
 {
@@ -529,9 +553,17 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     println!("game {}, full-width CFR, algorithm {} {:?}", options.game, options.algorithm, options.regret_config);
     let walk = Instant::now();
     let mut solver = full_width::FullWidth::new(&make_game(), options.regret_config.clone());
-    println!("{} iterations{}; tree of {} nodes and {} infosets, walked in {:.2} s",
+    if options.predict {
+        solver = solver.predictive();
+    }
+    if options.restarts {
+        solver = solver.with_restarts(full_width::Restarts::default());
+    }
+    let best = options.predict || options.restarts;
+    println!("{} iterations{}; tree of {} nodes and {} infosets, walked in {:.2} s{}",
         iterations, options.max_seconds.map(|s| format!(", at most {} s", s)).unwrap_or_default(),
-        solver.nodes(), solver.infosets(), walk.elapsed().as_secs_f64());
+        solver.nodes(), solver.infosets(), walk.elapsed().as_secs_f64(),
+        if best { "; reporting the best of the average, the last iterate and the last restart" } else { "" });
     let extra_header = report.as_ref().map(|r| format!(", {}", r.header)).unwrap_or_default();
     println!("iterations, seconds, br_value_p1, br_value_p2, nash_conv, exploitability, profile_value_p1, eval_seconds, infosets{}", extra_header);
     let limit = options.max_seconds.map(Duration::from_secs_f64);
@@ -539,7 +571,7 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     for &target in points.iter() {
         let start = Instant::now();
         let mut stop = false;
-        while solver.iterations < target {
+        while solver.work() < target {
             solver.iterate();
             if limit.is_some_and(|l| training_time + start.elapsed() >= l) {
                 stop = true;
@@ -548,10 +580,10 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
         }
         training_time += start.elapsed();
         let eval_start = Instant::now();
-        let result = solver.exploitability();
+        let result = if best { solver.best_exploitability() } else { solver.exploitability() };
         let extra = report.as_mut().map(|r| format!(", {}", (r.columns)(None, solver.iterations))).unwrap_or_default();
         println!("{}, {:.2}, {:.6}, {:.6}, {:.3e}, {:.3e}, {:.6}, {:.2}, {}{}",
-            solver.iterations, training_time.as_secs_f64(),
+            solver.work(), training_time.as_secs_f64(),
             result.best_response_values.0, result.best_response_values.1,
             result.nash_conv(), result.exploitability(), result.profile_value,
             eval_start.elapsed().as_secs_f64(), solver.infosets(), extra);

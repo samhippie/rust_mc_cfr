@@ -12,6 +12,7 @@ cargo run --release -- leduc --iterations 20000000 --eval-every 2000000
 cargo run --release -- liars-dice --iterations 20000000 --algorithm dcfr
 cargo run --release -- leduc --sampling outcome --iterations 100000000
 cargo run --release -- leduc --full-width --algorithm dcfr --iterations 1000
+cargo run --release -- leduc --full-width --algorithm pdcfr+ --restarts --iterations 5000
 cargo run --release -- leduc --max-seconds 60 --eval-every 1000000 --eval-growth 2
 cargo run --release -- kuhn --strategy        # print the learned strategy
 cargo run --release -- leduc --human          # play against it
@@ -105,8 +106,27 @@ traversal: on Leduc it reaches about 0.016 after 20M traversals, against externa
 
 `--full-width` runs CFR without sampling: the game tree is walked once into flat arrays, and
 each iteration is a forward and a backward pass over them per player. It needs the whole tree
-in memory, so it's only for games with exact exploitability, but where the tree fits, DCFR
-full-width converges fastest of everything here.
+in memory, so it's only for games with exact exploitability, but where the tree fits it
+converges fastest of everything here.
+
+Full-width has two more algorithms, `pcfr+` and `pdcfr+`: predictive regret matching, where
+each infoset plays its regrets plus the ones its last iteration added (Farina, Kroer &
+Sandholm 2021; Xu et al. 2024). Their last iterate is usually far closer to equilibrium than
+their average, so with them the report is of the best strategy the run has: the average, the
+strategy the next iteration would play, or the point of the last restart. In the lab's
+experiments below `pdcfr+` is the best full-width rule on most games.
+
+`--restarts` (with `plus`, `pcfr+` or `pdcfr+`) restarts the run when it finds a strategy with
+half the exploitability the last restart had: the average since that restart, or an
+extrapolation of the latest iterates. It helps on the games where `pdcfr+` crawls, those
+whose equilibrium is flat (see "Restarts and extrapolation" below). Each check is an exact
+exploitability, about an iteration's work, and counts as an iteration in `--iterations`.
+In code: `FullWidth::new(&game, RegretConfig::predictive_discounted_plus()).predictive()
+.with_restarts(Restarts::default())`, then `best_exploitability()`.
+
+A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
+put subtrees in the order its threads finished, so results varied in their last bits, and
+restarts magnified that to the third digit on liar's dice.)
 
 ## How it works
 
@@ -193,8 +213,8 @@ widened. It runs at below-normal priority.
   on one thread instead, to check the lab against it.
 
 The update rules (`--algos`), all with full passes and all but `/sim` with sampling too,
-except the last eleven rows: the five from `/guess` to `mmd...` are for sampling only, and the
-last six for full passes only:
+except the last thirteen rows: the five from `/guess` to `mmd...` are for sampling only, and the
+last eight for full passes only:
 
 | Rule | What it is |
 |---|---|
@@ -218,6 +238,8 @@ last six for full passes only:
 | `RULE/restart-avg:F[:G]` | For floored rules: restart from the average of the strategies played since the last restart when its exact NashConv is at most F times the NashConv at that restart (the scheme of restarted first-order LP solvers: Applegate et al. 2023). A restart sets each infoset's regrets to the new strategy times their sum as it stood, and drops the guess. If the current iterate is better still, only the average starts again. Checks come a factor G (1.2) apart in iterations since the last restart; each is an exact NashConv and counts as an iteration in `--steps` (new here for CFR, as far as the literature review goes) |
 | `RULE/restart-avg:F/extrapolate:M:S` | Also tries an extrapolation as the point to restart from: the affine combination of the last M snapshots of the realisation plans played, taken every S iterations, whose combined step is smallest (reduced rank extrapolation, a form of Anderson acceleration). The exact NashConv decides whether it is used (new) |
 | `RULE/restart-avg:F/.../observe` | Leaves the regrets alone: a candidate that would be restarted from only becomes the run's answer |
+| `RULE/restart-avg:F/.../sparse` | A candidate gets no weight on an action the current iterate doesn't play, so a restart never brings back an action the run has dropped (new; E11) |
+| `RULE/restart-avg:F/.../rollback:R` | Keeps the regrets from before each restart and goes back to them if the run then goes R times the last stretch between restarts (at least 100 iterations) without another (new; E11) |
 
 NashConv after 10,000 iterations, the average strategy and then the last iterate
 (`results/phase2-full-width.csv` has the curves):
@@ -881,6 +903,71 @@ checkpoints).
   from flattest to sharpest, the chosen rule reaches the floor on 32%, 82%, 97% and 100%
   against `pdcfr+`'s 21%, 68%, 88% and 94%; the flattest quarter's median NashConv goes
   from 10^-5.6 to 10^-7.5.
+
+### Guards, longer budgets and bigger games (E11)
+
+`experiments/e11.py` follows E10 up in three parts, and `analysis/e11.py` writes
+`results/e11-tables.md`. The long runs took 34 minutes on 4 threads and the big games about 18.
+`pcfr+`, `pdcfr+` and both restart rules rerun bit-identically to E10's and the guard runs'
+checkpoints (4,968 of 4,968).
+
+**Guards against bad restarts.** Two were tried on E10's rule,
+`pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10`, on the 192 mixed games at 5,000 iterations.
+`/rollback:R` goes back to the regrets from before a restart if the run then goes R times
+the last stretch between restarts without another. `/sparse` gives a candidate no weight on
+an action the current iterate has dropped. The guard with the lowest mean log NashConv on
+half A was to be reported on half B.
+
+- **Neither removes the bad restarts.** `/sparse` was chosen (-12.84 against the unguarded
+  rule's -12.80 on half A). On half B it has 0.89 times the unguarded rule's NashConv, ahead
+  on 15% of games and behind on 16%; its worst loss to `pdcfr+` is 190 times against 221, and
+  on half A both still lose one game by ten orders of magnitude.
+- **Rolling back is worse than not.** `/rollback:2` and `/rollback:4` have 1.6 and 1.3 times
+  the unguarded rule's NashConv on half B, because they also undo restarts that were about
+  to pay off (`signal:seed=1` loses five orders of magnitude).
+- **A bad restart can't be told from a good one when it happens.** On `signal:seed=4`, where
+  the rule loses most, the restarts' log looks like a winning game's until plain `pdcfr+`
+  drops from 6e-3 to 3e-8 between 1,800 and 3,200 iterations: a long stretch, then two
+  restarts that each halve the NashConv. What the restart cost was a fast phase that had
+  not started yet.
+- **Splitting the budget doesn't help either.** Running `pdcfr+` for 1,778 iterations and the
+  restart rule for 3,162, and taking the better, has 0.38 times `pdcfr+`'s NashConv at 5,000
+  on half B against the restart rule's 0.074, and loses a game by ten orders where the
+  restart rule's worst is 221 times.
+
+**50,000 iterations**, on the 69 games where `pdcfr+` stops short of the floor at 5,000:
+
+| At the floor, of 69 | 5,000 | 10,000 | 17,783 | 31,623 | 50,000 |
+|---|---|---|---|---|---|
+| `pdcfr+` | 0 | 11 | 14 | 17 | 22 |
+| `pcfr+` | 3 | 11 | 12 | 15 | 20 |
+| `pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10` | 19 | 28 | 32 | 32 | 37 |
+| ... with `/sparse` | 18 | 28 | 32 | 36 | 34 |
+
+- **The gain lasts.** At 50,000 the restart rule has 0.0047 times `pdcfr+`'s NashConv over
+  the 69 games (0.0087 on half B's 38), is ahead on 58% and behind on 12%; its mean log10
+  NashConv is -12.8 against -10.5. At 5,000 iterations it is about where `pdcfr+` is after
+  four to eight times as many (mean log10 -9.0, which `pdcfr+` passes between 17,783 and
+  31,623; 19 games at the floor, which it passes between 31,623 and 50,000).
+- **Most early losses heal, and one new one appears.** The three games where the rule was 10
+  times or more behind at 5,000 are all at the floor by 50,000. But on
+  `signal:seed=280+mistake:30:0.5:335+noise:0.03:555` it is at 10^-6.1 where `pdcfr+` has
+  reached the floor. With `/sparse` that game is fine and the one large loss is
+  `liars-dice:sides=5:dice=1-1:wild=1` (10^-7.0 against the floor). Each variant is 10 times
+  or more behind on 1 or 2 of the 69 games and 10 times or more ahead on 26 or 27.
+- **Even with restarts, 32 of the 69 are not at the floor after 50,000 iterations.**
+
+**Bigger games**, six of 0.3 to 8.4 million nodes at 2,000 iterations (the corpus's largest
+has 92,620): Leduc with 10 and 13 ranks, liar's dice with 7 and 8 sides and with two dice
+against one, and 6-card Goofspiel.
+
+- **Restarts don't help while the run is still far from an equilibrium.** Every rule is at
+  10^-5 to 10^-3 on five of the six. The unguarded rule is behind `pdcfr+` on all six, 1.8
+  times as a geometric mean: its checks use up iterations, and its restarts are onto
+  averages that still play dropped actions.
+- **`/sparse` removes that cost.** It has 0.85 times `pdcfr+`'s NashConv on the five games
+  other than Goofspiel (from 0.54 to 1.16), and on 6-card Goofspiel 2.8e-8 against 5.3e-6.
+  That makes it the version to use by default, which `FullWidth`'s `Restarts::default()` does.
 
 ## Limitations
 

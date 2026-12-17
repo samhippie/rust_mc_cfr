@@ -114,6 +114,17 @@ impl RegretConfig {
         RegretConfig { alpha: None, beta: None, gamma: 1.0, floor: true, is_strategy: false }
     }
 
+    /// PCFR+'s discounts and floor (Farina, Kroer & Sandholm 2021): floored, quadratic
+    /// averaging. The prediction itself is `full_width::FullWidth::predictive`.
+    pub fn predictive_plus() -> RegretConfig {
+        RegretConfig { alpha: None, beta: None, gamma: 2.0, floor: true, is_strategy: false }
+    }
+
+    /// PDCFR+'s discounts and floor (Xu et al. 2024), for `FullWidth::predictive`
+    pub fn predictive_discounted_plus() -> RegretConfig {
+        RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }
+    }
+
     pub fn from_name(name: &str) -> Option<RegretConfig> {
         match name {
             "cfr" | "vanilla" => Some(RegretConfig::vanilla()),

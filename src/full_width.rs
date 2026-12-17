@@ -6,14 +6,65 @@
 //! averaging come from `RegretConfig`, as in the sampled solver: vanilla CFR, Linear CFR,
 //! DCFR and CFR+ (regrets floored at 0, linear averaging).
 //!
+//! Two additions from the lab's experiments (see the README): `predictive` plays regret
+//! matching on the regrets plus the last iteration's, which with a floor and discounts
+//! gives PCFR+ and PDCFR+; and `with_restarts` restarts the run from its average since the
+//! last restart, or from an extrapolation of its latest iterates, whenever one of them has
+//! at most half the exploitability the last restart had. Restarts help most where the
+//! predictive rules crawl: games whose equilibrium is flat.
+//!
 //! This needs every chance event exposed through `Game::chance_outcomes`, perfect recall,
 //! and memory for the whole tree (about 56 bytes per node and 16 per edge while training).
 
 use std::collections::HashMap;
 
 use crate::best_response::{Exploitability, Kind, Tree};
+use crate::extrapolation::Snapshots;
 use crate::game::{Game, Player};
 use crate::regret::RegretConfig;
+
+/// When and from what `FullWidth::with_restarts` restarts
+///
+/// Every check is an exact exploitability, about an iteration's work; `FullWidth::checks`
+/// counts them.
+#[derive(Clone, Debug)]
+pub struct Restarts {
+    /// Restart when a candidate has at most this share of the NashConv at the last restart
+    pub share: f64,
+    /// The factor from one check to the next, in iterations since the last restart
+    pub growth: f64,
+    /// Snapshots the extrapolated candidate is taken over (0 for the average alone), and
+    /// the iterations between them
+    pub snapshots: usize,
+    pub spacing: u64,
+    /// Give a candidate no weight on an action the current iterate doesn't play
+    pub sparse: bool,
+}
+
+impl Default for Restarts {
+    /// The setting the lab's E10 and E11 chose (`/restart-avg:0.5:1.5/extrapolate:10:10/sparse`)
+    fn default() -> Restarts {
+        Restarts { share: 0.5, growth: 1.5, snapshots: 10, spacing: 10, sparse: true }
+    }
+}
+
+/// What restarts keep between iterations
+struct Renewal {
+    options: Restarts,
+    /// Per action: the strategies played since the last restart, weighted by the player's
+    /// own reach and summed over the infoset's histories, each iteration alike
+    sums: Vec<f64>,
+    /// Iterations since the last restart, and the count at which to check next
+    count: u64,
+    next_check: u64,
+    /// NashConv at the last restart (NaN before the first iteration ends), and the level at
+    /// which it is zero to rounding, where checking stops
+    gap: f64,
+    floor: f64,
+    /// The strategy the last restart started from (empty before the first)
+    answer: Vec<f64>,
+    snapshots: Snapshots,
+}
 
 pub struct FullWidth {
     tree: Tree,
@@ -32,8 +83,21 @@ pub struct FullWidth {
     reach_cf: Vec<f64>,
     reach_own: Vec<f64>,
     values: Vec<f64>,
+    /// Play regret matching on the regrets plus `instant` (predictive regret matching)
+    predict: bool,
+    /// With prediction or restarts: the regrets each player's last pass added, per action
+    instant: Vec<f64>,
+    /// With restarts: the own-reach-weighted strategy each player's last pass played, per
+    /// action; and each infoset's number of histories
+    played: Vec<f64>,
+    histories: Vec<u32>,
+    renewal: Option<Box<Renewal>>,
     /// Completed iterations (each one pass per player)
     pub iterations: u64,
+    /// Exact exploitability evaluations made to decide restarts
+    pub checks: u64,
+    /// Restarts made
+    pub restarts: u64,
 }
 
 impl FullWidth {
@@ -81,8 +145,65 @@ impl FullWidth {
             reach_cf: vec![0.0; nodes],
             reach_own: vec![0.0; nodes],
             values: vec![0.0; nodes],
+            predict: false,
+            instant: vec![],
+            played: vec![],
+            histories: vec![],
+            renewal: None,
             iterations: 0,
+            checks: 0,
+            restarts: 0,
         }
+    }
+
+    /// Predictive regret matching (Farina, Kroer & Sandholm 2021): each infoset plays the
+    /// regrets plus the ones its last iteration added, as a guess at the next. With
+    /// `RegretConfig::predictive_plus` this is PCFR+, with `predictive_discounted_plus`
+    /// PDCFR+ (Xu et al. 2024). The last iterate is then usually far closer to equilibrium
+    /// than the average: see `best_exploitability`. Set before the first iteration.
+    pub fn predictive(mut self) -> FullWidth {
+        assert_eq!(self.iterations, 0, "Prediction is set before the first iteration");
+        self.predict = true;
+        self.instant = vec![0.0; self.regrets.len()];
+        self
+    }
+
+    /// Restarts from a better strategy when one is found (see `Restarts`): the average
+    /// since the last restart, or an extrapolation of the latest iterates. A restart sets
+    /// each infoset's regrets to the strategy times their sum as it stood. For floored
+    /// rules (`RegretConfig::floor`). Set before the first iteration.
+    pub fn with_restarts(mut self, options: Restarts) -> FullWidth {
+        assert_eq!(self.iterations, 0, "Restarts are set before the first iteration");
+        assert!(self.config.floor, "Restarts are for floored rules");
+        assert!(options.share > 0.0 && options.share < 1.0 && options.growth >= 1.0 && options.spacing >= 1);
+        let actions = self.regrets.len();
+        self.instant = vec![0.0; actions];
+        self.played = vec![0.0; actions];
+        self.histories = vec![0; self.players.len()];
+        let (mut low, mut high) = (f64::INFINITY, f64::NEG_INFINITY);
+        for (i, n) in self.tree.nodes.iter().enumerate() {
+            match n.kind {
+                Kind::Decision(_) => self.histories[self.infoset_of[i] as usize] += 1,
+                Kind::Terminal => (low, high) = (low.min(n.value), high.max(n.value)),
+                Kind::Chance => {}
+            }
+        }
+        self.renewal = Some(Box::new(Renewal {
+            options,
+            sums: vec![0.0; actions],
+            count: 0,
+            next_check: 1,
+            gap: f64::NAN,
+            floor: 1e-15 * (high - low),
+            answer: vec![],
+            snapshots: Snapshots::new(),
+        }));
+        self
+    }
+
+    /// Iterations and restart checks so far: the work done, in iterations
+    pub fn work(&self) -> u64 {
+        self.iterations + self.checks
     }
 
     pub fn nodes(&self) -> usize {
@@ -100,9 +221,17 @@ impl FullWidth {
     /// One iteration: a pass for P1, then one for P2 (against P1's updated strategy)
     pub fn iterate(&mut self) {
         self.iterations += 1;
+        if self.predict {
+            // a guess is added to the regrets as discounted, so everything is discounted
+            // before the first strategy is taken
+            self.discount(Player::P1);
+            self.discount(Player::P2);
+        }
         for p in [Player::P1, Player::P2] {
             self.update_sigma();
-            self.discount(p);
+            if !self.predict {
+                self.discount(p);
+            }
             self.pass(p);
             if self.config.floor {
                 for i in 0..self.players.len() {
@@ -115,16 +244,166 @@ impl FullWidth {
                 }
             }
         }
+        if self.renewal.is_some() {
+            self.renew();
+        }
     }
 
-    /// Regret matching at every infoset
+    /// Regret matching at every infoset, on the regrets plus the guess with prediction
     fn update_sigma(&mut self) {
+        let mut sigma = std::mem::take(&mut self.sigma);
+        self.strategy_now(1.0, 1.0, &mut sigma);
+        self.sigma = sigma;
+    }
+
+    /// The strategy the regrets give, with positive and negative ones scaled by these
+    /// factors first (for discounts still to come), into `out`
+    fn strategy_now(&self, positive: f64, negative: f64, out: &mut [f64]) {
         for i in 0..self.players.len() {
             let range = self.actions(i);
-            let positive: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
-            let n = range.len() as f64;
-            for a in range {
-                self.sigma[a] = if positive > 0.0 { self.regrets[a].max(0.0) / positive } else { 1.0 / n };
+            if self.predict {
+                let mut total = 0.0;
+                for a in range.clone() {
+                    let r = self.regrets[a];
+                    out[a] = (r * if r > 0.0 { positive } else { negative } + self.instant[a]).max(0.0);
+                    total += out[a];
+                }
+                let n = range.len() as f64;
+                for a in range {
+                    out[a] = if total > 0.0 { out[a] / total } else { 1.0 / n };
+                }
+            } else {
+                // discounts scale an infoset's positive regrets alike
+                let total: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
+                let n = range.len() as f64;
+                for a in range {
+                    out[a] = if total > 0.0 { self.regrets[a].max(0.0) / total } else { 1.0 / n };
+                }
+            }
+        }
+    }
+
+    /// The strategy the next iteration would start with
+    pub fn current_strategy(&self) -> Vec<f64> {
+        let t = self.iterations as f64;
+        let factor = |exponent: Option<f32>| match exponent {
+            Some(e) if t >= 1.0 => {
+                let w = t.powf(e as f64);
+                w / (w + 1.0)
+            }
+            _ => 1.0,
+        };
+        let mut out = vec![0.0; self.regrets.len()];
+        self.strategy_now(factor(self.config.alpha), factor(self.config.beta), &mut out);
+        out
+    }
+
+    /// After an iteration, with restarts: adds the strategies it played to the average
+    /// since the last restart, keeps a snapshot if one is due, and when a check is due
+    /// restarts from the best candidate if its NashConv is low enough
+    fn renew(&mut self) {
+        let mut state = self.renewal.take().expect("restarts are on");
+        let options = state.options.clone();
+        let mut checks = 0;
+        if state.gap.is_nan() {
+            let current = self.current_strategy();
+            state.gap = self.nash_conv_of(&current);
+            checks += 1;
+        }
+        for (sum, &now) in state.sums.iter_mut().zip(&self.played) {
+            *sum += now;
+        }
+        state.count += 1;
+        if options.snapshots > 0 && state.count % options.spacing == 0 {
+            // the plans the iteration played: its sums over each infoset's histories
+            let mut plans = self.played.clone();
+            for i in 0..self.players.len() {
+                let histories = self.histories[i] as f64;
+                for x in &mut plans[self.actions(i)] {
+                    *x /= histories;
+                }
+            }
+            state.snapshots.push(plans, options.snapshots);
+        }
+        if state.count >= state.next_check && state.gap > state.floor {
+            state.next_check = (state.count + 1).max((state.count as f64 * options.growth) as u64);
+            let current = self.current_strategy();
+            // the best candidate: (its NashConv, what to restart from, the strategy that is)
+            let mut found: Option<(f64, Vec<f64>, Vec<f64>)> = None;
+            let candidates = [Some(state.sums.clone()), if options.snapshots > 0 { state.snapshots.extrapolated() } else { None }];
+            for mut target in candidates.into_iter().flatten() {
+                if options.sparse {
+                    for (x, &now) in target.iter_mut().zip(&current) {
+                        if now <= 0.0 {
+                            *x = 0.0;
+                        }
+                    }
+                }
+                let strategy = self.strategy_from(&target, &current);
+                let gap = self.nash_conv_of(&strategy);
+                checks += 1;
+                if found.as_ref().is_none_or(|f| gap < f.0) {
+                    found = Some((gap, target, strategy));
+                }
+            }
+            if let Some((gap, target, strategy)) = found
+                && gap <= options.share * state.gap
+            {
+                let now = self.nash_conv_of(&current);
+                checks += 1;
+                if now < gap {
+                    // the iterate is better than either: only the average starts again
+                    state.gap = now;
+                    state.answer = current;
+                } else {
+                    self.restart_from(&target);
+                    state.gap = gap;
+                    state.answer = strategy;
+                }
+                state.sums.fill(0.0);
+                state.count = 0;
+                state.next_check = 1;
+                state.snapshots.clear();
+                self.restarts += 1;
+            }
+        }
+        self.renewal = Some(state);
+        self.checks += checks;
+    }
+
+    /// Whether restarting from `target` would set this infoset: it has weight there, and
+    /// there are regrets to share out
+    fn settable(&self, target: &[f64], infoset: usize) -> Option<(f64, f64)> {
+        let range = self.actions(infoset);
+        let total: f64 = target[range.clone()].iter().sum();
+        let mass: f64 = self.regrets[range].iter().sum();
+        (total > 0.0 && mass > 0.0).then_some((total, mass))
+    }
+
+    /// The strategy that restarting from `target` would play: its shares at each infoset
+    /// it would set, elsewhere `current`
+    fn strategy_from(&self, target: &[f64], current: &[f64]) -> Vec<f64> {
+        let mut out = current.to_vec();
+        for i in 0..self.players.len() {
+            if let Some((total, _)) = self.settable(target, i) {
+                for a in self.actions(i) {
+                    out[a] = target[a] / total;
+                }
+            }
+        }
+        out
+    }
+
+    /// Restarts from `target` (per action, at least 0): at each infoset where it has any
+    /// weight, the regrets become its shares times their sum as it stood, and the guess is
+    /// dropped
+    fn restart_from(&mut self, target: &[f64]) {
+        for i in 0..self.players.len() {
+            if let Some((total, mass)) = self.settable(target, i) {
+                for a in self.actions(i) {
+                    self.regrets[a] = target[a] / total * mass;
+                    self.instant[a] = 0.0;
+                }
             }
         }
     }
@@ -202,6 +481,20 @@ impl FullWidth {
                 }
             }
         }
+        // With prediction or restarts the pass's regrets are set apart, to be the next guess
+        let apart = !self.instant.is_empty();
+        let keep = !self.played.is_empty();
+        if apart {
+            for i in 0..self.players.len() {
+                if self.players[i] == p {
+                    let range = self.offsets[i] as usize..self.offsets[i + 1] as usize;
+                    self.instant[range.clone()].fill(0.0);
+                    if keep {
+                        self.played[range].fill(0.0);
+                    }
+                }
+            }
+        }
         // Backward: values, children before parents; regrets at p's decisions
         let sign = if p == Player::P1 { 1.0 } else { -1.0 };
         for i in (0..tree.nodes.len()).rev() {
@@ -220,33 +513,93 @@ impl FullWidth {
                     if q == p {
                         let (cf, own) = (self.reach_cf[i], self.reach_own[i]);
                         for (k, e) in edges.iter().enumerate() {
-                            self.regrets[start + k] += cf * (self.values[e.child as usize] - v);
+                            let regret = cf * (self.values[e.child as usize] - v);
+                            if apart {
+                                self.instant[start + k] += regret;
+                            } else {
+                                self.regrets[start + k] += regret;
+                            }
                             // Summed over the infoset's histories; with perfect recall every
                             // history has the same own reach, so this only scales the sum.
                             self.strategy_sums[start + k] += own * self.sigma[start + k];
+                            if keep {
+                                self.played[start + k] += own * self.sigma[start + k];
+                            }
                         }
                     }
                     v
                 }
             };
         }
+        if apart {
+            for i in 0..self.players.len() {
+                if self.players[i] == p {
+                    for a in self.offsets[i] as usize..self.offsets[i + 1] as usize {
+                        self.regrets[a] += self.instant[a];
+                    }
+                }
+            }
+        }
     }
 
-    /// The average strategy's exact exploitability
-    pub fn exploitability(&mut self) -> Exploitability {
+    /// The average strategy, per action: uniform where nothing was added
+    pub fn average_strategy(&self) -> Vec<f64> {
+        let mut out = vec![0.0; self.strategy_sums.len()];
+        for i in 0..self.players.len() {
+            let range = self.actions(i);
+            let sum: f64 = self.strategy_sums[range.clone()].iter().sum();
+            let count = range.len() as f64;
+            for a in range {
+                out[a] = if sum > 0.0 { self.strategy_sums[a] / sum } else { 1.0 / count };
+            }
+        }
+        out
+    }
+
+    /// The exact exploitability of a strategy given per action, as this solver numbers them
+    pub fn exploitability_of(&mut self, strategy: &[f64]) -> Exploitability {
         for i in 0..self.tree.nodes.len() {
             let n = self.tree.nodes[i];
             if let Kind::Decision(_) = n.kind {
                 let range = self.actions(self.infoset_of[i] as usize);
-                let sum: f64 = self.strategy_sums[range.clone()].iter().sum();
-                let count = range.len() as f64;
                 let first = n.first_edge as usize;
                 for (e, a) in self.tree.edges[first..first + range.len()].iter_mut().zip(range) {
-                    e.prob = if sum > 0.0 { self.strategy_sums[a] / sum } else { 1.0 / count };
+                    e.prob = strategy[a];
                 }
             }
         }
         self.tree.exploitability_with_edges()
+    }
+
+    fn nash_conv_of(&mut self, strategy: &[f64]) -> f64 {
+        self.exploitability_of(strategy).nash_conv()
+    }
+
+    /// The average strategy's exact exploitability
+    pub fn exploitability(&mut self) -> Exploitability {
+        let average = self.average_strategy();
+        self.exploitability_of(&average)
+    }
+
+    /// The lowest exact exploitability among the strategies the run can answer with: its
+    /// average, the strategy the next iteration would play, and with restarts the one the
+    /// last restart started from. Predictive rules and restarts are judged by this: their
+    /// averages lag far behind.
+    pub fn best_exploitability(&mut self) -> Exploitability {
+        let mut best = self.exploitability();
+        let mut others = vec![self.current_strategy()];
+        if let Some(state) = &self.renewal
+            && !state.answer.is_empty()
+        {
+            others.push(state.answer.clone());
+        }
+        for strategy in others {
+            let result = self.exploitability_of(&strategy);
+            if result.nash_conv() < best.nash_conv() {
+                best = result;
+            }
+        }
+        best
     }
 }
 
@@ -274,6 +627,31 @@ mod tests {
         assert!(result.exploitability() < 1e-3, "{}", result.exploitability());
         assert!((result.profile_value + 1.0 / 18.0).abs() < 1e-3);
         assert_eq!(solver.infosets(), 12);
+    }
+
+    /// PDCFR+ reaches rounding error on Kuhn in its last iterate, and restarts take a game
+    /// with a flat equilibrium there where PCFR+ alone crawls
+    #[test]
+    fn prediction_and_restarts_converge() {
+        let mut solver = FullWidth::new(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus()).predictive();
+        for _ in 0..1000 {
+            solver.iterate();
+        }
+        assert!(solver.best_exploitability().nash_conv() < 1e-12);
+        assert!(solver.exploitability().nash_conv() < 1e-6);
+        assert_eq!(solver.checks, 0);
+
+        let mut restarted = FullWidth::new(&Leduc::new(), RegretConfig::predictive_plus()).predictive().with_restarts(Restarts::default());
+        let mut plain = FullWidth::new(&Leduc::new(), RegretConfig::predictive_plus()).predictive();
+        while restarted.work() < 400 {
+            restarted.iterate();
+        }
+        for _ in 0..400 {
+            plain.iterate();
+        }
+        assert!(restarted.checks > 0 && restarted.restarts > 0);
+        let (a, b) = (restarted.best_exploitability().nash_conv(), plain.best_exploitability().nash_conv());
+        assert!(a < 0.05 && b < 0.05, "{} {}", a, b);
     }
 
     #[test]

@@ -252,7 +252,11 @@ impl Tree {
                     });
                 }
             });
-            for (index, sub) in done.into_inner().unwrap() {
+            // in the placeholders' order, not the order the threads finished in: the nodes'
+            // order decides the order sums are added up in, which must not vary run to run
+            let mut done = done.into_inner().unwrap();
+            done.sort_by_key(|&(index, _)| index);
+            for (index, sub) in done {
                 tree.graft(index, sub);
             }
             return tree;
