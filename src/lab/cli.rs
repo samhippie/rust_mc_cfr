@@ -71,6 +71,14 @@ lab run options:
                    predicted the next iteration (least squares, within [0, 1]);
                    /shrink[:K] scales it by signal^2 / (signal^2 + K noise^2), from
                    the mean and variance of its regrets per iteration (K 1).
+                   With full passes and prediction: /adapt:M[:LOW] scales each
+                   infoset's guess by how well the guess it played predicted the
+                   regrets that came next (within [-1, 1], averaged over about M
+                   iterations, kept within [LOW, 1]); /flip:M[:LOW] cuts it toward LOW
+                   where the actions played flip back and forth with period two;
+                   with restarts too, /switch:SCALE:F switches the guess's scale
+                   between the rule's and SCALE whenever F times the iterations of
+                   the last restart pass without another.
   --est A,B        full: a pass over the whole tree per player and iteration
                    es: external sampling          os[:EPSILON]: outcome sampling
                    cs: chance sampling (default es)

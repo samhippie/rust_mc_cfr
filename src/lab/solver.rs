@@ -116,6 +116,24 @@ pub struct Rule {
     pub restart_cap: Option<u32>,
     /// With restarts: what decides a restart, in place of exact NashConv checks
     pub trigger: Trigger,
+    /// With full passes and prediction: (M, LOW): scale each infoset's guess by how well
+    /// its guesses predicted the regrets that came next: each iteration's least-squares fit
+    /// of the infoset's regrets on the guess it played (within [-1, 1]), averaged over
+    /// about M iterations and kept within [LOW, 1]. The cycle of period two PDCFR+ falls
+    /// into at a rarely played action shows as a fit near -1, so the guess is cut there
+    /// and nowhere else.
+    pub adapt: Option<(u32, f64)>,
+    /// With full passes and prediction: (M, LOW): scale each infoset's guess down where its
+    /// strategy's support flips with period two (the actions played this iteration differ
+    /// from the last iteration's and match the one before), the cycle the floor and the
+    /// guess make at a rarely played action. The share of such iterations, averaged over
+    /// about M, cuts the scale linearly from 1 (none) to LOW (half or more).
+    pub flip: Option<(u32, f64)>,
+    /// With full passes, prediction and exact restart checks: (SCALE, F): when the run goes
+    /// F times as many iterations as it had at its last restart (or reanchor, or switch;
+    /// at least 100) without another, the guess's scale switches between the rule's and
+    /// SCALE
+    pub switch: Option<(f64, f64)>,
 }
 
 /// What decides a restart from the average since the last one
@@ -303,6 +321,9 @@ impl Rule {
             extrapolate: None,
             restart_cap: None,
             trigger: Trigger::Exact,
+            adapt: None,
+            flip: None,
+            switch: None,
         }
     }
 
@@ -481,6 +502,21 @@ impl Rule {
                     rule.shrink = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: shrinking weighs the noise by a factor above 0", text))?)
                 }
                 Some(("guess", g)) => rule.guess = Guess::parse(g)?,
+                Some((kind @ ("adapt" | "flip"), spec)) => {
+                    let (m, low) = spec.split_once(':').unwrap_or((spec, "0"));
+                    let m = m.parse::<u32>().ok().filter(|&m| m >= 1);
+                    let low = number(low).ok().filter(|&l| (0.0..=1.0).contains(&l));
+                    let pair = Some(m.zip(low).ok_or_else(|| format!("{}: {} takes MEMORY[:LOW], at least 1 iteration and LOW in [0, 1]", text, kind))?);
+                    if kind == "adapt" {
+                        rule.adapt = pair;
+                    } else {
+                        rule.flip = pair;
+                    }
+                }
+                Some(("switch", spec)) => {
+                    let pair = spec.split_once(':').and_then(|(k, f)| Some((number(k).ok()?, number(f).ok()?)));
+                    rule.switch = Some(pair.filter(|&(k, f)| k >= 0.0 && f > 0.0).ok_or_else(|| format!("{}: switching takes SCALE:F, SCALE at least 0 and F above 0", text))?)
+                }
                 Some(("floor", k)) => {
                     rule.soft_floor = Some(number(k).ok().filter(|&k| k >= 0.0).ok_or_else(|| format!("{}: a floor is a multiple of the noise, at least 0", text))?)
                 }
@@ -504,7 +540,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, trigger: Trigger::Exact, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, trigger: Trigger::Exact, adapt: None, flip: None, switch: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -557,6 +593,16 @@ impl Rule {
             Some(k) => label += &format!("/shrink:{}", k),
             None => {}
         }
+        match self.adapt {
+            Some((m, low)) if low == 0.0 => label += &format!("/adapt:{}", m),
+            Some((m, low)) => label += &format!("/adapt:{}:{}", m, low),
+            None => {}
+        }
+        match self.flip {
+            Some((m, low)) if low == 0.0 => label += &format!("/flip:{}", m),
+            Some((m, low)) => label += &format!("/flip:{}:{}", m, low),
+            None => {}
+        }
         if let Some(k) = self.chop {
             label += &format!("/chop:{}", k);
         }
@@ -603,6 +649,9 @@ impl Rule {
             Trigger::Double(10) => label += "/trigger:double",
             Trigger::Double(n) => label += &format!("/trigger:double:{}", n),
         }
+        if let Some((k, f)) = self.switch {
+            label += &format!("/switch:{}:{}", k, f);
+        }
         label
     }
 
@@ -631,6 +680,9 @@ impl Rule {
             && self.rollback.is_none()
             && self.restart_cap.is_none()
             && self.trigger == Trigger::Exact
+            && self.adapt.is_none()
+            && self.flip.is_none()
+            && self.switch.is_none()
     }
 
     /// Iteration t's weight in the average, for the rules without a schedule
@@ -880,6 +932,12 @@ impl Algo {
         if (rule.fit || rule.shrink.is_some()) && !(sampled && rule.predict && rule.guess.source == GuessSource::Current) {
             return Err(format!("{}: fitting or shrinking the guess is for sampled prediction from the current iteration", rule.label()));
         }
+        if (rule.adapt.is_some() || rule.flip.is_some()) && (sampled || !rule.predict || !scaled || rule.fit || rule.shrink.is_some()) {
+            return Err(format!("{}: adapting the guess is for prediction with full passes", rule.label()));
+        }
+        if rule.switch.is_some() && (sampled || !rule.predict || !scaled || rule.average_restart.is_none() || rule.trigger != Trigger::Exact) {
+            return Err(format!("{}: switching the guess's scale is for prediction with full passes and exact restart checks", rule.label()));
+        }
         if (rule.chop.is_some() || rule.restart.is_some()) && (sampled || !rule.floor || rule.greedy.is_some()) {
             return Err(format!("{}: chopping and restarting are for floored rules with full passes", rule.label()));
         }
@@ -977,6 +1035,21 @@ pub struct Solver<'g> {
     shrink_mean: Vec<f64>,
     shrink_square: Vec<f64>,
     shrink_count: Vec<u32>,
+    /// With an adapted guess: per action, the guess the infoset played this iteration; per
+    /// infoset, the running mean of its fits and how many iterations it is over (capped)
+    adapt_before: Vec<f64>,
+    adapt_fit: Vec<f64>,
+    adapt_count: Vec<u32>,
+    /// With flip detection: per action, whether it was played the last iteration (bit 0)
+    /// and the one before (bit 1); per infoset, the running share of iterations whose
+    /// support flipped with period two, and how many it is over (capped)
+    flip_support: Vec<u8>,
+    flip_share: Vec<f64>,
+    flip_count: Vec<u32>,
+    /// With a switched scale: whether the guess is on the switch's scale now, and the
+    /// iteration of the last restart, reanchor or switch
+    switched: bool,
+    switch_mark: u64,
     /// With chopping or restarts: per infoset, the largest regret vector (L1) an iteration
     /// has added
     scale_max: Vec<f64>,
@@ -1063,6 +1136,14 @@ impl<'g> Solver<'g> {
             shrink_mean: vec![0.0; if rule.shrink.is_some() { actions } else { 0 }],
             shrink_square: vec![0.0; if rule.shrink.is_some() { actions } else { 0 }],
             shrink_count: vec![0; if rule.shrink.is_some() { infosets } else { 0 }],
+            adapt_before: vec![0.0; if rule.adapt.is_some() { actions } else { 0 }],
+            adapt_fit: vec![1.0; if rule.adapt.is_some() { infosets } else { 0 }],
+            adapt_count: vec![0; if rule.adapt.is_some() { infosets } else { 0 }],
+            flip_support: vec![0; if rule.flip.is_some() { actions } else { 0 }],
+            flip_share: vec![0.0; if rule.flip.is_some() { infosets } else { 0 }],
+            flip_count: vec![0; if rule.flip.is_some() { infosets } else { 0 }],
+            switched: false,
+            switch_mark: 0,
             scale_max: vec![0.0; if rule.chop.is_some() || rule.restart.is_some() { infosets } else { 0 }],
             sums_now: vec![0.0; if rule.greedy.is_some() || renew { actions } else { 0 }],
             greedy_sum: 0.0,
@@ -1376,11 +1457,67 @@ impl<'g> Solver<'g> {
         self.instant[range].fill(0.0);
     }
 
-    /// What an infoset's guess is multiplied by: the rule's scale, and with a fitted guess
-    /// the fit (1 until there is one)
+    /// With an adapted guess, after a full pass: how well the guess the infoset played
+    /// predicted the regrets the pass added, folded into its running mean
+    fn adapt_update(&mut self, infoset: usize, memory: u32) {
+        let range = self.game.actions(infoset);
+        let (mut cross, mut square) = (0.0, 0.0);
+        for (&before, &after) in self.adapt_before[range.clone()].iter().zip(&self.instant[range]) {
+            cross += before * after;
+            square += before * before;
+        }
+        // no guess (the first iteration, or just after a restart): nothing to judge
+        if !(square > 0.0) {
+            return;
+        }
+        let count = &mut self.adapt_count[infoset];
+        *count = (*count + 1).min(memory);
+        let rate = 1.0 / *count as f64;
+        let fit = (cross / square).clamp(-1.0, 1.0);
+        self.adapt_fit[infoset] += rate * (fit - self.adapt_fit[infoset]);
+    }
+
+    /// With flip detection, after a full pass: whether the support the infoset played
+    /// flipped with period two, folded into its running share
+    fn flip_update(&mut self, infoset: usize, memory: u32) {
+        let range = self.game.actions(infoset);
+        let (mut changed, mut back) = (false, true);
+        let mut seen = true;
+        for a in range {
+            let now = self.sigma[a] > 0.0;
+            let bits = self.flip_support[a];
+            let (last, before) = (bits & 1 == 1, bits & 2 == 2);
+            changed |= now != last;
+            back &= now == before;
+            seen &= bits & 4 == 4;
+            // shift: this iteration becomes the last, the last the one before; bit 2 marks
+            // that two iterations have been seen
+            self.flip_support[a] = (now as u8) | ((last as u8) << 1) | if bits & 8 == 8 { 4 } else { 0 } | 8;
+        }
+        if !seen {
+            return;
+        }
+        let count = &mut self.flip_count[infoset];
+        *count = (*count + 1).min(memory);
+        let rate = 1.0 / *count as f64;
+        let flipped = if changed && back { 1.0 } else { 0.0 };
+        self.flip_share[infoset] += rate * (flipped - self.flip_share[infoset]);
+    }
+
+    /// What an infoset's guess is multiplied by: the rule's scale (or the switch's), with
+    /// an adapted guess its fit, and with a fitted guess the fit (1 until there is one)
     fn guess_scale(&self, infoset: usize) -> f64 {
         let rule = &self.algo.rule;
-        let mut scale = rule.guess.scale;
+        let mut scale = match rule.switch {
+            Some((other, _)) if self.switched => other,
+            _ => rule.guess.scale,
+        };
+        if let Some((_, low)) = rule.adapt {
+            scale *= self.adapt_fit[infoset].clamp(low, 1.0);
+        }
+        if let Some((_, low)) = rule.flip {
+            scale *= 1.0 - (1.0 - low) * (2.0 * self.flip_share[infoset]).min(1.0);
+        }
         if rule.fit {
             let square = self.fit_square[infoset];
             if square > 0.0 {
@@ -1590,6 +1727,14 @@ impl<'g> Solver<'g> {
     /// from the best candidate if its NashConv is low enough
     fn renew(&mut self) {
         let rule = &self.algo.rule;
+        if let Some((_, factor)) = rule.switch
+            && (self.steps - self.switch_mark) as f64 > factor * self.switch_mark.max(100) as f64
+        {
+            // restarts have stopped coming: try the other scale
+            self.switched = !self.switched;
+            self.switch_mark = self.steps;
+        }
+        let rule = &self.algo.rule;
         if rule.restart_cap.is_some_and(|cap| self.restarts - self.resets >= cap as u64) {
             // no more restarts, so no more checks for them
             return;
@@ -1687,6 +1832,7 @@ impl<'g> Solver<'g> {
                 let now = state.nash_conv(&current);
                 iterate = now;
                 checks += 1;
+                self.switch_mark = self.steps;
                 if now < gap {
                     // the iterate is better than either: only the average starts again
                     kind = EventKind::Reanchor;
@@ -2061,8 +2207,14 @@ impl<'g> Solver<'g> {
         let apart = !self.instant.is_empty();
         if apart {
             let set_apart = !self.sums_now.is_empty();
+            let adapt = !self.adapt_before.is_empty();
             for (infoset, &owner) in g.info_player.iter().enumerate() {
                 if active[owner as usize] {
+                    if adapt {
+                        // the guess this pass's strategy played
+                        let range = g.actions(infoset);
+                        self.adapt_before[range.clone()].copy_from_slice(&self.instant[range]);
+                    }
                     self.instant[g.actions(infoset)].fill(0.0);
                     if set_apart {
                         self.sums_now[g.actions(infoset)].fill(0.0);
@@ -2122,6 +2274,12 @@ impl<'g> Solver<'g> {
             if mmd {
                 self.mmd_step(infoset, t, self.reach_sum[infoset]);
                 continue;
+            }
+            if let Some((memory, _)) = self.algo.rule.adapt {
+                self.adapt_update(infoset, memory);
+            }
+            if let Some((memory, _)) = self.algo.rule.flip {
+                self.flip_update(infoset, memory);
             }
             if apart {
                 for (r, &added) in self.regrets[range.clone()].iter_mut().zip(&self.instant[range.clone()]) {
@@ -2758,6 +2916,38 @@ mod tests {
                 assert_eq!(solver.touches, 2 * iterations * game.nodes.len() as u64);
             }
         }
+    }
+
+    /// An adapted or flip-cut guess held at 1 and a switch that never comes are the rule itself, bit
+    /// for bit; labels read back, and what the modifiers don't fit is refused
+    #[test]
+    fn adapt_and_switch() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        for text in ["pdcfr+/adapt:10", "pdcfr+/flip:50:0.25", "pdcfr+/guess:cur:1:0.5/adapt:100:0.25/restart-avg:0.5:1.5/extrapolate:10:10/sparse/switch:0.25:3"] {
+            assert_eq!(Rule::parse(text).unwrap().label(), text);
+            assert!(full(text).check().is_ok(), "{}", text);
+        }
+        assert!(full("dcfr+/adapt:10").check().is_err());
+        assert!(full("dcfr+/flip:10").check().is_err());
+        assert!(Algo::new(Rule::parse("pdcfr+/adapt:10").unwrap(), Estimator::External, 1).check().is_err());
+        assert!(full("pdcfr+/switch:0.25:3").check().is_err());
+        assert!(Rule::parse("pdcfr+/adapt:0").is_err());
+        assert!(Rule::parse("pdcfr+/adapt:10:2").is_err());
+        let game = tree_of("leduc");
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..300 {
+                solver.step();
+            }
+            let mut last = vec![0.0; game.num_actions()];
+            solver.current_strategy(&mut last);
+            (last, solver.restarts, solver.checks)
+        };
+        assert_eq!(run("pdcfr+"), run("pdcfr+/adapt:10:1"));
+        assert_eq!(run("pdcfr+"), run("pdcfr+/flip:10:1"));
+        let restarts = "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        assert_eq!(run(restarts), run(&format!("{}/switch:0.25:1000000", restarts)));
+        assert_ne!(run("pdcfr+").0, run("pdcfr+/adapt:10").0);
     }
 
     /// The crate's full-width solver has prediction (scaled too) and restarts: the same runs
