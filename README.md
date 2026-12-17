@@ -256,6 +256,7 @@ full passes only:
 | `RULE/restart-avg:F/.../sparse` | A candidate gets no weight on an action the current iterate doesn't play, so a restart never brings back an action the run has dropped (new; E11) |
 | `RULE/restart-avg:F/.../rollback:R` | Keeps the regrets from before each restart and goes back to them if the run then goes R times the last stretch between restarts (at least 100 iterations) without another (new; E11) |
 | `RULE/restart-avg:F/.../cap:K` | At most K restarts (not counting those where the iterate won and only the average started again); after that, no more checks (new; E12) |
+| `RULE/restart-avg:F/.../warmup:N` | No checks before iteration (or traversal) N; restarts then start as if the run began there, with the NashConv at N to beat and the average from N on (new; E14) |
 | `RULE/restart-avg:F/.../rescale` | A restart scales each infoset's regret sum by the restart point's NashConv over the current iterate's (at most 1), so the regrets are as large as the error left; full passes only (new; E12) |
 | `RULE/restart-avg:F/.../mass:K[:R]` | A restart multiplies each infoset's regret sum by K, so what the run adds next moves the strategy a Kth as much; with R, only a restart whose candidate has at most 1/R of the current iterate's NashConv (the sign of a cycling last iterate), which needs exact checks; full passes only (new; E12) |
 | `RULE/restart-avg:F/.../trigger:bound`, `.../trigger:double[:N]` | Restarts without exact checks. `bound` restarts when the regret bound on the average's NashConv (each infoset's largest total of instantaneous regrets since the restart, summed over infosets, over the iterations: Zinkevich et al. 2007; exact for `/sim`) has fallen to F times its value at the last restart; `double` restarts after N (10) iterations, then doubles the stretch after every restart. Neither goes with `/extrapolate`, `/observe` or `/rollback`; under sampling, only `double` (new; E12) |
@@ -1383,6 +1384,77 @@ geometric means, below 1 in the rule's favour:
   one of each. With a minimum of 1,000 it is safer on big games (never more than a factor
   of 1.6 from R/sparse) but gives up most of the gain. It is in the lab only, not the
   crate's `FullWidth`.
+
+### What's left after E13: portfolios, cascades, a warm-up, fresh games and pokesim (E14)
+
+E13 left the scale a gamble on big games. E14 tries the cheap ways out first, then tests the
+rules on games none of them was designed against. `analysis/e14.py` writes
+`results/e14-tables.md`; the runs are `experiments/e14.py` and `experiments/e14_endgames.py`.
+
+- **A portfolio fails.** Running R/sparse and the quarter for half the budget each and
+  answering with the better (from the E9 to E13 curves, no new runs) is worse than either
+  rule alone almost everywhere: 1.52 and 1.22 times R/sparse on the two halves of the 192,
+  0.74 times R/sparse but 3.3 times the quarter on the 69 stalled games, and 194 times
+  R/sparse on the six big games. Both rules' biggest wins come late, so neither half sees
+  them; the switch at 3 with a minimum of 1,000 is never 10 times behind the better of the
+  two on the hard games (0 of 14), the portfolio is on 3.
+- **Nothing predicts a cascade from inside a lull.** `analysis/e14_cascade.py` trains on
+  R/sparse's checks on the 192 and tests on the six big games. Over all checks the AUC is
+  0.65 to 0.73, mostly from the length of the lull so far. In quiet stretches, where a
+  switch would be decided, the candidate's gap to the anchor predicts whether some restart
+  comes soon (AUC 0.70), but whether a cascade of three or more follows is at chance (AUC
+  0.42 to 0.56, 26 positives).
+- **A warm-up helps a little on small games and is another gamble on big ones.**
+  `/warmup:N` makes no checks before iteration N. On the 192 at 5,000, half A chose 100 of
+  20, 100 and 300 (0.76 times R/sparse) and half B confirms it (0.68). It is 0.44 times
+  R/sparse on the hard games and 0.89 on the 69 stalled ones, behind the switch on all three
+  sets. On the six big games it is 1.7 times R/sparse: it moves the cascades, losing three
+  orders of magnitude on `goofspiel:6:order=fixed` (−11.91 against −14.90) and gaining on
+  `liars-dice:sides=8` (−5.91 against −4.97) and `liars-dice:sides=7` (the floor).
+- **On six fresh big games the quarter wins.** Other versions of the lab's families, 0.3 to
+  2.7 million nodes, at the big-game budgets (log10 NashConv, floor −15):
+
+  | Game, budget | R/sparse | Quarter | Switch, 3 | Warm-up 100 |
+  |---|---|---|---|---|
+  | `goofspiel:6:info=winners`, 5k | −4.61 | −4.98 | −4.61 | −4.62 |
+  | `liars-dice:sides=7:wild=0`, 20k | −15 | −15 | −15 | −15 |
+  | `leduc:ranks=12`, 20k | −5.35 | −5.93 | −5.53 | −5.65 |
+  | `leduc:ranks=7:suits=3`, 50k | −5.46 | −6.72 | −5.46 | −5.46 |
+  | `leduc:ranks=9:bets=3-3`, 50k | −14.58 | −15 | −14.98 | −14.95 |
+  | `liars-dice:sides=6:wild=0`, 50k | −15 | −15 | −15 | −15 |
+
+  Against R/sparse the quarter is 0.36, the switch 0.80 and the warm-up 0.77. The quarter is
+  never behind on any of them; on `leduc:ranks=7:suits=3` it is 18 times ahead
+  of the other three. None of these games has the late cascade that decided the
+  first six, so the quarter's steadier progress wins. The switch fires only on
+  `leduc:ranks=12` (at about 3,500) and `leduc:ranks=9:bets=3-3`: on Goofspiel and
+  `leduc:ranks=7:suits=3`, where the quarter is best, R/sparse's restarts keep coming (the
+  last at 4,367 and 40,341), so it never leaves the full scale. A lull is only one way the
+  full scale goes wrong. Over the twelve big games together the switch is 0.85 times
+  R/sparse, the warm-up 1.15 and the quarter 5.6, its losses all on the first six.
+- **pokesim's endgames at equal work.** pokesim's full-width study gave the restart rules
+  longer runs than plain PDCFR+. `experiments/e14_endgames.py` reruns e8, e9 and e10 (8 to
+  19 million nodes) with pokesim-mccfr built against this crate, at 3,000 work each
+  (iterations plus checks), and `analysis/e14_endgames.py` writes `results/e14-endgames.md`
+  (NashConv at 3,000):
+
+  | Endgame | PDCFR+ | R/sparse | Quarter | DCFR |
+  |---|---|---|---|---|
+  | e8 | 2.3e-6 | 2.5e-6 | 4.7e-6 | 1.3e-6 |
+  | e9 | 1.0e-6 | 1.3e-5 | 2.0e-7 | 2.1e-5 |
+  | e10 | 9.7e-6 | 1.0e-5 | 9.4e-6 | 1.0e-4 |
+
+  R/sparse never beats plain PDCFR+ there: even on e8 and e10, 13 times behind on e9, and
+  2 to 11 times behind at 60 and 120 work, where its checks take much of the budget. The
+  quarter is the one restart rule that pays: 5 times ahead of PDCFR+ on e9 and ahead at
+  every mark from 120 on e10, though twice behind on e8. DCFR wins e8 and is 10 times
+  behind on e10. e10 stalls near 1e-5 for every PDCFR+ variant from about 500 work on,
+  restarts or not.
+- **What changes.** No cheap fix removes the gamble on big games: a portfolio, a cascade
+  predictor and a warm-up all fail to. On games that weren't chosen for their cascades the
+  quarter is the better default, as on the small sets; the switch at 3 remains the hedge
+  for games where a late cascade is likely, and the evidence for that is the first six big
+  games. `/warmup` is a small, optional gain on small games.
 
 ## Limitations
 

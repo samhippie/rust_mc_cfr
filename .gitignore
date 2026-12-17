@@ -33,3 +33,6 @@
 /results/e13-*.csv
 /results/e13-big-parts/
 /results/e13-bigmin-parts/
+/results/e14-*.csv
+/results/e14-*-parts/
+/results/e14-endgames/*.strategy

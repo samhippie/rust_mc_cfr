@@ -53,7 +53,8 @@ lab run options:
                    /sparse never restarts onto an action the iterate has dropped;
                    /rollback:R goes back to the regrets before a restart if the run
                    then goes R times the last stretch between restarts without one.
-                   /cap:K allows at most K restarts. /trigger:bound restarts without
+                   /cap:K allows at most K restarts; /warmup:N makes no checks before
+                   iteration N. /trigger:bound restarts without
                    checks when the regret bound falls to F times its value at the last
                    restart, /trigger:double[:N] after N (10) iterations and then twice
                    the last stretch. /rescale scales each infoset's regret sum at a

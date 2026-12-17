@@ -114,6 +114,9 @@ pub struct Rule {
     /// With restarts: restart at most this many times (not counting checks where only the
     /// average starts again), and stop checking after the last
     pub restart_cap: Option<u32>,
+    /// With restarts: no checks before iteration (or traversal) N; restarts then start as
+    /// if the run began there, with the NashConv at N to beat and the average from N on
+    pub warmup: Option<u64>,
     /// With restarts: what decides a restart, in place of exact NashConv checks
     pub trigger: Trigger,
     /// With full passes and prediction: (M, LOW): scale each infoset's guess by how well
@@ -321,6 +324,7 @@ impl Rule {
             rollback: None,
             extrapolate: None,
             restart_cap: None,
+            warmup: None,
             trigger: Trigger::Exact,
             adapt: None,
             flip: None,
@@ -483,6 +487,7 @@ impl Rule {
                 Some(("rollback", r)) => {
                     rule.rollback = Some(number(r).ok().filter(|&r| r > 1.0).ok_or_else(|| format!("{}: rolling back takes a multiple of the last stretch between restarts, above 1", text))?)
                 }
+                Some(("warmup", n)) => rule.warmup = Some(n.parse().ok().filter(|&n| n >= 1).ok_or_else(|| format!("{}: a warm-up is a whole number of iterations, at least 1", text))?),
                 Some(("cap", k)) => rule.restart_cap = Some(k.parse().map_err(|_| format!("{}: a cap is a whole number of restarts", text))?),
                 Some(("trigger", "bound")) => rule.trigger = Trigger::Bound,
                 Some(("trigger", "double")) => rule.trigger = Trigger::Double(10),
@@ -546,7 +551,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, trigger: Trigger::Exact, adapt: None, flip: None, switch: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, switch: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -649,6 +654,9 @@ impl Rule {
         if let Some(k) = self.restart_cap {
             label += &format!("/cap:{}", k);
         }
+        if let Some(n) = self.warmup {
+            label += &format!("/warmup:{}", n);
+        }
         match self.trigger {
             Trigger::Exact => {}
             Trigger::Bound => label += "/trigger:bound",
@@ -687,6 +695,7 @@ impl Rule {
             && self.restart_mass.is_none()
             && self.rollback.is_none()
             && self.restart_cap.is_none()
+            && self.warmup.is_none()
             && self.trigger == Trigger::Exact
             && self.adapt.is_none()
             && self.flip.is_none()
@@ -963,10 +972,10 @@ impl Algo {
         {
             return Err(format!("{}: under sampling, restarting from the average takes exact checks or doubling, and no other restart modifier but /cap", rule.label()));
         }
-        if (rule.extrapolate.is_some() || rule.observe || rule.sparse || rule.rescale || rule.restart_mass.is_some() || rule.rollback.is_some() || rule.restart_cap.is_some() || rule.trigger != Trigger::Exact)
+        if (rule.extrapolate.is_some() || rule.observe || rule.sparse || rule.rescale || rule.restart_mass.is_some() || rule.rollback.is_some() || rule.restart_cap.is_some() || rule.warmup.is_some() || rule.trigger != Trigger::Exact)
             && rule.average_restart.is_none()
         {
-            return Err(format!("{}: /extrapolate, /observe, /sparse, /rescale, /mass, /rollback, /cap and /trigger change what /restart-avg does", rule.label()));
+            return Err(format!("{}: /extrapolate, /observe, /sparse, /rescale, /mass, /rollback, /cap, /warmup and /trigger change what /restart-avg does", rule.label()));
         }
         if rule.restart_mass.is_some() && rule.observe {
             return Err(format!("{}: a restart's mass needs a restart, which observing never makes", rule.label()));
@@ -1743,6 +1752,10 @@ impl<'g> Solver<'g> {
             self.switch_mark = self.steps;
         }
         let rule = &self.algo.rule;
+        if rule.warmup.is_some_and(|n| self.steps < n) {
+            // not yet: the run plays on as if it had no restarts
+            return;
+        }
         if rule.restart_cap.is_some_and(|cap| self.restarts - self.resets >= cap as u64) {
             // no more restarts, so no more checks for them
             return;
@@ -1995,6 +2008,9 @@ impl<'g> Solver<'g> {
     fn renew_sampled(&mut self) {
         let g = self.game;
         let rule = &self.algo.rule;
+        if rule.warmup.is_some_and(|n| self.steps < n) {
+            return;
+        }
         if rule.restart_cap.is_some_and(|cap| self.restarts - self.resets >= cap as u64) {
             return;
         }
@@ -2924,6 +2940,38 @@ mod tests {
                 assert_eq!(solver.touches, 2 * iterations * game.nodes.len() as u64);
             }
         }
+    }
+
+    /// A warm-up of one iteration is no warm-up, one longer than the run is no restarts, and
+    /// one in between restarts later
+    #[test]
+    fn warmup() {
+        let base = "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let text = format!("{}/warmup:100", base);
+        assert_eq!(Rule::parse(&text).unwrap().label(), text);
+        assert!(Rule::parse(&format!("{}/warmup:0", base)).is_err());
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        assert!(full("pdcfr+/warmup:100").check().is_err());
+        let game = tree_of("leduc");
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            let mut first = None;
+            for t in 1..=300 {
+                solver.step();
+                if first.is_none() && solver.checks > 0 {
+                    first = Some(t);
+                }
+            }
+            let mut last = vec![0.0; game.num_actions()];
+            solver.current_strategy(&mut last);
+            (last, solver.restarts, solver.checks, first)
+        };
+        assert_eq!(run(base), run(&format!("{}/warmup:1", base)));
+        let (late, _, checks, first) = run(&format!("{}/warmup:1000", base));
+        assert_eq!((checks, first), (0, None));
+        assert_eq!(late, run("pdcfr+").0);
+        let (_, _, _, first) = run(&format!("{}/warmup:50", base));
+        assert_eq!(first, Some(50));
     }
 
     /// An adapted or flip-cut guess held at 1 and a switch that never comes are the rule itself, bit

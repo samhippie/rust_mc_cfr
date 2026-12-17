@@ -1,0 +1,25 @@
+args: e9 --full-width --iterations 3000 --eval-every 10 --eval-growth 1.4 --threads 2 --algorithm pdcfr+ --restarts
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 3, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+exact game value for P1 (pokesim's solver): +0.064609
+full-width CFR, algorithm pdcfr+, restarts RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+tree of 17828202 nodes and 1451952 infosets, 1842716 actions, built in 31.47 s; 949 MB working set, 2159 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb
+10, 4, 1, 14.95, 52.00, NaN, NaN, 1.925e-1, 0.051600, 5.58, 1481, 2174
+14, 6, 1, 19.54, 61.18, NaN, NaN, 1.294e-1, 0.053893, 4.58, 1481, 2174
+21, 10, 1, 25.88, 71.01, NaN, NaN, 9.333e-2, 0.062878, 3.49, 1481, 2173
+28, 14, 2, 30.75, 79.00, NaN, NaN, 6.481e-2, 0.067057, 3.12, 1481, 2173
+41, 22, 2, 39.00, 90.41, NaN, NaN, 1.843e-2, 0.057312, 3.16, 1512, 2207
+56, 31, 3, 48.24, 102.90, NaN, NaN, 1.316e-2, 0.058747, 3.24, 1496, 2189
+79, 50, 3, 60.52, 118.81, NaN, NaN, 8.681e-3, 0.060130, 3.64, 1543, 2238
+112, 73, 4, 85.28, 148.24, NaN, NaN, 7.189e-3, 0.061172, 4.67, 1528, 2224
+156, 114, 4, 111.13, 178.50, NaN, NaN, 1.774e-3, 0.064277, 4.40, 1606, 2301
+219, 165, 5, 154.35, 226.63, NaN, NaN, 1.030e-3, 0.064400, 4.91, 1535, 2231
+307, 245, 5, 208.21, 285.17, NaN, NaN, 4.708e-4, 0.064453, 4.68, 1656, 2351
+430, 346, 7, 297.77, 380.18, NaN, NaN, 3.415e-4, 0.064478, 5.44, 1554, 2249
+602, 510, 7, 399.66, 486.89, NaN, NaN, 2.434e-4, 0.064516, 4.83, 1690, 2386
+843, 747, 7, 536.38, 627.98, NaN, NaN, 1.624e-4, 0.064568, 4.38, 1693, 2389
+1181, 1081, 7, 713.86, 810.11, NaN, NaN, 1.108e-4, 0.064582, 4.65, 1692, 2388
+1654, 1526, 9, 983.51, 1084.11, NaN, NaN, 4.862e-5, 0.064591, 4.35, 1689, 2386
+2316, 2162, 10, 1341.85, 1447.46, NaN, NaN, 2.352e-5, 0.064595, 5.01, 1694, 2390
+3000, 2842, 10, 1662.92, 1773.93, NaN, NaN, 1.337e-5, 0.064601, 5.41, 1696, 2393
+peak memory: 2417 MB working set, 3115 MB private
