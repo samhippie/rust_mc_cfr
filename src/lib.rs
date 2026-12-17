@@ -60,7 +60,8 @@ Options:
                    and counts as one; the report is then of the best strategy the run has
   --predict-scale F  With pcfr+ or pdcfr+: multiply the prediction (the regrets the last
                    iteration added) by F, at least 0 (default 1). With --restarts, 0.25
-                   did best in the lab's experiments
+                   did best on the lab's small games; on big ones it won or lost by
+                   orders of magnitude depending on the game, so try both
   --batch N        Traversals per player in one iteration, for the discounts and average
                    weights of linear, dcfr and plus (default 1: every traversal pair)
   --threads N      Worker threads (default: one per CPU, minus provider threads)

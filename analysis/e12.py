@@ -52,10 +52,19 @@ def big(out):
     if d is None:
         return
     events = read("e12-big-events.csv")
+    # the scaled predictions, run after the rest
+    scaled = read("e12-bigscale.csv")
+    if scaled is not None:
+        d = pd.concat([d, scaled], ignore_index=True)
+        scaled_events = read("e12-bigscale-events.csv")
+        if scaled_events is not None:
+            events = scaled_events if events is None else pd.concat([events, scaled_events], ignore_index=True)
+    names = {**SHORT, e12.SCALED[0]: "R/sparse, quarter", e12.SCALED[1]: "R/sparse, half", e12.SCALED[2]: "pdcfr+, half"}
     out += ["## Big games, longer (Q2)", "",
             "E11's six games of 0.3 to 8.4 million nodes, 2.5 to 25 times longer than E11's 2,000 iterations (checks counted "
-            "as iterations). log10 NashConv, the better of the average (or restart point) and the last iterate.", ""]
-    rules = ["pdcfr+", BASE, CHOSEN]
+            "as iterations). log10 NashConv, the better of the average (or restart point) and the last iterate. "
+            "\"Quarter\" and \"half\" scale the prediction (`/guess:cur:1:0.25`, `:0.5`).", ""]
+    rules = ["pdcfr+", BASE, CHOSEN] + list(e12.SCALED)
     budgets = {}
     for _, group in e12.BIG:
         budgets.update(group)
@@ -78,18 +87,40 @@ def big(out):
                 r = y.iloc[-1]
                 cells.append(f"{np.log10(max(min(r.nash_conv, r.nash_conv_last), 1e-15)):.2f}")
             restarts = ""
-            if events is not None and rule != "pdcfr+":
+            if events is not None and "restart" in rule:
                 ev = events[(events.game == game) & (events.rule == rule)]
                 restarts = str(int(ev.kind.isin(["average", "extrapolated"]).sum()))
-            out.append(f"| `{game}` | {SHORT[rule]} | " + " | ".join(cells) + f" | {restarts} | {x.seconds.max() / 3600:.2f} |")
+            out.append(f"| `{game}` | {names[rule]} | " + " | ".join(cells) + f" | {restarts} | {x.seconds.max() / 3600:.2f} |")
     out.append("")
+    if scaled is not None:
+        # each game's last checkpoint, and the ratios between rules there
+        last = {}
+        for game in budgets:
+            for rule in rules:
+                x = d[(d.game == game) & (d.rule == rule)].sort_values("steps")
+                if not x.empty:
+                    r = x.iloc[-1]
+                    last[(game, rule)] = np.log10(max(min(r.nash_conv, r.nash_conv_last), 1e-15))
+        out += ["**At each game's budget**, the ratio of NashConv as a geometric mean over the games both rules ran "
+                "(in brackets: games ahead by 10 times or more, behind by 10 times or more)", "",
+                "| Rule | Against | Ratio | Ahead | Behind |", "|---|---|---|---|---|"]
+        for rule, against in [(e12.SCALED[0], CHOSEN), (e12.SCALED[0], "pdcfr+"), (e12.SCALED[1], CHOSEN), (e12.SCALED[0], e12.SCALED[1]),
+                              (e12.SCALED[2], "pdcfr+"), (CHOSEN, "pdcfr+")]:
+            diffs = [last[(g, rule)] - last[(g, against)] for g in budgets if (g, rule) in last and (g, against) in last]
+            if diffs:
+                out.append(f"| {names[rule]} | {names[against]} | {10 ** np.mean(diffs):.3g} | {sum(x <= -1 for x in diffs)} | "
+                           f"{sum(x >= 1 for x in diffs)} |")
+        out.append("")
     if events is not None:
         ev = events[events.kind.isin(["average", "extrapolated"])]
-        out += ["**When the restarts came** (iteration of each restart, R/sparse)", ""]
-        for game in sorted(budgets, key=lambda g: budgets[g]):
-            steps = ev[(ev.game == game) & (ev.rule == CHOSEN)].step.tolist()
-            out.append(f"- `{game}`: {len(steps)} restarts" + (f", at {', '.join(f'{s:,}' for s in steps[:12])}" + (" ..." if len(steps) > 12 else "") if steps else ""))
-        out.append("")
+        for rule in [CHOSEN, e12.SCALED[0]]:
+            if not (ev.rule == rule).any():
+                continue
+            out += [f"**When the restarts came** (iteration of each restart, {names[rule]})", ""]
+            for game in sorted(budgets, key=lambda g: budgets[g]):
+                steps = ev[(ev.game == game) & (ev.rule == rule)].step.tolist()
+                out.append(f"- `{game}`: {len(steps)} restarts" + (f", at {', '.join(f'{s:,}' for s in steps[:12])}" + (" ..." if len(steps) > 12 else "") if steps else ""))
+            out.append("")
 
 
 def chaos(out):
@@ -681,7 +712,7 @@ def main():
     for part in (triggers, rescale, sampled, resist, cycles, halfpredict):
         part(out)
     (RESULTS / "e12-tables.md").write_text("\n".join(out), encoding="utf-8")
-    for name in ["e12-big.csv", "e12-big-events.csv", "e12-chaos.csv", "e12-caps.csv", "e12-caps-events.csv", "e12-triggers.csv", "e12-sampled.csv",
+    for name in ["e12-big.csv", "e12-big-events.csv", "e12-bigscale.csv", "e12-bigscale-events.csv", "e12-chaos.csv", "e12-caps.csv", "e12-caps-events.csv", "e12-triggers.csv", "e12-sampled.csv",
                  "e12-sampled-logged.csv", "e12-sampled-events.csv", "e12-long.csv", "e12-margins.csv", "e12-sharpness.csv", "e12-resist.csv",
                  "e12-rescale.csv", "e12-rescale-big.csv", "e12-rescale-big-events.csv", "e12-restart-labels.csv",
                  "e12-settle.csv", "e12-oracle.csv", "e12-cycle.csv", "e12-cycle-restart.csv", "e12-predict.csv", "e12-unfloored.csv",
@@ -690,8 +721,14 @@ def main():
                  "e12-halfscale.csv", "e12-halflong.csv", "e12-scale-plain.csv", "e12-cycle-modes.csv",
                  "e12-quarterlong.csv", "e12-quarter-hard.csv"]:
         raw = RESULTS / name
+        packed = Path(str(raw) + ".gz")
         if raw.exists():
-            with open(raw, "rb") as f, gzip.open(str(raw) + ".gz", "wb") as g:
+            # gzip stores a time, so rewriting unchanged data would change the file
+            if packed.exists():
+                with gzip.open(packed, "rb") as g:
+                    if g.read() == raw.read_bytes():
+                        continue
+            with open(raw, "rb") as f, gzip.open(packed, "wb") as g:
                 shutil.copyfileobj(f, g)
     print("\n".join(out))
 

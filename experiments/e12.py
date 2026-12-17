@@ -43,7 +43,10 @@ halfpredict  PDCFR+ with half its prediction (`guess:cur:1:0.5`), alone and unde
          quarter (half A's choice), on E11's 69 stalled games to 50,000 iterations; and
          the last on the 14 hard games to 100,000.
 
-    python experiments/e12.py big|chaos|caps|triggers|sampled|long|rescale|unfloored|mass|halfpredict
+bigscale The six big games as in `big`, with the scaled predictions: the restart rule with a
+         quarter and with half of the prediction, and `pdcfr+` with half.
+
+    python experiments/e12.py big|chaos|caps|triggers|sampled|long|rescale|unfloored|mass|halfpredict|bigscale
 
 Each part appends to its own results/e12-*.csv (and results/e12-*-events.csv) and skips runs
 it already holds. `lab` runs below normal priority. With LAB set to a built `lab`, that one
@@ -75,6 +78,10 @@ TRIGGERS = ["pdcfr+/restart-avg:0.5:1.5/sparse", "pdcfr+/restart-avg:0.5:1.5/spa
 HARD = ["duel:seed=53", "leduc:cap=1", "leduc+skew:2:883+drop:0.25:838", "signal:seed=30", "leduc:bets=2-2", "signal:seed=34",
         "leduc+noise:0.1:953+skew:2:122", "duel:seed=27", "signal:seed=9", "signal:seed=63", "signal:seed=5", "duel:seed=51",
         "signal:seed=890+skew:1:891", "signal:seed=19"]
+# the scaled predictions on the big games: the restart rule with a quarter and a half of
+# the prediction, and `pdcfr+` with half
+SCALED = ["pdcfr+/guess:cur:1:0.25/restart-avg:0.5:1.5/extrapolate:10:10/sparse",
+          "pdcfr+/guess:cur:1:0.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse", "pdcfr+/guess:cur:1:0.5"]
 SAMPLED_BASE = "dcfr:2:0.5:1/predict"
 SAMPLED = [SAMPLED_BASE, SAMPLED_BASE + "/restart-avg:0.5:1.5", SAMPLED_BASE + "/restart-avg:0.5:1.5/trigger:double"]
 
@@ -94,12 +101,11 @@ def chunks(games, size=24):
         yield games[start:start + size], min(start + size, len(games))
 
 
-def big():
+def big(rules=("pdcfr+", BASE, CHOSEN), name="e12-big"):
     """Each run on its own (a budget per game), four at a time, longest first; each writes
     its own part files, merged at the end"""
     import queue
     import threading
-    rules = ["pdcfr+", BASE, CHOSEN]
     budgets = {}
     for _, group in BIG:
         budgets.update(group)
@@ -107,7 +113,7 @@ def big():
     nodes = {"liars-dice:sides=8": 8.4, "goofspiel:6:order=fixed": 2.7, "liars-dice:sides=7": 1.6, "leduc:ranks=13": 1.2,
              "leduc:ranks=10": 0.52, "liars-dice:dice=2-1:sides=4": 0.33}
     runs = sorted(((g, r) for g in budgets for r in rules), key=lambda gr: -nodes[gr[0]] * budgets[gr[0]])
-    parts = RESULTS / "e12-big-parts"
+    parts = RESULTS / f"{name}-parts"
     parts.mkdir(exist_ok=True)
     todo = queue.Queue()
     for i, run in enumerate(runs):
@@ -126,14 +132,14 @@ def big():
         t.start()
     for t in threads:
         t.join()
-    for name, suffix in [("e12-big.csv", ".csv"), ("e12-big-events.csv", "-events.csv")]:
+    for out, suffix in [(f"{name}.csv", ".csv"), (f"{name}-events.csv", "-events.csv")]:
         lines = []
         for i in range(len(runs)):
             path = parts / f"{i}{suffix}"
             if path.exists():
                 text = path.read_text().splitlines()
                 lines += text[1:] if lines else text
-        (RESULTS / name).write_text("\n".join(lines) + "\n")
+        (RESULTS / out).write_text("\n".join(lines) + "\n")
 
 
 def chaos():
@@ -263,6 +269,8 @@ def main():
         mass()
     elif part == "halfpredict":
         halfpredict()
+    elif part == "bigscale":
+        big(SCALED, "e12-bigscale")
     else:
         raise SystemExit(__doc__)
     print("done", flush=True)

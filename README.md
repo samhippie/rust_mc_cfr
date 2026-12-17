@@ -127,11 +127,12 @@ In code: `FullWidth::new(&game, RegretConfig::predictive_discounted_plus()).pred
 `--predict-scale F` (with `pcfr+` or `pdcfr+`) multiplies the prediction by F. On some games
 whose equilibrium plays an action rarely, the whole prediction overshoots there every other
 iteration, and the last iterate swings back and forth for good: a restart doesn't end that,
-a smaller step does (see E12 below). With `--restarts`, 0.25 did best: 0.22 times the
-NashConv of the restarts alone after 50,000 iterations, on the games where `pdcfr+` stalls.
-On Leduc, `--restarts --predict-scale 0.25` reaches 2e-12 in 5,000 iterations, where
-`--restarts` alone is at 2e-4. In code, `.predictive_scaled(0.25)` in place of
-`.predictive()`.
+a smaller step does (see E12 below). With `--restarts`, 0.25 did best on the lab's small
+games: 0.22 times the NashConv of the restarts alone after 50,000 iterations, on the games
+where `pdcfr+` stalls. On Leduc, `--restarts --predict-scale 0.25` reaches 2e-12 in 5,000
+iterations, where `--restarts` alone is at 2e-4. On bigger games it is a gamble: on E12's
+six it was far ahead on some and far behind on others, so where two runs are affordable,
+run with and without it. In code, `.predictive_scaled(0.25)` in place of `.predictive()`.
 
 A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
 put subtrees in the order its threads finished, so results varied in their last bits, and
@@ -1000,16 +1001,18 @@ checkpoints), as did 192 of 192 after the trigger code went in. Here R is
 
 **Big games, longer.** E11's six games of 0.3 to 8.4 million nodes, run 2.5 to 25 times
 longer than its 2,000 iterations, one run per thread (5 hours of runs). log10 NashConv
-at the end of each game's budget:
+at the end of each game's budget. The last three columns came after Q4's fix (below, 5
+more hours): R/sparse with a quarter and with half of the prediction, and `pdcfr+` with
+half.
 
-| Game | Iterations | `pdcfr+` | R | R/sparse |
-|---|---|---|---|---|
-| 6-card Goofspiel | 5,000 | -9.95 | -5.89 | -14.90 |
-| Liar's dice, 8 sides | 10,000 | -5.16 | -5.88 | -4.97 |
-| Leduc, 13 ranks | 20,000 | -5.77 | -6.00 | -5.97 |
-| Liar's dice, 7 sides | 20,000 | -6.03 | -15.00 | -14.46 |
-| Leduc, 10 ranks | 50,000 | -6.05 | -5.82 | -6.04 |
-| Liar's dice, two dice against one | 50,000 | -15.00 | -15.00 | -15.00 |
+| Game | Iterations | `pdcfr+` | R | R/sparse | Quarter | Half | `pdcfr+`, half |
+|---|---|---|---|---|---|---|---|
+| 6-card Goofspiel | 5,000 | -9.95 | -5.89 | -14.90 | -5.76 | -5.48 | -7.05 |
+| Liar's dice, 8 sides | 10,000 | -5.16 | -5.88 | -4.97 | -6.98 | -11.07 | -6.09 |
+| Leduc, 13 ranks | 20,000 | -5.77 | -6.00 | -5.97 | -6.03 | -6.10 | -5.96 |
+| Liar's dice, 7 sides | 20,000 | -6.03 | -15.00 | -14.46 | -7.39 | -6.93 | -6.45 |
+| Leduc, 10 ranks | 50,000 | -6.05 | -5.82 | -6.04 | -8.62 | -7.39 | -7.26 |
+| Liar's dice, two dice against one | 50,000 | -15.00 | -15.00 | -15.00 | -15.00 | -8.45 | -15.00 |
 
 - **Later on, restarts pay off on some big games.** On 7-sided liar's dice both restart rules
   are at the floor or nearly by 20,000 iterations, where `pdcfr+` is at 10^-6; on 6-card
@@ -1238,6 +1241,33 @@ equilibrium from the LP.
     `pdcfr+`'s NashConv (0.39 on half B) and 26 games at the floor against 22, but is 10
     times or more behind `pdcfr+` on 4 games as well as ahead on 4 (and at 5,000
     iterations behind on 9 of the 192, ahead on 14).
+  - It doesn't carry over to the six big games (the table under Q2). At the end of each
+    game's budget the quarter rule is 2.0 and 2.6 orders of magnitude ahead of R/sparse on
+    8-sided liar's dice and 10-rank Leduc, even on 13-rank Leduc, and on two dice against
+    one at the floor by 5,600 iterations, where R/sparse is frozen at 10^-7 (the restart
+    under Q2) from 10,000 until after 31,600. But it loses the two games R/sparse solves, by
+    9.1 on 6-card Goofspiel and 7.1 on 7-sided dice, after leading on the dice game until
+    10,000 iterations. Over the six its NashConv is 85 times R/sparse's as a geometric mean,
+    and 0.50 times `pdcfr+`'s. Half the prediction takes 8-sided dice to 10^-11.1 by 10,000
+    iterations, against R/sparse's 10^-5.0, but also loses two dice against one; without
+    restarts it is even with `pdcfr+` (1.06 times), 1.2 orders of magnitude ahead on 10-rank
+    Leduc and 2.9 behind on Goofspiel.
+  - On the big games, what ends a restart rule's run fast is a cascade of restarts. Each
+    game's winner gets there through restarts every few hundred iterations or less, each
+    one lowering the iterate's NashConv: R/sparse on Goofspiel from 1,633 iterations
+    (10^-5.0 then, 10^-14.7 by 4,065) and on 7-sided dice from 7,643, half the prediction
+    on 8-sided dice from 7,259, the quarter on 10-rank Leduc from 31,728 (half from
+    45,452). The others get a restart every few thousand iterations or none: R/sparse has
+    none on 10-rank Leduc from 5,938 to 50,000, and half the prediction stays at 10^-5.5
+    on Goofspiel from 1,550 to 5,000 without one. When the cascade starts moves with the
+    scale, earlier on some games and later on others, so at a fixed budget the results
+    look erratic. The small games hinted at it: Goofspiel is the one family where the
+    quarter rule is behind R/sparse on average at 5,000 iterations, and the small game
+    nearest the big one (`goofspiel:5:order=fixed:info=bids:payoff=points`) loses 6.3
+    orders of magnitude there. In liar's dice with a die each the winner changes with the
+    number of sides: the quarter wins big with 5 sides and 8 and loses big with 7, and
+    with 6 (the crate's `liars-dice`, 20,000 iterations) all three scales crawl, the
+    scaled ones 2.5 times lower.
   - Both together solve 6 of the 14 hard games, but not `leduc:cap=1`, which the mass
     hurts under every rule tried; on the 192 mixed games they are 0.47 and 0.62 times
     R/sparse, with 67 and 63 at the floor, behind half the prediction alone on half B.
@@ -1260,14 +1290,18 @@ equilibrium from the LP.
   regret sum (10^-2 or 10^-4 of the infoset's scale), forgetting old regrets (by 0.99 to
   0.9999 an iteration, which stops convergence altogether) and `/rescale`.
 
-**What changes.** The restart rule with a quarter of PDCFR+'s prediction,
-`pdcfr+/guess:cur:1:0.25/restart-avg:0.5:1.5/extrapolate:10:10/sparse`, is the best
-full-pass rule found: 0.27 times R/sparse's NashConv on half B of the 192 mixed games at
-5,000 iterations, 0.22 times on the 69 stalled games at 50,000, and 6 of the 14 hard games
-solved by 100,000 against 3. Without restarts, half the prediction beats the whole on
-average but loses big more often. The crate's `FullWidth` has both: `--full-width
---algorithm pdcfr+ --restarts --predict-scale 0.25`, or `.predictive_scaled(0.25)` in code.
-None of the six big games has been run with a scaled prediction yet.
+**What changes.** On the lab's small games the restart rule with a quarter of PDCFR+'s
+prediction, `pdcfr+/guess:cur:1:0.25/restart-avg:0.5:1.5/extrapolate:10:10/sparse`, is the
+best full-pass rule found: 0.27 times R/sparse's NashConv on half B of the 192 mixed games
+at 5,000 iterations, 0.22 times on the 69 stalled games at 50,000, and 6 of the 14 hard
+games solved by 100,000 against 3. On the six big games it is two orders of magnitude or
+more ahead of R/sparse on two and at the floor sooner on a third, but seven to nine behind
+on the two R/sparse solves: the scale moves when a run's cascade of restarts starts, in
+either direction. So no one scale is best, and where two runs are affordable, R/sparse and
+the quarter rule side by side are the safe choice. Without restarts, half the prediction
+beats the whole on average on the small games but loses big more often, and is even with
+it on the big ones. The crate's `FullWidth` has the scale: `--full-width --algorithm
+pdcfr+ --restarts --predict-scale 0.25`, or `.predictive_scaled(0.25)` in code.
 
 ## Limitations
 

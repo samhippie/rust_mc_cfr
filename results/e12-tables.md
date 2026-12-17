@@ -2,28 +2,57 @@
 
 ## Big games, longer (Q2)
 
-E11's six games of 0.3 to 8.4 million nodes, 2.5 to 25 times longer than E11's 2,000 iterations (checks counted as iterations). log10 NashConv, the better of the average (or restart point) and the last iterate.
+E11's six games of 0.3 to 8.4 million nodes, 2.5 to 25 times longer than E11's 2,000 iterations (checks counted as iterations). log10 NashConv, the better of the average (or restart point) and the last iterate. "Quarter" and "half" scale the prediction (`/guess:cur:1:0.25`, `:0.5`).
 
 | Game | Rule | 2,000 | 5,000 | 10,000 | 20,000 | 50,000 | Restarts | Hours |
 |---|---|---|---|---|---|---|---|---|
 | `goofspiel:6:order=fixed` | pdcfr+ | -5.33 | -9.95 |  |  |  |  | 0.31 |
 | `goofspiel:6:order=fixed` | R | -4.38 | -5.89 |  |  |  | 14 | 0.33 |
 | `goofspiel:6:order=fixed` | R/sparse | -5.76 | -14.90 |  |  |  | 23 | 0.33 |
+| `goofspiel:6:order=fixed` | R/sparse, quarter | -4.81 | -5.76 |  |  |  | 11 | 0.32 |
+| `goofspiel:6:order=fixed` | R/sparse, half | -5.48 | -5.48 |  |  |  | 6 | 0.32 |
+| `goofspiel:6:order=fixed` | pdcfr+, half | -5.32 | -7.05 |  |  |  |  | 0.30 |
 | `liars-dice:sides=8` | pdcfr+ | -3.42 | -4.18 | -5.16 |  |  |  | 0.66 |
 | `liars-dice:sides=8` | R | -3.34 | -3.96 | -5.88 |  |  | 14 | 0.68 |
 | `liars-dice:sides=8` | R/sparse | -3.32 | -4.40 | -4.97 |  |  | 12 | 0.70 |
+| `liars-dice:sides=8` | R/sparse, quarter | -3.78 | -4.55 | -6.98 |  |  | 15 | 0.75 |
+| `liars-dice:sides=8` | R/sparse, half | -4.17 | -5.05 | -11.07 |  |  | 24 | 0.78 |
+| `liars-dice:sides=8` | pdcfr+, half | -4.54 | -5.21 | -6.09 |  |  |  | 0.66 |
 | `leduc:ranks=13` | pdcfr+ | -3.63 | -4.19 | -5.19 | -5.77 |  |  | 0.12 |
 | `leduc:ranks=13` | R | -3.41 | -3.88 | -4.66 | -6.00 |  | 15 | 0.13 |
 | `leduc:ranks=13` | R/sparse | -3.73 | -4.18 | -5.12 | -5.97 |  | 11 | 0.12 |
+| `leduc:ranks=13` | R/sparse, quarter | -4.49 | -4.69 | -5.77 | -6.03 |  | 9 | 0.13 |
+| `leduc:ranks=13` | R/sparse, half | -3.94 | -4.60 | -5.60 | -6.10 |  | 9 | 0.13 |
+| `leduc:ranks=13` | pdcfr+, half | -3.93 | -4.35 | -5.39 | -5.96 |  |  | 0.12 |
 | `liars-dice:sides=7` | pdcfr+ | -3.08 | -4.51 | -5.47 | -6.03 |  |  | 0.24 |
 | `liars-dice:sides=7` | R | -3.12 | -3.75 | -8.78 | -15.00 |  | 34 | 0.28 |
 | `liars-dice:sides=7` | R/sparse | -3.39 | -3.71 | -6.91 | -14.46 |  | 32 | 0.28 |
+| `liars-dice:sides=7` | R/sparse, quarter | -4.03 | -5.74 | -7.07 | -7.39 |  | 15 | 0.29 |
+| `liars-dice:sides=7` | R/sparse, half | -3.93 | -4.56 | -5.98 | -6.93 |  | 12 | 0.27 |
+| `liars-dice:sides=7` | pdcfr+, half | -3.70 | -4.50 | -5.65 | -6.45 |  |  | 0.26 |
 | `leduc:ranks=10` | pdcfr+ | -3.52 | -4.05 | -4.92 | -5.37 | -6.05 |  | 0.14 |
 | `leduc:ranks=10` | R | -3.28 | -3.73 | -4.57 | -5.07 | -5.82 | 18 | 0.14 |
 | `leduc:ranks=10` | R/sparse | -3.61 | -3.83 | -4.72 | -5.13 | -6.04 | 8 | 0.14 |
+| `leduc:ranks=10` | R/sparse, quarter | -3.80 | -4.18 | -5.19 | -5.52 | -8.62 | 15 | 0.14 |
+| `leduc:ranks=10` | R/sparse, half | -3.80 | -4.26 | -5.28 | -5.44 | -7.39 | 12 | 0.14 |
+| `leduc:ranks=10` | pdcfr+, half | -3.91 | -4.18 | -5.30 | -5.40 | -7.26 |  | 0.14 |
 | `liars-dice:dice=2-1:sides=4` | pdcfr+ | -4.45 | -5.37 | -8.49 | -11.91 | -15.00 |  | 0.14 |
 | `liars-dice:dice=2-1:sides=4` | R | -4.01 | -4.75 | -8.14 | -8.14 | -15.00 | 12 | 0.14 |
 | `liars-dice:dice=2-1:sides=4` | R/sparse | -4.72 | -5.92 | -7.00 | -7.00 | -15.00 | 17 | 0.13 |
+| `liars-dice:dice=2-1:sides=4` | R/sparse, quarter | -4.29 | -9.94 | -15.00 | -15.00 | -15.00 | 26 | 0.14 |
+| `liars-dice:dice=2-1:sides=4` | R/sparse, half | -5.47 | -5.80 | -6.00 | -6.28 | -8.45 | 11 | 0.14 |
+| `liars-dice:dice=2-1:sides=4` | pdcfr+, half | -4.47 | -5.47 | -8.46 | -11.80 | -15.00 |  | 0.14 |
+
+**At each game's budget**, the ratio of NashConv as a geometric mean over the games both rules ran (in brackets: games ahead by 10 times or more, behind by 10 times or more)
+
+| Rule | Against | Ratio | Ahead | Behind |
+|---|---|---|---|---|
+| R/sparse, quarter | R/sparse | 85 | 2 | 2 |
+| R/sparse, quarter | pdcfr+ | 0.501 | 3 | 1 |
+| R/sparse, half | R/sparse | 452 | 2 | 3 |
+| R/sparse, quarter | R/sparse, half | 0.188 | 2 | 1 |
+| pdcfr+, half | pdcfr+ | 1.06 | 1 | 1 |
+| R/sparse | pdcfr+ | 0.00589 | 2 | 0 |
 
 **When the restarts came** (iteration of each restart, R/sparse)
 
@@ -33,6 +62,15 @@ E11's six games of 0.3 to 8.4 million nodes, 2.5 to 25 times longer than E11's 2
 - `liars-dice:sides=7`: 32 restarts, at 9, 15, 57, 268, 331, 1,932, 2,248, 7,643, 7,959, 8,433, 8,907, 9,223 ...
 - `leduc:ranks=10`: 8 restarts, at 8, 21, 63, 69, 210, 238, 5,727, 5,938
 - `liars-dice:dice=2-1:sides=4`: 17 restarts, at 9, 28, 56, 687, 784, 878, 1,589, 1,593, 3,877, 7,474, 9,073, 36,383 ...
+
+**When the restarts came** (iteration of each restart, R/sparse, quarter)
+
+- `goofspiel:6:order=fixed`: 11 restarts, at 13, 22, 28, 56, 98, 126, 600, 741, 952, 1,046, 2,112
+- `liars-dice:sides=8`: 15 restarts, at 9, 18, 60, 79, 395, 399, 873, 1,014, 1,725, 1,936, 3,002, 3,713 ...
+- `leduc:ranks=13`: 9 restarts, at 4, 44, 642, 1,353, 1,447, 1,921, 4,319, 5,385, 17,523
+- `liars-dice:sides=7`: 15 restarts, at 9, 22, 64, 73, 784, 787, 1,197, 1,908, 2,119, 2,529, 2,670, 3,144 ...
+- `leduc:ranks=10`: 15 restarts, at 4, 33, 169, 380, 399, 3,996, 4,207, 4,418, 31,728, 31,733, 31,736, 31,877 ...
+- `liars-dice:dice=2-1:sides=4`: 26 restarts, at 9, 22, 41, 104, 113, 176, 387, 429, 492, 633, 2,567, 2,609 ...
 
 ## How far a tiny perturbation moves a run (Q1)
 

@@ -14,7 +14,8 @@
 //! predictive rules crawl: games whose equilibrium is flat. `predictive_scaled` adds only
 //! part of the last iteration's regrets: on some of those games the whole of them makes the
 //! last iterate swing back and forth at actions the equilibrium rarely plays, which
-//! restarts can't end, and with restarts a quarter did best (the lab's E12).
+//! restarts can't end. With restarts a quarter did best on the lab's small games (E12),
+//! but not on every big one.
 //!
 //! This needs every chance event exposed through `Game::chance_outcomes`, perfect recall,
 //! and memory for the whole tree (about 56 bytes per node and 16 per edge while training).
@@ -175,10 +176,11 @@ impl FullWidth {
     /// `scale`, at least 0. Where the equilibrium plays an action rarely, PDCFR+'s whole
     /// guess can overshoot there every other iteration (the floor clips the regret and the
     /// guess pushes it back up), a cycle that restarts don't end and smaller steps do. In
-    /// the lab's E12 a quarter did best with `with_restarts`: about a quarter of the
-    /// NashConv of the restarts alone after 5,000 and 50,000 iterations. Without restarts a
-    /// half did better than the whole on average, but was ten times behind it on 9 of 192
-    /// games. Set before the first iteration.
+    /// the lab's E12, with `with_restarts`, a quarter had about a quarter of the whole
+    /// guess's NashConv on small games after 5,000 and 50,000 iterations; but on six big
+    /// games it was far ahead on some and far behind on others, so no one scale is best.
+    /// Without restarts a half did better than the whole on average on small games, but
+    /// was ten times behind it on 9 of 192. Set before the first iteration.
     pub fn predictive_scaled(mut self, scale: f64) -> FullWidth {
         assert_eq!(self.iterations, 0, "Prediction is set before the first iteration");
         assert!(scale >= 0.0 && scale.is_finite(), "The prediction's scale is at least 0");
