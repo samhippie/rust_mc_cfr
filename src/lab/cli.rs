@@ -53,6 +53,15 @@ lab run options:
                    /sparse never restarts onto an action the iterate has dropped;
                    /rollback:R goes back to the regrets before a restart if the run
                    then goes R times the last stretch between restarts without one.
+                   /cap:K allows at most K restarts. /trigger:bound restarts without
+                   checks when the regret bound falls to F times its value at the last
+                   restart, /trigger:double[:N] after N (10) iterations and then twice
+                   the last stretch. /rescale scales each infoset's regret sum at a
+                   restart by the restart point's NashConv over the iterate's;
+                   /mass:K[:R] multiplies it by K, with R only where the iterate's
+                   NashConv is at least R times the restart point's.
+                   /guess:cur:1:SCALE scales the prediction (the last iteration's
+                   regrets) by SCALE.
                    Under sampling: /guess:SOURCE[:SMOOTH[:SCALE]] picks prediction's
                    guess: cur (this or the last iteration's regrets, the default),
                    prev (the last finished iteration's, averaged over iterations with
@@ -82,6 +91,8 @@ lab run options:
   --engine E       lab (default), or reference: the crate's Game-walking sampler on one
                    thread, for checking the lab against it (--steps only)
   --jobs N         Runs at a time, one thread each (default 4)
+  --events FILE    Also log every restart check of runs with /restart-avg to this CSV
+                   (see RestartEvent in src/lab/solver.rs)
   --out FILE       Append the curves to this CSV file and skip runs it already holds;
                    without it they are printed
 
@@ -185,6 +196,16 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
             "--points" => points = number(flag, value)?,
             "--jobs" => jobs = number(flag, value)?,
             "--out" => out = Some(std::path::PathBuf::from(value)),
+            "--events" => {
+                use std::io::Write;
+                let path = std::path::PathBuf::from(value);
+                let new = !path.exists();
+                let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(|e| format!("Couldn't open {}: {}", path.display(), e))?;
+                if new {
+                    writeln!(file, "{}", runner::EVENTS_HEADER).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?;
+                }
+                *runner::EVENTS.lock().unwrap() = Some(file);
+            }
             "--engine" => engine = match value.as_str() {
                 "lab" => Engine::Lab,
                 "reference" => Engine::Reference,

@@ -25,3 +25,7 @@
 /results/e11-guards.csv
 /results/e11-long.csv
 /results/e11-big.csv
+/results/e12-*.csv
+/results/e12-big-parts/
+/target-alt
+/target-alt2

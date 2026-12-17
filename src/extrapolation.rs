@@ -59,6 +59,12 @@ impl Snapshots {
     /// at least three: with steps d_j between snapshots z_0..z_m, the weights c (summing to
     /// 1) that make the combined step sum c_i d_i smallest, applied to z_1..z_m
     pub fn extrapolated(&self) -> Option<Vec<f64>> {
+        self.extrapolated_with_spread().map(|(point, _)| point)
+    }
+
+    /// `extrapolated`, with the sum of the weights' absolute values: 1 when the point is
+    /// within the snapshots' hull, more the further it reaches beyond them
+    pub fn extrapolated_with_spread(&self) -> Option<(Vec<f64>, f64)> {
         let weights = weights(&self.gram)?;
         // sum c_i z_(i+1) = z_m - sum_j d_j (c_0 + .. + c_(j-1))
         let mut point = self.last.clone();
@@ -72,7 +78,7 @@ impl Snapshots {
         for x in &mut point {
             *x = x.max(0.0);
         }
-        Some(point)
+        Some((point, weights.iter().map(|c| c.abs()).sum()))
     }
 }
 

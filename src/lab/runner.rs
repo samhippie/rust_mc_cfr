@@ -18,6 +18,11 @@ use crate::cfr::{CounterFactualRegret, Sampling};
 use crate::game::{Game, Infoset, Player};
 use crate::regret::{RegretProvider, SharedRegretProvider};
 
+/// Where `lab run --events` logs every restart check of the runs with restarts, if set
+pub static EVENTS: Mutex<Option<std::fs::File>> = Mutex::new(None);
+
+pub const EVENTS_HEADER: &str = "run_id,game,rule,step,work,kind,count,anchor,average,extrapolated,iterate,distance,added,dropped,spread,flips";
+
 /// What does the solving
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Engine {
@@ -115,6 +120,10 @@ pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
 
 fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     let mut solver = Solver::new(game, spec.algo.clone(), spec.seed);
+    let logging = spec.algo.rule.average_restart.is_some() && EVENTS.lock().unwrap().is_some();
+    if logging {
+        solver.events = Some(vec![]);
+    }
     let mut evaluator = Evaluator::new(game);
     let (budget, by_touches) = match spec.budget {
         Budget::Steps(n) => (n, false),
@@ -149,6 +158,18 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
             nash_conv_last: last,
             value: average.profile_value,
         });
+    }
+    if logging {
+        let id = spec.id();
+        let mut rows = String::new();
+        for e in solver.events.as_deref().unwrap_or_default() {
+            rows += &format!("{},{},{},{},{},{},{},{:e},{:e},{:e},{:e},{:e},{:e},{:e},{:e},{}\n",
+                id, spec.game, spec.algo.rule.label(), e.step, e.work, e.kind.label(), e.count, e.anchor, e.average, e.extrapolated,
+                e.iterate, e.distance, e.added, e.dropped, e.spread, e.flips);
+        }
+        if let Some(file) = EVENTS.lock().unwrap().as_mut() {
+            file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the events file");
+        }
     }
     curve
 }

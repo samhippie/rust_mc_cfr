@@ -213,8 +213,10 @@ widened. It runs at below-normal priority.
   on one thread instead, to check the lab against it.
 
 The update rules (`--algos`), all with full passes and all but `/sim` with sampling too,
-except the last thirteen rows: the five from `/guess` to `mmd...` are for sampling only, and the
-last eight for full passes only:
+except that the five from `/guess` to `mmd...` are for sampling only (but for
+`/guess:cur:1:SCALE`), and `/chop`, `/restart`, `/greedy` and the modifiers of
+`/restart-avg` other than `/cap` and `/trigger:double` (so `/rescale` and `/mass` too) for
+full passes only:
 
 | Rule | What it is |
 |---|---|
@@ -227,7 +229,7 @@ last eight for full passes only:
 | `RULE/sim`, `RULE/predict` | Both players update from the same strategies in one walk; prediction added to any rule |
 | `RULE/initial:F` | Once the first iteration (or clock period) ends, everything so far is multiplied by F: Initial Discount MCCFR, which used 1/10 (Brown & Sandholm 2019) |
 | `RULE/local` | Each infoset is discounted and its strategies weighted by its own count of iterations visited, not the global clock (new; the same as the global clock with full passes) |
-| `RULE/predict/guess:SOURCE[:SMOOTH[:SCALE]]` | Where sampled prediction's guess comes from: `cur` (the regrets this iteration has added so far, or the last one's: the default), `prev` (the last finished iteration's, averaged over iterations with weight SMOOTH on the newest), `base` (the regrets the baseline implies, with no sampled value in them); SCALE multiplies the guess (new) |
+| `RULE/predict/guess:SOURCE[:SMOOTH[:SCALE]]` | Where sampled prediction's guess comes from: `cur` (the regrets this iteration has added so far, or the last one's: the default), `prev` (the last finished iteration's, averaged over iterations with weight SMOOTH on the newest), `base` (the regrets the baseline implies, with no sampled value in them); SCALE multiplies the guess (new). With full passes, only `guess:cur:1:SCALE`: the last iteration's regrets times SCALE (new; E12) |
 | `RULE/predict/fit` | Each infoset multiplies its `cur` guess by a least-squares fit of how well its past guesses predicted the next iteration's regrets, kept within [0, 1] (new) |
 | `RULE/predict/shrink[:K]` | Each infoset multiplies its `cur` guess by signal² / (signal² + K·noise²), from the running mean and variance of its actions' regrets over the iterations it was visited in; no guess before two such iterations (new) |
 | `RULE/floor:K` | Regrets are floored at −K times the root mean square of the action's recent updates, where `+` floors at 0 (new) |
@@ -235,11 +237,15 @@ last eight for full passes only:
 | `RULE/chop:K` | For floored rules: each infoset's regrets, and the point a predictive rule plays, are projected onto {R ≥ 0, ΣR ≥ K·s}, where s is the largest regret vector (L1) an iteration has added at the infoset: Smooth Predictive RM+'s chopped orthant (Farina et al. 2023), scaled per infoset (new) |
 | `RULE/restart:K` | For floored rules: when every regret at an infoset is at most K·s, they are all set to K·s and the next guess is dropped: Stable Predictive RM+'s restart (Farina et al. 2023), scaled per infoset (new) |
 | `RULE/sim/greedy[:F]` | Greedy weights (Zhang, Lerer & Brown 2022): each iteration's regrets and strategies get the weight that minimises the regret-matching potential of the weighted average regret over both players' infosets, at least F (1) times the mean weight so far; needs `/sim`, as the guarantee needs one weight for both players, and no discounting or prediction |
-| `RULE/restart-avg:F[:G]` | For floored rules: restart from the average of the strategies played since the last restart when its exact NashConv is at most F times the NashConv at that restart (the scheme of restarted first-order LP solvers: Applegate et al. 2023). A restart sets each infoset's regrets to the new strategy times their sum as it stood, and drops the guess. If the current iterate is better still, only the average starts again. Checks come a factor G (1.2) apart in iterations since the last restart; each is an exact NashConv and counts as an iteration in `--steps` (new here for CFR, as far as the literature review goes) |
+| `RULE/restart-avg:F[:G]` | For floored rules: restart from the average of the strategies played since the last restart when its exact NashConv is at most F times the NashConv at that restart (the scheme of restarted first-order LP solvers: Applegate et al. 2023). A restart sets each infoset's regrets to the new strategy times their sum as it stood, and drops the guess. If the current iterate is better still, only the average starts again. Checks come a factor G (1.2) apart in iterations since the last restart; each is an exact NashConv and counts as an iteration in `--steps` (new here for CFR, as far as the literature review goes). Under sampling (any rule but `mmd` and `/local`; new in E12) the average since the last restart is weighted as the run's average is, checks are counted in clock iterations and each costs two passes over the tree in the nodes budget, and a restart first brings every infoset's discounts up to date, then gives the infoset's positive regret total to the new strategy's actions in its shares, leaving negative regrets on the others as they were |
 | `RULE/restart-avg:F/extrapolate:M:S` | Also tries an extrapolation as the point to restart from: the affine combination of the last M snapshots of the realisation plans played, taken every S iterations, whose combined step is smallest (reduced rank extrapolation, a form of Anderson acceleration). The exact NashConv decides whether it is used (new) |
 | `RULE/restart-avg:F/.../observe` | Leaves the regrets alone: a candidate that would be restarted from only becomes the run's answer |
 | `RULE/restart-avg:F/.../sparse` | A candidate gets no weight on an action the current iterate doesn't play, so a restart never brings back an action the run has dropped (new; E11) |
 | `RULE/restart-avg:F/.../rollback:R` | Keeps the regrets from before each restart and goes back to them if the run then goes R times the last stretch between restarts (at least 100 iterations) without another (new; E11) |
+| `RULE/restart-avg:F/.../cap:K` | At most K restarts (not counting those where the iterate won and only the average started again); after that, no more checks (new; E12) |
+| `RULE/restart-avg:F/.../rescale` | A restart scales each infoset's regret sum by the restart point's NashConv over the current iterate's (at most 1), so the regrets are as large as the error left; full passes only (new; E12) |
+| `RULE/restart-avg:F/.../mass:K[:R]` | A restart multiplies each infoset's regret sum by K, so what the run adds next moves the strategy a Kth as much; with R, only a restart whose candidate has at most 1/R of the current iterate's NashConv (the sign of a cycling last iterate), which needs exact checks; full passes only (new; E12) |
+| `RULE/restart-avg:F/.../trigger:bound`, `.../trigger:double[:N]` | Restarts without exact checks. `bound` restarts when the regret bound on the average's NashConv (each infoset's largest total of instantaneous regrets since the restart, summed over infosets, over the iterations: Zinkevich et al. 2007; exact for `/sim`) has fallen to F times its value at the last restart; `double` restarts after N (10) iterations, then doubles the stretch after every restart. Neither goes with `/extrapolate`, `/observe` or `/rollback`; under sampling, only `double` (new; E12) |
 
 NashConv after 10,000 iterations, the average strategy and then the last iterate
 (`results/phase2-full-width.csv` has the curves):
@@ -968,6 +974,290 @@ against one, and 6-card Goofspiel.
 - **`/sparse` removes that cost.** It has 0.85 times `pdcfr+`'s NashConv on the five games
   other than Goofspiel (from 0.54 to 1.16), and on 6-card Goofspiel 2.8e-8 against 5.3e-6.
   That makes it the version to use by default, which `FullWidth`'s `Restarts::default()` does.
+
+### The open questions after E11 (E12)
+
+`experiments/e12.py` takes up E11's four open questions, `analysis/e12_resist.py`,
+`analysis/e12_cycle.py` and `analysis/e12_trend.py` hold the diagnosis of the games restarts
+don't solve, and `analysis/e12.py` writes `results/e12-tables.md`. New in the lab for it:
+`lab run --events FILE` logs every restart check (when, the NashConv at the last restart,
+each candidate's and the iterate's, how far the candidate is from the iterate, and how far
+the extrapolation reaches), the modifiers `/cap`, `/trigger`, `/rescale` and `/mass`, a
+scaled prediction with full passes (`/guess:cur:1:SCALE`) and restarts under sampling (in
+the table above). Logging
+changes nothing: the E10 and E11 runs it repeated came out bit-identical (176 of 176
+checkpoints), as did 192 of 192 after the trigger code went in. Here R is
+`pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10` and R/sparse that with `/sparse`.
+
+**Big games, longer.** E11's six games of 0.3 to 8.4 million nodes, run 2.5 to 25 times
+longer than its 2,000 iterations, one run per thread (5 hours of runs). log10 NashConv
+at the end of each game's budget:
+
+| Game | Iterations | `pdcfr+` | R | R/sparse |
+|---|---|---|---|---|
+| 6-card Goofspiel | 5,000 | -9.95 | -5.89 | -14.90 |
+| Liar's dice, 8 sides | 10,000 | -5.16 | -5.88 | -4.97 |
+| Leduc, 13 ranks | 20,000 | -5.77 | -6.00 | -5.97 |
+| Liar's dice, 7 sides | 20,000 | -6.03 | -15.00 | -14.46 |
+| Leduc, 10 ranks | 50,000 | -6.05 | -5.82 | -6.04 |
+| Liar's dice, two dice against one | 50,000 | -15.00 | -15.00 | -15.00 |
+
+- **Later on, restarts pay off on some big games.** On 7-sided liar's dice both restart rules
+  are at the floor or nearly by 20,000 iterations, where `pdcfr+` is at 10^-6; on 6-card
+  Goofspiel R/sparse is at 10^-14.9 by 5,000 against 10^-10. On Leduc with 10 and 13 ranks
+  the three end within a factor of 2 of each other, and on 8-sided dice R is 5 times ahead
+  of `pdcfr+` and R/sparse 1.5 times behind: all still at 10^-5 to 10^-6, where restarts
+  didn't help at 2,000 either.
+- **A restart can freeze a run.** On liar's dice with two dice against one, an extrapolated
+  restart at 9,073 iterations lands on a point at 1.0e-7 that reaches far beyond its
+  snapshots (the extrapolation's weights sum to 10^5 in absolute value). Then the average,
+  the extrapolation and the iterate all stay at 1.01e-7 for 27,000 iterations, while
+  `pdcfr+` goes from 3e-9 to 1e-12. The restart kept each infoset's regret total, built up
+  while the run's NashConv was four times higher, and the regrets added after it look too
+  small to move the strategy: with the total scaled down (next) the run moves again. All
+  three rules reach the floor by 50,000.
+- **Scaling the regrets down at a restart does not fix that.** `/rescale` multiplies each
+  infoset's regret total by the candidate's NashConv over the iterate's, so that the next
+  regrets move the strategy as much as before. The frozen game moves again but is at 2.4e-8
+  at 20,000, against `pdcfr+`'s 1.2e-12: with the smaller total the iterate wanders away
+  from each point it restarts from (from 4.4e-7 to 8.6e-5). On the 192 mixed games at
+  5,000 iterations it has 16 and 75 times R/sparse's NashConv on halves A and B. It is
+  for full passes only: under sampling the iterate's NashConv is mostly noise, and scaling
+  by it made Leduc three times worse.
+
+**Restarts without exact checks.** Full passes, the 192 mixed games at 5,000 iterations, on
+E9's half B. `/trigger:bound` restarts when the regret bound on the average since the last restart has
+halved, `/trigger:double` on a doubling schedule; neither evaluates anything, and neither
+can use an extrapolation, which only an exact check can vouch for.
+
+| On half B, against `pdcfr+` | NashConv ratio, geo. mean | Ahead | Behind | Worst | At the floor, of 96 |
+|---|---|---|---|---|---|
+| R/sparse (exact checks, extrapolation) | 0.066 | 26% | 14% | 190 | 67 |
+| `pdcfr+/restart-avg:0.5:1.5/sparse` (exact checks) | 0.33 | 22% | 21% | 182 | 61 |
+| ... `/trigger:bound` | 0.53 | 28% | 20% | 1.2e10 | 57 |
+| ... `/trigger:double` | 0.85 | 22% | 23% | 7.7e5 | 55 |
+| `pdcfr+/restart-avg:0.5:1.5/trigger:bound` (without `/sparse`) | 1.37 | 22% | 29% | 1.2e7 | 52 |
+| `pdcfr+` | 1 | | | | 55 |
+
+- **The regret bound keeps part of the gain for nothing.** Without evaluations it gets
+  about half of what exact checks get without extrapolation (0.53 against 0.33), and two
+  more games to the floor than `pdcfr+`.
+- **But it loses big more often.** Over all 192 games the bound trigger and the doubling
+  schedule are each 10 times or more behind `pdcfr+` on 9 games, against 3 for exact checks
+  (and 24 and 14 games 10 times or more ahead, against 27). The worst losses are the games
+  where every restart rule loses, such as `signal:seed=4` (by ten orders of magnitude), where
+  a restart cuts off a fast phase that hasn't started yet.
+- **Most of the restart rule's gain is the extrapolation,** and that needs exact checks.
+
+**Restarts under sampling.** `dcfr:2:0.5:1/predict` with outcome sampling, the predictive
+baseline and batch 1,000 (E5's recommendation), on E5's 16-game panel, seeds 1 to 5, 10^8
+nodes. An exact check costs two passes over the tree, in the nodes budget.
+
+| Against the same rule without restarts | NashConv ratio, geo. mean | 95% interval (over games) | Wilcoxon p | Games ahead | Restarts a run, median |
+|---|---|---|---|---|---|
+| `/restart-avg:0.5:1.5` (exact checks) | 0.81 | 0.65 to 0.96 | 0.04 | 11 of 16 | 6 (from 84 checks) |
+| `/restart-avg:0.5:1.5/trigger:double` | 0.92 | 0.80 to 1.03 | 0.12 | 12 of 16 | 9 |
+
+- **Sampled restarts work, modestly.** With exact checks they have 0.81 times the NashConv
+  (worst 2.8 times behind, best 8 times ahead); the doubling schedule is within noise. Each
+  check evaluates the whole tree, so this needs a game small enough for that, where full
+  passes are faster still: it shows the restarts carry over to sampling more than it offers
+  a sampled default. Rerunning the panel with every check logged repeated the runs exactly
+  (296 of 296 checkpoints).
+
+**Telling a bad restart beforehand.** Two sweeps on the 192 mixed games at 5,000 iterations.
+The first runs `pdcfr+` and R/sparse five times per game, as they are and with the regrets
+scaled by 1 - k 10^-12 (k = 1 to 4) after the first iteration (`/initial:F`), to see how
+much of a result is chance. The second runs R/sparse with `/cap:K` for every K up to the
+most restarts a game had (36), so that each restart's own effect is the change it makes
+when it is the last (capped at K against K - 1).
+
+- **Runs aren't chaotic.** The spread of log10 NashConv over the five runs is 0 on the
+  median game, above 0.1 on 10% of games for `pdcfr+` and 12% for R/sparse, and above 1
+  on 1% for each. R/sparse's three big losses (`liars-dice:sides=5:dice=1-1:wild=1`,
+  `signal:seed=4`, `signal:seed=43`, each 10 times or more behind `pdcfr+`) hold in all 25
+  pairings of the perturbed runs: they are systematic, not bad luck.
+- **Most restarts barely matter on their own, and most harm heals.** Of 2,542 restarts on
+  191 games, 78% change the result by less than 1.26 times, 15% help (3% by 10 times or
+  more) and 6% hurt. 28 make it 10 times worse or more, on 12 games, and 9 of those games
+  still end at the floor without a cap: later restarts undo the harm. The lasting damage
+  is on the three games above, from early restarts: the first costs 7.5 orders of
+  magnitude on the 5-sided dice and 1.9 on `signal:seed=43`, and on `signal:seed=4` the
+  second and eighth cost 4.6 and 4.2.
+- **Nothing a check sees tells a harmful restart apart.** The features: the candidate's
+  NashConv over the anchor, over the iterate's and over the payoff range, whether it is
+  extrapolated and how far the extrapolation reaches, the iterations since the last
+  restart, the iteration, the restarts so far, the candidate's distance from the iterate,
+  the probability it moves onto and off actions, and how many actions the iterate's support
+  changed since the last check. The best features on half A (AUC 0.74 to 0.76) are at
+  0.45 to 0.49 on half B, and a depth-2 tree fit on half A scores 0.48 on half B.
+- **Early restarts are a little riskier.** The first (median iteration 6) is harmful 2.1%
+  of the time against about 1% later, and the second is slightly harmful on average. Not
+  restarting in the first few dozen iterations might save two of the three losses, but
+  would also give up the first restart's average gain; untested.
+
+**The games restarts don't solve.** Of E11's 69 stalled games, R/sparse brings 54 to 1e-13 of
+the payoff range by 50,000 iterations, R 53 and `pdcfr+` 31. The 14 that neither restart
+rule solves are "hard" here. `analysis/e12_resist.py` and `analysis/e12_cycle.py` diagnose
+them on the sequence-form prototype (`analysis/prototype.py`), which knows the exact
+equilibrium from the LP.
+
+- **What sets them apart is near-ties more than flatness.** At the LP's equilibrium, the
+  closest unplayed action falls short of the best (in counterfactual value, with a best
+  response below it, over the range) by a median 8.2e-7 on the hard games and at most
+  5.3e-6, against a median 2.1e-5 on the solved ones. Every game with a larger margin is
+  solved, but 12 of the 39 solved games have margins as small. The sharpness measures split
+  them worse: of the solved games, 20 of 44 (sharpness at the points PDCFR+ visits), 22 of
+  32 (E9's) and 21 of 55 (E10's stand-in) are at or below the hard games' largest value.
+- **They converge in the end, by a plateau and a collapse.** Run to a million iterations
+  (2.5 hours on two threads), R/sparse brings 9 of the 14 to the floor and `pdcfr+` 7.
+  Every run is at 0.8 to 7 times 10^-7 at 50,000 iterations and creeps down from there; on
+  13 of the 16 that converge, NashConv then falls from above 1e-9 to below 1e-13 between
+  two checkpoints a factor 1.78 apart, and on all within three. Where both rules converge (7 games),
+  restarts get there in 0.18 to 1 times `pdcfr+`'s iterations, median 1, because they
+  rarely fire on a plateau: on `duel:seed=53` R/sparse doesn't restart between iteration
+  288 and 700,201.
+- **Nothing measured says how long the plateau lasts.** Over the 14, Kendall's tau of the
+  iteration either rule converges at (not yet counting as last) with the margin, the
+  sharpness measures and the size is within 0.24 of zero (p at least 0.26).
+- **The plateau ends when the support settles.** On the five games traced to the end
+  (`settle`), the last iterate's NashConv starts its fall at the checkpoint where the set
+  of actions it plays (at infosets its final iterate reaches) stops changing, or at the
+  next one, and passes 1e-13 of the range within four more (a factor of at most 1.8 in
+  iterations). Until then it plays a sequence or two that its final iterate doesn't, or
+  misses some.
+- **On most of them the plateau is a cycle, on the rest a drift.** After 20,000 iterations
+  (`analysis/e12_cycle.py check`), on 10 of the 14 the last iterate cycles with period two:
+  its realisation plans move 0.08 to 1 (L1) in one iteration and come back to within 3e-6
+  to 0.07 in two, and the midpoint of two successive iterates has 3 to 1,550 times less
+  NashConv than the better of them. On the three duels and `leduc:bets=2-2` it drifts
+  instead, the same way every iteration while NashConv barely changes: on `duel:seed=53`
+  it stays at 8.9e-8 from iteration 1,000 to 100,000 while the distance to the end point
+  falls from 2.06 to 1.51. In E11's lab runs, `pdcfr+`'s last iterate is 100 times or more
+  worse than its average at 10,000 iterations on 9 of the 14 hard games, against 6 of the
+  38 solved games not yet at the floor.
+- **What the cycle is.** On `leduc+skew:2:883+drop:0.25:838` at 30,000 iterations, at one
+  infoset of player 2, the equilibrium plays an action 0.31% of the time. After an
+  iteration that doesn't play it, the action's regret is 0.0074, about what 0.31% takes
+  against the other action's 2.37, but the prediction adds that iteration's 0.0074 again,
+  so the iterate plays it 0.62%. At that share the action's regret for the iteration is
+  -0.0081, the floor clips its total to 0, and the next iteration doesn't play it at all:
+  one iteration's swing is as large as the whole regret the action needs.
+- **A restart doesn't break the cycle.** Restarting at 20,000 iterations from the average
+  or from the midpoint of the last two iterates puts the iterate at 5e-6 to 3e-7 of the
+  range, 50 to 800 times better, and within 1 to 10 iterations it is back on the cycle
+  (`restart`). The equilibrium isn't stable under PDCFR+'s step there, so a rule that
+  restarts from the average can only land next to it again and again.
+- **Neither the prediction nor the floor alone.** In the prototype to 100,000 iterations
+  (`predict`), without the prediction the last iterate stays 750 to 6,200 times above the
+  average on the four cycling games tried, and `leduc+skew:2:883+drop:0.25:838` no longer
+  converges; with the mean of the last two iterations' regrets as the prediction, which
+  cancels a cycle of period two, nothing changes (610 to 1,770 times). Without the
+  prediction the plateau is a drift rather than a cycle: at 20,000 iterations on the three
+  games checked (`MODE=none ... check`), the plans move 1.6 to 2.1 times as far in two
+  iterations as in one, and the midpoint is no better than the iterate. In the lab,
+  without the floor and with negative regrets kept (β none), the last iterate tracks the
+  average, but both converge far more slowly: 10^-3.8 to 10^-4.8 at 100,000 iterations on
+  7 of the 14, against about 10^-7 with the floor. With negative regrets discounted
+  instead (β 0 or 0.5), it behaves as with the floor.
+- **A model of one infoset says when it cycles.** If the action's regret for an iteration
+  falls by k for each unit of share it plays, and the infoset's regrets sum to S, the share
+  follows a linear recurrence that diverges, in a cycle of period two until the floor
+  stops it, when g = k/S is above 2/(1 + 2θ), θ being the prediction's scale: 2/3 as
+  published, 1 with half the prediction, 2 without (`analysis/e12_cycle.py model`). At the
+  infoset above g is 1.05, and the model's cycle is the one observed, 0.62% and 0. A
+  restart that keeps each infoset's regret sum keeps g; a larger S, which makes each
+  iteration's regrets move the strategy less, or a smaller θ should end the cycle. As the
+  model says for g just above 1, with half the prediction the three games checked still
+  cycle at 20,000 iterations (`MODE=theta:0.5 ... check`), with half the swing on the two
+  Leduc games and a midpoint only 5 times better than the iterate on `leduc:cap=1`
+  (against 224 with the full prediction).
+- **Smaller steps break it.**
+  - In the prototype, a restart from the midpoint at 20,000 iterations with each infoset's
+    regret sum tripled reaches 2.8e-14 three thousand iterations later on
+    `leduc+skew:2:883+drop:0.25:838`, against 62,555 iterations without; ten times is
+    slower and a hundred times worse. On `leduc:cap=1` it keeps the iterate 5 to 30 times
+    below the cycle, without ending it in 3,000 iterations.
+  - In the prototype, half the prediction brings `leduc+skew:2:883+drop:0.25:838` to the
+    floor at 42,170 iterations against 74,989, and `leduc:cap=1`'s last iterate to 6.9e-7
+    at 100,000 against 8.8e-5; on `signal:seed=30` and 34 it changes nothing.
+  - In the lab, `/mass:K` multiplies each infoset's regret sum by K at a restart. At every
+    restart that compounds and freezes the run: under `/mass:3` the rule restarts 5 to 7
+    times on the hard games, the first between iterations 4 and 49, and `/mass:3` ends
+    10^7 times behind R/sparse on the 192 mixed games. With the mass only where the
+    iterate is 100 times or more worse than the candidate, the cycle's sign, `/mass:3:100`
+    adds it at 10 of 241 restarts on the hard games, about once a game, and solves 6 of
+    the 14 by 100,000 iterations against R/sparse's 3: `signal:seed=19`, 34 and 63 newly,
+    and `leduc+skew:2:883+drop:0.25:838` at 10,000 iterations instead of 100,000 (the
+    checkpoints are a factor 1.78 apart). Its one loss there is `leduc:cap=1`, 10^-6.7
+    against 10^-7.1. On the 192 mixed games at 5,000 iterations it is even with R/sparse
+    (1.07 and 1.21 times its NashConv on the two halves, ahead on 4%, behind on 5 and 10%,
+    66 and 61 games at the floor against 66 and 67). `/mass:3:30`, which adds the mass at
+    more restarts, solves `signal:seed=9` too but loses more widely (0.88 and 2.0 times
+    R/sparse, 55 at the floor in each half).
+  - Half the prediction (`pdcfr+/guess:cur:1:0.5`, the last iteration's regrets times 0.5)
+    under the restart rule solves 5 of the 14, `leduc:cap=1` and `signal:seed=63` newly
+    (10^-15.9 against 10^-7.1, and 10^-15.7 against 10^-7.6); where neither solves a game
+    it is at most 0.2 (log10) behind R/sparse. On the 192 mixed games at 5,000 iterations
+    it has 0.56 and 0.45 times R/sparse's NashConv on the two halves, ahead on 27% and
+    26%, behind on 6% and 9%, with 69 and 70 games at the floor against 66 and 67.
+  - Under restarts, less still is better. Of the scales 1, 3/4, 1/2, 1/4, 1/8 and 0, half A
+    picks 1/4 (1/8 is level with it), and on half B the restart rule with a quarter of the
+    prediction has 0.27 times R/sparse's NashConv (0.018 times `pdcfr+`'s), ahead on 26%
+    and behind on 7%, with 69 games at the floor against 67. On the 14 hard games it solves
+    6 by 100,000 iterations against R/sparse's 3 (`leduc:cap=1`, `signal:seed=34` and 63
+    newly) and is ahead of R/sparse on 7 of the other 8, by 0.1 to 2.1 (log10), behind on
+    `signal:seed=9` by 0.3. With no prediction at all it
+    is still 0.27 and 0.48 times R/sparse on the mean, but reaches the floor on only 41 and
+    29 games: the games the prediction solves fast fall behind. Without restarts the best
+    scale is 1/2 (0.64 times `pdcfr+` on half B); a quarter is 1.2 to 1.3 times behind
+    `pdcfr+`, and none leaves PDCFR+'s discounting 10^7 times behind. Single games still
+    swing: the scaled rules lose 6 to 11 orders of magnitude to R/sparse on a few Goofspiel
+    games and `duel:seed=49`, where one rule happens to collapse by 5,000 iterations and
+    another doesn't. These losses don't grow as the scale falls: on one of them, the rules
+    with no prediction and with 3/4 reach the floor by 1,800 iterations, while those with
+    1/8 to 1/2 stall.
+  - It holds at 50,000 iterations. On E11's 69 stalled games the restart rule with a
+    quarter of the prediction has 0.22 times R/sparse's NashConv (0.23 on the 38 of half
+    B), with 38 games at the floor against 34 (and `pdcfr+`'s 22). It is ahead on 27
+    games and behind on 11, 10 times or more on 8 and on 2. Its worst loss is 5.7 orders
+    of magnitude on `signal:seed=280+mistake:30:0.5:335+noise:0.03:555`, and it reaches
+    the floor on `liars-dice:sides=5:dice=1-1:wild=1`, where R/sparse's first restart
+    cost 7.5. With half the prediction the restart rule is 0.40 times R/sparse at 50,000,
+    with 41 games at the floor and no loss to it larger than 1.5 orders of magnitude, but
+    it doesn't rescue the dice game. Without restarts half the prediction has 0.51 times
+    `pdcfr+`'s NashConv (0.39 on half B) and 26 games at the floor against 22, but is 10
+    times or more behind `pdcfr+` on 4 games as well as ahead on 4 (and at 5,000
+    iterations behind on 9 of the 192, ahead on 14).
+  - Both together solve 6 of the 14 hard games, but not `leduc:cap=1`, which the mass
+    hurts under every rule tried; on the 192 mixed games they are 0.47 and 0.62 times
+    R/sparse, with 67 and 63 at the floor, behind half the prediction alone on half B.
+  - It fits, too, that `/rescale`, which makes the steps after a restart larger, is 16 to
+    75 times worse than R/sparse.
+- **Following the drift skips the duel's plateau but not the cycles.** A trend restart
+  (`analysis/e12_trend.py`) extrapolates the iterate's drift until the first action reaches
+  zero, and restarts there. On `duel:seed=53` it gets to the floor in 1,260 iterations
+  (three restarts), against about 700,000 for PDCFR+, and smoothed over windows and tried
+  only on plateaus, in 2,374. On the ten other hard games tried, none reaches the floor by
+  50,000 iterations, and each ends within 0.3 (log10) of plain PDCFR+.
+- **Given the support, the plateau goes, where that can be tested.** On `duel:seed=53`,
+  PDCFR+ on the game cut down to the actions the LP's equilibrium plays reaches the floor
+  in 207 iterations, against about 700,000. On the two Leduc games tried, the cut-down game
+  has equilibria the full game doesn't (their equilibria aren't unique, and the actions
+  taken out are what held the other player in place), so the test says nothing there.
+- **Other things that didn't shorten the plateau,** on `duel:seed=53` and
+  `leduc:cap=1`: guessing the support from how far each action falls short and solving the
+  equilibrium conditions on it, an active-set search from there, restarting with a smaller
+  regret sum (10^-2 or 10^-4 of the infoset's scale), forgetting old regrets (by 0.99 to
+  0.9999 an iteration, which stops convergence altogether) and `/rescale`.
+
+**What changes.** The restart rule with a quarter of PDCFR+'s prediction,
+`pdcfr+/guess:cur:1:0.25/restart-avg:0.5:1.5/extrapolate:10:10/sparse`, is the best
+full-pass rule found: 0.27 times R/sparse's NashConv on half B of the 192 mixed games at
+5,000 iterations, 0.22 times on the 69 stalled games at 50,000, and 6 of the 14 hard games
+solved by 100,000 against 3. Without restarts, half the prediction beats the whole on
+average but loses big more often. The crate's `FullWidth` has the restarts but not the
+scale, and none of the six big games has been run with a scaled prediction.
 
 ## Limitations
 
