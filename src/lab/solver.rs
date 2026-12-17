@@ -2760,8 +2760,8 @@ mod tests {
         }
     }
 
-    /// The crate's full-width solver has prediction and restarts too: the same runs as the
-    /// lab's rules, check for check
+    /// The crate's full-width solver has prediction (scaled too) and restarts: the same runs
+    /// as the lab's rules, check for check
     #[test]
     fn full_width_s_prediction_and_restarts_match() {
         use crate::full_width::Restarts;
@@ -2774,6 +2774,9 @@ mod tests {
             ("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10", RegretConfig::predictive_discounted_plus(), Some(restarts(false))),
             ("pcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_plus(), Some(restarts(true))),
             ("plus/restart-avg:0.5:1.5/extrapolate:10:10", RegretConfig::plus(), Some(restarts(false))),
+            ("pdcfr+/guess:cur:1:0.25/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            ("pdcfr+/guess:cur:1:0.5", RegretConfig::predictive_discounted_plus(), None),
+            ("pcfr+/guess:cur:1:0.3/restart-avg:0.5:1.5", RegretConfig::predictive_plus(), Some(Restarts { snapshots: 0, ..restarts(false) })),
         ];
         for (label, config, options) in cases {
             // `RegretConfig` holds its exponents as f32, and PDCFR+'s 2.3 isn't one: the
@@ -2782,7 +2785,7 @@ mod tests {
             rule.alpha = rule.alpha.map(|a| a as f32 as f64);
             let mut reference = FullWidth::with_threads(&Leduc::new(), config, 1);
             if rule.predict {
-                reference = reference.predictive();
+                reference = reference.predictive_scaled(rule.guess.scale);
             }
             if let Some(options) = options {
                 reference = reference.with_restarts(options);

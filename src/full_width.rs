@@ -11,7 +11,10 @@
 //! gives PCFR+ and PDCFR+; and `with_restarts` restarts the run from its average since the
 //! last restart, or from an extrapolation of its latest iterates, whenever one of them has
 //! at most half the exploitability the last restart had. Restarts help most where the
-//! predictive rules crawl: games whose equilibrium is flat.
+//! predictive rules crawl: games whose equilibrium is flat. `predictive_scaled` adds only
+//! part of the last iteration's regrets: on some of those games the whole of them makes the
+//! last iterate swing back and forth at actions the equilibrium rarely plays, which
+//! restarts can't end, and with restarts a quarter did best (the lab's E12).
 //!
 //! This needs every chance event exposed through `Game::chance_outcomes`, perfect recall,
 //! and memory for the whole tree (about 56 bytes per node and 16 per edge while training).
@@ -83,8 +86,10 @@ pub struct FullWidth {
     reach_cf: Vec<f64>,
     reach_own: Vec<f64>,
     values: Vec<f64>,
-    /// Play regret matching on the regrets plus `instant` (predictive regret matching)
+    /// Play regret matching on the regrets plus `instant` times `predict_scale` (predictive
+    /// regret matching)
     predict: bool,
+    predict_scale: f64,
     /// With prediction or restarts: the regrets each player's last pass added, per action
     instant: Vec<f64>,
     /// With restarts: the own-reach-weighted strategy each player's last pass played, per
@@ -146,6 +151,7 @@ impl FullWidth {
             reach_own: vec![0.0; nodes],
             values: vec![0.0; nodes],
             predict: false,
+            predict_scale: 1.0,
             instant: vec![],
             played: vec![],
             histories: vec![],
@@ -161,9 +167,23 @@ impl FullWidth {
     /// `RegretConfig::predictive_plus` this is PCFR+, with `predictive_discounted_plus`
     /// PDCFR+ (Xu et al. 2024). The last iterate is then usually far closer to equilibrium
     /// than the average: see `best_exploitability`. Set before the first iteration.
-    pub fn predictive(mut self) -> FullWidth {
+    pub fn predictive(self) -> FullWidth {
+        self.predictive_scaled(1.0)
+    }
+
+    /// `predictive`, with the guess (the regrets the last iteration added) multiplied by
+    /// `scale`, at least 0. Where the equilibrium plays an action rarely, PDCFR+'s whole
+    /// guess can overshoot there every other iteration (the floor clips the regret and the
+    /// guess pushes it back up), a cycle that restarts don't end and smaller steps do. In
+    /// the lab's E12 a quarter did best with `with_restarts`: about a quarter of the
+    /// NashConv of the restarts alone after 5,000 and 50,000 iterations. Without restarts a
+    /// half did better than the whole on average, but was ten times behind it on 9 of 192
+    /// games. Set before the first iteration.
+    pub fn predictive_scaled(mut self, scale: f64) -> FullWidth {
         assert_eq!(self.iterations, 0, "Prediction is set before the first iteration");
+        assert!(scale >= 0.0 && scale.is_finite(), "The prediction's scale is at least 0");
         self.predict = true;
+        self.predict_scale = scale;
         self.instant = vec![0.0; self.regrets.len()];
         self
     }
@@ -265,7 +285,7 @@ impl FullWidth {
                 let mut total = 0.0;
                 for a in range.clone() {
                     let r = self.regrets[a];
-                    out[a] = (r * if r > 0.0 { positive } else { negative } + self.instant[a]).max(0.0);
+                    out[a] = (r * if r > 0.0 { positive } else { negative } + self.predict_scale * self.instant[a]).max(0.0);
                     total += out[a];
                 }
                 let n = range.len() as f64;

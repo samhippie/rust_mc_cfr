@@ -12,7 +12,7 @@ cargo run --release -- leduc --iterations 20000000 --eval-every 2000000
 cargo run --release -- liars-dice --iterations 20000000 --algorithm dcfr
 cargo run --release -- leduc --sampling outcome --iterations 100000000
 cargo run --release -- leduc --full-width --algorithm dcfr --iterations 1000
-cargo run --release -- leduc --full-width --algorithm pdcfr+ --restarts --iterations 5000
+cargo run --release -- leduc --full-width --algorithm pdcfr+ --restarts --predict-scale 0.25 --iterations 5000
 cargo run --release -- leduc --max-seconds 60 --eval-every 1000000 --eval-growth 2
 cargo run --release -- kuhn --strategy        # print the learned strategy
 cargo run --release -- leduc --human          # play against it
@@ -123,6 +123,15 @@ whose equilibrium is flat (see "Restarts and extrapolation" below). Each check i
 exploitability, about an iteration's work, and counts as an iteration in `--iterations`.
 In code: `FullWidth::new(&game, RegretConfig::predictive_discounted_plus()).predictive()
 .with_restarts(Restarts::default())`, then `best_exploitability()`.
+
+`--predict-scale F` (with `pcfr+` or `pdcfr+`) multiplies the prediction by F. On some games
+whose equilibrium plays an action rarely, the whole prediction overshoots there every other
+iteration, and the last iterate swings back and forth for good: a restart doesn't end that,
+a smaller step does (see E12 below). With `--restarts`, 0.25 did best: 0.22 times the
+NashConv of the restarts alone after 50,000 iterations, on the games where `pdcfr+` stalls.
+On Leduc, `--restarts --predict-scale 0.25` reaches 2e-12 in 5,000 iterations, where
+`--restarts` alone is at 2e-4. In code, `.predictive_scaled(0.25)` in place of
+`.predictive()`.
 
 A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
 put subtrees in the order its threads finished, so results varied in their last bits, and
@@ -1256,8 +1265,9 @@ equilibrium from the LP.
 full-pass rule found: 0.27 times R/sparse's NashConv on half B of the 192 mixed games at
 5,000 iterations, 0.22 times on the 69 stalled games at 50,000, and 6 of the 14 hard games
 solved by 100,000 against 3. Without restarts, half the prediction beats the whole on
-average but loses big more often. The crate's `FullWidth` has the restarts but not the
-scale, and none of the six big games has been run with a scaled prediction.
+average but loses big more often. The crate's `FullWidth` has both: `--full-width
+--algorithm pdcfr+ --restarts --predict-scale 0.25`, or `.predictive_scaled(0.25)` in code.
+None of the six big games has been run with a scaled prediction yet.
 
 ## Limitations
 

@@ -58,6 +58,9 @@ Options:
                    an extrapolation of the latest iterates when one has half the
                    exploitability of the last restart. Each check costs about an iteration
                    and counts as one; the report is then of the best strategy the run has
+  --predict-scale F  With pcfr+ or pdcfr+: multiply the prediction (the regrets the last
+                   iteration added) by F, at least 0 (default 1). With --restarts, 0.25
+                   did best in the lab's experiments
   --batch N        Traversals per player in one iteration, for the discounts and average
                    weights of linear, dcfr and plus (default 1: every traversal pair)
   --threads N      Worker threads (default: one per CPU, minus provider threads)
@@ -98,6 +101,7 @@ pub struct Options {
     full_width: bool,
     predict: bool,
     restarts: bool,
+    predict_scale: Option<f64>,
     sampling: cfr::Sampling,
     max_infosets: Option<u64>,
 }
@@ -142,6 +146,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         full_width: false,
         predict: false,
         restarts: false,
+        predict_scale: None,
         sampling: cfr::Sampling::External,
         max_infosets: None,
     };
@@ -169,6 +174,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--human" => options.play_human = true,
             "--full-width" => options.full_width = true,
             "--restarts" => options.restarts = true,
+            "--predict-scale" => options.predict_scale = Some(number(flag, args.next())?),
             "--epsilon" => epsilon = number(flag, args.next())?,
             "--sampling" => match args.next().map(|s| s.as_str()) {
                 Some("external") => outcome = false,
@@ -215,6 +221,14 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
     }
     if options.restarts && !(options.full_width && options.regret_config.floor) {
         return Err(String::from("--restarts needs --full-width and a floored algorithm: plus, pcfr+ or pdcfr+"));
+    }
+    if let Some(scale) = options.predict_scale {
+        if !options.predict {
+            return Err(String::from("--predict-scale needs --algorithm pcfr+ or pdcfr+"));
+        }
+        if !(scale >= 0.0 && scale.is_finite()) {
+            return Err(String::from("--predict-scale must be at least 0"));
+        }
     }
     Ok(options)
 }
@@ -550,11 +564,12 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     let iterations = options.iterations;
     let eval_every = options.eval_every.unwrap_or_else(|| (iterations / 10).max(1)).max(1);
     let points = report_points(iterations, eval_every, options.eval_growth);
-    println!("game {}, full-width CFR, algorithm {} {:?}", options.game, options.algorithm, options.regret_config);
+    let scale = options.predict_scale.map(|s| format!(", prediction scaled by {}", s)).unwrap_or_default();
+    println!("game {}, full-width CFR, algorithm {}{} {:?}", options.game, options.algorithm, scale, options.regret_config);
     let walk = Instant::now();
     let mut solver = full_width::FullWidth::new(&make_game(), options.regret_config.clone());
     if options.predict {
-        solver = solver.predictive();
+        solver = solver.predictive_scaled(options.predict_scale.unwrap_or(1.0));
     }
     if options.restarts {
         solver = solver.with_restarts(full_width::Restarts::default());
@@ -782,5 +797,26 @@ pub fn play_random_game<G: Game + Clone>(game: &mut G) {
                 break;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn parse(line: &str) -> Result<Options, String> {
+        let args: Vec<String> = line.split_whitespace().map(String::from).collect();
+        parse_args(&args)
+    }
+
+    #[test]
+    fn predict_scale_needs_a_predictive_algorithm() {
+        let options = parse("leduc --full-width --predict-scale 0.25 --algorithm pdcfr+ --restarts").unwrap();
+        assert_eq!(options.predict_scale, Some(0.25));
+        assert_eq!(parse("leduc --full-width --algorithm pdcfr+").unwrap().predict_scale, None);
+        assert!(parse("leduc --full-width --algorithm dcfr --predict-scale 0.5").is_err());
+        assert!(parse("leduc --algorithm pcfr+ --predict-scale 0.5").is_err());
+        assert!(parse("leduc --full-width --algorithm pcfr+ --predict-scale -1").is_err());
+        assert!(parse("leduc --full-width --algorithm pcfr+ --predict-scale inf").is_err());
     }
 }
