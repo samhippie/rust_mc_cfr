@@ -149,10 +149,11 @@ most C/g - 1/2, where g is the infoset's gain in E12's cycle model (how fast its
 fall per unit its strategy moves, a running mean over M iterations, over its accumulated
 regret), so only the infosets that would cycle at the full scale predict less. `--gain
 10:0.3` with `--restarts` is the lab's `/gain:10:0.3/...` (E15), ahead of `--switch 0.25:3`
-on every set of the lab's games it ran on. `--trend` (with `--restarts`) adds E12's trend
-restart as a third candidate: the iterate's drift extrapolated until a sequence reaches zero,
-taken when it is no worse than the last restart (E15's `/trend`). In code, `.with_gain(10,
-0.3)` after `.predictive_scaled(...)`, and `.with_trend()` after `.with_restarts(...)`.
+on every set of the lab's games it ran on and over pokesim's three endgames. `--trend` (with
+`--restarts`) adds E12's trend restart as a third candidate: the iterate's drift
+extrapolated until a sequence reaches zero, taken when it is no worse than the last restart
+(E15's `/trend`). In code, `.with_gain(10, 0.3)` after `.predictive_scaled(...)`, and
+`.with_trend()` after `.with_restarts(...)`.
 
 A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
 put subtrees in the order its threads finished, so results varied in their last bits, and
@@ -1557,12 +1558,44 @@ are in `results/e15-endgames.md`.
   touch e10's plateau, 1.05e-5 with 121 restarts, so that drift is not one a straight line
   follows; with the quarter it ends lowest on e8 and e9 by 1.3 and 1.7 times, after being 3
   to 21 times behind the best at 60 and 120 work.
-- **What changes.** `/gain:10:0.3` is the best rule on every set but the mixed games, where
-  it is between the quarter and the switch, and it is the first scale rule that doesn't
-  gamble on the big games; it needs testing on the 18 fresh big games and the endgames
-  before it replaces the switch as the default. The trend helps the quarter where runs stall
-  but inherits its big-game losses and does nothing for e10. The switch is still what to use
-  on pokesim's endgames.
+- **The gain on the fresh big games and the endgames.** These are the tests nothing in
+  E12 to E15 was designed against. `experiments/e15.py gainfresh` runs `/gain:10:0.3` on the
+  18 fresh big games at their budgets:
+
+  | Big games | Gain vs R/sparse | vs quarter | vs switch | 10x behind R/sparse, quarter, switch |
+  |---|---|---|---|---|
+  | E14's six fresh | 0.23 | 0.63 | 0.29 | 0, 0, 0 |
+  | E15's twelve fresh | 0.036 | 1.2 | 0.77 | 0, 2, 1 |
+  | All 18 fresh | 0.067 | 0.98 | 0.56 | 0, 2, 1 |
+  | All 24 | 0.11 | 0.26 | 0.53 | 2, 3, 2 |
+
+  It is best on five of E14's six (`leduc:ranks=7:suits=3` -7.89 against the quarter's
+  -6.72) and on `leduc:ranks=10:independent=1` (-14.42), and loses `leduc:ranks=9+mistake`
+  to the quarter (-6.64 against -13.86) and `leduc:ranks=10:table=7` to the switch (-8.68
+  against -13.95). Its two losses to R/sparse are the liar's dice games among the first six.
+  In the crate (`--gain 10:0.3`, `FullWidth::with_gain`, matching the lab check for check)
+  `experiments/e15_endgames.py` with `SET=gain` runs it on e8 to e10, with restarts (G)
+  and without (PG):
+
+  | Endgame | Best before | R + gain | PDCFR+ + gain |
+  |---|---|---|---|
+  | e8 | 1.0e-6 (quarter + trend) | 4.7e-7 | 1.1e-6 |
+  | e9 | 1.7e-8 (quarter + trend) | 1.7e-8 | 7.0e-7 |
+  | e10 | 2.3e-6 (switch) | 9.1e-6 | 9.4e-6 |
+
+  Over the three (geometric means at 120, 480, 1,000 and 3,000 work), R + gain is at
+  4.7e-4, 3.7e-5, 8.8e-6 and 4.2e-7, against 1.2e-3, 5.2e-5, 1.7e-5 and 6.4e-7 for the
+  switch and 2.6e-4, 3.9e-5, 2.5e-5 and 2.8e-6 for plain PDCFR+; PDCFR+ with the gain and
+  no restarts is the best rule at 120 (2.1e-4) and 1,000 (7.3e-6) and best at 60 work on all
+  three. Neither touches e10's plateau, which is a drift rather than the cycle the gain is
+  built for: only the switch gets under it.
+- **What changes.** `/gain:10:0.3` on R/sparse (in the crate `--restarts --gain 10:0.3`)
+  is the default now: ahead of the switch on every set of small games, on the 18 fresh big
+  games (0.56 times) and on all 24 (0.53 times), level with the quarter on the fresh ones
+  without the quarter's big losses, and the best rule on pokesim's endgames over the three.
+  For short runs PDCFR+ with the gain alone is the better start. The switch stays the
+  hedge for e10's kind of plateau. The trend helps the quarter where small runs stall but
+  inherits its big-game losses and does nothing for e10.
 
 ## Limitations
 

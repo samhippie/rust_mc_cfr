@@ -1,0 +1,26 @@
+args: e9 --full-width --iterations 3000 --eval-every 10 --eval-growth 1.4 --threads 2 --algorithm pdcfr+ --gain 10:0.3
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 3, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+exact game value for P1 (pokesim's solver): +0.064609
+full-width CFR, algorithm pdcfr+ RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+prediction held to 0.3/g - 1/2 by the cycle model's gain over 10 iterations
+tree of 17828202 nodes and 1451952 infosets, 1842716 actions, built in 42.11 s; 946 MB working set, 2171 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+10, 10, 0, 4.99, 49.85, 4.912e-2, 6.513e-2, 4.912e-2, 0.071821, 2.74, 1479, 2170, 0
+14, 14, 0, 7.05, 54.60, 1.293e-2, 3.204e-2, 1.293e-2, 0.061666, 2.70, 1479, 2170, 0
+20, 20, 0, 9.81, 60.01, 1.354e-2, 1.061e-2, 1.061e-2, 0.061986, 2.65, 1479, 2171, 0
+28, 28, 0, 13.68, 66.68, 8.630e-3, 6.569e-3, 6.569e-3, 0.062470, 2.80, 1479, 2171, 0
+40, 40, 0, 19.52, 75.32, 9.623e-3, 3.118e-3, 3.118e-3, 0.064118, 2.80, 1479, 2170, 0
+56, 56, 0, 27.54, 86.11, 3.993e-3, 1.204e-3, 1.204e-3, 0.064424, 2.76, 1479, 2172, 0
+79, 79, 0, 38.73, 99.93, 8.695e-3, 4.906e-4, 4.906e-4, 0.064496, 2.63, 1479, 2170, 0
+111, 111, 0, 54.48, 118.30, 1.581e-3, 2.058e-4, 2.058e-4, 0.064552, 2.62, 1479, 2171, 0
+156, 156, 0, 76.37, 142.76, 1.625e-3, 1.995e-4, 1.995e-4, 0.064571, 2.58, 1479, 2170, 0
+219, 219, 0, 105.15, 173.78, 5.317e-4, 6.233e-5, 6.233e-5, 0.064584, 2.24, 1479, 2171, 0
+307, 307, 0, 141.06, 211.92, 4.226e-4, 2.771e-5, 2.771e-5, 0.064594, 2.23, 1479, 2171, 0
+430, 430, 0, 193.44, 266.68, 3.142e-4, 4.414e-5, 4.414e-5, 0.064603, 2.37, 1508, 2202, 0
+602, 602, 0, 267.59, 343.02, 6.516e-4, 1.091e-5, 1.091e-5, 0.064605, 2.19, 1479, 2172, 0
+843, 843, 0, 368.63, 446.24, 1.479e-4, 5.450e-6, 5.450e-6, 0.064607, 2.18, 1510, 2204, 0
+1181, 1181, 0, 499.04, 578.65, 6.311e-4, 3.145e-6, 3.145e-6, 0.064608, 2.00, 1511, 2205, 0
+1654, 1654, 0, 684.75, 766.41, 1.098e-4, 1.721e-6, 1.721e-6, 0.064609, 2.06, 1480, 2172, 0
+2316, 2316, 0, 901.28, 984.53, 9.278e-5, 1.225e-6, 1.225e-6, 0.064609, 1.59, 1515, 2209, 0
+3000, 3000, 0, 1099.18, 1183.86, 1.023e-4, 7.005e-7, 7.005e-7, 0.064609, 1.42, 1480, 2171, 0
+peak memory: 2244 MB working set, 2948 MB private

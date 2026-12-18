@@ -56,15 +56,22 @@ def at_budget(d, budgets, rules):
     return out
 
 
-def table(out, q, title, base=CHOSEN, other=QUARTER):
+def table(out, q, title, against=(CHOSEN, QUARTER)):
+    """Per rule: its mean, its geometric-mean ratio to each rule in `against`, and on how
+    many games it is 10 times or more behind each, over the games all of them have"""
     rules = [r for r in q.columns if q[r].notna().any()]
-    out += [title, "", f"| Rule | Mean log10 | Against {NAMES[base]} | Against {NAMES[other]} | 10x behind {NAMES[base]} | 10x behind {NAMES[other]} | At the floor |",
-            "|---|---|---|---|---|---|---|"]
+    against = [a for a in against if a in rules]
+    out += [title, "", "| Rule | Mean log10 | " + " | ".join(f"Against {NAMES[a]}" for a in against) + " | "
+            + " | ".join(f"10x behind {NAMES[a]}" for a in against) + " | Games | At the floor |",
+            "|---|---|" + "---|" * (2 * len(against) + 2)]
     for r in rules:
         v = q[r]
-        ok = v.notna() & q[base].notna() & q[other].notna()
-        dr, dq = (v - q[base])[ok], (v - q[other])[ok]
-        out.append(f"| {NAMES[r]} | {v[ok].mean():.2f} | {e10.ratio(dr.mean())} | {e10.ratio(dq.mean())} | {(dr >= 1).sum()} | {(dq >= 1).sum()} of {ok.sum()} | {(v[ok] <= FLOOR + 0.01).sum()} |")
+        ok = v.notna()
+        for a in against:
+            ok &= q[a].notna()
+        diffs = [(v - q[a])[ok] for a in against]
+        out.append(f"| {NAMES[r]} | {v[ok].mean():.2f} | " + " | ".join(e10.ratio(d.mean()) for d in diffs) + " | "
+                   + " | ".join(str((d >= 1).sum()) for d in diffs) + f" | {ok.sum()} | {(v[ok] <= FLOOR + 0.01).sum()} |")
     out.append("")
 
 
@@ -77,15 +84,18 @@ def per_game(out, q, budgets):
 
 
 def fresh2(out):
-    out += ["## Twelve more fresh big games", ""]
-    q = at_budget(scored(["e15-fresh2.csv"]), FRESH2, [CHOSEN, QUARTER, SWITCH])
-    table(out, q, "**At their budgets**")
+    out += ["## Twelve more fresh big games, and the gain on all 18", ""]
+    rules, against = [CHOSEN, QUARTER, SWITCH, GAIN], (CHOSEN, QUARTER, SWITCH)
+    q = at_budget(scored(["e15-fresh2.csv", "e15-gainfresh.csv"]), FRESH2, rules)
+    table(out, q, "**At their budgets**", against)
     per_game(out, q, FRESH2)
     # with E14's six fresh games and E11's six big games
-    first = at_budget(scored(["e12-big.csv", "e12-bigscale.csv", "e13-big.csv"]), e14a_big_budgets(), [CHOSEN, QUARTER, SWITCH])
-    six = at_budget(scored(["e14-fresh.csv"]), e14a.FRESH, [CHOSEN, QUARTER, SWITCH])
+    first = at_budget(scored(["e12-big.csv", "e12-bigscale.csv", "e13-big.csv", "e15-big.csv"]), e14a_big_budgets(), rules)
+    six = at_budget(scored(["e14-fresh.csv", "e15-gainfresh.csv"]), e14a.FRESH, rules)
+    table(out, six, "**E14's six fresh big games**", against)
+    per_game(out, six, e14a.FRESH)
     for title, parts in [("**The 18 fresh big games (E14's six and these twelve)**", [six, q]), ("**All 24 big games**", [first, six, q])]:
-        table(out, pd.concat(parts), title)
+        table(out, pd.concat(parts), title, against)
 
 
 def e14a_big_budgets():
@@ -110,16 +120,16 @@ def sets(out):
     out += ["## The gain and the trend on the four sets", ""]
     rules = [CHOSEN, QUARTER, SWITCH] + [r for r in NAMES if "/gain" in r or "/trend" in r]
     (a, b), q = mixed_halves(["e13-mixed.csv", "e15-mixed.csv"], rules)
-    table(out, q.loc[list(a)], "**The 192 mixed games at 5,000 iterations, half A** (the screen of C)")
-    table(out, q.loc[list(b)], "**Half B**")
+    table(out, q.loc[list(a)], "**The 192 mixed games at 5,000 iterations, half A** (the screen of C)", (CHOSEN, QUARTER, SWITCH))
+    table(out, q.loc[list(b)], "**Half B**", (CHOSEN, QUARTER, SWITCH))
     small = [CHOSEN, QUARTER, SWITCH, GAIN, QUARTER + "/trend"]
     hard = scored(["e12-long.csv", "e12-quarter-hard.csv", "e13-hard.csv", "e15-hard.csv"])
-    table(out, at_budget(hard, {g: 100_000 for g in dict.fromkeys(e12a.e12.HARD)}, small), "**The 14 hard games at 100,000 iterations**")
+    table(out, at_budget(hard, {g: 100_000 for g in dict.fromkeys(e12a.e12.HARD)}, small), "**The 14 hard games at 100,000 iterations**", (CHOSEN, QUARTER, SWITCH))
     long = scored(["e11-long.csv", "e12-quarterlong.csv", "e13-long.csv", "e15-long.csv"])
-    table(out, at_budget(long, {g: 50_000 for g in sorted(set(read("e13-long.csv").game))}, small), "**E11's 69 stalled games at 50,000 iterations**")
+    table(out, at_budget(long, {g: 50_000 for g in sorted(set(read("e13-long.csv").game))}, small), "**E11's 69 stalled games at 50,000 iterations**", (CHOSEN, QUARTER, SWITCH))
     big = scored(["e12-big.csv", "e12-bigscale.csv", "e13-big.csv", "e15-big.csv"])
     qb = at_budget(big, e14a_big_budgets(), small)
-    table(out, qb, "**The six big games at their budgets**")
+    table(out, qb, "**The six big games at their budgets**", (CHOSEN, QUARTER, SWITCH))
     per_game(out, qb, e14a_big_budgets())
 
 
@@ -131,7 +141,7 @@ def main():
         except (FileNotFoundError, KeyError, ValueError) as error:
             out += [f"({part.__name__}: not run yet: {error})", ""]
     (RESULTS / "e15-tables.md").write_text("\n".join(out), encoding="utf-8")
-    for name in ["e15-fresh2.csv", "e15-fresh2-events.csv", "e15-mixed.csv", "e15-hard.csv", "e15-long.csv", "e15-big.csv", "e15-big-events.csv"]:
+    for name in ["e15-fresh2.csv", "e15-fresh2-events.csv", "e15-gainfresh.csv", "e15-gainfresh-events.csv", "e15-mixed.csv", "e15-hard.csv", "e15-long.csv", "e15-big.csv", "e15-big-events.csv"]:
         raw = RESULTS / name
         packed = Path(str(raw) + ".gz")
         if raw.exists():
