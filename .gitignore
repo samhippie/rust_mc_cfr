@@ -36,3 +36,5 @@
 /results/e14-*.csv
 /results/e14-*-parts/
 /results/e14-endgames/*.strategy
+/results/e15-*.csv
+/results/e15-*-parts/

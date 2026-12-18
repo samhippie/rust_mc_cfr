@@ -111,12 +111,22 @@ pub struct FullWidth {
     played: Vec<f64>,
     histories: Vec<u32>,
     renewal: Option<Box<Renewal>>,
+    /// With restarts: no checks before this iteration (`with_warmup`)
+    warmup: u64,
+    /// With restarts and prediction: the other scale, the factor and the least count of
+    /// `with_switch`; whether the run is on the other scale now, and the iteration of the
+    /// last restart or switch
+    switch: Option<(f64, f64, u64)>,
+    switched: bool,
+    switch_mark: u64,
     /// Completed iterations (each one pass per player)
     pub iterations: u64,
     /// Exact exploitability evaluations made to decide restarts
     pub checks: u64,
     /// Restarts made
     pub restarts: u64,
+    /// Switches between the prediction's two scales made (`with_switch`)
+    pub switches: u64,
 }
 
 impl FullWidth {
@@ -170,9 +180,14 @@ impl FullWidth {
             played: vec![],
             histories: vec![],
             renewal: None,
+            warmup: 0,
+            switch: None,
+            switched: false,
+            switch_mark: 0,
             iterations: 0,
             checks: 0,
             restarts: 0,
+            switches: 0,
         }
     }
 
@@ -234,6 +249,45 @@ impl FullWidth {
             snapshots: Snapshots::new(),
         }));
         self
+    }
+
+    /// With restarts: make no checks, and so no restarts, before iteration `n`; the average
+    /// the first check compares starts there, and the NashConv to beat is the iterate's
+    /// then. In the lab's E14 (`/warmup:100`) a warm-up of 100 iterations had about 0.7
+    /// times the restart rule's NashConv on small games, but moved when big games' cascades
+    /// of restarts began, winning on some and losing on others. Set before the first
+    /// iteration, after `with_restarts`.
+    pub fn with_warmup(mut self, n: u64) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The warm-up is set before the first iteration");
+        assert!(self.renewal.is_some(), "A warm-up is for restarts: set with_restarts first");
+        self.warmup = n;
+        self
+    }
+
+    /// With prediction and restarts: switch the whole run between the prediction's scale
+    /// and `scale` whenever `factor` times as many iterations as the run had at its last
+    /// restart (or switch), counted as at least `least`, pass without a restart. In the
+    /// lab's E13 (`/switch:0.25:3`, with `least` 100) this switch to a quarter of the
+    /// prediction kept most of the quarter's gain on small games and was even with the
+    /// full prediction on six big ones where the quarter lost two by orders of magnitude;
+    /// on six fresh big games (E14) it stayed on the full scale where the quarter did best,
+    /// since restarts kept coming there. Set before the first iteration, after
+    /// `predictive_scaled` and `with_restarts`.
+    pub fn with_switch(mut self, scale: f64, factor: f64, least: u64) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The switch is set before the first iteration");
+        assert!(self.predict && self.renewal.is_some(), "The switch is for prediction with restarts: set predictive_scaled and with_restarts first");
+        assert!(scale >= 0.0 && scale.is_finite(), "The prediction's scale is at least 0");
+        assert!(factor > 0.0 && factor.is_finite() && least >= 1, "The switch's factor is above 0 and its least count at least 1");
+        self.switch = Some((scale, factor, least));
+        self
+    }
+
+    /// The prediction's scale now: the switch's, if the run has switched
+    fn scale_now(&self) -> f64 {
+        match self.switch {
+            Some((other, _, _)) if self.switched => other,
+            _ => self.predict_scale,
+        }
     }
 
     /// Iterations and restart checks so far: the work done, in iterations
@@ -312,10 +366,11 @@ impl FullWidth {
         for i in 0..self.players.len() {
             let range = self.actions(i);
             if self.predict {
+                let scale = self.scale_now();
                 let mut total = 0.0;
                 for a in range.clone() {
                     let r = self.regrets[a];
-                    out[a] = (r * if r > 0.0 { positive } else { negative } + self.predict_scale * self.instant[a]).max(0.0);
+                    out[a] = (r * if r > 0.0 { positive } else { negative } + scale * self.instant[a]).max(0.0);
                     total += out[a];
                 }
                 let n = range.len() as f64;
@@ -352,6 +407,18 @@ impl FullWidth {
     /// since the last restart, keeps a snapshot if one is due, and when a check is due
     /// restarts from the best candidate if its NashConv is low enough
     fn renew(&mut self) {
+        if let Some((_, factor, least)) = self.switch
+            && (self.iterations - self.switch_mark) as f64 > factor * self.switch_mark.max(least) as f64
+        {
+            // restarts have stopped coming: try the other scale
+            self.switched = !self.switched;
+            self.switch_mark = self.iterations;
+            self.switches += 1;
+        }
+        if self.iterations < self.warmup {
+            // not yet: the run plays on as if it had no restarts
+            return;
+        }
         let mut state = self.renewal.take().expect("restarts are on");
         let options = state.options.clone();
         let mut checks = 0;
@@ -401,6 +468,7 @@ impl FullWidth {
             {
                 let now = self.nash_conv_of(&current);
                 checks += 1;
+                self.switch_mark = self.iterations;
                 if now < gap {
                     // the iterate is better than either: only the average starts again
                     state.gap = now;

@@ -134,6 +134,16 @@ iterations, where `--restarts` alone is at 2e-4. On bigger games it is a gamble:
 six it was far ahead on some and far behind on others, so where two runs are affordable,
 run with and without it. In code, `.predictive_scaled(0.25)` in place of `.predictive()`.
 
+`--switch S:F[:M]` (with `--restarts` and `pcfr+` or `pdcfr+`) switches the whole run between
+the prediction's scale and S whenever F times as many iterations as the run had at its last
+restart or switch, counted as at least M (default 100), pass without a restart. `--switch
+0.25:3` is the lab's `/switch:0.25:3` (E13): about half the restarts' NashConv on small
+games, and even with them on the six big games where the quarter lost two by orders of
+magnitude, but it only switches when restarts stop, so it stays on the full scale where
+they keep coming (E14). `--warmup N` (with `--restarts`) makes no checks before iteration N
+(E14's `/warmup:100`). In code, `.with_switch(0.25, 3.0, 100)` and `.with_warmup(100)` after
+`.with_restarts(...)`; `FullWidth::switches` counts the switches.
+
 A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
 put subtrees in the order its threads finished, so results varied in their last bits, and
 restarts magnified that to the third digit on liar's dice.)

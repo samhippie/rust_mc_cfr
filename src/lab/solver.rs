@@ -3026,6 +3026,9 @@ mod tests {
             ("pdcfr+/guess:cur:1:0.25/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
             ("pdcfr+/guess:cur:1:0.5", RegretConfig::predictive_discounted_plus(), None),
             ("pcfr+/guess:cur:1:0.3/restart-avg:0.5:1.5", RegretConfig::predictive_plus(), Some(Restarts { snapshots: 0, ..restarts(false) })),
+            ("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/warmup:50", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            ("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/switch:0.25:1:10", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            ("pdcfr+/guess:cur:1:0.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse/warmup:20/switch:0:2:20", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
         ];
         for (label, config, options) in cases {
             // `RegretConfig` holds its exponents as f32, and PDCFR+'s 2.3 isn't one: the
@@ -3038,6 +3041,12 @@ mod tests {
             }
             if let Some(options) = options {
                 reference = reference.with_restarts(options);
+            }
+            if let Some(n) = rule.warmup {
+                reference = reference.with_warmup(n);
+            }
+            if let Some((scale, factor, least)) = rule.switch {
+                reference = reference.with_switch(scale, factor, least);
             }
             let mut solver = Solver::new(&game, Algo::new(rule, Estimator::Full, 1), 0);
             for _ in 0..300 {
@@ -3060,6 +3069,7 @@ mod tests {
             if label.contains("restart") {
                 assert!(solver.restarts > 0, "{}", label);
             }
+            assert_eq!(reference.switches > 0, label.contains("switch"), "{}", label);
         }
     }
 
