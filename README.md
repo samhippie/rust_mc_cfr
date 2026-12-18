@@ -254,6 +254,7 @@ full passes only:
 | `RULE/predict/shrink[:K]` | Each infoset multiplies its `cur` guess by signal² / (signal² + K·noise²), from the running mean and variance of its actions' regrets over the iterations it was visited in; no guess before two such iterations (new) |
 | `RULE/adapt:M[:LOW]` | With full passes and prediction: each infoset multiplies its guess by how well the guess it played predicted the regrets the pass added (least squares, within [−1, 1]), averaged over about M iterations and kept within [LOW, 1]. A cycle of period two shows as a fit near −1 (new; E13) |
 | `RULE/flip:M[:LOW]` | With full passes and prediction: each infoset cuts its guess toward LOW by the share of iterations (over about M) whose played actions flip back and forth with period two (new; E13) |
+| `pdcfr+/gain:M[:C[:mass]]/...` | With full passes and prediction: a prediction scale per infoset from E12's cycle model. Each pass fits k, how fast the infoset's instant regret falls per unit its strategy moves (a running mean over the last M passes), and the gain g = k / S over its accumulated positive regret S; the scale is min(1, C / g - 1/2), zero at g ≥ 2C, so an infoset that would cycle with period two at the full scale (g > 2/3) predicts less. With `mass`, where g > 2C the regrets are multiplied by g / 2C instead (new; E15) |
 | `RULE/restart-avg:F/.../switch:SCALE:G[:MIN]` | With full passes, prediction and exact checks: whenever G times the iterations of the last restart (or reanchor, or switch; counted as at least MIN, 100 unless given) pass without another, the guess's scale switches between the rule's and SCALE (new; E13) |
 | `RULE/floor:K` | Regrets are floored at −K times the root mean square of the action's recent updates, where `+` floors at 0 (new) |
 | `mmd...` under sampling | Each infoset collects the reach-weighted mean of its sampled action values over an iteration and takes MMD's step at its next visit; annealing counts the infoset's own steps (new) |
@@ -266,6 +267,7 @@ full passes only:
 | `RULE/restart-avg:F/.../sparse` | A candidate gets no weight on an action the current iterate doesn't play, so a restart never brings back an action the run has dropped (new; E11) |
 | `RULE/restart-avg:F/.../rollback:R` | Keeps the regrets from before each restart and goes back to them if the run then goes R times the last stretch between restarts (at least 100 iterations) without another (new; E11) |
 | `RULE/restart-avg:F/.../cap:K` | At most K restarts (not counting those where the iterate won and only the average started again); after that, no more checks (new; E12) |
+| `RULE/restart-avg:F/.../trend` | A third candidate, E12's trend restart: the iterate's plans (the mean of its last two, which cancels a cycle of period two) extrapolated along their drift since about half the iterations since the last restart ago, until the first sequence reaches zero; taken when it is no worse than the last restart, not at F (new; E15) |
 | `RULE/restart-avg:F/.../warmup:N` | No checks before iteration (or traversal) N; restarts then start as if the run began there, with the NashConv at N to beat and the average from N on (new; E14) |
 | `RULE/restart-avg:F/.../rescale` | A restart scales each infoset's regret sum by the restart point's NashConv over the current iterate's (at most 1), so the regrets are as large as the error left; full passes only (new; E12) |
 | `RULE/restart-avg:F/.../mass:K[:R]` | A restart multiplies each infoset's regret sum by K, so what the run adds next moves the strategy a Kth as much; with R, only a restart whose candidate has at most 1/R of the current iterate's NashConv (the sign of a cycling last iterate), which needs exact checks; full passes only (new; E12) |
@@ -1465,6 +1467,92 @@ rules on games none of them was designed against. `analysis/e14.py` writes
   quarter is the better default, as on the small sets; the switch at 3 remains the hedge
   for games where a late cascade is likely, and the evidence for that is the first six big
   games. `/warmup` is a small, optional gain on small games.
+
+### After E14, cheapest first (E15)
+
+E14 left five things to try, run in order of cost: why e10 stalls, more fresh big games, the
+switch and warm-up on the pokesim endgames, a per-infoset scale from E12's cycle model, and
+E12's trend restart. `analysis/e15.py` writes `results/e15-tables.md`; the endgame tables
+are in `results/e15-endgames.md`.
+
+- **e10's stall is a drift, not the cycle.** `experiments/e15_e10.py` runs pokesim's
+  e10 with a check after the run (pokesim-mccfr's `POKESIM_CYCLE`): the iterates at T, T+1,
+  T+2, T+3, T+10 and T+100, the midpoints, and each swinging action's gain. Plain PDCFR+ at
+  1,000 iterations is in a cycle of period two: the iterate moves 1.60 (L1) in one step and
+  0.10 in two, its NashConv is 4.7e-5 against 1.2e-5 at the midpoint, and 202 actions at 88
+  infosets swing with gains in quartiles 0.40, 0.61 and 0.66 (up to 1.4), at and above
+  E12's threshold of 2/3. At a quarter of the prediction 4 infosets swing at g ≈ 1.24
+  against a threshold of 1.33, and with restarts too the cycle is gone (14 actions, 2% of
+  the move) while NashConv stays at 1.2 to 1.4e-5 and the iterate drifts steadily (L1 0.57
+  over 10 iterations, 3.9 over 100). Without prediction it is 1.2e-2.
+- **Twelve more fresh big games.** `experiments/e15.py fresh2` runs R/sparse, the quarter
+  and the switch at 3 on twelve more big games at budgets by size (5,000 to 50,000):
+
+  | Set | Quarter vs R/sparse | Switch vs R/sparse | Switch vs quarter |
+  |---|---|---|---|
+  | These 12 | 0.030 (1 game 10x behind) | 0.047 (none) | 1.6 |
+  | 18 fresh (E14's six and these) | 0.069 | 0.12 | 1.8 |
+  | All 24 big games | 0.41 (3 games 10x behind) | 0.20 (1) | 0.49 |
+
+  The quarter is best or level on 10 of the 12 and loses `liars-dice:dice=1-2:sides=4`
+  (1e-7, where the others reach the floor). The switch never falls 10 times behind R/sparse
+  but is level with it on the five shortest budgets, where it hasn't switched yet.
+- **The switch and warm-up on the endgames.** `FullWidth` gets them (`--switch S:F[:M]`,
+  `--warmup N`; the lab's `/switch` and `/warmup` match it check for check), and
+  `experiments/e15_endgames.py` reruns e8 to e10 as in E14 (NashConv at 3,000 work):
+
+  | Endgame | Best in E14 | Switch, 3 | Warm-up 100 | R + trend | Quarter + trend |
+  |---|---|---|---|---|---|
+  | e8 | 1.3e-6 (DCFR) | 3.8e-6 | 2.4e-6 | 1.1e-5 | 1.0e-6 |
+  | e9 | 2.0e-7 (quarter) | 2.9e-8 | 4.2e-7 | 3.6e-7 | 1.7e-8 |
+  | e10 | 9.4e-6 (quarter) | 2.3e-6 | 9.8e-6 | 1.05e-5 | 1.07e-5 |
+
+  The switch is the only rule to get under e10's plateau (6.1e-6 at 2,000, still falling),
+  is 7 times ahead of the quarter on e9, and on e8 leads at 1,000 and 2,000 (2.4e-6, 1.1e-6)
+  before rising. The warm-up starts as plain PDCFR+ does and ends near R/sparse.
+- **A per-infoset scale from the cycle model (`/gain`).** E12's model says an infoset
+  cycles when its gain g = k/S passes 2/(1+2θ) at scale θ. `/gain:M:C` measures k from the
+  last pass's change in instant regret against the change in strategy (a running mean over
+  M passes), divides by the current S, and scales the prediction to C/g - 1/2 where that is
+  below 1. The first version averaged g itself and froze on early gains in the thousands;
+  averaging k and dividing by S now fixed it. On `leduc+skew:2:883+drop:0.25:838`, a cycle
+  E12 took apart, `pdcfr+/gain:10:0.5` reaches the floor by 30,000 where PDCFR+ stays at
+  5e-6; at C = 0.8 (the model's own margin) it does nothing, and `mass` is worse. C was
+  screened at 0.3, 0.5 and 0.7 on half A of the 192 (0.13, 0.21 and 1.07 times R/sparse;
+  the quarter 0.16) and 0.3 run on the other sets:
+
+  | Set | Gain 0.3 vs R/sparse | vs quarter | vs switch | 10x behind R/sparse |
+  |---|---|---|---|---|
+  | 192 mixed at 5k, half B | 0.37 | 1.4 | 0.69 | 3 of 96 |
+  | 14 hard at 100k | 0.00029 | 0.031 | 0.30 | 2 |
+  | 69 stalled at 50k | 0.093 | 0.42 | 0.45 | 1 |
+  | Six big | 0.43 | 0.0051 | 0.47 | 2 |
+
+  It is ahead of the switch on every set and of the quarter on all but the mixed games, and
+  on the big games it keeps none of the quarter's losses (`goofspiel:6:order=fixed` -14.95
+  against -5.76, `leduc:ranks=10` -14.55) but loses `liars-dice:dice=2-1:sides=4` (-10.57,
+  the others at the floor).
+- **The trend restart (`/trend`).** E12's prototype followed the iterate's drift to where
+  a sequence reaches zero and restarted there when that was no worse than the iterate.
+  `/trend` adds that point as a third candidate, the mean of the last two iterates so a
+  cycle cancels, from the mark at about half the iterations since the last restart, taken at
+  the last restart's NashConv rather than half of it (at half, `duel:seed=53` never takes
+  it). With R/sparse it takes `duel:seed=53` to the floor by 1,778 iterations (R/sparse
+  stays at 6e-8) and `duel:seed=51` too. With the quarter it is 0.065 times the quarter on
+  the hard games, 0.37 on the stalled (0.081 times R/sparse, the best there, with none 10
+  times behind either) and level on the mixed; on the six big games it is 13 times ahead of
+  the quarter but still 6.5 times behind R/sparse. With R/sparse on the mixed it is 1.08
+  and 0.59 times R/sparse (A, B).
+  `FullWidth` gets it too (`--trend`, check for check), but on the endgames it does not
+  touch e10's plateau, 1.05e-5 with 121 restarts, so that drift is not one a straight line
+  follows; with the quarter it ends lowest on e8 and e9 by 1.3 and 1.7 times, after being 3
+  to 21 times behind the best at 60 and 120 work.
+- **What changes.** `/gain:10:0.3` is the best rule on every set but the mixed games, where
+  it is between the quarter and the switch, and it is the first scale rule that doesn't
+  gamble on the big games; it needs testing on the 18 fresh big games and the endgames
+  before it replaces the switch as the default. The trend helps the quarter where runs stall
+  but inherits its big-game losses and does nothing for e10. The switch is still what to use
+  on pokesim's endgames.
 
 ## Limitations
 

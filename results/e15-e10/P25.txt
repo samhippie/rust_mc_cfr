@@ -1,0 +1,25 @@
+args: e10 --full-width --iterations 3000 --eval-every 10 --eval-growth 1.4 --threads 2 --algorithm pdcfr+ --predict-scale 0.25
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+full-width CFR, algorithm pdcfr+, prediction scaled by 0.25 RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 9.96 s; 452 MB working set, 846 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb
+10, 10, 0, 1.92, 13.34, 4.157e-2, 9.250e-2, 4.157e-2, -0.144336, 1.46, 695, 847
+14, 14, 0, 2.67, 15.58, 3.260e-2, 2.093e-2, 2.093e-2, -0.143765, 1.50, 695, 848
+20, 20, 0, 3.82, 18.21, 1.914e-2, 7.420e-3, 7.420e-3, -0.140062, 1.47, 696, 848
+28, 28, 0, 5.40, 21.16, 1.041e-2, 3.781e-3, 3.781e-3, -0.139663, 1.37, 696, 848
+40, 40, 0, 7.51, 24.78, 1.481e-3, 7.573e-4, 7.573e-4, -0.139482, 1.50, 696, 847
+56, 56, 0, 10.59, 29.50, 6.119e-4, 2.043e-4, 2.043e-4, -0.139439, 1.65, 696, 848
+79, 79, 0, 15.09, 35.41, 1.485e-3, 1.003e-4, 1.003e-4, -0.139423, 1.41, 696, 848
+111, 111, 0, 21.42, 43.28, 1.749e-4, 5.862e-5, 5.862e-5, -0.139411, 1.54, 696, 849
+156, 156, 0, 30.17, 53.51, 1.459e-4, 2.331e-5, 2.331e-5, -0.139407, 1.49, 696, 849
+219, 219, 0, 42.16, 67.17, 3.049e-5, 1.625e-5, 1.625e-5, -0.139408, 1.67, 696, 848
+307, 307, 0, 58.66, 85.36, 3.652e-5, 1.439e-5, 1.439e-5, -0.139409, 1.68, 697, 849
+430, 430, 0, 82.33, 110.89, 2.010e-5, 1.341e-5, 1.341e-5, -0.139409, 1.87, 696, 850
+602, 602, 0, 118.66, 150.43, 2.775e-5, 1.281e-5, 1.281e-5, -0.139409, 3.20, 696, 848
+843, 843, 0, 184.28, 219.03, 2.227e-5, 1.213e-5, 1.213e-5, -0.139409, 2.97, 697, 850
+1181, 1181, 0, 285.60, 323.06, 1.873e-5, 1.155e-5, 1.155e-5, -0.139409, 2.72, 697, 849
+1654, 1654, 0, 415.69, 456.21, 1.630e-5, 1.089e-5, 1.089e-5, -0.139409, 3.06, 697, 848
+2316, 2316, 0, 584.77, 628.74, 1.487e-5, 1.004e-5, 1.004e-5, -0.139408, 3.45, 697, 850
+3000, 3000, 0, 841.70, 889.80, 1.160e-5, 9.189e-6, 9.189e-6, -0.139408, 4.13, 697, 848
+peak memory: 1098 MB working set, 1254 MB private

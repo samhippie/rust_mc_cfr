@@ -1,0 +1,34 @@
+args: e10 --full-width --iterations 1000 --eval-every 10 --eval-growth 1.4 --threads 2 --algorithm pdcfr+ --restarts --predict-scale 0.25 (POKESIM_CYCLE=1)
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+full-width CFR, algorithm pdcfr+, restarts, prediction scaled by 0.25 RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 9.95 s; 456 MB working set, 870 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb
+10, 4, 1, 6.06, 18.75, NaN, NaN, 1.468e-1, -0.208102, 2.73, 729, 881
+14, 6, 1, 8.23, 23.66, NaN, NaN, 1.270e-1, -0.175865, 2.75, 730, 883
+22, 10, 2, 12.98, 31.36, NaN, NaN, 4.307e-2, -0.144912, 2.95, 730, 881
+28, 13, 2, 16.69, 38.49, NaN, NaN, 2.358e-2, -0.144631, 3.41, 730, 882
+40, 22, 2, 21.37, 46.80, NaN, NaN, 7.085e-3, -0.139648, 3.64, 740, 891
+56, 29, 4, 32.11, 61.06, NaN, NaN, 3.576e-3, -0.139728, 3.52, 768, 922
+80, 41, 6, 47.81, 80.12, NaN, NaN, 5.793e-4, -0.139536, 3.35, 770, 924
+112, 62, 7, 64.03, 100.11, NaN, NaN, 1.948e-4, -0.139450, 3.77, 771, 925
+157, 100, 7, 79.52, 119.19, NaN, NaN, 1.591e-4, -0.139428, 3.59, 805, 959
+219, 158, 7, 97.28, 141.41, NaN, NaN, 6.617e-5, -0.139409, 4.46, 865, 1020
+307, 244, 7, 126.70, 174.84, NaN, NaN, 1.899e-5, -0.139409, 4.01, 875, 1029
+430, 365, 7, 165.38, 217.66, NaN, NaN, 1.428e-5, -0.139409, 4.15, 875, 1029
+602, 532, 8, 231.04, 288.90, NaN, NaN, 1.277e-5, -0.139409, 5.57, 775, 931
+843, 754, 8, 331.03, 393.93, NaN, NaN, 1.230e-5, -0.139409, 5.04, 875, 1030
+1000, 909, 8, 382.39, 450.04, NaN, NaN, 1.202e-5, -0.139409, 4.75, 865, 1022
+cycle check from iteration 909 (991951 infosets, 1227657 actions)
+  iterate T+0: NashConv 1.452e-5, L1 from T 0.0000e0
+  iterate T+1: NashConv 1.252e-5, L1 from T 1.1451e-1
+  iterate T+2: NashConv 1.360e-5, L1 from T 1.6541e-1
+  iterate T+3: NashConv 1.321e-5, L1 from T 2.4207e-1
+  iterate T+10: NashConv 1.287e-5, L1 from T 5.7357e-1
+  iterate T+100: NashConv 1.445e-5, L1 from T 3.8501e0
+  midpoint of T and T+1: NashConv 1.273e-5
+  midpoint of T+1 and T+2: NashConv 1.211e-5
+  average (from the start): NashConv 1.187e-5
+  swinging actions: 14 at 8 infosets (4 of player 1's), carrying L1 2.8422e-2 of the one-step move; their larger share: median 0.4989, 90th percentile 0.8463, max 0.9868
+  drifting actions (moved more than 1e-3 by T+100): 106
+peak memory: 1337 MB working set, 1494 MB private
