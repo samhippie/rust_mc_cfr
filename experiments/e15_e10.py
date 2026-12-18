@@ -11,6 +11,9 @@ cycle-P     plain PDCFR+ to 1,000 iterations (the stall runs from about 500), th
 cycle-R25   restarts with a quarter of the prediction to 1,000 work, then the check
 P50, P25    PDCFR+ with half and a quarter of the prediction and no restarts, 3,000 work:
             E12's fix for the cycle without restarts
+gain-*      The check again, with the cycle model's gain g = k/S at the swinging infosets,
+            for PDCFR+ with the whole prediction, a quarter and none (scale 0), to 1,000
+ONLY=a,b runs only those.
 Logs in results/e15-e10/.
 """
 import os
@@ -27,7 +30,12 @@ RUNS = {
     "cycle-R25": (1000, ["--restarts", "--predict-scale", "0.25"], True),
     "P50": (3000, ["--predict-scale", "0.5"], False),
     "P25": (3000, ["--predict-scale", "0.25"], False),
+    # with the cycle model's gain at the swinging infosets (a later build)
+    "gain-P": (1000, [], True),
+    "gain-P25": (1000, ["--predict-scale", "0.25"], True),
+    "gain-P0": (1000, ["--predict-scale", "0"], True),
 }
+ONLY = os.environ.get("ONLY", "").split(",") if os.environ.get("ONLY") else None
 
 
 def main():
@@ -35,7 +43,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = queue.Queue()
     for name in RUNS:
-        jobs.put(name)
+        if ONLY is None or name in ONLY:
+            jobs.put(name)
 
     def worker():
         while True:

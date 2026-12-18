@@ -6,7 +6,11 @@ fresh2      Twelve more big games no rule was designed against (FRESH2: 0.29 to 
             fresh games favoured the quarter and E11's six favoured R/sparse; these settle
             which default to use on big games.
 
-    LAB=path/to/lab python experiments/e15.py fresh2
+gainscreen  E12's cycle model per infoset (`/gain:10:C`, the guess held to at most C/g - 1/2
+            where g = k/S is the infoset's gain) on R/sparse in place of the quarter, C 0.3,
+            0.5 and 0.7, on the 192 mixed games at 5,000 iterations: half A picks C.
+
+    LAB=path/to/lab python experiments/e15.py fresh2|gainscreen
 
 Results go to results/e15-*.csv; runs already there are skipped. Part 1 of E15 (pokesim's
 e10) is experiments/e15_e10.py.
@@ -40,6 +44,15 @@ FRESH2 = {
     "duel:seed=201:stages=4": (50_000, 0.29),
 }
 FRESH2_RULES = [e12.CHOSEN, e14.QUARTER, e12.CHOSEN + "/switch:0.25:3"]
+T = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse"
+GAIN_SCREEN = [f"pdcfr+/gain:10:{c}{T}" for c in (0.3, 0.5, 0.7)]
+
+
+def gainscreen():
+    games = sorted(e5.mixed_games().index)
+    for chunk, done in e12.chunks(games):
+        e12.lab(chunk, GAIN_SCREEN, 5000, RESULTS / "e15-mixed.csv", e5.JOBS)
+        print(f"  {done} of {len(games)} mixed games", flush=True)
 
 
 def queued(games, rules, name):
@@ -80,6 +93,8 @@ def main():
     part = sys.argv[1] if len(sys.argv) > 1 else ""
     if part == "fresh2":
         queued(FRESH2, FRESH2_RULES, "e15-fresh2")
+    elif part == "gainscreen":
+        gainscreen()
     else:
         sys.exit(__doc__)
     print("done")

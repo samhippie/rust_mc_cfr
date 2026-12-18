@@ -132,6 +132,15 @@ pub struct Rule {
     /// guess make at a rarely played action. The share of such iterations, averaged over
     /// about M, cuts the scale linearly from 1 (none) to LOW (half or more).
     pub flip: Option<(u32, f64)>,
+    /// With full passes and prediction: (M, C, MASS): E12's cycle model per infoset. Each
+    /// iteration fits k, how fast the regrets the infoset's pass adds fall per unit of share
+    /// an action plays (from the change in its regrets and in its strategy since the last
+    /// pass), and takes the gain g = k/S, S the infoset's accumulated regret, averaged over
+    /// about M iterations. A guess at scale theta cycles where g > 2 / (1 + 2 theta), so
+    /// the infoset's scale is held to at most C/g - 1/2 (at least 0), with C below 1 for a
+    /// margin. With MASS, where even no guess can't stop it (g > 2C), the infoset's regrets
+    /// are multiplied by g / 2C, which keeps its strategy and brings g to 2C.
+    pub gain: Option<(u32, f64, bool)>,
     /// With full passes, prediction and exact restart checks: (SCALE, F): when the run goes
     /// F times as many iterations as it had at its last restart (or reanchor, or switch;
     /// counted as at least MIN, 100 unless given) without another, the guess's scale
@@ -327,6 +336,7 @@ impl Rule {
             warmup: None,
             trigger: Trigger::Exact,
             adapt: None,
+            gain: None,
             flip: None,
             switch: None,
         }
@@ -519,6 +529,24 @@ impl Rule {
                         rule.flip = pair;
                     }
                 }
+                Some(("gain", spec)) => {
+                    let parts: Vec<&str> = spec.split(':').collect();
+                    let bad = || format!("{}: gain takes MEMORY[:C[:mass]], at least 1 iteration and C in (0, 1]", text);
+                    let m = parts[0].parse::<u32>().ok().filter(|&m| m >= 1).ok_or_else(bad)?;
+                    let c = match parts.get(1) {
+                        Some(c) => number(c).ok().filter(|&c| c > 0.0 && c <= 1.0).ok_or_else(bad)?,
+                        None => 0.8,
+                    };
+                    let mass = match parts.get(2) {
+                        Some(&"mass") => true,
+                        Some(_) => return Err(bad()),
+                        None => false,
+                    };
+                    if parts.len() > 3 {
+                        return Err(bad());
+                    }
+                    rule.gain = Some((m, c, mass));
+                }
                 Some(("switch", spec)) => {
                     let parts: Vec<&str> = spec.split(':').collect();
                     let triple = match parts[..] {
@@ -551,7 +579,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, switch: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, gain: None, switch: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -613,6 +641,15 @@ impl Rule {
             Some((m, low)) if low == 0.0 => label += &format!("/flip:{}", m),
             Some((m, low)) => label += &format!("/flip:{}:{}", m, low),
             None => {}
+        }
+        if let Some((m, c, mass)) = self.gain {
+            label += &format!("/gain:{}", m);
+            if c != 0.8 || mass {
+                label += &format!(":{}", c);
+            }
+            if mass {
+                label += ":mass";
+            }
         }
         if let Some(k) = self.chop {
             label += &format!("/chop:{}", k);
@@ -699,6 +736,7 @@ impl Rule {
             && self.trigger == Trigger::Exact
             && self.adapt.is_none()
             && self.flip.is_none()
+            && self.gain.is_none()
             && self.switch.is_none()
     }
 
@@ -949,7 +987,7 @@ impl Algo {
         if (rule.fit || rule.shrink.is_some()) && !(sampled && rule.predict && rule.guess.source == GuessSource::Current) {
             return Err(format!("{}: fitting or shrinking the guess is for sampled prediction from the current iteration", rule.label()));
         }
-        if (rule.adapt.is_some() || rule.flip.is_some()) && (sampled || !rule.predict || !scaled || rule.fit || rule.shrink.is_some()) {
+        if (rule.adapt.is_some() || rule.flip.is_some() || rule.gain.is_some()) && (sampled || !rule.predict || !scaled || rule.fit || rule.shrink.is_some()) {
             return Err(format!("{}: adapting the guess is for prediction with full passes", rule.label()));
         }
         if rule.switch.is_some() && (sampled || !rule.predict || !scaled || rule.average_restart.is_none() || rule.trigger != Trigger::Exact) {
@@ -1063,6 +1101,15 @@ pub struct Solver<'g> {
     flip_support: Vec<u8>,
     flip_share: Vec<f64>,
     flip_count: Vec<u32>,
+    /// With a gain-held guess: per action, the regrets the infoset's last pass added and
+    /// the strategy it played; per infoset, the running mean of its k and how many passes
+    /// it has seen (capped)
+    gain_before: Vec<f64>,
+    gain_sigma: Vec<f64>,
+    gain_k: Vec<f64>,
+    gain_count: Vec<u32>,
+    /// Infosets' regrets multiplied by a gain's MASS, all told
+    pub lifts: u64,
     /// With a switched scale: whether the guess is on the switch's scale now, and the
     /// iteration of the last restart, reanchor or switch
     switched: bool,
@@ -1159,6 +1206,11 @@ impl<'g> Solver<'g> {
             flip_support: vec![0; if rule.flip.is_some() { actions } else { 0 }],
             flip_share: vec![0.0; if rule.flip.is_some() { infosets } else { 0 }],
             flip_count: vec![0; if rule.flip.is_some() { infosets } else { 0 }],
+            gain_before: vec![0.0; if rule.gain.is_some() { actions } else { 0 }],
+            gain_sigma: vec![0.0; if rule.gain.is_some() { actions } else { 0 }],
+            gain_k: vec![0.0; if rule.gain.is_some() { infosets } else { 0 }],
+            gain_count: vec![0; if rule.gain.is_some() { infosets } else { 0 }],
+            lifts: 0,
             switched: false,
             switch_mark: 0,
             scale_max: vec![0.0; if rule.chop.is_some() || rule.restart.is_some() { infosets } else { 0 }],
@@ -1494,6 +1546,51 @@ impl<'g> Solver<'g> {
         self.adapt_fit[infoset] += rate * (fit - self.adapt_fit[infoset]);
     }
 
+    /// With a gain-held guess, after a full pass (its regrets added and floored): the
+    /// cycle model's gain at the infoset, folded into its running mean; with MASS, its
+    /// regrets lifted where no scale would stop a cycle
+    fn gain_update(&mut self, infoset: usize, memory: u32, c: f64, mass: bool) {
+        let range = self.game.actions(infoset);
+        let (mut cross, mut square) = (0.0, 0.0);
+        for a in range.clone() {
+            let (dr, dx) = (self.instant[a] - self.gain_before[a], self.sigma[a] - self.gain_sigma[a]);
+            cross += dr * dx;
+            square += dx * dx;
+        }
+        self.gain_sigma[range.clone()].copy_from_slice(&self.sigma[range.clone()]);
+        let seen = self.gain_count[infoset];
+        if seen == 0 {
+            // the first pass: nothing to compare with
+            self.gain_count[infoset] = 1;
+            return;
+        }
+        // a strategy that didn't move says nothing about k
+        if square > 1e-18 {
+            let k = (-cross / square).max(0.0);
+            let n = seen.min(memory);
+            self.gain_count[infoset] = (seen + 1).min(memory + 1);
+            self.gain_k[infoset] += (k - self.gain_k[infoset]) / n as f64;
+        }
+        if mass {
+            let g = self.gain(infoset);
+            if g > 2.0 * c {
+                // no scale stops this cycle: a larger regret sum takes smaller steps
+                let factor = g / (2.0 * c);
+                for r in self.regrets[range].iter_mut() {
+                    *r *= factor;
+                }
+                self.lifts += 1;
+            }
+        }
+    }
+
+    /// With a gain-held guess: the cycle model's gain at the infoset now, its running k
+    /// over its accumulated regret (0 with none)
+    fn gain(&self, infoset: usize) -> f64 {
+        let total: f64 = self.regrets[self.game.actions(infoset)].iter().map(|r| r.max(0.0)).sum();
+        if total > 0.0 { self.gain_k[infoset] / total } else { 0.0 }
+    }
+
     /// With flip detection, after a full pass: whether the support the infoset played
     /// flipped with period two, folded into its running share
     fn flip_update(&mut self, infoset: usize, memory: u32) {
@@ -1534,6 +1631,12 @@ impl<'g> Solver<'g> {
         }
         if let Some((_, low)) = rule.flip {
             scale *= 1.0 - (1.0 - low) * (2.0 * self.flip_share[infoset]).min(1.0);
+        }
+        if let Some((_, c, _)) = rule.gain {
+            let g = self.gain(infoset);
+            if g > 0.0 {
+                scale = scale.min((c / g - 0.5).max(0.0));
+            }
         }
         if rule.fit {
             let square = self.fit_square[infoset];
@@ -2232,12 +2335,18 @@ impl<'g> Solver<'g> {
         if apart {
             let set_apart = !self.sums_now.is_empty();
             let adapt = !self.adapt_before.is_empty();
+            let gain = !self.gain_before.is_empty();
             for (infoset, &owner) in g.info_player.iter().enumerate() {
                 if active[owner as usize] {
                     if adapt {
                         // the guess this pass's strategy played
                         let range = g.actions(infoset);
                         self.adapt_before[range.clone()].copy_from_slice(&self.instant[range]);
+                    }
+                    if gain {
+                        // the regrets the last pass added
+                        let range = g.actions(infoset);
+                        self.gain_before[range.clone()].copy_from_slice(&self.instant[range]);
                     }
                     self.instant[g.actions(infoset)].fill(0.0);
                     if set_apart {
@@ -2321,6 +2430,9 @@ impl<'g> Solver<'g> {
                 for r in self.regrets[range.clone()].iter_mut() {
                     *r = r.max(0.0);
                 }
+            }
+            if let Some((memory, c, mass)) = self.algo.rule.gain {
+                self.gain_update(infoset, memory, c, mass);
             }
             if !self.scale_max.is_empty() {
                 let size: f64 = self.instant[range.clone()].iter().map(|r| r.abs()).sum();
@@ -3007,6 +3119,39 @@ mod tests {
         let restarts = "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
         assert_eq!(run(restarts), run(&format!("{}/switch:0.25:1000000", restarts)));
         assert_ne!(run("pdcfr+").0, run("pdcfr+/adapt:10").0);
+    }
+
+    /// The cycle model's gain holds the guess down where E12's cycle is: on the game whose
+    /// cycle E12 took apart, PDCFR+ with it is 100 times closer than PDCFR+ alone after
+    /// 10,000 iterations; labels read back, and what doesn't fit is refused
+    #[test]
+    fn gain() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        for text in ["pdcfr+/gain:10", "pdcfr+/gain:10:0.5", "pdcfr+/gain:100:0.8:mass", "pdcfr+/gain:10:0.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse"] {
+            assert_eq!(Rule::parse(text).unwrap().label(), text);
+            assert!(full(text).check().is_ok(), "{}", text);
+        }
+        for text in ["pdcfr+/gain:0", "pdcfr+/gain:10:0", "pdcfr+/gain:10:1.5", "pdcfr+/gain:10:0.5:more", "pdcfr+/gain:10:0.5:mass:1"] {
+            assert!(Rule::parse(text).is_err(), "{}", text);
+        }
+        assert!(full("dcfr+/gain:10").check().is_err());
+        assert!(Algo::new(Rule::parse("pdcfr+/gain:10").unwrap(), Estimator::External, 1).check().is_err());
+        let game = tree_of("leduc+skew:2:883+drop:0.25:838");
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..10_000 {
+                solver.step();
+            }
+            let mut last = vec![0.0; game.num_actions()];
+            solver.current_strategy(&mut last);
+            let mut average = vec![];
+            solver.average_strategy(&mut average);
+            let mut evaluator = Evaluator::new(&game);
+            let mut nash_conv = |sigma: &[f64]| evaluator.best_response(0, sigma) + evaluator.best_response(1, sigma);
+            nash_conv(&last).min(nash_conv(&average))
+        };
+        let (plain, held) = (run("pdcfr+"), run("pdcfr+/gain:10:0.5"));
+        assert!(plain > 1e-6 && held < plain / 100.0, "{} {}", plain, held);
     }
 
     /// The crate's full-width solver has prediction (scaled too) and restarts: the same runs

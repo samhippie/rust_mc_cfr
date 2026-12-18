@@ -290,6 +290,13 @@ impl FullWidth {
         }
     }
 
+    /// For diagnosis: the accumulated regrets per action (as `current_strategy` lays them
+    /// out), and with prediction or restarts the regrets each player's last pass added
+    /// (empty otherwise)
+    pub fn regrets(&self) -> (&[f64], &[f64]) {
+        (&self.regrets, &self.instant)
+    }
+
     /// Iterations and restart checks so far: the work done, in iterations
     pub fn work(&self) -> u64 {
         self.iterations + self.checks

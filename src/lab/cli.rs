@@ -77,7 +77,10 @@ lab run options:
                    regrets that came next (within [-1, 1], averaged over about M
                    iterations, kept within [LOW, 1]); /flip:M[:LOW] cuts it toward LOW
                    where the actions played flip back and forth with period two;
-                   with restarts too, /switch:SCALE:F[:MIN] switches the guess's
+                   /gain:M[:C[:mass]] holds each infoset's guess to at most C/g - 1/2
+                   (C 0.8 unless given), g = k/S its gain in E12's cycle model (k fitted
+                   over about M iterations), and with mass lifts its regrets where
+                   even no guess would cycle; with restarts too, /switch:SCALE:F[:MIN] switches the guess's
                    scale between the rule's and SCALE whenever F times the
                    iterations of the last restart (at least MIN, 100) pass without
                    another.
