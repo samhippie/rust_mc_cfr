@@ -1,0 +1,8 @@
+leduc+skew:2:883+drop:0.25:838 pdcfr+: last iterate's NashConv 2.479e-4 at 30000 and 2.479e-4 at 30040
+leduc+skew:2:883+drop:0.25:838 pdcfr+/gain:10:0.3: last iterate's NashConv 8.860e-5 at 30000 and 1.236e-4 at 30040
+leduc+skew:2:883+drop:0.25:838 pdcfr+/gain:10:0.5: last iterate's NashConv 2.628e-11 at 30000 and 5.236e-11 at 30040
+leduc+skew:2:883+drop:0.25:838 pdcfr+/gain:10: last iterate's NashConv 3.043e-4 at 30000 and 3.043e-4 at 30040
+leduc+skew:2:883+drop:0.25:838 pdcfr+/gainp:10:1: last iterate's NashConv 1.780e-4 at 30000 and 1.779e-4 at 30040
+leduc+skew:2:883+drop:0.25:838 pdcfr+/gainp:10:0.6: last iterate's NashConv 1.117e-4 at 30000 and 1.060e-4 at 30040
+leduc+skew:2:883+drop:0.25:838 pdcfr+/gainp:10:0.9: last iterate's NashConv 1.281e-17 at 30000 and 1.708e-17 at 30040
+leduc+skew:2:883+drop:0.25:838 pdcfr+/gainp:10: last iterate's NashConv 2.277e-5 at 30000 and 5.099e-6 at 30040

@@ -1,0 +1,47 @@
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+full-width CFR, algorithm pdcfr+, prediction scaled by 0.25 RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 13.46 s; 454 MB working set, 846 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+1000, 1000, 0, 132.75, 147.48, 2.376e-5, 1.184e-5, 1.184e-5, -0.139409, 1.27, 697, 847, 0
+drift check: how the strategy moved from iteration 1000 to 1100
+  infosets with an action moving more than 1e-3, own reach 0: 61 (behaviour L1 4.786e0, plan L1 0.000e0)
+  infosets with an action moving more than 1e-3, own reach in (0, 1e-6]: 0 (behaviour L1 -0.000e0, plan L1 -0.000e0)
+  infosets with an action moving more than 1e-3, in (1e-6, 1e-3]: 0 (behaviour L1 -0.000e0, plan L1 -0.000e0)
+  infosets with an action moving more than 1e-3, above 1e-3: 24 (behaviour L1 4.885e-1, plan L1 1.157e-1)
+  plan L1 of the whole move 1.195e-1; 227 infosets moved more than 1e-7 in plan, holding 1.195e-1 of it
+  behaviour L1 of the whole move 5.299e0; recording the 227 infosets whose plan moved most, from iteration 1100
+  P1: 101 of 235429 infosets drift, holding 1.764e-5 of the 1.869e-5 summed immediate regret
+  P2: 126 of 756522 infosets drift, holding 6.968e-6 of the 8.586e-6 summed immediate regret
+  iterate T+100+100: NashConv 1.641e-5
+  iterate T+100+200: NashConv 1.523e-5
+  iterate T+100+300: NashConv 1.393e-5
+  iterate T+100+400: NashConv 1.495e-5
+  iterate T+100+500: NashConv 1.179e-5
+  iterate T+100+600: NashConv 1.463e-5
+  iterate T+100+700: NashConv 1.504e-5
+  iterate T+100+800: NashConv 1.223e-5
+  iterate T+100+900: NashConv 1.390e-5
+  iterate T+100+1000: NashConv 1.539e-5
+  iterate T+100+1100: NashConv 1.298e-5
+  iterate T+100+1200: NashConv 1.157e-5
+  iterate T+100+1300: NashConv 1.345e-5
+  iterate T+100+1400: NashConv 1.216e-5
+  iterate T+100+1500: NashConv 1.127e-5
+  iterate T+100+1600: NashConv 1.331e-5
+  iterate T+100+1700: NashConv 1.107e-5
+  iterate T+100+1800: NashConv 1.169e-5
+  iterate T+100+1900: NashConv 1.160e-5
+  iterate T+100+2000: NashConv 1.022e-5
+  the iterate at T+100+2000: NashConv 1.022e-5
+  the mean of the last two iterations: NashConv 8.710e-6, L1 from the iterate 2.114e-2
+  the mean of the last W/2 iterations: NashConv 9.151e-6, L1 from the iterate 3.868e-1
+  straight on by 500 iterations: NashConv 7.931e-6, L1 from the iterate 4.029e-1
+  straight on by 1000 iterations: NashConv 7.165e-6, L1 from the iterate 7.895e-1
+  straight on by 2000 iterations: NashConv 6.012e-6, L1 from the iterate 1.563e0
+  straight on by 4000 iterations: NashConv 4.098e-6, L1 from the iterate 3.115e0
+  straight on by 8000 iterations: NashConv 3.631e-4, L1 from the iterate 4.761e0
+  straight on by 32000 iterations: NashConv 3.810e-3, L1 from the iterate 5.690e0
+  Aitken's delta-squared, W/3 apart: NashConv 8.228e-6, L1 from the iterate 1.474e-1
+  the trend point (0.00 times the last W/2 on): NashConv 8.710e-6, L1 from the iterate 2.114e-2
+peak memory: 1164 MB working set, 1319 MB private

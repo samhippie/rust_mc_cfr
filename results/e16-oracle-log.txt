@@ -1,0 +1,54 @@
+duel:seed=53: on-path unique False, plan unique False, cut keeps the set True (widest extra 0.0e+00); oracle 2.9e-16 at 250
+matrix:seed=27: on-path unique True, plan unique True, cut keeps the set True (widest extra 0.0e+00); oracle 9.2e-14 at 4150
+duel:seed=11: on-path unique False, plan unique False, cut keeps the set True (widest extra 0.0e+00); oracle 5.1e-08 at 20000
+duel:seed=24: on-path unique False, plan unique False, cut keeps the set True (widest extra 0.0e+00); oracle 8.5e-08 at 20000
+duel:seed=383+depth:5: on-path unique False, plan unique False, cut keeps the set True (widest extra 0.0e+00); oracle 2.7e-11 at 20000
+duel:seed=9: on-path unique False, plan unique False, cut keeps the set True (widest extra 0.0e+00); oracle 3.0e-08 at 20000
+duel:seed=64: on-path unique False, plan unique False, cut keeps the set True (widest extra 1.1e-16); oracle 1.0e-09 at 20000
+duel:seed=56: on-path unique False, plan unique False, cut keeps the set True (widest extra 0.0e+00); oracle 1.0e-06 at 20000
+duel:seed=35: on-path unique False, plan unique False, cut keeps the set True (widest extra 0.0e+00); oracle 3.5e-09 at 20000
+duel:seed=31: on-path unique False, plan unique False, cut keeps the set True (widest extra 2.2e-13); oracle 9.8e-14 at 7700
+duel:seed=62: on-path unique False, plan unique False, cut keeps the set True (widest extra 8.2e-14); oracle 7.1e-14 at 5050
+kuhn:6+mistake:15:1:308: on-path unique False, plan unique False, cut keeps the set False (widest extra 4.7e-01); oracle 1.4e-04 at 20000
+duel:seed=4: on-path unique False, plan unique False, cut keeps the set True (widest extra 0.0e+00); oracle 9.0e-14 at 8000
+signal:seed=31: on-path unique False, plan unique False, cut keeps the set False (widest extra 5.7e-01); oracle 1.0e-03 at 20000
+duel:seed=57: on-path unique False, plan unique False, cut keeps the set True (widest extra 1.3e-12); oracle 8.0e-14 at 3350
+duel:seed=10: on-path unique False, plan unique False, cut keeps the set True (widest extra 0.0e+00); oracle 1.8e-07 at 20000
+leduc:cap=1: on-path unique False, plan unique False, cut keeps the set False (widest extra 2.8e-01); oracle 6.4e-03 at 20000
+signal:seed=1: on-path unique False, plan unique False, cut keeps the set False (widest extra 7.2e-01); oracle 1.6e-02 at 20000
+signal:seed=44: on-path unique False, plan unique False, cut keeps the set False (widest extra 5.5e-01); oracle 8.1e-03 at 20000
+signal:seed=43: on-path unique False, plan unique False, cut keeps the set False (widest extra 1.6e-01); oracle 2.1e-03 at 20000
+duel:seed=38: on-path unique False, plan unique False, cut keeps the set True (widest extra 8.7e-11); oracle 8.1e-03 at 20000
+leduc+skew:2:883+drop:0.25:838: on-path unique False, plan unique False, cut keeps the set False (widest extra 9.8e-01); oracle 3.2e-03 at 20000
+signal:seed=14: on-path unique False, plan unique False, cut keeps the set False (widest extra 3.2e-01); oracle 4.5e-03 at 20000
+signal:seed=30: on-path unique False, plan unique False, cut keeps the set False (widest extra 8.9e-02); oracle 3.2e-05 at 20000
+signal:seed=533+noise:0.3:898: on-path unique False, plan unique False, cut keeps the set False (widest extra 2.7e-03); oracle 4.0e-08 at 20000
+signal:seed=7: on-path unique False, plan unique False, cut keeps the set False (widest extra 5.6e-01); oracle 3.2e-03 at 20000
+duel:seed=55: on-path unique False, plan unique False, cut keeps the set True (widest extra 1.3e-10); oracle 1.3e-07 at 20000
+duel:seed=65: on-path unique False, plan unique False, cut keeps the set True (widest extra 2.3e-10); oracle 1.3e-08 at 20000
+signal:seed=34: on-path unique False, plan unique False, cut keeps the set False (widest extra 9.5e-01); oracle 1.6e-02 at 20000
+leduc:suits=3: on-path unique False, plan unique False, cut keeps the set False (widest extra 7.1e-01); oracle 1.1e-02 at 20000
+signal:seed=37: on-path unique False, plan unique False, cut keeps the set False (widest extra 3.4e-01); oracle 2.9e-03 at 20000
+leduc: on-path unique False, plan unique False, cut keeps the set False (widest extra 8.9e-01); oracle 4.5e-02 at 20000
+signal:seed=54: on-path unique False, plan unique False, cut keeps the set False (widest extra 8.3e-01); oracle 3.5e-02 at 20000
+signal:seed=48: on-path unique False, plan unique False, cut keeps the set False (widest extra 8.9e-01); oracle 4.2e-02 at 20000
+
+34 games; oracle solved (1e-13 of the range in the full game) on 6
+
+on_path_unique:
+oracle solved   False  True 
+on_path_unique              
+False              28      5
+True                0      1
+
+plan_unique:
+oracle solved  False  True 
+plan_unique                
+False             28      5
+True               0      1
+
+cut_same:
+oracle solved  False  True 
+cut_same                   
+False             17      0
+True              11      6

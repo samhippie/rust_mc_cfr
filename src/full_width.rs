@@ -128,6 +128,9 @@ pub struct FullWidth {
     /// before last added and the strategy its last pass played; per infoset, the running
     /// mean of k and how many passes it has seen (at most the memory, plus one)
     gain: Option<(u32, f64)>,
+    /// With `with_projected_gain`: k fitted to the regrets' change projected through the
+    /// strategy's normalisation (the lab's `/gainp`)
+    gain_projected: bool,
     gain_before: Vec<f64>,
     gain_sigma: Vec<f64>,
     gain_k: Vec<f64>,
@@ -198,6 +201,7 @@ impl FullWidth {
             switched: false,
             switch_mark: 0,
             gain: None,
+            gain_projected: false,
             gain_before: vec![],
             gain_sigma: vec![],
             gain_k: vec![],
@@ -342,16 +346,35 @@ impl FullWidth {
         self
     }
 
+    /// `with_gain` with k fitted to the change in the regrets projected through the
+    /// strategy's normalisation, -(dx . (dr - m (1 . dr))) / |dx|^2 with m the mean of the
+    /// two strategies (the lab's `/gainp`, E16). The plain fit reads a rare action's
+    /// response as half of it (its regret moves and the others' barely do, while the strategy
+    /// moves as much on both sides), which is why `with_gain` needed a margin of 0.3; with
+    /// the projected fit the model's own boundary holds, and cycles persist at a margin of 1
+    /// and not at 0.9 on E12's cycle.
+    pub fn with_projected_gain(self, memory: u32, margin: f64) -> FullWidth {
+        let mut solver = self.with_gain(memory, margin);
+        solver.gain_projected = true;
+        solver
+    }
+
     /// With `with_gain`, after a pass (its regrets added and floored): the cycle model's k
     /// at the infoset, fitted from the change in the regrets its last two passes added
     /// against the change in the strategies they played, folded into its running mean
     fn gain_update(&mut self, infoset: usize, memory: u32) {
         let range = self.actions(infoset);
-        let (mut cross, mut square) = (0.0, 0.0);
+        let (mut cross, mut square, mut tilt, mut total) = (0.0, 0.0, 0.0, 0.0);
         for a in range.clone() {
             let (dr, dx) = (self.instant[a] - self.gain_before[a], self.sigma[a] - self.gain_sigma[a]);
             cross += dr * dx;
             square += dx * dx;
+            tilt += 0.5 * (self.sigma[a] + self.gain_sigma[a]) * dx;
+            total += dr;
+        }
+        if self.gain_projected {
+            // dr projected through the normalisation: dx . (dr - m (1 . dr))
+            cross -= tilt * total;
         }
         self.gain_sigma[range.clone()].copy_from_slice(&self.sigma[range]);
         let seen = self.gain_count[infoset];
@@ -382,6 +405,45 @@ impl FullWidth {
     /// (empty otherwise)
     pub fn regrets(&self) -> (&[f64], &[f64]) {
         (&self.regrets, &self.instant)
+    }
+
+    /// For diagnosis: per infoset, under `strategy` (laid out as `current_strategy`), the
+    /// reach of chance and the other player summed over its histories (what its
+    /// counterfactual regrets are weighted by), and its player's own reach (the same at each
+    /// of its histories, with perfect recall)
+    pub fn reach_of(&self, strategy: &[f64]) -> Vec<[f64; 2]> {
+        let tree = &self.tree;
+        // per node: chance's reach, P1's own, P2's own; parents come before children
+        let mut reach = vec![[0.0f64; 3]; tree.nodes.len()];
+        reach[0] = [1.0; 3];
+        let mut out = vec![[0.0f64; 2]; self.players.len()];
+        for i in 0..tree.nodes.len() {
+            let n = tree.nodes[i];
+            let r = reach[i];
+            let first = n.first_edge as usize;
+            let edges = &tree.edges[first..first + n.num_edges as usize];
+            match n.kind {
+                Kind::Terminal => {}
+                Kind::Chance => {
+                    for e in edges {
+                        reach[e.child as usize] = [r[0] * e.prob, r[1], r[2]];
+                    }
+                }
+                Kind::Decision(q) => {
+                    let infoset = self.infoset_of[i] as usize;
+                    let start = self.offsets[infoset] as usize;
+                    let (own, other) = if q == Player::P1 { (1, 2) } else { (2, 1) };
+                    out[infoset][0] += r[0] * r[other];
+                    out[infoset][1] = r[own];
+                    for (k, e) in edges.iter().enumerate() {
+                        let mut c = r;
+                        c[own] *= strategy[start + k];
+                        reach[e.child as usize] = c;
+                    }
+                }
+            }
+        }
+        out
     }
 
     /// Iterations and restart checks so far: the work done, in iterations
@@ -493,6 +555,23 @@ impl FullWidth {
                 for a in range {
                     out[a] = if total > 0.0 { self.regrets[a].max(0.0) / total } else { 1.0 / n };
                 }
+            }
+        }
+    }
+
+    /// For experiments: multiplies an infoset's accumulated regrets and the regrets its last
+    /// pass added (its prediction) by `factor`, which keeps its strategy and divides the
+    /// size of its next steps by `factor` (E16: below 1, an infoset whose large regret sum
+    /// keeps it crawling moves faster)
+    pub fn scale_infoset(&mut self, infoset: usize, factor: f64) {
+        assert!(factor > 0.0, "a regret sum is scaled by a positive factor");
+        let range = self.actions(infoset);
+        for r in &mut self.regrets[range.clone()] {
+            *r *= factor;
+        }
+        if !self.instant.is_empty() {
+            for r in &mut self.instant[range] {
+                *r *= factor;
             }
         }
     }
@@ -928,6 +1007,38 @@ mod tests {
         assert!(result.exploitability() < 1e-3, "{}", result.exploitability());
         assert!((result.profile_value + 1.0 / 18.0).abs() < 1e-3);
         assert_eq!(solver.infosets(), 12);
+    }
+
+    /// Scaling an infoset's regrets keeps the strategy every infoset plays now, and the scaled
+    /// infoset then moves further in a step than it would have
+    #[test]
+    fn scaling_an_infoset_keeps_its_strategy() {
+        let make = || {
+            let mut solver = FullWidth::new(&Leduc::new(), RegretConfig::predictive_discounted_plus()).predictive_scaled(0.25);
+            for _ in 0..50 {
+                solver.iterate();
+            }
+            solver
+        };
+        let (mut plain, mut scaled) = (make(), make());
+        let before = scaled.current_strategy();
+        let entries = scaled.infoset_entries();
+        let moved = |a: &[f64], b: &[f64], range: std::ops::Range<usize>| range.map(|x| (a[x] - b[x]).abs()).sum::<f64>();
+        // the infoset whose strategy the next pass moves most
+        let mut probe = make();
+        probe.iterate();
+        let after = probe.current_strategy();
+        let i = (0..entries.len())
+            .max_by(|&x, &y| moved(&before, &after, entries[x].actions.clone()).total_cmp(&moved(&before, &after, entries[y].actions.clone())))
+            .unwrap();
+        scaled.scale_infoset(i, 0.5);
+        let now = scaled.current_strategy();
+        assert!(before.iter().zip(&now).all(|(a, b)| (a - b).abs() < 1e-12));
+        plain.iterate();
+        scaled.iterate();
+        let range = entries[i].actions.clone();
+        let (p, q) = (moved(&before, &plain.current_strategy(), range.clone()), moved(&before, &scaled.current_strategy(), range));
+        assert!(p > 0.0 && q > p, "{} {}", p, q);
     }
 
     /// PDCFR+ reaches rounding error on Kuhn in its last iterate, and restarts take a game

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use super::games;
 use super::runner::{self, Budget, Engine, RunSpec};
-use super::solver::{Algo, Baseline, Estimator, Rule};
+use super::solver::{Algo, Baseline, Estimator, Rule, Solver};
 use super::tree::{Evaluator, GameTree, Kind};
 
 const USAGE: &str = "\
@@ -158,6 +158,7 @@ fn dispatch(args: &[String]) -> Result<(), String> {
         Some("export") => export(&args[1..]),
         Some("features") => features(&args[1..]),
         Some("trace") => trace(&args[1..]),
+        Some("cycle") => cycle(&args[1..]),
         Some("--help") | Some("-h") | None => Err(String::from("lab: experiments with CFR variants on small games")),
         Some(other) => Err(format!("Unknown command: {}", other)),
     }
@@ -454,6 +455,87 @@ fn trace(args: &[String]) -> Result<(), String> {
         Some(path) => std::fs::write(&path, text).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?,
         None => print!("{}", text),
     }
+    Ok(())
+}
+
+/// `lab cycle --games G --algos R --steps T --window W --out FILE`: runs each rule (full
+/// passes) for T iterations, then W more, and after each of those writes per action the
+/// strategy, instant regret and accumulated regret, and per infoset its reach, the gain's
+/// running k and the guess's scale (`Solver::diagnostics`); with each run's NashConv of the
+/// last iterate at T and T + W. For E16's look at which cycles `/gain` misses.
+fn cycle(args: &[String]) -> Result<(), String> {
+    let mut game_names = vec![];
+    let mut rules = vec![Rule::predictive_discounted_plus()];
+    let (mut steps, mut window, mut jobs) = (1000u64, 40u64, 4usize);
+    let mut out: Option<std::path::PathBuf> = None;
+    let mut args = args.iter();
+    while let Some(flag) = args.next() {
+        let value = args.next().ok_or(format!("{} needs a value", flag))?;
+        match flag.as_str() {
+            "--games" => game_names = value.split(',').map(String::from).collect(),
+            "--algos" => rules = value.split(',').map(Rule::parse).collect::<Result<_, _>>()?,
+            "--steps" => steps = number(flag, value)?,
+            "--window" => window = number(flag, value)?,
+            "--jobs" => jobs = number(flag, value)?,
+            "--out" => out = Some(std::path::PathBuf::from(value)),
+            _ => return Err(format!("Unknown option: {}", flag)),
+        }
+    }
+    let Some(out) = out else { return Err(String::from("lab cycle needs --out")) };
+    if game_names.is_empty() {
+        return Err(String::from("lab cycle needs --games"));
+    }
+    let mut runs = vec![];
+    for game in &game_names {
+        for rule in &rules {
+            let rule = if rule.needs_horizon() { rule.clone().with_horizon(steps + window) } else { rule.clone() };
+            let algo = Algo::new(rule, Estimator::Full, 1);
+            algo.check()?;
+            runs.push((game.clone(), algo));
+        }
+    }
+    lower_priority();
+    let results = runner::parallel(&runs, jobs, |(name, algo)| -> Result<(String, String), String> {
+        let tree = games::build(name, 1)?;
+        let (low, high) = tree.payoff_range();
+        let mut solver = Solver::new(&tree, algo.clone(), 1);
+        let mut eval = Evaluator::new(&tree);
+        let mut sigma = vec![];
+        for _ in 0..steps {
+            solver.step();
+        }
+        solver.current_strategy(&mut sigma);
+        let before = eval.exploitability(&sigma).nash_conv() / (high - low);
+        let label = algo.rule.label();
+        let (mut actions, mut infosets) = (String::new(), String::new());
+        for step in steps + 1..=steps + window {
+            solver.step();
+            let (played, instant, regrets, per) = solver.diagnostics();
+            for i in 0..tree.infosets() {
+                let [cf, own, k, scale] = per[i];
+                infosets += &format!("{},{},{},{},{},{:e},{:e},{:e},{:e}\n", name, label, step, i, tree.info_player[i], cf, own, k, scale);
+                for (j, a) in tree.actions(i).enumerate() {
+                    let guess = if instant.is_empty() { 0.0 } else { instant[a] };
+                    actions += &format!("{},{},{},{},{},{:e},{:e},{:e}\n", name, label, step, i, j, played[a], guess, regrets[a]);
+                }
+            }
+        }
+        solver.current_strategy(&mut sigma);
+        let after = eval.exploitability(&sigma).nash_conv() / (high - low);
+        println!("{} {}: last iterate's NashConv {:.3e} at {} and {:.3e} at {}", name, label, before, steps, after, steps + window);
+        Ok((actions, infosets))
+    });
+    let mut actions = String::from("game,rule,step,infoset,action,sigma,instant,regret\n");
+    let mut infosets = String::from("game,rule,step,infoset,player,cf_reach,own_reach,k,scale\n");
+    for r in results {
+        let (a, i) = r?;
+        actions += &a;
+        infosets += &i;
+    }
+    let mut second = out.clone();
+    second.set_extension("infosets.csv");
+    std::fs::write(&out, actions).map_err(|e| format!("Couldn't write {}: {}", out.display(), e))?;
+    std::fs::write(&second, infosets).map_err(|e| format!("Couldn't write {}: {}", second.display(), e))?;
     Ok(())
 }
 

@@ -1,0 +1,2 @@
+leduc:ranks=10:table=7 pdcfr+/gainp:10:0.6/restart-avg:0.5:1.5/extrapolate:10:10/sparse: last iterate's NashConv 4.131e-7 at 40000 and 5.429e-7 at 40040
+leduc:ranks=10:table=7 pdcfr+/gain:10:0.3/restart-avg:0.5:1.5/extrapolate:10:10/sparse: last iterate's NashConv 2.036e-6 at 40000 and 1.889e-6 at 40040

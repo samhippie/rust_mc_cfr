@@ -1,0 +1,27 @@
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+full-width CFR, algorithm pdcfr+, prediction scaled by 0.25 RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 15.03 s; 454 MB working set, 846 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+1000, 1000, 0, 290.42, 309.30, 2.376e-5, 1.184e-5, 1.184e-5, -0.139409, 3.84, 697, 847, 0
+  iterate T+200: NashConv 1.641e-5
+  iterate T+400: NashConv 1.393e-5
+shrink check from iteration 1000: 5 infosets crawl (straight and steady over T to T+400, own reach above 1e-3); shrinking 5 (crawl), holding 55.9% of the summed immediate regret: their regrets times 0.3
+  iterate T+500: NashConv 1.355e-5
+  iterate T+600: NashConv 1.416e-5
+  iterate T+700: NashConv 1.690e-5
+  iterate T+800: NashConv 1.440e-5
+  iterate T+900: NashConv 1.437e-5
+  iterate T+1000: NashConv 1.126e-5
+  iterate T+1100: NashConv 1.094e-5
+  iterate T+1200: NashConv 1.013e-5
+  iterate T+1300: NashConv 1.175e-5
+  iterate T+1400: NashConv 1.107e-5
+  iterate T+1500: NashConv 1.174e-5
+  iterate T+1600: NashConv 7.142e-6
+  iterate T+1700: NashConv 7.004e-6
+  iterate T+1800: NashConv 3.067e-5
+  iterate T+1900: NashConv 2.024e-5
+  iterate T+2000: NashConv 1.940e-5
+  iterate T+2100: NashConv 1.298e-5
+peak memory: 1156 MB working set, 1310 MB private

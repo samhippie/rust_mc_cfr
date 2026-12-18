@@ -153,7 +153,12 @@ on every set of the lab's games it ran on and over pokesim's three endgames. `--
 `--restarts`) adds E12's trend restart as a third candidate: the iterate's drift
 extrapolated until a sequence reaches zero, taken when it is no worse than the last restart
 (E15's `/trend`). In code, `.with_gain(10, 0.3)` after `.predictive_scaled(...)`, and
-`.with_trend()` after `.with_restarts(...)`.
+`.with_trend()` after `.with_restarts(...)`. `--gainp M:C` is the gain with E16's projected
+fit, which reads the gain the model means (the lab's `/gainp`; `.with_projected_gain(10, 0.6)`
+in code). At two actions it reads between one and two times the plain fit's gain (two where
+the action that swings is rarely played), so the same margin takes a larger C: the lab chose
+`--gainp 10:0.6`. Without restarts it is the best start on pokesim's endgames; with them
+`--gain 10:0.3` stays the default (E16).
 
 A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
 put subtrees in the order its threads finished, so results varied in their last bits, and
@@ -224,6 +229,8 @@ lab run --games leduc,liars-dice --algos cfr,dcfr:2:0.5:3 --est es,os:0.4 \
 lab export leduc leduc.tree        # then --games file:leduc.tree
 lab features leduc goofspiel:4     # features for predicting performance (CSV)
 lab trace --games leduc --steps 1000   # a run's distance to where it ends (CSV)
+lab cycle --games leduc --algos pdcfr+ --steps 30000 --window 40 --out c.csv
+                                   # every action's strategy and regrets over 40 iterations (CSV)
 ```
 
 `lab run` does every combination of what it's given. With `--out`, curves are appended to a
@@ -266,6 +273,7 @@ full passes only:
 | `RULE/adapt:M[:LOW]` | With full passes and prediction: each infoset multiplies its guess by how well the guess it played predicted the regrets the pass added (least squares, within [−1, 1]), averaged over about M iterations and kept within [LOW, 1]. A cycle of period two shows as a fit near −1 (new; E13) |
 | `RULE/flip:M[:LOW]` | With full passes and prediction: each infoset cuts its guess toward LOW by the share of iterations (over about M) whose played actions flip back and forth with period two (new; E13) |
 | `pdcfr+/gain:M[:C[:mass]]/...` | With full passes and prediction: a prediction scale per infoset from E12's cycle model. Each pass fits k, how fast the infoset's instant regret falls per unit its strategy moves (a running mean over the last M passes), and the gain g = k / S over its accumulated positive regret S; the scale is min(1, C / g - 1/2), zero at g ≥ 2C, so an infoset that would cycle with period two at the full scale (g > 2/3) predicts less. With `mass`, where g > 2C the regrets are multiplied by g / 2C instead (new; E15) |
+| `pdcfr+/gainp:M[:C[:mass]]/...` | `/gain` with k measured through the normalisation the strategy follows: σ = R⁺/S has the Jacobian (I − σ1ᵀ)/S on its support, so k = −Δσ·(Δr − m(1·Δr))/\|Δσ\|², m the mean of the two strategies. The plain fit reads half the gain where a rarely played action carries a cycle; with this one cycles set in at C = 1, as the model says (new; E16) |
 | `RULE/restart-avg:F/.../switch:SCALE:G[:MIN]` | With full passes, prediction and exact checks: whenever G times the iterations of the last restart (or reanchor, or switch; counted as at least MIN, 100 unless given) pass without another, the guess's scale switches between the rule's and SCALE (new; E13) |
 | `RULE/floor:K` | Regrets are floored at −K times the root mean square of the action's recent updates, where `+` floors at 0 (new) |
 | `mmd...` under sampling | Each infoset collects the reach-weighted mean of its sampled action values over an iteration and takes MMD's step at its next visit; annealing counts the infoset's own steps (new) |
@@ -1596,6 +1604,161 @@ are in `results/e15-endgames.md`.
   For short runs PDCFR+ with the gain alone is the better start. The switch stays the
   hedge for e10's kind of plateau. The trend helps the quarter where small runs stall but
   inherits its big-game losses and does nothing for e10.
+
+### The open questions after E15 (E16)
+
+E15 left three questions: where the gain still loses and why its margin had to be so tight,
+what pokesim's e10 drift follows, and which notion of uniqueness matters for the support
+oracle. `analysis/e16.py` writes `results/e16-tables.md`; the endgame table is
+`results/e16-endgames.md`.
+
+- **The gain's fit read half the gain.** `lab cycle` (new) runs each rule T iterations and
+  records W more: every action's strategy, instant regret and regret sum, and every
+  infoset's reach and fitted k. `analysis/e16_cycle.py` finds the infosets that swing with
+  period two and puts each against the model. On E12's cycle game,
+  `leduc+skew:2:883+drop:0.25:838`, plain PDCFR+ at 30,000 iterations has 8 such infosets,
+  and with the gain's k all 8 are below the model's threshold: g(1+2θ)/2, which passes 1
+  where an infoset cycles, is 0.52 to 0.95. The fit, k = −Δσ·Δr/|Δσ|², leaves out how the
+  strategy follows the regrets. σ = R⁺/S has the Jacobian (I − σ1ᵀ)/S on its support, so the
+  loop's gain is the response measured through that projection. When the action that swings
+  is one the infoset rarely plays, its regret moves while the others' barely do (σ·r = 0),
+  and at two actions the term the fit drops equals the one it keeps. Projected,
+  k = −Δσ·(Δr − m(1·Δr))/|Δσ|² with m the mean of the two strategies, and 6 of the 8 sit at
+  exactly 1.00: a cycle grows until clipping holds it at the threshold. A three-action
+  infoset is at 0.95, and E12's infoset 34, whose rare action is clipped at zero, at 1.57
+  (k 2.49 against the 2.50 E12 measured; the plain fit gives 1.25). Without a cycle the
+  moving infosets' projected ratios have medians of 0.71 to 0.81.
+- **`/gainp:M:C`** (new; `--gainp M:C` in the crate, `FullWidth::with_projected_gain`) is
+  `/gain` with the projected k. On the cycle game, the last iterate at 30,000 iterations:
+
+  | C | `/gain` (plain fit) | `/gainp` (projected) |
+  |---|---|---|
+  | 1.0 | | 1.8e-4, 5 infosets swinging, all at 1.00 |
+  | 0.9 | | 1.3e-17 |
+  | 0.8 | 3.0e-4, 8 swinging | 2.3e-5 |
+  | 0.6 | | 1.1e-4 |
+  | 0.5 | 2.6e-11 | |
+  | 0.3 | 8.9e-5 | |
+
+  Plain PDCFR+ is at 2.5e-4. The projected fit puts the threshold where the model does: at
+  C = 1 cycles start, and just under it this game is solved.
+- **Why there is a margin at all.** In the one-infoset model the best scale is zero at every
+  gain: the linearised update shrinks the error by |1 − g| a step without prediction, and by
+  less with any. So the model says where prediction starts to hurt and nothing about what it
+  buys, which comes from the coupling between infosets and players that it leaves out. C
+  trades the two and has to be chosen on games. C 0.6, 0.8 and 0.9 on the 192 mixed games at 5,000
+  iterations: on half A, 0.6 has 0.113 times R/sparse's NashConv (0.8: 0.147, 0.9: 0.293)
+  and 0.885 times `/gain:10:0.3`'s. The checks:
+
+  | Set | `/gainp:10:0.6` vs R/sparse | vs quarter | vs `/gain:10:0.3` | 10x behind R/sparse, quarter, gain |
+  |---|---|---|---|---|
+  | Half B of the 192 (5,000) | 0.446 | 1.69 | 1.19 | 5, 7, 6 |
+  | 14 hard games (100,000) | 0.00029 | 0.032 | 1.01 | 1, 0, 0 |
+  | 69 stalled games (50,000) | 0.054 | 0.25 | 0.58 | 0, 0, 0 |
+  | 18 fresh big games (budgets) | 0.063 | 0.91 | 0.93 | 0, 1, 0 |
+
+  On half B the quarter is still best (0.264) and `/gain:10:0.3` ahead (0.374). On the hard
+  games the projected gain is level with the plain one with fewer large losses (the plain
+  one is 10 times behind R/sparse on 2 and the quarter on 1), on the stalled games it is
+  ahead of everything, never 10 times behind any of the four, and on the 18 fresh big games
+  it has the best geometric mean of the five rules (the switch: 0.52). In the crate
+  (`experiments/e16_endgames.py`) on pokesim's endgames at 3,000 work:
+
+  | Endgame | R + gain | R + gainp | PDCFR+ + gain | PDCFR+ + gainp |
+  |---|---|---|---|---|
+  | e8 | 4.7e-7 | 6.7e-6 | 1.1e-6 | 9.9e-7 |
+  | e9 | 1.7e-8 | 1.8e-7 | 7.0e-7 | 3.8e-7 |
+  | e10 | 9.1e-6 | 8.8e-6 | 9.4e-6 | 9.4e-6 |
+
+  Over the three (geometric means at 120, 1,000 and 3,000 work), R + gainp is at 4.0e-4,
+  2.1e-5 and 2.2e-6 against 4.7e-4, 8.8e-6 and 4.2e-7 for R + gain: level until the plain
+  gain's late restarts took e8 and e9 further down. Without restarts the projected gain is
+  the best rule early (9.2e-5 at 120 work against 2.1e-4 with the plain gain, and ahead at
+  every mark but 1,000, where they are level).
+- **Where the plain gain lost.** At the restart checks of its four losses on the big games:
+  - `leduc:ranks=10:table=7`: after its last restart, at 27,073, the iterate pulls away from
+    the average (57 times its NashConv over 15,000 to 30,000, 6,800 times after). At 40,000
+    (`lab cycle`) the iterate is at 2.0e-6, and the six infosets moving most swing with
+    period two (back over swing 0.16 to 0.17) with their scale already at zero. Their
+    projected ratio is 1.00 (the plain fit reads 0.50 to 0.68), so these are cycles of
+    regret matching itself: S is too small for their k, and no scale of the prediction
+    stops them. Under `/gainp:10:0.6` the same game at 40,000 has its iterate at 4.1e-7 and
+    nothing swinging with period two.
+  - `liars-dice:sides=7`: an episode of the same between 5,000 and 15,000 (the iterate 32
+    times the average), gone by 15,000.
+  - `leduc:ranks=9+mistake:10:0.5`: no cycle. The last restart is at 2,350; then the
+    iterate stays ahead of the average (0.2 to 0.3 times) and both stay above 2e-4, while
+    the quarter's average reaches 8e-13. The switch fails the same way.
+  - `liars-dice:dice=2-1:sides=4`: a freeze at 2.7e-11 (iterate, average and
+    extrapolation equal) from 15,000. R/sparse froze at 1.0e-7 and escaped only through an
+    extrapolation at 36,682.
+
+  With the projected gain at their budgets, `table=7` scores -8.85 (the plain gain -8.68,
+  the switch -13.95) and `ranks=9+mistake` -6.91 (-6.64; the quarter -13.86). The cycles on
+  `table=7` are gone, but its iterate still converges slowly, and the average carries both.
+- **e10's drift: crawlers and cyclers.** A drift check in pokesim-tabular's driver
+  (`POKESIM_DRIFT=W`; `experiments/e16_e10.py` runs it and the shrink check below,
+  `analysis/e16_drift.py` reads it) records the infosets whose plans move most
+  over W iterations. On the quarter without restarts from 1,100, 227 infosets carry the move
+  and hold 94% and 81% of the two players' immediate regret, in two kinds. Crawlers: 8
+  straight, steady infosets on the path of play hold 48% of it. The first, reached 0.23 by
+  chance and the opponent and 0.31 by its own player, moves 0.1 (L1) every 500 iterations,
+  at the speed regret matching gives, |r|/S (2.1e-4 a step, 1.25e-4 predicted with
+  S = 0.033): its regret sum is large for the distance it still has to go. Cyclers:
+  infosets reached about 2e-3 (S about 3e-4) whose two-iteration means don't move though
+  |r|/S is 0.005 to 0.015: cycles of period two that the quarter leaves, with S small.
+  Extrapolating the drifting infosets helps at the right horizon (4,000 iterations: 4.1e-6
+  from 1.0e-5) and overshoots past it (8,000: 3.6e-4); the trend restart's horizon, until a
+  sequence reaches zero, is degenerate here because an action is already at zero.
+- **The drift follows the step size.** The shrink check (`POKESIM_SHRINK=F`) multiplies a
+  set of infosets' regrets (and their last instant regrets) by F at 1,400 iterations, which
+  keeps their strategies and makes their next steps 1/F times as long:
+
+  | Infosets shrunk | 1,500 | 2,000 | 2,500 | 2,900 | 3,100 |
+  |---|---|---|---|---|---|
+  | None | 1.5e-5 | 1.4e-5 | 1.2e-5 | 1.2e-5 | 1.0e-5 |
+  | The 5 crawlers (56% of the immediate regret), times 0.1 | 1.5e-5 | 1.0e-5 | 8.2e-6 | 3.1e-6 | 3.0e-6 |
+  | The 5 crawlers, times 0.3 | 1.4e-5 | 1.1e-5 | 1.2e-5 | 2.0e-5 | 1.3e-5 |
+  | 5 settled infosets reached as well, times 0.1 | 1.7e-5 | 1.5e-5 | 1.1e-5 | 1.2e-5 | 1.2e-5 |
+  | Every infoset, times 0.1 | 2.0e-3 | 7.2e-5 | 1.1e-5 | 2.4e-6 | 2.7e-7 |
+
+  Longer steps for the crawlers alone take e10 to 3e-6 without a transient; for every
+  infoset, the run first gets 100 times worse and then falls under 3e-7, 38 times under the
+  plateau. Shrinking settled infosets does nothing, and a milder shrink of the crawlers
+  helps for a while and then jumps. So the plateau is a step size: PDCFR+'s regret sums have
+  grown large for the distance left at the well-reached infosets. Shrinking all of them
+  pays for that with a transient, likely from the rarely reached ones, whose sums are
+  already small; a step size per infoset could take the gain without it. Each row is one
+  run.
+- **The support oracle and uniqueness.** E12's oracle cuts each infoset to the actions an
+  LP equilibrium plays or ties where its own player reaches, and solved 6 of the 34 stalled
+  games. `analysis/e16_oracle.py compare` runs PDCFR+ for 20,000 iterations on each game and
+  on its cut-down game, and scores the cut-down run in both (the least NashConv of the last
+  iterate or the average, every 50 iterations). On 17 the cut-down run converges in its own
+  game (to 7.4e-7 or below) at a point the full game's best responses beat (3e-5 to 5e-2):
+  the cut gave the game equilibria it doesn't have. On 16 it is no faster, and only on
+  `duel:seed=53` does it help (8.6e-8 to the floor); measured the same way, the uncut run
+  reaches the floor on the other 5 games the oracle solved. Neither notion of uniqueness
+  predicts any of it: E9's (the plans at the infosets both players reach) and E12's (every
+  sequence's) both hold only on `matrix:seed=27`. What decides it is whether every action
+  the cut removes is strictly worse than the kept ones against every equilibrium of the
+  other player: removing a constraint that is slack over the whole (convex) equilibrium set
+  can't enlarge the set, and a unique equilibrium is enough for that but not needed. A cheap
+  test compares each kept sequence's range (least and greatest probability) over the
+  cut-down game's equilibria with its range over the full game's: a wider range proves new
+  equilibria and flags 16 of the 17. Equal ranges are only a bounding box: `duel:seed=38`
+  passes, and its cut-down run ends at 8.1e-3 in the full game. Where the cut is safe it
+  rarely speeds PDCFR+ up, so the stalls aren't weight on actions the equilibrium drops.
+- **What changes.** The gain's margin is explained: its fit read up to half the gain, and
+  measured right the model's threshold is where cycles start. As a rule the projected gain
+  is a modest step: ahead on the 18 fresh big games (0.93 times the plain gain) and the
+  stalled games (0.58), level on the hard games, behind on half B of the 192 (1.19), and on
+  pokesim's endgames with restarts 5 times behind at 3,000 work, on two late restarts. So
+  `/gain:10:0.3` (`--restarts --gain 10:0.3`) stays the default, and `--gainp 10:0.6`
+  without restarts is the short-run choice. Neither touches the two plateaus left: cycles
+  of regret matching itself, where S is too small with the prediction already off, and
+  crawls, where it is too large. Both call for a step size per infoset, set from the
+  projected gain, which is untested.
 
 ## Limitations
 

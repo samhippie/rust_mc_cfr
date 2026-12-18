@@ -71,6 +71,9 @@ Options:
                    fast its regrets fall per unit its strategy moves, a running mean over
                    M iterations, over its accumulated regret). 10:0.3 with --restarts beat
                    --switch 0.25:3 on every set of the lab's games it ran on
+  --gainp M:C      --gain with k fitted to the regrets' change projected through the
+                   strategy's normalisation (the lab's E16): the plain fit reads a rare
+                   action's response as half of it, so --gain needs C far below 1
   --warmup N       With --restarts: no restart checks before iteration N
   --trend          With --restarts: also restart along the iterate's drift, extrapolated
                    until an action's share reaches zero, when that does no worse than the
@@ -121,8 +124,10 @@ pub struct Options {
     warmup: Option<u64>,
     /// `--trend` (`FullWidth::with_trend`)
     trend: bool,
-    /// `--gain MEMORY:MARGIN` (`FullWidth::with_gain`)
+    /// `--gain MEMORY:MARGIN` (`FullWidth::with_gain`), or with `--gainp` the projected fit
+    /// (`FullWidth::with_projected_gain`)
     gain: Option<(u32, f64)>,
+    gain_projected: bool,
     sampling: cfr::Sampling,
     max_infosets: Option<u64>,
 }
@@ -172,6 +177,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         warmup: None,
         trend: false,
         gain: None,
+        gain_projected: false,
         sampling: cfr::Sampling::External,
         max_infosets: None,
     };
@@ -202,11 +208,15 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--predict-scale" => options.predict_scale = Some(number(flag, args.next())?),
             "--warmup" => options.warmup = Some(number(flag, args.next())?),
             "--trend" => options.trend = true,
-            "--gain" => {
+            "--gain" | "--gainp" => {
                 let value = args.next().ok_or(format!("{} needs a value", flag))?;
                 let bad = || format!("Bad value for {}: {} (MEMORY:MARGIN)", flag, value);
                 let (memory, margin) = value.split_once(':').ok_or_else(bad)?;
+                if options.gain.is_some() {
+                    return Err(String::from("--gain and --gainp are one option: give one"));
+                }
                 options.gain = Some((memory.parse().map_err(|_| bad())?, margin.parse().map_err(|_| bad())?));
+                options.gain_projected = flag == "--gainp";
             }
             "--switch" => {
                 let value = args.next().ok_or(format!("{} needs a value", flag))?;
@@ -640,7 +650,8 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
         + &options.switch.map(|(s, f, m)| format!(", switching to {} after {} times the last restart's iterations (at least {})", s, f, m)).unwrap_or_default()
         + &options.warmup.map(|n| format!(", no restart checks before iteration {}", n)).unwrap_or_default()
         + if options.trend { ", trend restarts" } else { "" }
-        + &options.gain.map(|(m, c)| format!(", prediction held to {}/g - 1/2 by the cycle model's gain over {} iterations", c, m)).unwrap_or_default();
+        + &options.gain.map(|(m, c)| format!(", prediction held to {}/g - 1/2 by the cycle model's gain over {} iterations{}", c, m,
+            if options.gain_projected { ", k projected" } else { "" })).unwrap_or_default();
     println!("game {}, full-width CFR, algorithm {}{} {:?}", options.game, options.algorithm, scale, options.regret_config);
     let walk = Instant::now();
     let mut solver = full_width::FullWidth::new(&make_game(), options.regret_config.clone());
@@ -660,7 +671,7 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
         solver = solver.with_trend();
     }
     if let Some((memory, margin)) = options.gain {
-        solver = solver.with_gain(memory, margin);
+        solver = if options.gain_projected { solver.with_projected_gain(memory, margin) } else { solver.with_gain(memory, margin) };
     }
     let best = options.predict || options.restarts;
     println!("{} iterations{}; tree of {} nodes and {} infosets, walked in {:.2} s{}",
@@ -923,6 +934,9 @@ mod tests {
         assert!(parse("leduc --full-width --algorithm pdcfr+ --trend").is_err());
         assert_eq!(parse("leduc --full-width --algorithm pdcfr+ --restarts --gain 10:0.3").unwrap().gain, Some((10, 0.3)));
         assert_eq!(parse("leduc --full-width --algorithm pcfr+ --gain 3:1").unwrap().gain, Some((3, 1.0)));
+        let projected = parse("leduc --full-width --algorithm pdcfr+ --gainp 10:0.8").unwrap();
+        assert_eq!((projected.gain, projected.gain_projected), (Some((10, 0.8)), true));
+        assert!(parse("leduc --full-width --algorithm pdcfr+ --gain 10:0.3 --gainp 10:0.8").is_err());
         for bad in ["--algorithm plus --restarts --gain 10:0.3", "--algorithm pdcfr+ --gain 10", "--algorithm pdcfr+ --gain 0:0.3", "--algorithm pdcfr+ --gain 10:0", "--algorithm pdcfr+ --gain 10:1.5"] {
             assert!(parse(&format!("leduc --full-width {}", bad)).is_err(), "{}", bad);
         }

@@ -146,6 +146,13 @@ pub struct Rule {
     /// margin. With MASS, where even no guess can't stop it (g > 2C), the infoset's regrets
     /// are multiplied by g / 2C, which keeps its strategy and brings g to 2C.
     pub gain: Option<(u32, f64, bool)>,
+    /// With `gain`, `/gainp` instead of `/gain` (E16): k is fitted to the change in regrets
+    /// projected through the strategy's normalisation, -(dx . (dr - m (1 . dr))) / |dx|^2
+    /// with m the mean of the two strategies, the response the cycle model's g is about.
+    /// The plain fit -(dx . dr) / |dx|^2 reads a rare action's response as half of it: the
+    /// rare action's regret moves while the others' barely do, but the strategy moves as
+    /// much on both sides.
+    pub gain_projected: bool,
     /// With full passes, prediction and exact restart checks: (SCALE, F): when the run goes
     /// F times as many iterations as it had at its last restart (or reanchor, or switch;
     /// counted as at least MIN, 100 unless given) without another, the guess's scale
@@ -343,6 +350,7 @@ impl Rule {
             trigger: Trigger::Exact,
             adapt: None,
             gain: None,
+            gain_projected: false,
             flip: None,
             switch: None,
         }
@@ -536,9 +544,9 @@ impl Rule {
                         rule.flip = pair;
                     }
                 }
-                Some(("gain", spec)) => {
+                Some((key @ ("gain" | "gainp"), spec)) => {
                     let parts: Vec<&str> = spec.split(':').collect();
-                    let bad = || format!("{}: gain takes MEMORY[:C[:mass]], at least 1 iteration and C in (0, 1]", text);
+                    let bad = || format!("{}: {} takes MEMORY[:C[:mass]], at least 1 iteration and C in (0, 1]", text, key);
                     let m = parts[0].parse::<u32>().ok().filter(|&m| m >= 1).ok_or_else(bad)?;
                     let c = match parts.get(1) {
                         Some(c) => number(c).ok().filter(|&c| c > 0.0 && c <= 1.0).ok_or_else(bad)?,
@@ -553,6 +561,7 @@ impl Rule {
                         return Err(bad());
                     }
                     rule.gain = Some((m, c, mass));
+                    rule.gain_projected = key == "gainp";
                 }
                 Some(("switch", spec)) => {
                     let parts: Vec<&str> = spec.split(':').collect();
@@ -586,7 +595,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, gain: None, switch: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, gain: None, gain_projected: false, switch: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -650,7 +659,7 @@ impl Rule {
             None => {}
         }
         if let Some((m, c, mass)) = self.gain {
-            label += &format!("/gain:{}", m);
+            label += &format!("/{}:{}", if self.gain_projected { "gainp" } else { "gain" }, m);
             if c != 0.8 || mass {
                 label += &format!(":{}", c);
             }
@@ -1565,11 +1574,17 @@ impl<'g> Solver<'g> {
     /// regrets lifted where no scale would stop a cycle
     fn gain_update(&mut self, infoset: usize, memory: u32, c: f64, mass: bool) {
         let range = self.game.actions(infoset);
-        let (mut cross, mut square) = (0.0, 0.0);
+        let (mut cross, mut square, mut tilt, mut total) = (0.0, 0.0, 0.0, 0.0);
         for a in range.clone() {
             let (dr, dx) = (self.instant[a] - self.gain_before[a], self.sigma[a] - self.gain_sigma[a]);
             cross += dr * dx;
             square += dx * dx;
+            tilt += 0.5 * (self.sigma[a] + self.gain_sigma[a]) * dx;
+            total += dr;
+        }
+        if self.algo.rule.gain_projected {
+            // dr projected through the normalisation: dx . (dr - m (1 . dr))
+            cross -= tilt * total;
         }
         self.gain_sigma[range.clone()].copy_from_slice(&self.sigma[range.clone()]);
         let seen = self.gain_count[infoset];
@@ -2764,6 +2779,28 @@ impl<'g> Solver<'g> {
 
     /// With restarts, once there has been one: the strategy the last one started from, the
     /// best the run has checked
+    /// For diagnosis, with full passes, after a step: per action the strategy the last
+    /// passes played (P1's from the second pass), the last pass's instant regrets (with a
+    /// guess; zeros without) and the accumulated regrets; per infoset, as
+    /// `[cf reach, own reach, k, scale]`, the reach of chance and the other player summed
+    /// over its histories and its player's own reach in its player's last pass, the gain's
+    /// running k (NaN without `/gain`), and what the guess is multiplied by now
+    pub fn diagnostics(&self) -> (&[f64], &[f64], &[f64], Vec<[f64; 4]>) {
+        let g = self.game;
+        let infosets = (0..g.infosets())
+            .map(|i| {
+                let p = g.info_player[i] as usize;
+                let nodes = g.histories(i);
+                let cf: f64 = nodes.iter().map(|&n| self.reach_cf[p][n as usize]).sum();
+                let own = nodes.first().map_or(0.0, |&n| self.reach_own[p][n as usize]);
+                let k = if self.gain_k.is_empty() { f64::NAN } else { self.gain_k[i] };
+                let scale = if self.algo.rule.predict { self.guess_scale(i) } else { 0.0 };
+                [cf, own, k, scale]
+            })
+            .collect();
+        (&self.sigma, &self.instant, &self.regrets, infosets)
+    }
+
     pub fn restart_point(&self) -> Option<&[f64]> {
         self.renewal.as_ref().filter(|state| !state.answer.is_empty()).map(|state| &state.answer[..])
     }
@@ -3184,7 +3221,7 @@ mod tests {
     #[test]
     fn gain() {
         let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
-        for text in ["pdcfr+/gain:10", "pdcfr+/gain:10:0.5", "pdcfr+/gain:100:0.8:mass", "pdcfr+/gain:10:0.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse"] {
+        for text in ["pdcfr+/gain:10", "pdcfr+/gain:10:0.5", "pdcfr+/gain:100:0.8:mass", "pdcfr+/gain:10:0.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse", "pdcfr+/gainp:10", "pdcfr+/gainp:10:0.6:mass"] {
             assert_eq!(Rule::parse(text).unwrap().label(), text);
             assert!(full(text).check().is_ok(), "{}", text);
         }
@@ -3209,6 +3246,10 @@ mod tests {
         };
         let (plain, held) = (run("pdcfr+"), run("pdcfr+/gain:10:0.5"));
         assert!(plain > 1e-6 && held < plain / 20.0, "{} {}", plain, held);
+        // E16: the projected fit reads E12's rare action's response in full, so the model's
+        // own margin is enough there, where the plain fit's isn't
+        let (loose, projected) = (run("pdcfr+/gain:10:0.8"), run("pdcfr+/gainp:10:0.8"));
+        assert!(loose > plain / 10.0 && projected < plain / 20.0, "{} {} {}", plain, loose, projected);
     }
 
     /// E12's trend restart follows `duel:seed=53`'s drift to the floor, where the restart
@@ -3267,6 +3308,7 @@ mod tests {
             ("pdcfr+/guess:cur:1:0.25/restart-avg:0.5:1.5/sparse/trend", RegretConfig::predictive_discounted_plus(), Some(Restarts { snapshots: 0, ..restarts(true) })),
             ("pdcfr+/gain:10:0.3/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
             ("pdcfr+/gain:3:0.5", RegretConfig::predictive_discounted_plus(), None),
+            ("pdcfr+/gainp:10:0.8/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
             ("pcfr+/guess:cur:1:0.5/gain:10:0.3/restart-avg:0.5:1.5/extrapolate:10:10/sparse/switch:0.25:1:10", RegretConfig::predictive_plus(), Some(restarts(true))),
         ];
         for (label, config, options) in cases {
@@ -3291,7 +3333,7 @@ mod tests {
                 reference = reference.with_trend();
             }
             if let Some((memory, margin, _)) = rule.gain {
-                reference = reference.with_gain(memory, margin);
+                reference = if rule.gain_projected { reference.with_projected_gain(memory, margin) } else { reference.with_gain(memory, margin) };
             }
             let mut solver = Solver::new(&game, Algo::new(rule, Estimator::Full, 1), 0);
             for _ in 0..300 {
