@@ -3265,6 +3265,9 @@ mod tests {
             ("pdcfr+/guess:cur:1:0.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse/warmup:20/switch:0:2:20", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
             ("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/trend", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
             ("pdcfr+/guess:cur:1:0.25/restart-avg:0.5:1.5/sparse/trend", RegretConfig::predictive_discounted_plus(), Some(Restarts { snapshots: 0, ..restarts(true) })),
+            ("pdcfr+/gain:10:0.3/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            ("pdcfr+/gain:3:0.5", RegretConfig::predictive_discounted_plus(), None),
+            ("pcfr+/guess:cur:1:0.5/gain:10:0.3/restart-avg:0.5:1.5/extrapolate:10:10/sparse/switch:0.25:1:10", RegretConfig::predictive_plus(), Some(restarts(true))),
         ];
         for (label, config, options) in cases {
             // `RegretConfig` holds its exponents as f32, and PDCFR+'s 2.3 isn't one: the
@@ -3286,6 +3289,9 @@ mod tests {
             }
             if rule.trend {
                 reference = reference.with_trend();
+            }
+            if let Some((memory, margin, _)) = rule.gain {
+                reference = reference.with_gain(memory, margin);
             }
             let mut solver = Solver::new(&game, Algo::new(rule, Estimator::Full, 1), 0);
             for _ in 0..300 {

@@ -17,7 +17,11 @@ sets        The chosen gain (GAIN, C 0.3: 0.13 times R/sparse on half A, 0.16 fo
             the last restart) with the quarter on the same three sets and the 192 mixed
             games, and with R/sparse on the 192.
 
-    LAB=path/to/lab python experiments/e15.py fresh2|gainscreen|sets
+gainfresh   GAIN on the 18 fresh big games (E14's six and FRESH2) at their budgets: the
+            test E12 to E14's rules were never designed against, before it replaces the
+            switch as the default.
+
+    LAB=path/to/lab python experiments/e15.py fresh2|gainscreen|sets|gainfresh
 
 Results go to results/e15-*.csv; runs already there are skipped. Part 1 of E15 (pokesim's
 e10) is experiments/e15_e10.py.
@@ -123,6 +127,8 @@ def main():
         gainscreen()
     elif part == "sets":
         sets()
+    elif part == "gainfresh":
+        queued({**e14.FRESH, **FRESH2}, [GAIN], "e15-gainfresh")
     else:
         sys.exit(__doc__)
     print("done")

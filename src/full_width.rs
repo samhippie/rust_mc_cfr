@@ -124,6 +124,14 @@ pub struct FullWidth {
     switch: Option<(f64, f64, u64)>,
     switched: bool,
     switch_mark: u64,
+    /// With `with_gain`: its memory and margin; per action, the regrets the infoset's pass
+    /// before last added and the strategy its last pass played; per infoset, the running
+    /// mean of k and how many passes it has seen (at most the memory, plus one)
+    gain: Option<(u32, f64)>,
+    gain_before: Vec<f64>,
+    gain_sigma: Vec<f64>,
+    gain_k: Vec<f64>,
+    gain_count: Vec<u32>,
     /// Completed iterations (each one pass per player)
     pub iterations: u64,
     /// Exact exploitability evaluations made to decide restarts
@@ -189,6 +197,11 @@ impl FullWidth {
             switch: None,
             switched: false,
             switch_mark: 0,
+            gain: None,
+            gain_before: vec![],
+            gain_sigma: vec![],
+            gain_k: vec![],
+            gain_count: vec![],
             iterations: 0,
             checks: 0,
             restarts: 0,
@@ -304,6 +317,58 @@ impl FullWidth {
         self
     }
 
+    /// With prediction: a scale per infoset from the lab's cycle model (E12), in place of
+    /// one for the whole run. Where the equilibrium plays an action rarely, PDCFR+'s guess
+    /// overshoots and the iterate cycles with period two; at one infoset that happens when
+    /// its gain g = k / S passes 2 / (1 + 2 scale), k being how fast its regrets fall per
+    /// unit its strategy moves and S its accumulated positive regret. After each pass the
+    /// infoset's k is fitted from how its regrets and strategy changed since its last pass
+    /// (a running mean over the last `memory` passes), and its prediction is scaled by at
+    /// most `margin` / g - 1/2, zero from g = 2 `margin`. In the lab's E15
+    /// (`/gain:10:0.3`, chosen on half its small games) this beat the switch on every set
+    /// it ran on with restarts: 0.69 times its NashConv on the other half, 0.30 on the
+    /// hard games, 0.45 on the stalled ones and 0.47 on six big games, without the
+    /// quarter's losses there. Set before the first iteration, after `predictive_scaled`.
+    pub fn with_gain(mut self, memory: u32, margin: f64) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The gain is set before the first iteration");
+        assert!(self.predict, "The gain scales the prediction: set predictive_scaled first");
+        assert!(memory >= 1 && margin > 0.0 && margin <= 1.0, "The gain's memory is at least 1 and its margin in (0, 1]");
+        let (actions, infosets) = (self.regrets.len(), self.players.len());
+        self.gain = Some((memory, margin));
+        self.gain_before = vec![0.0; actions];
+        self.gain_sigma = vec![0.0; actions];
+        self.gain_k = vec![0.0; infosets];
+        self.gain_count = vec![0; infosets];
+        self
+    }
+
+    /// With `with_gain`, after a pass (its regrets added and floored): the cycle model's k
+    /// at the infoset, fitted from the change in the regrets its last two passes added
+    /// against the change in the strategies they played, folded into its running mean
+    fn gain_update(&mut self, infoset: usize, memory: u32) {
+        let range = self.actions(infoset);
+        let (mut cross, mut square) = (0.0, 0.0);
+        for a in range.clone() {
+            let (dr, dx) = (self.instant[a] - self.gain_before[a], self.sigma[a] - self.gain_sigma[a]);
+            cross += dr * dx;
+            square += dx * dx;
+        }
+        self.gain_sigma[range.clone()].copy_from_slice(&self.sigma[range]);
+        let seen = self.gain_count[infoset];
+        if seen == 0 {
+            // the first pass: nothing to compare with
+            self.gain_count[infoset] = 1;
+            return;
+        }
+        // a strategy that didn't move says nothing about k
+        if square > 1e-18 {
+            let k = (-cross / square).max(0.0);
+            let n = seen.min(memory);
+            self.gain_count[infoset] = (seen + 1).min(memory + 1);
+            self.gain_k[infoset] += (k - self.gain_k[infoset]) / n as f64;
+        }
+    }
+
     /// The prediction's scale now: the switch's, if the run has switched
     fn scale_now(&self) -> f64 {
         match self.switch {
@@ -376,6 +441,13 @@ impl FullWidth {
                     }
                 }
             }
+            if let Some((memory, _)) = self.gain {
+                for i in 0..self.players.len() {
+                    if self.players[i] == p {
+                        self.gain_update(i, memory);
+                    }
+                }
+            }
         }
         if self.renewal.is_some() {
             self.renew();
@@ -395,7 +467,15 @@ impl FullWidth {
         for i in 0..self.players.len() {
             let range = self.actions(i);
             if self.predict {
-                let scale = self.scale_now();
+                let mut scale = self.scale_now();
+                if let Some((_, margin)) = self.gain {
+                    // the cycle model's gain: k over the infoset's accumulated regret
+                    let held: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
+                    let g = if held > 0.0 { self.gain_k[i] / held } else { 0.0 };
+                    if g > 0.0 {
+                        scale = scale.min((margin / g - 0.5).max(0.0));
+                    }
+                }
                 let mut total = 0.0;
                 for a in range.clone() {
                     let r = self.regrets[a];
@@ -662,10 +742,15 @@ impl FullWidth {
         // With prediction or restarts the pass's regrets are set apart, to be the next guess
         let apart = !self.instant.is_empty();
         let keep = !self.played.is_empty();
+        let gain = !self.gain_before.is_empty();
         if apart {
             for i in 0..self.players.len() {
                 if self.players[i] == p {
                     let range = self.offsets[i] as usize..self.offsets[i + 1] as usize;
+                    if gain {
+                        // the regrets the last pass added, for the next fit of k
+                        self.gain_before[range.clone()].copy_from_slice(&self.instant[range.clone()]);
+                    }
                     self.instant[range.clone()].fill(0.0);
                     if keep {
                         self.played[range].fill(0.0);

@@ -144,6 +144,16 @@ they keep coming (E14). `--warmup N` (with `--restarts`) makes no checks before 
 (E14's `/warmup:100`). In code, `.with_switch(0.25, 3.0, 100)` and `.with_warmup(100)` after
 `.with_restarts(...)`; `FullWidth::switches` counts the switches.
 
+`--gain M:C` (with `pcfr+` or `pdcfr+`) scales the prediction per infoset instead: by at
+most C/g - 1/2, where g is the infoset's gain in E12's cycle model (how fast its regrets
+fall per unit its strategy moves, a running mean over M iterations, over its accumulated
+regret), so only the infosets that would cycle at the full scale predict less. `--gain
+10:0.3` with `--restarts` is the lab's `/gain:10:0.3/...` (E15), ahead of `--switch 0.25:3`
+on every set of the lab's games it ran on. `--trend` (with `--restarts`) adds E12's trend
+restart as a third candidate: the iterate's drift extrapolated until a sequence reaches zero,
+taken when it is no worse than the last restart (E15's `/trend`). In code, `.with_gain(10,
+0.3)` after `.predictive_scaled(...)`, and `.with_trend()` after `.with_restarts(...)`.
+
 A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
 put subtrees in the order its threads finished, so results varied in their last bits, and
 restarts magnified that to the third digit on liar's dice.)

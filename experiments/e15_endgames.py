@@ -9,6 +9,12 @@ and with SET=trend, E12's trend restart (the lab's /trend), for e10's drift:
     R25T   the quarter with --trend
     RT     R/sparse with --trend
 
+and with SET=gain, the lab's per-infoset scale from the cycle model (/gain:10:0.3), which
+beat the switch on every set of the lab's games:
+
+    G      R/sparse with --gain 10:0.3
+    PG     PDCFR+ with --gain 10:0.3, no restarts: whether the gain alone ends e10's cycle
+
 As experiments/e14_endgames.py, whose P, R, R25 and DCFR runs these join, with
 pokesim-mccfr rebuilt against this crate at e4900e9 (the same arithmetic for those four
 rules). Logs go to results/e15-endgames/.
@@ -24,7 +30,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import e14_endgames  # noqa: E402
 
 e14_endgames.RESULTS = Path(__file__).resolve().parent.parent / "results" / "e15-endgames"
-if os.environ.get("SET") == "trend":
+if os.environ.get("SET") == "gain":
+    e14_endgames.RULES = {"G": ["--algorithm", "pdcfr+", "--restarts", "--gain", "10:0.3"],
+                          "PG": ["--algorithm", "pdcfr+", "--gain", "10:0.3"]}
+elif os.environ.get("SET") == "trend":
     e14_endgames.RULES = {"R25T": ["--algorithm", "pdcfr+", "--restarts", "--predict-scale", "0.25", "--trend"],
                           "RT": ["--algorithm", "pdcfr+", "--restarts", "--trend"]}
 else:

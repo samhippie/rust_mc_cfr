@@ -66,6 +66,11 @@ Options:
                    prediction's scale and S whenever F times as many iterations as the run
                    had at its last restart or switch (at least M, default 100) pass without
                    a restart. 0.25:3 was the most even rule across the lab's games
+  --gain M:C       With pcfr+ or pdcfr+: scale the prediction per infoset by at most
+                   C/g - 1/2, where g is the infoset's gain in the lab's cycle model (how
+                   fast its regrets fall per unit its strategy moves, a running mean over
+                   M iterations, over its accumulated regret). 10:0.3 with --restarts beat
+                   --switch 0.25:3 on every set of the lab's games it ran on
   --warmup N       With --restarts: no restart checks before iteration N
   --trend          With --restarts: also restart along the iterate's drift, extrapolated
                    until an action's share reaches zero, when that does no worse than the
@@ -116,6 +121,8 @@ pub struct Options {
     warmup: Option<u64>,
     /// `--trend` (`FullWidth::with_trend`)
     trend: bool,
+    /// `--gain MEMORY:MARGIN` (`FullWidth::with_gain`)
+    gain: Option<(u32, f64)>,
     sampling: cfr::Sampling,
     max_infosets: Option<u64>,
 }
@@ -164,6 +171,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         switch: None,
         warmup: None,
         trend: false,
+        gain: None,
         sampling: cfr::Sampling::External,
         max_infosets: None,
     };
@@ -194,6 +202,12 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--predict-scale" => options.predict_scale = Some(number(flag, args.next())?),
             "--warmup" => options.warmup = Some(number(flag, args.next())?),
             "--trend" => options.trend = true,
+            "--gain" => {
+                let value = args.next().ok_or(format!("{} needs a value", flag))?;
+                let bad = || format!("Bad value for {}: {} (MEMORY:MARGIN)", flag, value);
+                let (memory, margin) = value.split_once(':').ok_or_else(bad)?;
+                options.gain = Some((memory.parse().map_err(|_| bad())?, margin.parse().map_err(|_| bad())?));
+            }
             "--switch" => {
                 let value = args.next().ok_or(format!("{} needs a value", flag))?;
                 let parts: Vec<&str> = value.split(':').collect();
@@ -271,6 +285,14 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
     }
     if options.trend && !options.restarts {
         return Err(String::from("--trend needs --restarts"));
+    }
+    if let Some((memory, margin)) = options.gain {
+        if !options.predict {
+            return Err(String::from("--gain needs --algorithm pcfr+ or pdcfr+"));
+        }
+        if !(memory >= 1 && margin > 0.0 && margin <= 1.0) {
+            return Err(String::from("--gain needs a memory of at least 1 and a margin in (0, 1]"));
+        }
     }
     if let Some(n) = options.warmup {
         if !options.restarts {
@@ -617,7 +639,8 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     let scale = options.predict_scale.map(|s| format!(", prediction scaled by {}", s)).unwrap_or_default()
         + &options.switch.map(|(s, f, m)| format!(", switching to {} after {} times the last restart's iterations (at least {})", s, f, m)).unwrap_or_default()
         + &options.warmup.map(|n| format!(", no restart checks before iteration {}", n)).unwrap_or_default()
-        + if options.trend { ", trend restarts" } else { "" };
+        + if options.trend { ", trend restarts" } else { "" }
+        + &options.gain.map(|(m, c)| format!(", prediction held to {}/g - 1/2 by the cycle model's gain over {} iterations", c, m)).unwrap_or_default();
     println!("game {}, full-width CFR, algorithm {}{} {:?}", options.game, options.algorithm, scale, options.regret_config);
     let walk = Instant::now();
     let mut solver = full_width::FullWidth::new(&make_game(), options.regret_config.clone());
@@ -635,6 +658,9 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     }
     if options.trend {
         solver = solver.with_trend();
+    }
+    if let Some((memory, margin)) = options.gain {
+        solver = solver.with_gain(memory, margin);
     }
     let best = options.predict || options.restarts;
     println!("{} iterations{}; tree of {} nodes and {} infosets, walked in {:.2} s{}",
@@ -895,5 +921,10 @@ mod tests {
         assert!(parse("leduc --full-width --algorithm pdcfr+ --restarts --warmup 0").is_err());
         assert!(parse("leduc --full-width --algorithm pdcfr+ --restarts --trend").unwrap().trend);
         assert!(parse("leduc --full-width --algorithm pdcfr+ --trend").is_err());
+        assert_eq!(parse("leduc --full-width --algorithm pdcfr+ --restarts --gain 10:0.3").unwrap().gain, Some((10, 0.3)));
+        assert_eq!(parse("leduc --full-width --algorithm pcfr+ --gain 3:1").unwrap().gain, Some((3, 1.0)));
+        for bad in ["--algorithm plus --restarts --gain 10:0.3", "--algorithm pdcfr+ --gain 10", "--algorithm pdcfr+ --gain 0:0.3", "--algorithm pdcfr+ --gain 10:0", "--algorithm pdcfr+ --gain 10:1.5"] {
+            assert!(parse(&format!("leduc --full-width {}", bad)).is_err(), "{}", bad);
+        }
     }
 }

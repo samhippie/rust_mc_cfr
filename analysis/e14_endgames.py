@@ -15,7 +15,8 @@ import pandas as pd
 R = Path(__file__).resolve().parent.parent / "results"
 RULES = {"P": "PDCFR+", "R": "R/sparse", "R25": "R, scale 0.25", "DCFR": "DCFR",
          # E15's, in results/e15-endgames/ (experiments/e15_endgames.py)
-         "S": "R, switch 0.25:3", "W": "R, warm-up 100", "RT": "R + trend", "R25T": "R, scale 0.25, + trend"}
+         "S": "R, switch 0.25:3", "W": "R, warm-up 100", "RT": "R + trend", "R25T": "R, scale 0.25, + trend",
+         "G": "R + gain 10:0.3", "PG": "PDCFR+ + gain 10:0.3"}
 POINTS = [60, 120, 240, 480, 1000, 2000, 3000]
 
 
