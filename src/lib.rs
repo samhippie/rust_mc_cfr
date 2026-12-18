@@ -74,6 +74,15 @@ Options:
   --gainp M:C      --gain with k fitted to the regrets' change projected through the
                    strategy's normalisation (the lab's E16): the plain fit reads a rare
                    action's response as half of it, so --gain needs C far below 1
+  --pace LO[:HI[:RATE]][:undo]  With --gain or --gainp: a step size per infoset from
+                   the same gain g (the lab's /pace). Where 0 < g < LO the infoset
+                   crawls, and its regrets are multiplied by g/LO, but by at least RATE
+                   (default 0.5) a pass and never below the regrets the pass added; where
+                   g > HI (0 or left out for none) they are multiplied by g/HI. With undo
+                   (needs --restarts), a restart divides each infoset's regrets by the
+                   product of the factors its pace applied since the last restart, taking
+                   back what the pace did (the lab's E17). 0.1:undo with --restarts --gainp
+                   10:0.6 was the lab's best rule on its big games and pokesim's endgames
   --warmup N       With --restarts: no restart checks before iteration N
   --trend          With --restarts: also restart along the iterate's drift, extrapolated
                    until an action's share reaches zero, when that does no worse than the
@@ -128,6 +137,10 @@ pub struct Options {
     /// (`FullWidth::with_projected_gain`)
     gain: Option<(u32, f64)>,
     gain_projected: bool,
+    /// `--pace LO[:HI[:RATE]][:undo]` (`FullWidth::with_pace`), HI 0 for none; with `undo`,
+    /// `pace_undo` (`FullWidth::with_pace_undone_at_restarts`)
+    pace: Option<(f64, Option<f64>, f64)>,
+    pace_undo: bool,
     sampling: cfr::Sampling,
     max_infosets: Option<u64>,
 }
@@ -178,6 +191,8 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         trend: false,
         gain: None,
         gain_projected: false,
+        pace: None,
+        pace_undo: false,
         sampling: cfr::Sampling::External,
         max_infosets: None,
     };
@@ -217,6 +232,29 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
                 }
                 options.gain = Some((memory.parse().map_err(|_| bad())?, margin.parse().map_err(|_| bad())?));
                 options.gain_projected = flag == "--gainp";
+            }
+            "--pace" => {
+                let value = args.next().ok_or(format!("{} needs a value", flag))?;
+                let bad = || format!("Bad value for {}: {} (LO[:HI[:RATE]][:undo])", flag, value);
+                let mut parts: Vec<&str> = value.split(':').collect();
+                // a last field `undo`: restarts take back what the pace did
+                options.pace_undo = parts.len() > 1 && parts.last() == Some(&"undo");
+                if options.pace_undo {
+                    parts.pop();
+                }
+                if parts.len() > 3 {
+                    return Err(bad());
+                }
+                let low: f64 = parts[0].parse().map_err(|_| bad())?;
+                let high: f64 = match parts.get(1) {
+                    Some(h) => h.parse().map_err(|_| bad())?,
+                    None => 0.0,
+                };
+                let rate: f64 = match parts.get(2) {
+                    Some(r) => r.parse().map_err(|_| bad())?,
+                    None => 0.5,
+                };
+                options.pace = Some((low, (high != 0.0).then_some(high), rate));
             }
             "--switch" => {
                 let value = args.next().ok_or(format!("{} needs a value", flag))?;
@@ -302,6 +340,18 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         }
         if !(memory >= 1 && margin > 0.0 && margin <= 1.0) {
             return Err(String::from("--gain needs a memory of at least 1 and a margin in (0, 1]"));
+        }
+    }
+    if let Some((low, high, rate)) = options.pace {
+        if options.gain.is_none() {
+            return Err(String::from("--pace needs --gain or --gainp: it is set from their gain"));
+        }
+        let bounds = low >= 0.0 && low.is_finite() && high.is_none_or(|h| h > low && h.is_finite()) && (low > 0.0 || high.is_some());
+        if !(bounds && rate > 0.0 && rate < 1.0) {
+            return Err(String::from("--pace needs LO at least 0, HI 0 (none) or above LO, RATE in (0, 1), and LO or HI above 0"));
+        }
+        if options.pace_undo && !options.restarts {
+            return Err(String::from("--pace with undo needs --restarts: it is undone at restarts"));
         }
     }
     if let Some(n) = options.warmup {
@@ -651,7 +701,12 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
         + &options.warmup.map(|n| format!(", no restart checks before iteration {}", n)).unwrap_or_default()
         + if options.trend { ", trend restarts" } else { "" }
         + &options.gain.map(|(m, c)| format!(", prediction held to {}/g - 1/2 by the cycle model's gain over {} iterations{}", c, m,
-            if options.gain_projected { ", k projected" } else { "" })).unwrap_or_default();
+            if options.gain_projected { ", k projected" } else { "" })).unwrap_or_default()
+        + &options.pace.map(|(low, high, rate)| {
+            let shrink = if low > 0.0 { format!(", regrets shrunk where g < {} (by at least {} a pass)", low, rate) } else { String::new() };
+            shrink + &high.map(|h| format!(", regrets lifted where g > {}", h)).unwrap_or_default()
+        }).unwrap_or_default()
+        + if options.pace_undo { ", the pace undone at restarts" } else { "" };
     println!("game {}, full-width CFR, algorithm {}{} {:?}", options.game, options.algorithm, scale, options.regret_config);
     let walk = Instant::now();
     let mut solver = full_width::FullWidth::new(&make_game(), options.regret_config.clone());
@@ -672,6 +727,12 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     }
     if let Some((memory, margin)) = options.gain {
         solver = if options.gain_projected { solver.with_projected_gain(memory, margin) } else { solver.with_gain(memory, margin) };
+    }
+    if let Some((low, high, rate)) = options.pace {
+        solver = solver.with_pace(low, high, rate);
+    }
+    if options.pace_undo {
+        solver = solver.with_pace_undone_at_restarts();
     }
     let best = options.predict || options.restarts;
     println!("{} iterations{}; tree of {} nodes and {} infosets, walked in {:.2} s{}",
@@ -704,6 +765,9 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
         if stop {
             break;
         }
+    }
+    if options.pace.is_some() {
+        println!("pace: {} shrinks, {} lifts", solver.paced_down, solver.paced_up);
     }
     solver
 }
@@ -939,6 +1003,50 @@ mod tests {
         assert!(parse("leduc --full-width --algorithm pdcfr+ --gain 10:0.3 --gainp 10:0.8").is_err());
         for bad in ["--algorithm plus --restarts --gain 10:0.3", "--algorithm pdcfr+ --gain 10", "--algorithm pdcfr+ --gain 0:0.3", "--algorithm pdcfr+ --gain 10:0", "--algorithm pdcfr+ --gain 10:1.5"] {
             assert!(parse(&format!("leduc --full-width {}", bad)).is_err(), "{}", bad);
+        }
+    }
+
+    #[test]
+    fn pace_needs_a_gain() {
+        let pace = |line: &str| parse(&format!("leduc --full-width --algorithm pdcfr+ {}", line)).map(|o| o.pace);
+        assert_eq!(pace("--gain 10:0.3 --pace 0.1").unwrap(), Some((0.1, None, 0.5)));
+        assert_eq!(pace("--restarts --gainp 10:0.6 --pace 0.4:2").unwrap(), Some((0.4, Some(2.0), 0.5)));
+        assert_eq!(pace("--gainp 10:0.6 --pace 0.4:0:0.8").unwrap(), Some((0.4, None, 0.8)));
+        assert_eq!(pace("--gain 10:0.3 --pace 0.1:1:0.8").unwrap(), Some((0.1, Some(1.0), 0.8)));
+        assert_eq!(pace("--pace 0:2 --gain 10:0.3").unwrap(), Some((0.0, Some(2.0), 0.5)));
+        assert_eq!(pace("--gain 10:0.3").unwrap(), None);
+        // without a gain there is no g to set the pace from
+        assert!(pace("--pace 0.4").is_err());
+        assert!(pace("--restarts --pace 0.4:2").is_err());
+        for bad in ["0", "0:0", "0:0:0.8", "-0.1", "0.4:0.4", "0.4:0.2", "0.4:-1", "0.4:2:0", "0.4:2:1", "0.4:2:1.5", "0.4:2:0.5:1", "x", "0.4:", "inf"] {
+            assert!(pace(&format!("--gain 10:0.3 --pace {}", bad)).is_err(), "{}", bad);
+        }
+    }
+
+    /// `undo` as the pace's last field: it reads after any of the pace's forms, and is
+    /// refused without restarts, which it acts at
+    #[test]
+    fn pace_undo_needs_restarts() {
+        let pace = |line: &str| parse(&format!("leduc --full-width --algorithm pdcfr+ --gainp 10:0.6 {}", line)).map(|o| (o.pace, o.pace_undo));
+        assert_eq!(pace("--restarts --pace 0.1:undo").unwrap(), (Some((0.1, None, 0.5)), true));
+        assert_eq!(pace("--restarts --pace 0.4:2:undo").unwrap(), (Some((0.4, Some(2.0), 0.5)), true));
+        assert_eq!(pace("--pace 0.4:0:0.8:undo --restarts").unwrap(), (Some((0.4, None, 0.8)), true));
+        assert_eq!(pace("--restarts --pace 0:2:0.8:undo").unwrap(), (Some((0.0, Some(2.0), 0.8)), true));
+        // without it, as before
+        assert_eq!(pace("--restarts --pace 0.4:2:0.8").unwrap(), (Some((0.4, Some(2.0), 0.8)), false));
+        assert_eq!(pace("--pace 0.1").unwrap(), (Some((0.1, None, 0.5)), false));
+        assert_eq!(pace("--restarts").unwrap(), (None, false));
+        // the last --pace is the one that counts, undo and all
+        assert_eq!(pace("--restarts --pace 0.1:undo --pace 0.2").unwrap(), (Some((0.2, None, 0.5)), false));
+        // the undo acts at restarts: without them it is refused, with its own message
+        for line in ["--pace 0.1:undo", "--pace 0.4:2:0.8:undo"] {
+            let message = pace(line).unwrap_err();
+            assert!(message.contains("undo") && message.contains("--restarts"), "{}: {}", line, message);
+        }
+        // and it still needs the gain
+        assert!(parse("leduc --full-width --algorithm pdcfr+ --restarts --pace 0.1:undo").is_err());
+        for bad in ["undo", "0.1:undo:0.5", "0.1:undo:undo", "0.4:2:0.5:1:undo", "0.1:UNDO", "0.1:undo:", "0:undo", "0:0:undo", "0.4:0.2:undo", "0.4:2:1:undo"] {
+            assert!(pace(&format!("--restarts --pace {}", bad)).is_err(), "{}", bad);
         }
     }
 }

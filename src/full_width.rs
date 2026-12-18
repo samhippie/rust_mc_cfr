@@ -135,6 +135,16 @@ pub struct FullWidth {
     gain_sigma: Vec<f64>,
     gain_k: Vec<f64>,
     gain_count: Vec<u32>,
+    /// With `with_pace`: the gain's low and high bounds and the least factor a pass shrinks
+    /// an infoset's regrets by
+    pace: Option<(f64, Option<f64>, f64)>,
+    /// With `with_pace_undone_at_restarts`: per infoset, the product of the factors its pace
+    /// has applied since the last restart (empty otherwise)
+    pace_factor: Vec<f64>,
+    /// With `with_pace`: infosets' regrets shrunk because their gain was below the low
+    /// bound, and lifted because it was above the high one, all told
+    pub paced_down: u64,
+    pub paced_up: u64,
     /// Completed iterations (each one pass per player)
     pub iterations: u64,
     /// Exact exploitability evaluations made to decide restarts
@@ -206,6 +216,10 @@ impl FullWidth {
             gain_sigma: vec![],
             gain_k: vec![],
             gain_count: vec![],
+            pace: None,
+            pace_factor: vec![],
+            paced_down: 0,
+            paced_up: 0,
             iterations: 0,
             checks: 0,
             restarts: 0,
@@ -359,6 +373,47 @@ impl FullWidth {
         solver
     }
 
+    /// With the gain: a step size per infoset, set from the same gain g = k / S (the lab's
+    /// `/pace:LO:HI:RATE`). Under regret matching+ an infoset's step is about 1 / S, and in
+    /// the cycle model its error shrinks by |1 - g| a pass: with g far below 1 it crawls (an S
+    /// built up early in the run is far too large for the regrets it gets now), and with g
+    /// above 2 it cycles. After each pass, where 0 < g < `low` the infoset's regrets are
+    /// multiplied by g / `low`, but by no less than `rate` in one pass, and never so far that
+    /// the regrets the pass added would outweigh the new sum; with `high`, where g > `high`
+    /// they are multiplied by g / `high`. Only the accumulated regrets are scaled, not the
+    /// prediction. In the lab's E16, shrinking five crawling infosets' regret sums tenfold on
+    /// pokesim's endgame e10 left its iterate at 3.0e-6 where the run left alone was at
+    /// 1.0e-5; this does it wherever the gain finds a crawl. `paced_down` and `paced_up` count
+    /// the shrinks and lifts, an infoset's pass each. Set before the first iteration, after
+    /// `with_gain` or `with_projected_gain`.
+    pub fn with_pace(mut self, low: f64, high: Option<f64>, rate: f64) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The pace is set before the first iteration");
+        assert!(self.gain.is_some(), "The pace is set from the gain: set with_gain or with_projected_gain first");
+        assert!(low >= 0.0 && low.is_finite() && rate > 0.0 && rate < 1.0, "The pace's low bound is at least 0 and its rate in (0, 1)");
+        assert!(high.is_none_or(|h| h > low && h.is_finite()), "The pace's high bound is above its low one");
+        assert!(low > 0.0 || high.is_some(), "A pace with neither bound does nothing");
+        self.pace = Some((low, high, rate));
+        self
+    }
+
+    /// With the pace and restarts: each restart takes back what the pace did since the last
+    /// one (the lab's `/pace:...:undo`). A restart sets the iterate to a better point but
+    /// keeps each infoset's regret sum, and with the pace's smaller sums the next steps can
+    /// carry it straight off that point (the lab's E17); so each infoset keeps the product of
+    /// the factors its pace applied since the last restart, and a restart divides its sum by
+    /// that product (whether the restart sets the infoset's strategy or not) and starts the
+    /// product again at 1. Where the infoset still crawls, the pace then shrinks it again. A
+    /// check where the iterate beats the candidates (only the average starts again) is no
+    /// restart here: it leaves the regrets and the products alone. Set before the first
+    /// iteration, after `with_restarts` and `with_pace`.
+    pub fn with_pace_undone_at_restarts(mut self) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The pace's undo is set before the first iteration");
+        assert!(self.pace.is_some(), "The undo takes back what the pace did: set with_pace first");
+        assert!(self.renewal.is_some(), "The pace is undone at restarts: set with_restarts first");
+        self.pace_factor = vec![1.0; self.players.len()];
+        self
+    }
+
     /// With `with_gain`, after a pass (its regrets added and floored): the cycle model's k
     /// at the infoset, fitted from the change in the regrets its last two passes added
     /// against the change in the strategies they played, folded into its running mean
@@ -389,6 +444,50 @@ impl FullWidth {
             let n = seen.min(memory);
             self.gain_count[infoset] = (seen + 1).min(memory + 1);
             self.gain_k[infoset] += (k - self.gain_k[infoset]) / n as f64;
+        }
+    }
+
+    /// With `with_pace`, after the infoset's `gain_update`: its regrets multiplied so that its
+    /// gain moves into [low, high]. Below `low` they shrink by g / `low`, but by no less than
+    /// `rate` and not below what the pass added (its regrets' L1 norm over their sum); above
+    /// `high` they grow by g / `high`. Nothing until the gain has a fit. With
+    /// `with_pace_undone_at_restarts`, the factor joins the infoset's product.
+    fn pace_update(&mut self, infoset: usize, low: f64, high: Option<f64>, rate: f64) {
+        if self.gain_count[infoset] < 2 {
+            return;
+        }
+        let range = self.actions(infoset);
+        let held: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
+        if held <= 0.0 {
+            // no positive regret: no gain to set a pace by
+            return;
+        }
+        let g = self.gain_k[infoset] / held;
+        let factor = match high {
+            Some(high) if g > high => {
+                // a step so long the infoset would cycle: a larger sum takes shorter ones
+                self.paced_up += 1;
+                g / high
+            }
+            _ if g > 0.0 && g < low => {
+                // crawling: a smaller sum takes longer steps, at most 1 / rate times as long
+                // after one pass, and never a sum smaller than the regrets this pass added
+                let size: f64 = self.instant[range.clone()].iter().map(|r| r.abs()).sum();
+                let factor = (g / low).max(rate).max(size / held);
+                if factor >= 1.0 {
+                    return;
+                }
+                self.paced_down += 1;
+                factor
+            }
+            _ => return,
+        };
+        if !self.pace_factor.is_empty() {
+            // for the next restart to take back
+            self.pace_factor[infoset] *= factor;
+        }
+        for r in &mut self.regrets[range] {
+            *r *= factor;
         }
     }
 
@@ -507,6 +606,9 @@ impl FullWidth {
                 for i in 0..self.players.len() {
                     if self.players[i] == p {
                         self.gain_update(i, memory);
+                        if let Some((low, high, rate)) = self.pace {
+                            self.pace_update(i, low, high, rate);
+                        }
                     }
                 }
             }
@@ -733,13 +835,25 @@ impl FullWidth {
 
     /// Restarts from `target` (per action, at least 0): at each infoset where it has any
     /// weight, the regrets become its shares times their sum as it stood, and the guess is
-    /// dropped
+    /// dropped. With `with_pace_undone_at_restarts`, every infoset's sum is first divided by
+    /// the product of the factors its pace applied since the last restart, and the product
+    /// starts again at 1.
     fn restart_from(&mut self, target: &[f64]) {
         for i in 0..self.players.len() {
+            // with the pace undone at restarts: what takes the sum back to where it would
+            // stand without the pace
+            let undo = if self.pace_factor.is_empty() { 1.0 } else { 1.0 / std::mem::replace(&mut self.pace_factor[i], 1.0) };
             if let Some((total, mass)) = self.settable(target, i) {
+                let mass = mass * undo;
                 for a in self.actions(i) {
                     self.regrets[a] = target[a] / total * mass;
                     self.instant[a] = 0.0;
+                }
+            } else if undo != 1.0 {
+                // the restart leaves the infoset's strategy as it is, but not its pace
+                let range = self.actions(i);
+                for r in &mut self.regrets[range] {
+                    *r *= undo;
                 }
             }
         }
@@ -1064,6 +1178,68 @@ mod tests {
         assert!(restarted.checks > 0 && restarted.restarts > 0);
         let (a, b) = (restarted.best_exploitability().nash_conv(), plain.best_exploitability().nash_conv());
         assert!(a < 0.05 && b < 0.05, "{} {}", a, b);
+    }
+
+    /// With the pace undone at restarts, a restart divides each infoset's regrets by the
+    /// product of the factors its pace applied since the last one, where it sets the
+    /// infoset's strategy (dropping its guess) and where it doesn't, and starts the
+    /// products again at 1
+    #[test]
+    fn pace_undone_at_restarts() {
+        let mut solver = FullWidth::with_threads(&Leduc::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_restarts(Restarts::default())
+            .with_projected_gain(10, 0.6)
+            .with_pace(0.1, None, 0.5)
+            .with_pace_undone_at_restarts();
+        for _ in 0..200 {
+            solver.iterate();
+        }
+        assert!(solver.paced_down > 0 && solver.restarts > 0);
+        // by hand: a restart to the current strategy, but with no weight at `kept`, so that
+        // it doesn't set that infoset; `set`'s pace at a quarter and `kept`'s at a half, and
+        // a guess at both to see which one the restart drops
+        let held = |s: &FullWidth, i: usize| s.regrets[s.actions(i)].iter().sum::<f64>();
+        let mut found = (0..solver.infosets()).filter(|&i| held(&solver, i) > 0.0);
+        let (set, kept) = (found.next().unwrap(), found.next().unwrap());
+        let mut target = solver.current_strategy();
+        target[solver.actions(kept)].fill(0.0);
+        solver.pace_factor.fill(1.0);
+        solver.pace_factor[set] = 0.25;
+        solver.pace_factor[kept] = 0.5;
+        for i in [set, kept] {
+            let range = solver.actions(i);
+            solver.instant[range].fill(0.5);
+        }
+        let before = held(&solver, set);
+        let doubled: Vec<f64> = solver.regrets[solver.actions(kept)].iter().map(|r| 2.0 * r).collect();
+        solver.restart_from(&target);
+        let after = held(&solver, set);
+        assert!((after - 4.0 * before).abs() <= 1e-12 * after, "{} {}", before, after);
+        assert!(solver.instant[solver.actions(set)].iter().all(|&r| r == 0.0));
+        assert_eq!(solver.regrets[solver.actions(kept)], doubled[..]);
+        assert!(solver.instant[solver.actions(kept)].iter().all(|&r| r == 0.5));
+        assert!(solver.pace_factor.iter().all(|&f| f == 1.0));
+    }
+
+    #[test]
+    #[should_panic(expected = "The pace is undone at restarts: set with_restarts first")]
+    fn pace_undone_needs_restarts() {
+        let _ = FullWidth::with_threads(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_gain(10, 0.3)
+            .with_pace(0.1, None, 0.5)
+            .with_pace_undone_at_restarts();
+    }
+
+    #[test]
+    #[should_panic(expected = "The undo takes back what the pace did: set with_pace first")]
+    fn pace_undone_needs_a_pace() {
+        let _ = FullWidth::with_threads(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_restarts(Restarts::default())
+            .with_gain(10, 0.3)
+            .with_pace_undone_at_restarts();
     }
 
     #[test]

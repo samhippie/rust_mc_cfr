@@ -82,7 +82,14 @@ lab run options:
                    /gain:M[:C[:mass]] holds each infoset's guess to at most C/g - 1/2
                    (C 0.8 unless given), g = k/S its gain in E12's cycle model (k fitted
                    over about M iterations), and with mass lifts its regrets where
-                   even no guess would cycle; with restarts too, /switch:SCALE:F[:MIN] switches the guess's
+                   even no guess would cycle; /gainp:M[:C[:mass]] fits k through the
+                   strategy's normalisation. With either, /pace:LO[:HI[:RATE]][:undo]
+                   sets each infoset's step from its g: where 0 < g < LO its regrets are
+                   multiplied by g/LO, but by at least RATE (0.5) a pass and never below
+                   the regrets the pass added, and where g > HI (0 for none) by g/HI; with
+                   undo, each restart divides an infoset's regrets by the product of the
+                   factors its pace applied since the last one. With restarts
+                   too, /switch:SCALE:F[:MIN] switches the guess's
                    scale between the rule's and SCALE whenever F times the
                    iterations of the last restart (at least MIN, 100) pass without
                    another.
@@ -462,7 +469,8 @@ fn trace(args: &[String]) -> Result<(), String> {
 /// passes) for T iterations, then W more, and after each of those writes per action the
 /// strategy, instant regret and accumulated regret, and per infoset its reach, the gain's
 /// running k and the guess's scale (`Solver::diagnostics`); with each run's NashConv of the
-/// last iterate at T and T + W. For E16's look at which cycles `/gain` misses.
+/// last iterate at T and T + W, and with `/pace` how many times it shrank and lifted an
+/// infoset's regrets. For E16's look at which cycles `/gain` misses.
 fn cycle(args: &[String]) -> Result<(), String> {
     let mut game_names = vec![];
     let mut rules = vec![Rule::predictive_discounted_plus()];
@@ -522,7 +530,9 @@ fn cycle(args: &[String]) -> Result<(), String> {
         }
         solver.current_strategy(&mut sigma);
         let after = eval.exploitability(&sigma).nash_conv() / (high - low);
-        println!("{} {}: last iterate's NashConv {:.3e} at {} and {:.3e} at {}", name, label, before, steps, after, steps + window);
+        // with a pace, how many times it shrank and lifted an infoset's regrets over the run
+        let pace = if algo.rule.pace.is_some() { format!("; pace: {} shrinks, {} lifts", solver.paced_down, solver.paced_up) } else { String::new() };
+        println!("{} {}: last iterate's NashConv {:.3e} at {} and {:.3e} at {}{}", name, label, before, steps, after, steps + window, pace);
         Ok((actions, infosets))
     });
     let mut actions = String::from("game,rule,step,infoset,action,sigma,instant,regret\n");

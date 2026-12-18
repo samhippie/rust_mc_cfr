@@ -105,10 +105,13 @@ def e14a_big_budgets():
     return budgets
 
 
-def mixed_halves(names, rules):
+def mixed_halves(names, rules, over=0):
+    """Half A and half B of the 192 mixed games, and game x rule: the score at 5,000
+    iterations. A run whose last point lands up to `over` past 5,000 (a restart check can
+    take it to 5,001) counts there too; E15 and E16 dropped those (over 0)."""
     ref = pd.concat([read("e9-full.csv"), read("e11-guards.csv")])
     d = pd.concat([ref[ref.rule == CHOSEN], read("e12-halfscale.csv")] + [read(n) for n in names], ignore_index=True)
-    d = d[d.steps == 5000]
+    d = d[(d.steps >= 5000) & (d.steps <= 5000 + over)]
     d["s"] = np.log10(np.minimum(d.nash_conv, d.nash_conv_last).clip(lower=10.0 ** FLOOR))
     q = d.pivot_table(index="game", columns="rule", values="s")
     games = sorted(set(read("e15-mixed.csv").game))

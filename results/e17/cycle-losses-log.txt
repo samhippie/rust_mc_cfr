@@ -1,0 +1,5 @@
+lab cycle --games "leduc:bets=2-2,duel:seed=24" --algos "pdcfr+/gainp:10:0.6$T,pdcfr+/gainp:10:0.6/pace:0.1$T" --steps 5000 --window 40, with T = /restart-avg:0.5:1.5/extrapolate:10:10/sparse
+duel:seed=24 pdcfr+/gainp:10:0.6/pace:0.1/restart-avg:0.5:1.5/extrapolate:10:10/sparse: last iterate's NashConv 4.994e-4 at 5000 and 2.366e-3 at 5040; pace: 421 shrinks, 0 lifts
+duel:seed=24 pdcfr+/gainp:10:0.6/restart-avg:0.5:1.5/extrapolate:10:10/sparse: last iterate's NashConv 1.707e-15 at 5000 and 6.939e-16 at 5040
+leduc:bets=2-2 pdcfr+/gainp:10:0.6/pace:0.1/restart-avg:0.5:1.5/extrapolate:10:10/sparse: last iterate's NashConv 1.308e-6 at 5000 and 1.999e-6 at 5040; pace: 1217 shrinks, 0 lifts
+leduc:bets=2-2 pdcfr+/gainp:10:0.6/restart-avg:0.5:1.5/extrapolate:10:10/sparse: last iterate's NashConv 9.236e-16 at 5000 and 1.123e-15 at 5040
