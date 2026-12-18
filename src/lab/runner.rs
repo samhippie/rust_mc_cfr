@@ -21,7 +21,7 @@ use crate::regret::{RegretProvider, SharedRegretProvider};
 /// Where `lab run --events` logs every restart check of the runs with restarts, if set
 pub static EVENTS: Mutex<Option<std::fs::File>> = Mutex::new(None);
 
-pub const EVENTS_HEADER: &str = "run_id,game,rule,step,work,kind,count,anchor,average,extrapolated,iterate,distance,added,dropped,spread,flips";
+pub const EVENTS_HEADER: &str = "run_id,game,rule,step,work,kind,count,anchor,average,extrapolated,iterate,distance,added,dropped,spread,flips,trend";
 
 /// What does the solving
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -163,9 +163,9 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
         let id = spec.id();
         let mut rows = String::new();
         for e in solver.events.as_deref().unwrap_or_default() {
-            rows += &format!("{},{},{},{},{},{},{},{:e},{:e},{:e},{:e},{:e},{:e},{:e},{:e},{}\n",
+            rows += &format!("{},{},{},{},{},{},{},{:e},{:e},{:e},{:e},{:e},{:e},{:e},{:e},{},{:e}\n",
                 id, spec.game, spec.algo.rule.label(), e.step, e.work, e.kind.label(), e.count, e.anchor, e.average, e.extrapolated,
-                e.iterate, e.distance, e.added, e.dropped, e.spread, e.flips);
+                e.iterate, e.distance, e.added, e.dropped, e.spread, e.flips, e.trend);
         }
         if let Some(file) = EVENTS.lock().unwrap().as_mut() {
             file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the events file");

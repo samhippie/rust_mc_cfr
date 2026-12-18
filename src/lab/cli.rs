@@ -51,6 +51,8 @@ lab run options:
                    checks come a factor G (1.2) apart. /observe leaves the regrets
                    alone: what would be restarted from is only kept as the answer.
                    /sparse never restarts onto an action the iterate has dropped;
+                   /trend adds E12's trend restart: the iterate's drift extrapolated
+                   until a sequence reaches zero, taken at the last restart's NashConv;
                    /rollback:R goes back to the regrets before a restart if the run
                    then goes R times the last stretch between restarts without one.
                    /cap:K allows at most K restarts; /warmup:N makes no checks before

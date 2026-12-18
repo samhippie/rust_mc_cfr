@@ -67,6 +67,9 @@ Options:
                    had at its last restart or switch (at least M, default 100) pass without
                    a restart. 0.25:3 was the most even rule across the lab's games
   --warmup N       With --restarts: no restart checks before iteration N
+  --trend          With --restarts: also restart along the iterate's drift, extrapolated
+                   until an action's share reaches zero, when that does no worse than the
+                   last restart (E12's trend restart): for plateaus where the iterate drifts
   --batch N        Traversals per player in one iteration, for the discounts and average
                    weights of linear, dcfr and plus (default 1: every traversal pair)
   --threads N      Worker threads (default: one per CPU, minus provider threads)
@@ -111,6 +114,8 @@ pub struct Options {
     /// `--switch SCALE:F[:MIN]` and `--warmup N` (`FullWidth::with_switch`, `with_warmup`)
     switch: Option<(f64, f64, u64)>,
     warmup: Option<u64>,
+    /// `--trend` (`FullWidth::with_trend`)
+    trend: bool,
     sampling: cfr::Sampling,
     max_infosets: Option<u64>,
 }
@@ -158,6 +163,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         predict_scale: None,
         switch: None,
         warmup: None,
+        trend: false,
         sampling: cfr::Sampling::External,
         max_infosets: None,
     };
@@ -187,6 +193,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--restarts" => options.restarts = true,
             "--predict-scale" => options.predict_scale = Some(number(flag, args.next())?),
             "--warmup" => options.warmup = Some(number(flag, args.next())?),
+            "--trend" => options.trend = true,
             "--switch" => {
                 let value = args.next().ok_or(format!("{} needs a value", flag))?;
                 let parts: Vec<&str> = value.split(':').collect();
@@ -261,6 +268,9 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         if !(scale >= 0.0 && scale.is_finite() && factor > 0.0 && factor.is_finite() && least >= 1) {
             return Err(String::from("--switch needs a scale of at least 0, a factor above 0 and a least count of at least 1"));
         }
+    }
+    if options.trend && !options.restarts {
+        return Err(String::from("--trend needs --restarts"));
     }
     if let Some(n) = options.warmup {
         if !options.restarts {
@@ -606,7 +616,8 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     let points = report_points(iterations, eval_every, options.eval_growth);
     let scale = options.predict_scale.map(|s| format!(", prediction scaled by {}", s)).unwrap_or_default()
         + &options.switch.map(|(s, f, m)| format!(", switching to {} after {} times the last restart's iterations (at least {})", s, f, m)).unwrap_or_default()
-        + &options.warmup.map(|n| format!(", no restart checks before iteration {}", n)).unwrap_or_default();
+        + &options.warmup.map(|n| format!(", no restart checks before iteration {}", n)).unwrap_or_default()
+        + if options.trend { ", trend restarts" } else { "" };
     println!("game {}, full-width CFR, algorithm {}{} {:?}", options.game, options.algorithm, scale, options.regret_config);
     let walk = Instant::now();
     let mut solver = full_width::FullWidth::new(&make_game(), options.regret_config.clone());
@@ -621,6 +632,9 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     }
     if let Some((scale, factor, least)) = options.switch {
         solver = solver.with_switch(scale, factor, least);
+    }
+    if options.trend {
+        solver = solver.with_trend();
     }
     let best = options.predict || options.restarts;
     println!("{} iterations{}; tree of {} nodes and {} infosets, walked in {:.2} s{}",
@@ -879,5 +893,7 @@ mod tests {
         assert!(parse("leduc --full-width --algorithm pdcfr+ --restarts --switch 0.25:0").is_err());
         assert!(parse("leduc --full-width --algorithm pdcfr+ --warmup 100").is_err());
         assert!(parse("leduc --full-width --algorithm pdcfr+ --restarts --warmup 0").is_err());
+        assert!(parse("leduc --full-width --algorithm pdcfr+ --restarts --trend").unwrap().trend);
+        assert!(parse("leduc --full-width --algorithm pdcfr+ --trend").is_err());
     }
 }

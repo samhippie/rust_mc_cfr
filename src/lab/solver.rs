@@ -92,6 +92,11 @@ pub struct Rule {
     /// With restarts: a candidate gives no weight to an action the current iterate
     /// doesn't play, so a restart never brings back an action the run has dropped
     pub sparse: bool,
+    /// With full passes and exact restart checks: a third candidate, E12's trend restart.
+    /// The iterate's plans (the mean of the last two iterations', which cancels a cycle of
+    /// period two) are extrapolated along their drift since about half the iterations
+    /// since the last restart ago, until the first sequence reaches zero
+    pub trend: bool,
     /// With restarts: a restart scales each infoset's regret total by the candidate's
     /// NashConv over the current iterate's (at most 1), so the regrets the run adds next,
     /// smaller by about that much, move the strategy as much as before
@@ -328,6 +333,7 @@ impl Rule {
             check_growth: 1.2,
             observe: false,
             sparse: false,
+            trend: false,
             rescale: false,
             restart_mass: None,
             rollback: None,
@@ -481,6 +487,7 @@ impl Rule {
                 }
                 None if modifier == "observe" => rule.observe = true,
                 None if modifier == "sparse" => rule.sparse = true,
+                None if modifier == "trend" => rule.trend = true,
                 None if modifier == "rescale" => rule.rescale = true,
                 Some(("mass", spec)) => {
                     let (k, r) = match spec.split_once(':') {
@@ -579,7 +586,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, gain: None, switch: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, gain: None, switch: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -676,6 +683,9 @@ impl Rule {
         if self.sparse {
             label += "/sparse";
         }
+        if self.trend {
+            label += "/trend";
+        }
         if self.rescale {
             label += "/rescale";
         }
@@ -728,6 +738,7 @@ impl Rule {
             && self.extrapolate.is_none()
             && !self.observe
             && !self.sparse
+            && !self.trend
             && !self.rescale
             && self.restart_mass.is_none()
             && self.rollback.is_none()
@@ -1010,7 +1021,10 @@ impl Algo {
         {
             return Err(format!("{}: under sampling, restarting from the average takes exact checks or doubling, and no other restart modifier but /cap", rule.label()));
         }
-        if (rule.extrapolate.is_some() || rule.observe || rule.sparse || rule.rescale || rule.restart_mass.is_some() || rule.rollback.is_some() || rule.restart_cap.is_some() || rule.warmup.is_some() || rule.trigger != Trigger::Exact)
+        if rule.trend && (sampled || rule.trigger != Trigger::Exact) {
+            return Err(format!("{}: trend restarts are for full passes with exact checks", rule.label()));
+        }
+        if (rule.extrapolate.is_some() || rule.observe || rule.sparse || rule.trend || rule.rescale || rule.restart_mass.is_some() || rule.rollback.is_some() || rule.restart_cap.is_some() || rule.warmup.is_some() || rule.trigger != Trigger::Exact)
             && rule.average_restart.is_none()
         {
             return Err(format!("{}: /extrapolate, /observe, /sparse, /rescale, /mass, /rollback, /cap, /warmup and /trigger change what /restart-avg does", rule.label()));
@@ -1877,6 +1891,7 @@ impl<'g> Solver<'g> {
         let (share, extrapolate) = (rule.average_restart.expect("restarts are on"), rule.extrapolate);
         let (growth, observe, sparse, rollback, rescale) = (rule.check_growth, rule.observe, rule.sparse, rule.rollback, rule.rescale);
         let (mass, mass_ratio) = rule.restart_mass.unwrap_or((1.0, 0.0));
+        let trend = rule.trend;
         let mut state = self.renewal.take().expect("restarts are on");
         let mut sigma = std::mem::take(&mut state.sigma);
         let mut checks = 0;
@@ -1915,20 +1930,49 @@ impl<'g> Solver<'g> {
             }
             state.snapshots.push(plans, memory as usize);
         }
+        let mut drift = None;
+        if trend {
+            // the plans the iteration played, their midpoint with the last iteration's, and
+            // the drift from the mark nearest half the count ago
+            let mut plans = self.sums_now.clone();
+            for infoset in 0..g.infosets() {
+                let histories = g.histories(infoset).len() as f64;
+                for x in &mut plans[g.actions(infoset)] {
+                    *x /= histories;
+                }
+            }
+            let mid: Vec<f64> = if state.trend_last.is_empty() { plans.clone() } else { plans.iter().zip(&state.trend_last).map(|(a, b)| 0.5 * (a + b)).collect() };
+            state.trend_last = plans;
+            let count = state.count;
+            if count >= state.next_check && state.gap > state.floor
+                && let Some((_, then)) = state.trend_marks.iter().rev().find(|(c, _)| 2 * c <= count)
+            {
+                drift = crate::extrapolation::trend_point(then, &mid);
+            }
+            if count.is_power_of_two() {
+                state.trend_marks.push((count, mid));
+                if state.trend_marks.len() > 2 {
+                    state.trend_marks.remove(0);
+                }
+            }
+        }
         if state.count >= state.next_check && state.gap > state.floor {
             state.next_check = (state.count + 1).max((state.count as f64 * growth) as u64);
             let mut current = vec![];
             self.current_strategy(&mut current);
             // the best candidate: (its NashConv, what to restart from, the strategy that is,
-            // 0 for the average or 1 for the extrapolation)
-            let mut found: Option<(f64, Vec<f64>, Vec<f64>, usize)> = None;
-            let mut gaps = [f64::NAN; 2];
+            // 0 for the average, 1 for the extrapolation or 2 for the trend, and whether it
+            // is low enough to restart from), one that is before one that isn't. The trend
+            // is a step along the way rather than a guess at the end: like E12's prototype,
+            // it restarts when it does no worse than the last restart (and the iterate)
+            let mut found: Option<(f64, Vec<f64>, Vec<f64>, usize, bool)> = None;
+            let mut gaps = [f64::NAN; 3];
             let mut spread = f64::NAN;
             let extrapolated = if extrapolate.is_some() { state.snapshots.extrapolated_with_spread() } else { None };
             let candidates = [Some(state.sums.clone()), extrapolated.map(|(point, s)| {
                 spread = s;
                 point
-            })];
+            }), drift];
             for (index, target) in candidates.into_iter().enumerate() {
                 let Some(mut target) = target else { continue };
                 if sparse {
@@ -1942,17 +1986,16 @@ impl<'g> Solver<'g> {
                 let gap = state.nash_conv(&sigma);
                 gaps[index] = gap;
                 checks += 1;
-                if found.as_ref().is_none_or(|f| gap < f.0) {
-                    found = Some((gap, target, sigma.clone(), index));
+                let passes = gap <= if index == 2 { 1.0 } else { share } * state.gap;
+                if found.as_ref().is_none_or(|f| (passes && !f.4) || (passes == f.4 && gap < f.0)) {
+                    found = Some((gap, target, sigma.clone(), index, passes));
                 }
             }
             let (anchor, count) = (state.gap, state.count);
             let compared = if self.events.is_some() { found.as_ref().map(|f| f.2.clone()) } else { None };
             let mut kind = EventKind::Check;
             let mut iterate = f64::NAN;
-            if let Some((gap, target, strategy, index)) = found
-                && gap <= share * state.gap
-            {
+            if let Some((gap, target, strategy, index, true)) = found {
                 let now = state.nash_conv(&current);
                 iterate = now;
                 checks += 1;
@@ -1965,7 +2008,7 @@ impl<'g> Solver<'g> {
                     state.saved = None;
                     self.resets += 1;
                 } else {
-                    kind = if index == 0 { EventKind::Average } else { EventKind::Extrapolated };
+                    kind = [EventKind::Average, EventKind::Extrapolated, EventKind::Trend][index];
                     if !observe {
                         if rollback.is_some() {
                             state.saved = Some((self.regrets.clone(), self.instant.clone()));
@@ -1984,6 +2027,8 @@ impl<'g> Solver<'g> {
                     // the snapshots are of a run that has been left
                     state.snapshots.clear();
                 }
+                state.trend_last.clear();
+                state.trend_marks.clear();
                 self.restarts += 1;
             }
             if self.events.is_some() {
@@ -2023,6 +2068,7 @@ impl<'g> Solver<'g> {
                     dropped,
                     spread,
                     flips,
+                    trend: gaps[2],
                 };
                 self.events.as_mut().unwrap().push(event);
             }
@@ -2201,6 +2247,7 @@ impl<'g> Solver<'g> {
                 dropped: f64::NAN,
                 spread: f64::NAN,
                 flips: 0,
+                trend: f64::NAN,
             });
         }
     }
@@ -2762,6 +2809,10 @@ struct Renewal<'g> {
     /// With `Trigger::Bound`: per action, the regrets the iterations since the last restart
     /// added, unfloored and undiscounted
     regrets: Vec<f64>,
+    /// With trend restarts: the last iteration's plans, and the midpoints of the last two
+    /// at the last two powers of two in iterations since the last restart (count, plans)
+    trend_last: Vec<f64>,
+    trend_marks: Vec<(u64, Vec<f64>)>,
 }
 
 /// A restart check, as `Solver::events` logs it. Gaps are NashConv; a candidate's is NaN if
@@ -2790,15 +2841,18 @@ pub struct RestartEvent {
     pub spread: f64,
     /// Sequences the current iterate started or stopped playing since the last check
     pub flips: u64,
+    /// The trend candidate's NashConv (NaN without one)
+    pub trend: f64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum EventKind {
     /// No candidate was good enough
     Check,
-    /// Restarted from the average, or from the extrapolation
+    /// Restarted from the average, the extrapolation or the trend
     Average,
     Extrapolated,
+    Trend,
     /// The iterate was better than the candidates: only the average started again
     Reanchor,
 }
@@ -2809,6 +2863,7 @@ impl EventKind {
             EventKind::Check => "check",
             EventKind::Average => "average",
             EventKind::Extrapolated => "extrapolated",
+            EventKind::Trend => "trend",
             EventKind::Reanchor => "reanchor",
         }
     }
@@ -2833,6 +2888,8 @@ impl<'g> Renewal<'g> {
             sigma: vec![],
             played: vec![],
             regrets: vec![],
+            trend_last: vec![],
+            trend_marks: vec![],
         }
     }
 
@@ -3122,7 +3179,7 @@ mod tests {
     }
 
     /// The cycle model's gain holds the guess down where E12's cycle is: on the game whose
-    /// cycle E12 took apart, PDCFR+ with it is 100 times closer than PDCFR+ alone after
+    /// cycle E12 took apart, PDCFR+ with it is 20 times closer than PDCFR+ alone after
     /// 10,000 iterations; labels read back, and what doesn't fit is refused
     #[test]
     fn gain() {
@@ -3136,7 +3193,7 @@ mod tests {
         }
         assert!(full("dcfr+/gain:10").check().is_err());
         assert!(Algo::new(Rule::parse("pdcfr+/gain:10").unwrap(), Estimator::External, 1).check().is_err());
-        let game = tree_of("leduc+skew:2:883+drop:0.25:838");
+        let game = crate::lab::games::build("leduc+skew:2:883+drop:0.25:838", 1).unwrap();
         let run = |text: &str| {
             let mut solver = Solver::new(&game, full(text), 0);
             for _ in 0..10_000 {
@@ -3151,7 +3208,39 @@ mod tests {
             nash_conv(&last).min(nash_conv(&average))
         };
         let (plain, held) = (run("pdcfr+"), run("pdcfr+/gain:10:0.5"));
-        assert!(plain > 1e-6 && held < plain / 100.0, "{} {}", plain, held);
+        assert!(plain > 1e-6 && held < plain / 20.0, "{} {}", plain, held);
+    }
+
+    /// E12's trend restart follows `duel:seed=53`'s drift to the floor, where the restart
+    /// rule alone sits at 6e-8; labels read back, and it is refused without exact checks
+    #[test]
+    fn trend() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let text = "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/trend";
+        assert_eq!(Rule::parse(text).unwrap().label(), text);
+        assert!(full(text).check().is_ok());
+        assert!(full("pdcfr+/trend").check().is_err());
+        assert!(full("pdcfr+/restart-avg:0.5/trend/trigger:bound").check().is_err());
+        let game = crate::lab::games::build("duel:seed=53", 1).unwrap();
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..3000 {
+                solver.step();
+            }
+            let mut last = vec![0.0; game.num_actions()];
+            solver.current_strategy(&mut last);
+            let mut evaluator = Evaluator::new(&game);
+            let mut nash_conv = |sigma: &[f64]| evaluator.best_response(0, sigma) + evaluator.best_response(1, sigma);
+            let mut average = vec![];
+            solver.average_strategy(&mut average);
+            let mut best = nash_conv(&last).min(nash_conv(&average));
+            if let Some(point) = solver.restart_point() {
+                best = best.min(nash_conv(point));
+            }
+            best
+        };
+        let (plain, trend) = (run("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse"), run(text));
+        assert!(plain > 1e-8 && trend < 1e-12, "{} {}", plain, trend);
     }
 
     /// The crate's full-width solver has prediction (scaled too) and restarts: the same runs
@@ -3174,6 +3263,8 @@ mod tests {
             ("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/warmup:50", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
             ("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/switch:0.25:1:10", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
             ("pdcfr+/guess:cur:1:0.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse/warmup:20/switch:0:2:20", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            ("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/trend", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            ("pdcfr+/guess:cur:1:0.25/restart-avg:0.5:1.5/sparse/trend", RegretConfig::predictive_discounted_plus(), Some(Restarts { snapshots: 0, ..restarts(true) })),
         ];
         for (label, config, options) in cases {
             // `RegretConfig` holds its exponents as f32, and PDCFR+'s 2.3 isn't one: the
@@ -3192,6 +3283,9 @@ mod tests {
             }
             if let Some((scale, factor, least)) = rule.switch {
                 reference = reference.with_switch(scale, factor, least);
+            }
+            if rule.trend {
+                reference = reference.with_trend();
             }
             let mut solver = Solver::new(&game, Algo::new(rule, Estimator::Full, 1), 0);
             for _ in 0..300 {

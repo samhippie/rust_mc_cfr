@@ -10,7 +10,14 @@ gainscreen  E12's cycle model per infoset (`/gain:10:C`, the guess held to at mo
             where g = k/S is the infoset's gain) on R/sparse in place of the quarter, C 0.3,
             0.5 and 0.7, on the 192 mixed games at 5,000 iterations: half A picks C.
 
-    LAB=path/to/lab python experiments/e15.py fresh2|gainscreen
+sets        The chosen gain (GAIN, C 0.3: 0.13 times R/sparse on half A, 0.16 for the quarter)
+            on the 14 hard games (100,000), E11's 69 stalled games (50,000) and the six big
+            games; E12's trend restart (`/trend`, a third restart candidate: the iterate's
+            drift extrapolated until a sequence reaches zero, taken when it is no worse than
+            the last restart) with the quarter on the same three sets and the 192 mixed
+            games, and with R/sparse on the 192.
+
+    LAB=path/to/lab python experiments/e15.py fresh2|gainscreen|sets
 
 Results go to results/e15-*.csv; runs already there are skipped. Part 1 of E15 (pokesim's
 e10) is experiments/e15_e10.py.
@@ -46,6 +53,25 @@ FRESH2 = {
 FRESH2_RULES = [e12.CHOSEN, e14.QUARTER, e12.CHOSEN + "/switch:0.25:3"]
 T = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse"
 GAIN_SCREEN = [f"pdcfr+/gain:10:{c}{T}" for c in (0.3, 0.5, 0.7)]
+
+
+GAIN = f"pdcfr+/gain:10:0.3{T}"  # half A: 0.13 times R/sparse (0.5: 0.21, 0.7: 1.07; the quarter 0.16)
+Q_TREND = f"{e14.QUARTER}/trend"
+R_TREND = f"{e12.CHOSEN}/trend"
+
+
+def sets():
+    import e11
+    games = sorted(e5.mixed_games().index)
+    for chunk, done in e12.chunks(games):
+        e12.lab(chunk, [Q_TREND, R_TREND], 5000, RESULTS / "e15-mixed.csv", e5.JOBS)
+        print(f"  {done} of {len(games)} mixed games", flush=True)
+    rules = [GAIN, Q_TREND]
+    e12.lab(e12.HARD, rules, 100_000, RESULTS / "e15-hard.csv", e5.JOBS)
+    print("  hard games done", flush=True)
+    e12.lab(e11.stuck_games(), rules, 50_000, RESULTS / "e15-long.csv", e5.JOBS)
+    print("  stalled games done", flush=True)
+    e12.big(rules, "e15-big")
 
 
 def gainscreen():
@@ -95,6 +121,8 @@ def main():
         queued(FRESH2, FRESH2_RULES, "e15-fresh2")
     elif part == "gainscreen":
         gainscreen()
+    elif part == "sets":
+        sets()
     else:
         sys.exit(__doc__)
     print("done")

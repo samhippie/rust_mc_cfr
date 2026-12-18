@@ -4,9 +4,24 @@
 //! an iteration, the affine combination whose combined step is smallest. It is exact when
 //! the iteration is linear with fewer modes than snapshots, and a good guess when it is
 //! nearly so. `full_width::FullWidth` and the lab's solver use it to propose strategies to
-//! restart from; both check a proposal's exact exploitability before using it.
+//! restart from; both check a proposal's exact exploitability before using it. `trend_point`
+//! is the other proposal they can make: a step along a drift to where it leaves the simplex.
 
 use std::collections::VecDeque;
+
+/// E12's trend restart, for a sequence drifting towards where it ends rather than
+/// converging: `now` + s (`now` - `then`) for the largest s that keeps every entry at
+/// least 0, None when nothing falls
+pub fn trend_point(then: &[f64], now: &[f64]) -> Option<Vec<f64>> {
+    let mut s = f64::INFINITY;
+    for (&x, &y) in then.iter().zip(now) {
+        let d = y - x;
+        if d < -1e-300 {
+            s = s.min(y / -d);
+        }
+    }
+    s.is_finite().then(|| then.iter().zip(now).map(|(&x, &y)| (y + s * (y - x)).max(0.0)).collect())
+}
 
 /// The latest snapshot, the steps between the snapshots kept, and the steps' inner products
 #[derive(Default)]

@@ -68,6 +68,11 @@ struct Renewal {
     /// The strategy the last restart started from (empty before the first)
     answer: Vec<f64>,
     snapshots: Snapshots,
+    /// With `with_trend`: the last iteration's plans, and the midpoints of the last two
+    /// at the last two powers of two in iterations since the last restart (count, plans)
+    trend: bool,
+    trend_last: Vec<f64>,
+    trend_marks: Vec<(u64, Vec<f64>)>,
 }
 
 /// One infoset as `FullWidth` numbers them: what the per-action strategies
@@ -247,6 +252,9 @@ impl FullWidth {
             floor: 1e-15 * (high - low),
             answer: vec![],
             snapshots: Snapshots::new(),
+            trend: false,
+            trend_last: vec![],
+            trend_marks: vec![],
         }));
         self
     }
@@ -279,6 +287,20 @@ impl FullWidth {
         assert!(scale >= 0.0 && scale.is_finite(), "The prediction's scale is at least 0");
         assert!(factor > 0.0 && factor.is_finite() && least >= 1, "The switch's factor is above 0 and its least count at least 1");
         self.switch = Some((scale, factor, least));
+        self
+    }
+
+    /// With restarts: a third candidate to restart from, E12's trend restart. Where the
+    /// run sits on a plateau because its iterate drifts slowly towards where it ends (the
+    /// lab's E15 found pokesim's endgame e10 so after the cycle is gone), the iterate's
+    /// plans (the mean of the last two iterations', which cancels a cycle of period two)
+    /// are extrapolated along their drift since about half the iterations since the last
+    /// restart ago, until the first sequence reaches zero; the run restarts there when that
+    /// is no worse than the last restart, and the iterate. Set before the first iteration,
+    /// after `with_restarts`.
+    pub fn with_trend(mut self) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The trend is set before the first iteration");
+        self.renewal.as_mut().expect("The trend is for restarts: set with_restarts first").trend = true;
         self
     }
 
@@ -438,6 +460,32 @@ impl FullWidth {
             *sum += now;
         }
         state.count += 1;
+        let mut drift = None;
+        if state.trend {
+            // the plans the iteration played, their midpoint with the last iteration's, and
+            // the drift from the mark nearest half the count ago
+            let mut plans = self.played.clone();
+            for i in 0..self.players.len() {
+                let histories = self.histories[i] as f64;
+                for x in &mut plans[self.actions(i)] {
+                    *x /= histories;
+                }
+            }
+            let mid: Vec<f64> = if state.trend_last.is_empty() { plans.clone() } else { plans.iter().zip(&state.trend_last).map(|(a, b)| 0.5 * (a + b)).collect() };
+            state.trend_last = plans;
+            let count = state.count;
+            if count >= state.next_check && state.gap > state.floor
+                && let Some((_, then)) = state.trend_marks.iter().rev().find(|(c, _)| 2 * c <= count)
+            {
+                drift = crate::extrapolation::trend_point(then, &mid);
+            }
+            if count.is_power_of_two() {
+                state.trend_marks.push((count, mid));
+                if state.trend_marks.len() > 2 {
+                    state.trend_marks.remove(0);
+                }
+            }
+        }
         if options.snapshots > 0 && state.count % options.spacing == 0 {
             // the plans the iteration played: its sums over each infoset's histories
             let mut plans = self.played.clone();
@@ -452,10 +500,14 @@ impl FullWidth {
         if state.count >= state.next_check && state.gap > state.floor {
             state.next_check = (state.count + 1).max((state.count as f64 * options.growth) as u64);
             let current = self.current_strategy();
-            // the best candidate: (its NashConv, what to restart from, the strategy that is)
-            let mut found: Option<(f64, Vec<f64>, Vec<f64>)> = None;
-            let candidates = [Some(state.sums.clone()), if options.snapshots > 0 { state.snapshots.extrapolated() } else { None }];
-            for mut target in candidates.into_iter().flatten() {
+            // the best candidate: (its NashConv, what to restart from, the strategy that is,
+            // and whether it is low enough to restart from), one that is before one that
+            // isn't. The trend is a step along the way rather than a guess at the end, so it
+            // restarts when it does no worse than the last restart (and the iterate)
+            let mut found: Option<(f64, Vec<f64>, Vec<f64>, bool)> = None;
+            let candidates = [Some(state.sums.clone()), if options.snapshots > 0 { state.snapshots.extrapolated() } else { None }, drift];
+            for (index, target) in candidates.into_iter().enumerate() {
+                let Some(mut target) = target else { continue };
                 if options.sparse {
                     for (x, &now) in target.iter_mut().zip(&current) {
                         if now <= 0.0 {
@@ -466,13 +518,12 @@ impl FullWidth {
                 let strategy = self.strategy_from(&target, &current);
                 let gap = self.nash_conv_of(&strategy);
                 checks += 1;
-                if found.as_ref().is_none_or(|f| gap < f.0) {
-                    found = Some((gap, target, strategy));
+                let passes = gap <= if index == 2 { 1.0 } else { options.share } * state.gap;
+                if found.as_ref().is_none_or(|f| (passes && !f.3) || (passes == f.3 && gap < f.0)) {
+                    found = Some((gap, target, strategy, passes));
                 }
             }
-            if let Some((gap, target, strategy)) = found
-                && gap <= options.share * state.gap
-            {
+            if let Some((gap, target, strategy, true)) = found {
                 let now = self.nash_conv_of(&current);
                 checks += 1;
                 self.switch_mark = self.iterations;
@@ -489,6 +540,8 @@ impl FullWidth {
                 state.count = 0;
                 state.next_check = 1;
                 state.snapshots.clear();
+                state.trend_last.clear();
+                state.trend_marks.clear();
                 self.restarts += 1;
             }
         }
