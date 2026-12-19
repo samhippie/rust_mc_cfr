@@ -1,0 +1,6 @@
+136 games
+wrote results/t01-traits.csv, t01-actions.csv, t01-games.csv
+
+real	0m13.677s
+user	0m0.000s
+sys	0m0.000s
