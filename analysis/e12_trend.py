@@ -140,7 +140,11 @@ def trace(g, run, iterations):
 def main():
     if os.name == "nt":
         import ctypes
-        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+        kernel = ctypes.WinDLL("kernel32")
+        # the pseudo-handle needs its pointer type, or the call fails silently
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        kernel.SetPriorityClass(kernel.GetCurrentProcess(), 0x4000)
     iterations, variant = int(sys.argv[1]), sys.argv[2]
     make = {"plain": pt.Run, "raw": RawTrend, "smoothed": SmoothedTrend}[variant]
     for name in sys.argv[3:]:

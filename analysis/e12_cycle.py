@@ -57,7 +57,10 @@ RESULTS = Path(__file__).resolve().parent.parent / "results"
 def lower_priority():
     if sys.platform == "win32":
         import ctypes
-        kernel = ctypes.windll.kernel32
+        kernel = ctypes.WinDLL("kernel32")
+        # the pseudo-handle needs its pointer type, or the call fails silently
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
         kernel.SetPriorityClass(kernel.GetCurrentProcess(), 0x4000)
 
 

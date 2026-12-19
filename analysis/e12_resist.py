@@ -511,7 +511,11 @@ def diagnose(name, lp_limit=400):
 def main():
     if os.name == "nt":
         import ctypes
-        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+        kernel = ctypes.WinDLL("kernel32")
+        # the pseudo-handle needs its pointer type, or the call fails silently
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        kernel.SetPriorityClass(kernel.GetCurrentProcess(), 0x4000)
     if sys.argv[1:2] == ["margins"]:
         margin_table(int(sys.argv[2]) if len(sys.argv) > 2 else 2100)
         return

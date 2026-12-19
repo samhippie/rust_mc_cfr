@@ -39,7 +39,11 @@ DELTAS = (1e-6, 1e-5)
 
 def lower_priority():
     if os.name == "nt":
-        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
+        kernel = ctypes.WinDLL("kernel32")
+        # the pseudo-handle needs its pointer type, or the call fails silently
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        kernel.SetPriorityClass(kernel.GetCurrentProcess(), 0x4000)
 
 
 def measure(game):

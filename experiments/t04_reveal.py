@@ -73,7 +73,11 @@ MAX_SEQS = 60000  # refined games with more sequences for i are skipped (recorde
 
 def lower_priority():
     if os.name == "nt":
-        ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), BELOW_NORMAL)
+        kernel = ctypes.WinDLL("kernel32")
+        # the pseudo-handle needs its pointer type, or the call fails silently
+        kernel.GetCurrentProcess.restype = ctypes.c_void_p
+        kernel.SetPriorityClass.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        kernel.SetPriorityClass(kernel.GetCurrentProcess(), BELOW_NORMAL)
 
 
 # ---------------------------------------------------------------- writing trees
