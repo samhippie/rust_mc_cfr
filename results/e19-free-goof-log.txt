@@ -1,0 +1,3 @@
+  goofspiel:6:order=fixed pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  goofspiel:6:order=fixed pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.01/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+done

@@ -91,9 +91,11 @@ lab run options:
                    where g > HI (0 for none) by g/HI, with refund only as far as gives
                    back what the pace took; with undo, each restart divides an infoset's
                    regrets by the product of the factors its pace applied since the last
-                   one; /pacecap:CAP keeps that product at 1/CAP or above, and
+                   one; /pacecap:CAP[:FREE] keeps that product at 1/CAP or above
+                   (only where g is FREE or more, with FREE), and
                    /pacehold:F[:MIN] takes the pace back and holds it once restarts stop
-                   (read as /switch reads it) until the next. With restarts
+                   (read as /switch reads it) until the next. /pacewait:N shrinks an
+                   infoset only once its g has been below LO for N passes in a row. With restarts
                    too, /switch:SCALE:F[:MIN] switches the guess's
                    scale between the rule's and SCALE whenever F times the
                    iterations of the last restart (at least MIN, 100) pass without

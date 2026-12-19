@@ -2079,6 +2079,97 @@ of geometric-mean NashConv against it unless a row says otherwise.
   run (`duel:seed=24`): the bets=2-2 record suggests the harm runs through the prediction
   scale, which falls as g rises.
 
+### Where the pace's late shrinking helps and where it harms (E19)
+
+E18 left one question open: why shrinking through a long stretch without restarts brings
+restarts back on some games (`duel:seed=51`, `leduc:ranks=9+mistake:10:0.5`) and stalls them
+on others (`leduc:bets=2-2`) or slows the run (`duel:seed=24`). `experiments/e19.py` records
+cycle windows inside those stretches and runs the two rules below; `analysis/e19.py` writes
+`results/e19-tables.md`. UNDO is still
+`pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse`, and UC is
+UNDO with `/pacecap:100` (E18).
+
+- **Three kinds of shrinking.** Recorded inside the stretches (13 windows of 50 or 100
+  passes under gainp and UNDO, `results/e19-cycles`, git-ignored), the pace shrinks in three
+  ways:
+  - *A crawl at the floor, with k near 0* (`leduc:ranks=9+mistake`, 1,000 to 4,000
+    iterations). 15 or 16 infosets shrink 8 to 19 orders in 50 passes, all told. Their
+    median g is 1e-5 and 4e-9, below LO on every pass of the window, and their sums hold
+    about one pass's regret: the floor stops each shrink there. They swing by 0.25 a pass
+    (the change in σ summed over actions), in two-cycles with the other player. The gain
+    sees no self-feedback in such a swing, since what changes an infoset's regrets is the
+    other player: each pass's projected slope comes out above 0, its k is 0, and the
+    running mean of k decays by a tenth a pass (to 6e-24 at 1,001 on one of them).
+  - *A crawl just under LO* (`duel:seed=51`, 3,000 and 6,000). Two to six infosets at a
+    time shrink, most by factors above 0.999, at the floor, in streaks of 10 to 54 passes.
+    No product is below 0.073 in the four windows from 3,000 to 16,100.
+  - *Dips* (`leduc:bets=2-2` at 1,500 and 10,000, `duel:seed=24` at 3,000,
+    `leduc:ranks=9+mistake` at 7,000). One to seven infosets shrink by g/LO in streaks of
+    one to four passes, each time by 0.5% to 10% (k's running mean falls by at most a tenth
+    a pass, so g cannot fall far below LO before the pace acts). Their median g is 0.15 to
+    0.4, below LO on 3% to 10% of passes; their k swings 8 to 24 times within the window,
+    and their sums hold 25 to 99,000 passes' regret (`duel:seed=24`'s one, 8).
+- **How dips stall `leduc:bets=2-2`.** At 10,000 iterations gainp has its infoset 254 at
+  σ0 = 0.1346, unmoving, with k fixed and g 0.041. Under UNDO it swings between 0.271 and
+  0.295 with a period of about 19 passes. Its k follows the swing over 1.4 orders, and g
+  goes from 0.1 to 1.5: each trough puts g below LO for a few passes, and the pace shrinks
+  the sum by g/LO. Only a restart takes a shrink back, and none comes after 886, so these
+  shrinks add up: its product is 0.011 at 1,500, 1.3e-6 at 10,000 and 1.1e-11 at 20,000.
+  Each one raises g, and with it the swing. The run stays at about 1e-5 from 3,000
+  iterations to the end.
+- **Waiting before shrinking.** `/pacewait:N` (new, lab only) lets the pace shrink an
+  infoset only once its g has been below LO for N passes in a row. The streak counts passes
+  the floor stops too, so the floor crawl still shrinks. A wait of 30 fixes
+  `leduc:bets=2-2` (-4.96 to -15.00 at 50,000; restarts go on to 3,246, and infoset 254
+  ends at σ0 = 0.1346 with its product at 1) and keeps the games that need the shrinking:
+  `duel:seed=51` (-15.00), `leduc:ranks=9+mistake` (-14.44) and `goofspiel:6:order=fixed`
+  (-15.00). A wait of 10 still shrinks infoset 254 to 5.4e-6 by 10,000, after streaks of 10
+  low passes, and loses the game. But the waits lose where short shrinks are needed or
+  long ones harm. `duel:seed=53`, which UNDO and UC solve between 50,000 and 100,000
+  iterations, stays at gainp's level (-7.24) under both. On `duel:seed=24` the wait of 30
+  still shrinks all four infosets (two of them to 1.8e-7 and 1.3e-9) in crawls of more than
+  30 passes; at 10,000 their g is 2.3 to 3.5 with θ = 0 and they still move, 5e-4 to
+  2.6e-3 a pass, where gainp's have stopped. On the 14 hard games the waits of 10 and 30
+  are 1.6 and 1.9 times behind UNDO (8 and 10 times behind UC), on the 69 stalled 1.2
+  times, and on the 192 level with it (0.84 and 0.90 on half A, 1.14 and 1.00 on half B).
+  How long g stays low does not tell help from harm.
+- **A cap that spares where the gain sees no self-feedback.** The other split the records
+  suggest is k itself: the floor crawl the big games show has k near 0, and the harmful
+  shrinking in the sensitive games happens where k is measurable and later swings
+  (`bets=2-2`) or rises past the cycling threshold (`duel:24`). `/pacecap:CAP:FREE` (new,
+  lab only) holds the cap only for shrinks where g is FREE or more and lets the pace shrink
+  without limit below it; those shrinks count in the product, so after them the cap still
+  holds wherever g is FREE or more. FREE was set at 0.001 on two of the big games
+  (`leduc:ranks=9+mistake`, one of the fresh 18, and `goofspiel:6`, one of the six); 0.01
+  keeps less of them (-8.32 and -14.44). With FREE 0.001 (UCF,
+  `pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001` + the restarts):
+
+  | Set | UCF against UNDO | UC against UNDO | UCF against UC |
+  |---|---|---|---|
+  | Half A of the 192 | 0.964 | 0.959 | 1.01 |
+  | Half B | 0.729 | 0.755 | 0.965 |
+  | 14 hard, 100,000 iterations | 0.209 | 0.193 | 1.08 |
+  | 69 stalled, 50,000 | 0.660 | 0.659 | 1.00 |
+  | 18 fresh big games | 1.45 | 2.02 | 0.718 |
+  | Six big games | 0.174 | 5.76 | 0.0302 |
+
+  It is never 10 times behind UC, and 10 times behind UNDO only on
+  `leduc:ranks=9+mistake`. On the seven sensitive games and `duel:seed=53` it is UC to two
+  decimals: there the cap binds only where g is 0.01 or more. It keeps `goofspiel:6`
+  (-14.90; UNDO -15.00, UC -8.52) and solves `liars-dice:sides=8` at 10,000 iterations
+  (-15.00; UNDO -10.16, UC -12.21; not used to set FREE). `leduc:ranks=9+mistake` is half
+  kept (-10.86; UNDO -14.16, UC -8.92), with a gap of 41,000 iterations without a restart
+  (4,305 to 45,364): that game needs shrinking deeper than 100 times where g is above 0.001
+  too, likely its dips (g near 0.15 at 7,000). Without it the fresh 18 are level with UNDO
+  (0.95; UC 1.03); five Leduc variants lose 0.3 to 1 order, as under UC, and
+  `goofspiel:6:info=winners:payoff=points` gains 1.35.
+- **What changes.** UCF is the best all-round rule in the lab: it has UC's gains on the
+  small and stalled sets and more than UNDO's on the big six, and it loses only one game by
+  orders (`leduc:ranks=9+mistake`). It is lab-only so far; the crate's `--pace-cap` has no
+  FREE, and pokesim's endgames have not run it (UC was 0.77 times UNDO there in E18). The
+  waits are rejected. Open: what `leduc:ranks=9+mistake` needs beyond the floor crawl, and
+  whether FREE is better tied to k's history than to g at the moment of the shrink.
+
 ## Limitations
 
 - Exact best response assumes perfect recall and every chance event in `chance_outcomes`.

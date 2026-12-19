@@ -192,6 +192,14 @@ pub struct Rule {
     /// drift (products down to 1e-11 on E17's sensitive games), which keeps them drifting and
     /// makes the next undo a lift by as much (E18).
     pub pace_cap: Option<f64>,
+    /// With `pace_cap` (`/pacecap:CAP:FREE`): the cap holds only for shrinks where g is
+    /// FREE or more; below it the pace may shrink without limit. There the gain sees next
+    /// to no self-feedback (k near 0, as on infosets swinging with the other player): on
+    /// E19's games much of the deep shrinking the big games need happens there, and the
+    /// shrinking that harms the sensitive games, after which k swings or g rises past the
+    /// cycling threshold, above it. FREE 0.001 with CAP 100 is E19's UCF. Shrinks below FREE count in the product too, so after them a
+    /// shrink where g is FREE or more still may not take it below 1/CAP.
+    pub pace_cap_free: Option<f64>,
     /// With `pace` undone at restarts (`/pacehold:F[:MIN]`): (F, MIN). When the run goes F
     /// times as many iterations as it had at its last restart or reanchor (counted as at
     /// least MIN, 100 unless given) without another, as `/switch` reads it, the pace is taken
@@ -200,6 +208,13 @@ pub struct Rule {
     /// stop, it no longer shrinks infosets that drift (E18), and the run goes on as the gain
     /// alone would.
     pub pace_hold: Option<(f64, u64)>,
+    /// With `pace` (`/pacewait:N`): the pace shrinks an infoset only once its gain has been
+    /// below LO for N passes in a row. A crawling infoset's g stays far below LO pass after
+    /// pass; a moving one's dips below it now and then as its fit of k jitters, and since
+    /// only a restart takes a shrink back, those dips ratchet its sum down by orders
+    /// (leduc:bets=2-2, E19). Rejected: it also holds back the short shrinks other games
+    /// need (duel:seed=53) and lets through long ones that harm (duel:seed=24).
+    pub pace_wait: Option<u32>,
     /// With full passes, prediction and exact restart checks: (SCALE, F): when the run goes
     /// F times as many iterations as it had at its last restart (or reanchor, or switch;
     /// counted as at least MIN, 100 unless given) without another, the guess's scale
@@ -403,7 +418,9 @@ impl Rule {
             pace_undo: false,
             pace_refund: false,
             pace_cap: None,
+            pace_cap_free: None,
             pace_hold: None,
+            pace_wait: None,
             flip: None,
             switch: None,
         }
@@ -646,9 +663,13 @@ impl Rule {
                     rule.pace = Some((low, (high > 0.0).then_some(high), rate));
                 }
                 Some(("pacecap", spec)) => {
-                    let cap = number(spec).ok().filter(|&c| c >= 1.0 && c.is_finite())
-                        .ok_or_else(|| format!("{}: pacecap takes CAP, at least 1", text))?;
-                    rule.pace_cap = Some(cap);
+                    let bad = || format!("{}: pacecap takes CAP[:FREE], CAP at least 1 and FREE above 0", text);
+                    let (cap, free) = match spec.split_once(':') {
+                        Some((cap, free)) => (cap, Some(number(free).ok().filter(|&f| f > 0.0 && f.is_finite()).ok_or_else(bad)?)),
+                        None => (spec, None),
+                    };
+                    rule.pace_cap = Some(number(cap).ok().filter(|&c| c >= 1.0 && c.is_finite()).ok_or_else(bad)?);
+                    rule.pace_cap_free = free;
                 }
                 Some(("pacehold", spec)) => {
                     let parts: Vec<&str> = spec.split(':').collect();
@@ -659,6 +680,10 @@ impl Rule {
                     };
                     rule.pace_hold = Some(pair.filter(|&(f, m)| f > 0.0 && f.is_finite() && m >= 1)
                         .ok_or_else(|| format!("{}: pacehold takes F[:MIN], F above 0 and MIN at least 1", text))?);
+                }
+                Some(("pacewait", spec)) => {
+                    rule.pace_wait = Some(spec.parse::<u32>().ok().filter(|&n| n >= 1)
+                        .ok_or_else(|| format!("{}: pacewait takes N, at least 1 pass", text))?);
                 }
                 Some(("switch", spec)) => {
                     let parts: Vec<&str> = spec.split(':').collect();
@@ -692,7 +717,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_hold: None, switch: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, switch: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -783,11 +808,17 @@ impl Rule {
             }
             if let Some(cap) = self.pace_cap {
                 label += &format!("/pacecap:{}", cap);
+                if let Some(free) = self.pace_cap_free {
+                    label += &format!(":{}", free);
+                }
             }
             match self.pace_hold {
                 Some((f, 100)) => label += &format!("/pacehold:{}", f),
                 Some((f, m)) => label += &format!("/pacehold:{}:{}", f, m),
                 None => {}
+            }
+            if let Some(n) = self.pace_wait {
+                label += &format!("/pacewait:{}", n);
             }
         }
         if let Some(k) = self.chop {
@@ -1140,6 +1171,9 @@ impl Algo {
         if rule.pace_cap.is_some() && rule.pace.is_none() {
             return Err(format!("{}: /pacecap caps what the pace shrinks, so it needs /pace", rule.label()));
         }
+        if rule.pace_wait.is_some() && rule.pace.is_none() {
+            return Err(format!("{}: /pacewait waits before the pace shrinks, so it needs /pace", rule.label()));
+        }
         if rule.pace.is_some() && rule.gain.is_none() {
             return Err(format!("{}: /pace sets each infoset's step from the gain's g, so it needs /gain or /gainp", rule.label()));
         }
@@ -1286,6 +1320,8 @@ pub struct Solver<'g> {
     /// With a pace: per infoset, the product of the factors its pace has applied since the
     /// last restart (with undo) or the start; the undo and the refund use it
     pace_factor: Vec<f64>,
+    /// With `pace_wait`: per infoset, the passes in a row its gain has been below LO
+    pace_streak: Vec<u32>,
     /// With a pace, for tests: per infoset, the sum of its positive regrets just before its
     /// last pass paced it
     #[cfg(test)]
@@ -1400,6 +1436,7 @@ impl<'g> Solver<'g> {
             hold_mark: 0,
             holds: 0,
             pace_factor: vec![1.0; if rule.pace.is_some() { infosets } else { 0 }],
+            pace_streak: vec![0; if rule.pace_wait.is_some() { infosets } else { 0 }],
             #[cfg(test)]
             pace_before: vec![f64::NAN; if rule.pace.is_some() { infosets } else { 0 }],
             switched: false,
@@ -1817,6 +1854,12 @@ impl<'g> Solver<'g> {
             return;
         }
         let g = self.gain_k[infoset] / total;
+        let crawling = g > 0.0 && g < low;
+        if !self.pace_streak.is_empty() {
+            let streak = &mut self.pace_streak[infoset];
+            *streak = if crawling { streak.saturating_add(1) } else { 0 };
+        }
+        let waited = self.algo.rule.pace_wait.is_none_or(|n| self.pace_streak[infoset] >= n);
         let factor = match high {
             Some(high) if g > high => {
                 // a step so long the infoset would cycle: a larger sum takes shorter ones,
@@ -1840,13 +1883,15 @@ impl<'g> Solver<'g> {
                 self.paced_up += 1;
                 factor
             }
-            _ if g > 0.0 && g < low && !self.holding => {
+            _ if crawling && waited && !self.holding => {
                 // crawling: a smaller sum takes longer steps, at most 1 / RATE times as long
                 // after one pass, and never a sum smaller than the regrets this pass added
                 let size: f64 = self.instant[range.clone()].iter().map(|r| r.abs()).sum();
                 let mut factor = (g / low).max(rate).max(size / total);
-                if let Some(cap) = self.algo.rule.pace_cap {
-                    // and never more than CAP all told
+                if let Some(cap) = self.algo.rule.pace_cap
+                    && self.algo.rule.pace_cap_free.is_none_or(|free| g >= free)
+                {
+                    // and never more than CAP all told (where the gain sees self-feedback)
                     factor = factor.max(1.0 / (cap * self.pace_factor[infoset]));
                 }
                 if factor >= 1.0 {
@@ -3692,6 +3737,40 @@ mod tests {
         assert!(solver.holds > 0 && held_steps > 0 && solver.paced_down > 0 && solver.restarts > 0, "{} {} {}", solver.holds, held_steps, solver.paced_down);
     }
 
+    /// A pace that waits: the label reads back, it needs a pace, a wait of one pass is the
+    /// rule without it to the last bit, one longer than the run shrinks nothing, and a short
+    /// one still shrinks
+    #[test]
+    fn pace_waited() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let text = format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacewait:10{}", t);
+        let rule = Rule::parse(&text).unwrap();
+        assert_eq!(rule.pace_wait, Some(10));
+        assert_eq!(rule.label(), text);
+        assert!(full(&text).check().is_ok());
+        assert!(full(&format!("pdcfr+/gainp:10:0.6/pacewait:10{}", t)).check().is_err());
+        for spec in ["0", "-1", "x", "1.5", ""] {
+            assert!(Rule::parse(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacewait:{}{}", spec, t)).is_err(), "{}", spec);
+        }
+        let game = tree_of("leduc");
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..300 {
+                solver.step();
+            }
+            (solver.regrets.clone(), solver.paced_down)
+        };
+        let (plain, down) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo{}", t));
+        let (one, one_down) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacewait:1{}", t));
+        assert!(down > 0 && one_down == down);
+        assert!(plain.iter().zip(&one).all(|(a, b)| a.to_bits() == b.to_bits()));
+        let (_, never) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacewait:1000{}", t));
+        assert_eq!(never, 0);
+        let (_, some) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacewait:5{}", t));
+        assert!(some > 0 && some < down, "{} {}", some, down);
+    }
+
     /// A capped pace: the label reads back, it needs a pace, and over a run with restarts no
     /// infoset's product of pace factors falls below 1/CAP
     #[test]
@@ -3724,6 +3803,39 @@ mod tests {
                 assert!(held > 0, "{}", text);
             }
         }
+    }
+
+    /// A cap with FREE: the label reads back, FREE must be above 0, a FREE at LO or above
+    /// is the rule without the cap and a FREE no g reaches is the cap alone, to the last bit
+    #[test]
+    fn pace_capped_free() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let text = format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4:0.001{}", t);
+        let rule = Rule::parse(&text).unwrap();
+        assert_eq!((rule.pace_cap, rule.pace_cap_free), (Some(4.0), Some(0.001)));
+        assert_eq!(rule.label(), text);
+        assert!(full(&text).check().is_ok());
+        for spec in ["4:0", "4:-1", "4:x", "4:inf", "4:", "0.5:0.1", "4:0.1:1"] {
+            assert!(Rule::parse(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:{}{}", spec, t)).is_err(), "{}", spec);
+        }
+        let game = tree_of("leduc");
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..300 {
+                solver.step();
+            }
+            (solver.regrets.clone(), solver.paced_down)
+        };
+        let same = |a: &[f64], b: &[f64]| a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits());
+        let (plain, _) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo{}", t));
+        let (capped, _) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4{}", t));
+        let (open, _) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4:0.4{}", t));
+        let (closed, _) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4:1e-300{}", t));
+        // a cap this low binds, so the three runs differ
+        assert!(!same(&plain, &capped));
+        assert!(same(&plain, &open));
+        assert!(same(&capped, &closed));
     }
 
     /// A refunded pace: labels read back (refund before undo), it needs HI, and over a run

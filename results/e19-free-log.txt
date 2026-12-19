@@ -1,0 +1,5 @@
+  sensitive games done
+  hard games done
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.01/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+done
