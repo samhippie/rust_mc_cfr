@@ -185,6 +185,19 @@ pub(crate) struct Edge {
 pub(crate) struct Tree {
     pub(crate) nodes: Vec<Node>,
     pub(crate) edges: Vec<Edge>,
+    /// With `build_parallel_labelled`, per edge: at a decision a hash of the action's
+    /// `Debug` text (the same action has the same label wherever it is played), at a chance
+    /// node the outcome's index. Empty otherwise.
+    pub(crate) labels: Vec<u64>,
+    labelled: bool,
+}
+
+/// A label for an action: a hash of its `Debug` text
+fn action_label<A: std::fmt::Debug>(action: &A) -> u64 {
+    use std::hash::Hasher;
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    h.write(format!("{:?}", action).as_bytes());
+    h.finish()
 }
 
 impl Tree {
@@ -201,6 +214,9 @@ impl Tree {
         } else if let Some(outcomes) = game.chance_outcomes() {
             let first = self.edges.len();
             self.edges.extend(outcomes.iter().map(|&(_, prob)| Edge { child: 0, prob }));
+            if self.labelled {
+                self.labels.extend(0..outcomes.len() as u64);
+            }
             self.nodes[index].kind = Kind::Chance;
             self.nodes[index].num_edges = outcomes.len() as u32;
             for (i, (child, _)) in outcomes.iter().enumerate() {
@@ -212,6 +228,9 @@ impl Tree {
             let (player, actions) = game.get_turn();
             let first = self.edges.len();
             self.edges.extend(actions.iter().map(|_| Edge { child: 0, prob: 0.0 }));
+            if self.labelled {
+                self.labels.extend(actions.iter().map(action_label));
+            }
             self.nodes[index].kind = Kind::Decision(player);
             self.nodes[index].num_edges = actions.len() as u32;
             self.nodes[index].infoset = game.get_infoset(player).hash;
@@ -227,9 +246,18 @@ impl Tree {
     /// The whole tree below `root`: the top few levels here, then the subtrees below them
     /// on `threads` threads, grafted on
     pub(crate) fn build_parallel<G: Game + Clone + Send>(root: &G, threads: usize) -> Tree {
+        Tree::build_parallel_with(root, threads, false)
+    }
+
+    /// `build_parallel`, with each edge's label (`Tree::labels`)
+    pub(crate) fn build_parallel_labelled<G: Game + Clone + Send>(root: &G, threads: usize) -> Tree {
+        Tree::build_parallel_with(root, threads, true)
+    }
+
+    fn build_parallel_with<G: Game + Clone + Send>(root: &G, threads: usize, labelled: bool) -> Tree {
         let mut depth = if threads > 1 { 1 } else { usize::MAX };
         loop {
-            let mut tree = Tree::default();
+            let mut tree = Tree { labelled, ..Tree::default() };
             let mut pending = vec![];
             tree.build(root, depth, &mut pending);
             // enough subtrees for the threads to share out evenly
@@ -246,7 +274,7 @@ impl Tree {
                 for _ in 0..threads {
                     s.spawn(|| loop {
                         let Some((index, game)) = work.lock().unwrap().pop() else { break };
-                        let mut sub = Tree::default();
+                        let mut sub = Tree { labelled, ..Tree::default() };
                         sub.build(&game, usize::MAX, &mut vec![]);
                         done.lock().unwrap().push((index, sub));
                     });
@@ -271,6 +299,7 @@ impl Tree {
         let edge_base = self.edges.len() as u32;
         let place = |i: u32| if i == 0 { at } else { node_base + i - 1 };
         self.edges.extend(sub.edges.iter().map(|e| Edge { child: place(e.child), prob: e.prob }));
+        self.labels.extend_from_slice(&sub.labels);
         let mut nodes = sub.nodes.iter().map(|n| Node { first_edge: n.first_edge + edge_base, ..*n });
         self.nodes[at as usize] = nodes.next().expect("empty subtree");
         self.nodes.extend(nodes);
@@ -286,7 +315,7 @@ impl Tree {
         Exploitability { best_response_values: (p1, p2), profile_value: self.profile_value() }
     }
 
-    fn edges(&self, node: usize) -> &[Edge] {
+    pub(crate) fn edges(&self, node: usize) -> &[Edge] {
         let n = &self.nodes[node];
         &self.edges[n.first_edge as usize..(n.first_edge + n.num_edges) as usize]
     }
@@ -297,7 +326,7 @@ impl Tree {
     }
 
     /// What P1 gets below each node when both play the strategy
-    fn profile_values(&self) -> Vec<f64> {
+    pub(crate) fn profile_values(&self) -> Vec<f64> {
         let mut values = vec![0.0; self.nodes.len()];
         for i in (0..self.nodes.len()).rev() {
             values[i] = match self.nodes[i].kind {

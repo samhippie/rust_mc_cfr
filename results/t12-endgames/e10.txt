@@ -1,0 +1,106 @@
+args: e10 --full-width --iterations 3000 --eval-every 10 --eval-growth 1.4 --threads 2 --algorithm pdcfr+ --restarts --gainp 10:0.6 --pace 0.1:undo --reveal C:\Users\Sam\repos\rust_mc_cfr-lab\results\t12-endgames\e10-reveal.csv --save-strategy D:\claud-ssd-scratch\pokesim-strategy\t12\e10.strategy
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+full-width CFR, algorithm pdcfr+, restarts RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+prediction held to 0.6/g - 1/2 by the cycle model's gain over 10 iterations, k projected
+pace: an infoset's regrets shrunk where g < 0.1 (by at least 0.5 a pass), g its gain in the cycle model
+pace undone at restarts: a restart divides an infoset's regrets by the product of the factors its pace applied since the last one
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 9.32 s; 534 MB working set, 1003 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+10, 4, 1, 3.53, 14.35, NaN, NaN, 1.604e-1, -0.199896, 1.50, 838, 1014, 0
+14, 6, 1, 4.77, 17.07, NaN, NaN, 1.543e-1, -0.166832, 1.49, 838, 1015, 0
+22, 10, 2, 7.28, 21.09, NaN, NaN, 3.175e-2, -0.143694, 1.50, 839, 1015, 0
+28, 13, 2, 9.20, 24.59, NaN, NaN, 1.336e-2, -0.140549, 1.58, 839, 1015, 0
+40, 20, 3, 13.02, 30.09, NaN, NaN, 9.773e-3, -0.138551, 1.68, 839, 1017, 0
+56, 29, 4, 18.16, 36.91, NaN, NaN, 4.056e-3, -0.139611, 1.68, 839, 1017, 0
+80, 41, 6, 26.84, 47.51, NaN, NaN, 6.704e-4, -0.139537, 1.92, 839, 1016, 0
+112, 59, 8, 38.27, 60.84, NaN, NaN, 1.080e-4, -0.139413, 1.91, 871, 1051, 0
+156, 95, 8, 48.84, 73.25, NaN, NaN, 4.078e-5, -0.139413, 1.83, 902, 1081, 0
+219, 152, 8, 61.33, 87.65, NaN, NaN, 2.172e-5, -0.139407, 1.91, 961, 1140, 0
+307, 238, 8, 76.82, 105.25, NaN, NaN, 1.565e-5, -0.139408, 2.11, 981, 1161, 0
+430, 341, 10, 105.81, 136.32, NaN, NaN, 1.370e-5, -0.139409, 2.08, 935, 1115, 0
+602, 507, 10, 136.16, 168.78, NaN, NaN, 1.325e-5, -0.139409, 2.11, 983, 1164, 0
+845, 746, 10, 177.66, 212.30, NaN, NaN, 1.154e-5, -0.139409, 2.02, 984, 1164, 0
+1181, 1080, 10, 232.58, 269.21, NaN, NaN, 1.046e-5, -0.139408, 1.99, 984, 1164, 0
+1654, 1551, 10, 310.67, 349.33, NaN, NaN, 9.385e-6, -0.139408, 2.03, 984, 1164, 0
+2316, 2189, 11, 432.84, 473.52, NaN, NaN, 7.032e-6, -0.139407, 2.02, 985, 1165, 0
+3000, 2869, 11, 549.20, 591.90, NaN, NaN, 3.530e-6, -0.139406, 2.02, 984, 1164, 0
+pace: 70433 shrinks, 0 lifts
+reveal: at a strategy of NashConv 3.530e-6 (value -0.139406 for P1), payoffs in [-1, 1]
+  P1: 3 decisions on the longest path; plain best response -0.139402531108 (through the revealed pass -0.139402531108)
+  P1 team at 0: G 1.4442e-1 (7.2212e-2 of the range), 0.3 s
+  P1 team at 1: G 1.7832e-2 (8.9160e-3 of the range), 0.3 s
+  P1 team at 2: G 1.7811e-2 (8.9053e-3 of the range), 0.3 s
+  P1 team at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P1 team at e1: G 1.7811e-2 (8.9053e-3 of the range), 0.3 s
+  P1 team at e2: G 1.7832e-2 (8.9160e-3 of the range), 0.3 s
+  P1 chance at 0: G 1.4442e-1 (7.2212e-2 of the range), 0.3 s
+  P1 chance at 1: G 1.7832e-2 (8.9160e-3 of the range), 0.3 s
+  P1 chance at 2: G 1.7811e-2 (8.9053e-3 of the range), 0.3 s
+  P1 chance at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P1 chance at e1: G 1.7811e-2 (8.9053e-3 of the range), 0.3 s
+  P1 chance at e2: G 1.7832e-2 (8.9160e-3 of the range), 0.4 s
+  P1 current at 0: G 2.4066e-1 (1.2033e-1 of the range), 0.3 s
+  P1 current at 1: G 1.5634e-1 (7.8170e-2 of the range), 0.3 s
+  P1 current at 2: G 3.6700e-2 (1.8350e-2 of the range), 0.3 s
+  P1 current at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P1 current at e1: G 3.6700e-2 (1.8350e-2 of the range), 0.4 s
+  P1 current at e2: G 1.5634e-1 (7.8170e-2 of the range), 0.4 s
+  P1 team+current at 0: G 2.4258e-1 (1.2129e-1 of the range), 0.3 s
+  P1 team+current at 1: G 1.5824e-1 (7.9120e-2 of the range), 0.3 s
+  P1 team+current at 2: G 5.5352e-2 (2.7676e-2 of the range), 0.3 s
+  P1 team+current at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P1 team+current at e1: G 5.5352e-2 (2.7676e-2 of the range), 0.3 s
+  P1 team+current at e2: G 1.5824e-1 (7.9120e-2 of the range), 0.4 s
+  P1 chance+past at 0: G 1.4442e-1 (7.2212e-2 of the range), 0.3 s
+  P1 chance+past at 1: G 1.7832e-2 (8.9160e-3 of the range), 0.3 s
+  P1 chance+past at 2: G 1.7811e-2 (8.9053e-3 of the range), 0.3 s
+  P1 chance+past at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P1 chance+past at e1: G 1.7811e-2 (8.9053e-3 of the range), 0.4 s
+  P1 chance+past at e2: G 1.7832e-2 (8.9160e-3 of the range), 0.3 s
+  P1 all at 0: G 2.4258e-1 (1.2129e-1 of the range), 0.3 s
+  P1 all at 1: G 1.5824e-1 (7.9120e-2 of the range), 0.4 s
+  P1 all at 2: G 5.5352e-2 (2.7676e-2 of the range), 0.4 s
+  P1 all at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P1 all at e1: G 5.5352e-2 (2.7676e-2 of the range), 0.4 s
+  P1 all at e2: G 1.5824e-1 (7.9120e-2 of the range), 0.4 s
+  P2: 3 decisions on the longest path; plain best response 0.139406060751 (through the revealed pass 0.139406060751)
+  P2 team at 0: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 team at 1: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 team at 2: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 team at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 team at e1: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 team at e2: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 chance at 0: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 chance at 1: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 chance at 2: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 chance at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 chance at e1: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 chance at e2: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 current at 0: G 2.9068e-1 (1.4534e-1 of the range), 0.3 s
+  P2 current at 1: G 1.4110e-1 (7.0548e-2 of the range), 0.3 s
+  P2 current at 2: G 4.8212e-2 (2.4106e-2 of the range), 0.3 s
+  P2 current at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 current at e1: G 4.8212e-2 (2.4106e-2 of the range), 0.4 s
+  P2 current at e2: G 1.4110e-1 (7.0548e-2 of the range), 0.4 s
+  P2 team+current at 0: G 2.9068e-1 (1.4534e-1 of the range), 0.3 s
+  P2 team+current at 1: G 1.4110e-1 (7.0548e-2 of the range), 0.4 s
+  P2 team+current at 2: G 4.8212e-2 (2.4106e-2 of the range), 0.3 s
+  P2 team+current at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 team+current at e1: G 4.8212e-2 (2.4106e-2 of the range), 0.4 s
+  P2 team+current at e2: G 1.4110e-1 (7.0548e-2 of the range), 0.4 s
+  P2 chance+past at 0: G 2.9068e-1 (1.4534e-1 of the range), 0.3 s
+  P2 chance+past at 1: G 1.4110e-1 (7.0548e-2 of the range), 0.3 s
+  P2 chance+past at 2: G 4.8212e-2 (2.4106e-2 of the range), 0.3 s
+  P2 chance+past at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P2 chance+past at e1: G 4.8212e-2 (2.4106e-2 of the range), 0.4 s
+  P2 chance+past at e2: G 1.4110e-1 (7.0548e-2 of the range), 0.4 s
+  P2 all at 0: G 2.9068e-1 (1.4534e-1 of the range), 0.3 s
+  P2 all at 1: G 1.4110e-1 (7.0548e-2 of the range), 0.3 s
+  P2 all at 2: G 4.8212e-2 (2.4106e-2 of the range), 0.3 s
+  P2 all at 3: G 0.0000e0 (0.0000e0 of the range), 0.2 s
+  P2 all at e1: G 4.8212e-2 (2.4106e-2 of the range), 0.3 s
+  P2 all at e2: G 1.4110e-1 (7.0548e-2 of the range), 0.3 s
+reveal: wrote C:\Users\Sam\repos\rust_mc_cfr-lab\results\t12-endgames\e10-reveal.csv and C:\Users\Sam\repos\rust_mc_cfr-lab\results\t12-endgames\e10-reveal.infosets.csv (12158 of 991951 infosets reached by both, 1.1 s for the per-infoset pass)
+peak memory: 1424 MB working set, 1602 MB private
+saved the best strategy (NashConv 3.530e-6, value -0.139406) to D:\claud-ssd-scratch\pokesim-strategy\t12\e10.strategy: 991951 infosets, 0 of the table's not in the solver's tree, 0 of the solver's not in the table

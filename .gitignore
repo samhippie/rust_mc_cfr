@@ -52,3 +52,6 @@
 /results/e19-cycles/
 /results/t04-*.csv
 /results/t05-*.csv
+/results/t12-*.csv
+/results/t12-endgames/*.csv
+/results/t12-endgames/e8-reveal.infosets.csv.gz

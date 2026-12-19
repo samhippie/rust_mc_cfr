@@ -27,6 +27,9 @@ use crate::extrapolation::Snapshots;
 use crate::game::{Game, Player};
 use crate::regret::RegretConfig;
 
+mod reveal;
+pub use reveal::{InfosetInformation, Revelation, Shown, When, KINDS};
+
 /// When and from what `FullWidth::with_restarts` restarts
 ///
 /// Every check is an exact exploitability, about an iteration's work; `FullWidth::checks`
@@ -183,7 +186,18 @@ impl FullWidth {
     /// nodes, and so the order sums are added up in: results differ in their last bits
     /// between counts, which discounted schemes can magnify over many iterations.
     pub fn with_threads<G: Game + Clone + Send>(root: &G, config: RegretConfig, threads: usize) -> FullWidth {
-        let tree = Tree::build_parallel(root, threads);
+        FullWidth::from_tree(Tree::build_parallel(root, threads), config)
+    }
+
+    /// `with_threads`, keeping each edge's label (an action's `Debug` text hashed, a chance
+    /// outcome's index), which the best responses with revealed information need
+    /// (`revealed_best_response`, `information`; see `reveal`). The labels take 8 bytes
+    /// per edge; nothing else changes, the node order included.
+    pub fn with_threads_labelled<G: Game + Clone + Send>(root: &G, config: RegretConfig, threads: usize) -> FullWidth {
+        FullWidth::from_tree(Tree::build_parallel_labelled(root, threads), config)
+    }
+
+    fn from_tree(tree: Tree, config: RegretConfig) -> FullWidth {
         let mut ids: HashMap<(bool, u64), u32> = HashMap::new();
         let mut infoset_of = vec![u32::MAX; tree.nodes.len()];
         let mut players = vec![];
