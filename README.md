@@ -2165,9 +2165,13 @@ UNDO with `/pacecap:100` (E18).
   `goofspiel:6:info=winners:payoff=points` gains 1.35.
 - **What changes.** UCF is the best all-round rule in the lab: it has UC's gains on the
   small and stalled sets and more than UNDO's on the big six, and it loses only one game by
-  orders (`leduc:ranks=9+mistake`). It is lab-only so far; the crate's `--pace-cap` has no
-  FREE, and pokesim's endgames have not run it (UC was 0.77 times UNDO there in E18). The
-  waits are rejected. Open: what `leduc:ranks=9+mistake` needs beyond the floor crawl, and
+  orders (`leduc:ranks=9+mistake`). The crate has it as `--pace-cap 100:0.001`
+  (`FullWidth::with_pace_cap_free`; the check-for-check test against the lab matches its
+  counts). On pokesim's endgames at 3,000 work (`experiments/e19_endgames.py`,
+  `results/e19-endgames.md`) it is UC on e9 and e10 to the last digit, so no shrink there has
+  g below 0.001 where the cap would bind, and on e8 it ends at 3.3e-6 (UNDO 2.1e-6, UC
+  2.4e-6). Over the three it is 0.85 times UNDO (4.6e-9 against 5.4e-9; UC 4.1e-9): level.
+  The waits are rejected. Open: what `leduc:ranks=9+mistake` needs beyond the floor crawl, and
   whether FREE is better tied to k's history than to g at the moment of the shrink.
 
 ## Limitations
