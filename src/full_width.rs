@@ -150,6 +150,8 @@ pub struct FullWidth {
     pace_undo: bool,
     /// With `with_pace_cap`: the most the pace may shrink an infoset's regrets, all told
     pace_cap: Option<f64>,
+    /// With `with_pace_cap_free`: the gain below which a shrink is free of the cap
+    pace_cap_free: Option<f64>,
     /// With `with_pace_undone_at_restarts` or `with_pace_cap`: per infoset, the product of
     /// the factors its pace has applied since the last restart (with the undo) or the start
     /// (empty otherwise)
@@ -239,6 +241,7 @@ impl FullWidth {
             pace: None,
             pace_undo: false,
             pace_cap: None,
+            pace_cap_free: None,
             pace_factor: vec![],
             paced_down: 0,
             paced_up: 0,
@@ -497,6 +500,22 @@ impl FullWidth {
         self
     }
 
+    /// With the cap: it holds only for shrinks where g is `free` or more, and below that the
+    /// pace may shrink without limit (the lab's `/pacecap:CAP:FREE`, E19). There the gain
+    /// sees next to no self-feedback (k near 0, as on infosets swinging with the other
+    /// player): on the lab's E19 games much of the deep shrinking the big games need happens
+    /// there, and the shrinking that harms the sensitive games above it. Shrinks below `free`
+    /// still join the product, so after them a shrink where g is `free` or more still may
+    /// not take it below 1 / cap. FREE 0.001 with a cap of 100 was E19's UCF. `free` is
+    /// above 0 and finite. Set before the first iteration, after `with_pace_cap`.
+    pub fn with_pace_cap_free(mut self, free: f64) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The cap's FREE is set before the first iteration");
+        assert!(self.pace_cap.is_some(), "FREE frees shrinks from the cap: set with_pace_cap first");
+        assert!(free > 0.0 && free.is_finite(), "The cap's FREE is above 0 and finite");
+        self.pace_cap_free = Some(free);
+        self
+    }
+
     /// With `with_gain`, after a pass (its regrets added and floored): the cycle model's k
     /// at the infoset, fitted from the change in the regrets its last two passes added
     /// against the change in the strategies they played, folded into its running mean (with
@@ -559,7 +578,8 @@ impl FullWidth {
     /// `rate` and not below what the pass added (its regrets' L1 norm over their sum); above
     /// `high` they grow by g / `high`. Nothing until the gain has a fit. With
     /// `with_pace_undone_at_restarts` or `with_pace_cap`, the factor joins the infoset's
-    /// product; with `with_pace_cap`, a shrink never takes that product below 1 / cap.
+    /// product; with `with_pace_cap`, a shrink never takes that product below 1 / cap (with
+    /// `with_pace_cap_free`, a shrink where g is FREE or more).
     fn pace_update(&mut self, infoset: usize, low: f64, high: Option<f64>, rate: f64) {
         if self.gain_count[infoset] < 2 {
             return;
@@ -582,8 +602,10 @@ impl FullWidth {
                 // after one pass, and never a sum smaller than the regrets this pass added
                 let size: f64 = self.instant[range.clone()].iter().map(|r| r.abs()).sum();
                 let mut factor = (g / low).max(rate).max(size / held);
-                if let Some(cap) = self.pace_cap {
-                    // and never more than `cap` all told
+                if let Some(cap) = self.pace_cap
+                    && self.pace_cap_free.is_none_or(|free| g >= free)
+                {
+                    // and never more than `cap` all told (where the gain sees self-feedback)
                     factor = factor.max(1.0 / (cap * self.pace_factor[infoset]));
                 }
                 if factor >= 1.0 {
@@ -1425,6 +1447,72 @@ mod tests {
             .with_gain(10, 0.3)
             .with_pace(0.1, None, 0.5)
             .with_pace_cap(0.5);
+    }
+
+    /// A cap with FREE, with the undo and without: a FREE no g reaches is the cap alone and
+    /// a FREE above any g that shrinks is the pace without the cap, to the last bit (the
+    /// products the cap keeps change no regret), and a FREE between differs from both
+    #[test]
+    fn pace_capped_free() {
+        let paced = |undo: bool| {
+            let solver = FullWidth::with_threads(&Leduc::new(), RegretConfig::predictive_discounted_plus(), 1)
+                .predictive()
+                .with_restarts(Restarts::default())
+                .with_projected_gain(10, 0.6)
+                .with_pace(0.4, None, 0.5);
+            if undo { solver.with_pace_undone_at_restarts() } else { solver }
+        };
+        let run = |mut solver: FullWidth| {
+            for _ in 0..300 {
+                solver.iterate();
+            }
+            (solver.regrets().0.to_vec(), solver.paced_down)
+        };
+        let same = |a: &[f64], b: &[f64]| a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits());
+        for undo in [false, true] {
+            let (plain, _) = run(paced(undo));
+            let (capped, _) = run(paced(undo).with_pace_cap(4.0));
+            let (closed, _) = run(paced(undo).with_pace_cap(4.0).with_pace_cap_free(1e-300));
+            let (open, _) = run(paced(undo).with_pace_cap(4.0).with_pace_cap_free(1e300));
+            let (between, down) = run(paced(undo).with_pace_cap(4.0).with_pace_cap_free(0.1));
+            // a cap this low binds, so the pace without it differs
+            assert!(!same(&plain, &capped), "undo {}", undo);
+            assert!(same(&capped, &closed), "undo {}", undo);
+            assert!(same(&plain, &open), "undo {}", undo);
+            assert!(down > 0 && !same(&between, &capped) && !same(&between, &plain), "undo {}", undo);
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "FREE frees shrinks from the cap: set with_pace_cap first")]
+    fn pace_cap_free_needs_a_cap() {
+        let _ = FullWidth::with_threads(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_gain(10, 0.3)
+            .with_pace(0.1, None, 0.5)
+            .with_pace_cap_free(0.001);
+    }
+
+    #[test]
+    #[should_panic(expected = "The cap's FREE is above 0 and finite")]
+    fn pace_cap_free_is_above_zero() {
+        let _ = FullWidth::with_threads(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_gain(10, 0.3)
+            .with_pace(0.1, None, 0.5)
+            .with_pace_cap(100.0)
+            .with_pace_cap_free(0.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "The cap's FREE is above 0 and finite")]
+    fn pace_cap_free_is_finite() {
+        let _ = FullWidth::with_threads(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_gain(10, 0.3)
+            .with_pace(0.1, None, 0.5)
+            .with_pace_cap(100.0)
+            .with_pace_cap_free(f64::INFINITY);
     }
 
     #[test]

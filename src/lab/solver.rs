@@ -4001,7 +4001,8 @@ mod tests {
 
     /// The crate's full-width solver has prediction (scaled too) and restarts: the same runs
     /// as the lab's rules, check for check, and with a pace shrink for shrink, undone at
-    /// restarts too, and capped; and with the gain's lift and pooled fit, lift for lift
+    /// restarts too, and capped, with FREE too; and with the gain's lift and pooled fit,
+    /// lift for lift
     #[test]
     fn full_width_s_prediction_and_restarts_match() {
         use crate::full_width::Restarts;
@@ -4048,6 +4049,13 @@ mod tests {
             ("pdcfr+/gainp:10:0.6/pace:0.1/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
             ("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
             ("pdcfr+/gainp:10:0.6/pace:0.4/pacecap:4/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            // E19's FREE: UCF and its run without the undo (on leduc in 300 iterations no
+            // shrink has g below 0.001, so these are the cap's runs again), then the binding
+            // cap with a FREE that frees some of its shrinks, with the undo and without
+            ("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            ("pdcfr+/gainp:10:0.6/pace:0.1/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            ("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4:0.1/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
+            ("pdcfr+/gainp:10:0.6/pace:0.4/pacecap:4:0.1/restart-avg:0.5:1.5/extrapolate:10:10/sparse", RegretConfig::predictive_discounted_plus(), Some(restarts(true))),
         ];
         let mut lifted = false;
         // each case's NashConv, to compare a run with the undo with the same run without
@@ -4090,6 +4098,9 @@ mod tests {
             }
             if let Some(cap) = rule.pace_cap {
                 reference = reference.with_pace_cap(cap);
+            }
+            if let Some(free) = rule.pace_cap_free {
+                reference = reference.with_pace_cap_free(free);
             }
             let mut solver = Solver::new(&game, Algo::new(rule, Estimator::Full, 1), 0);
             // with the undo: restarts (not reanchors) that took back a pace, some infoset
@@ -4161,6 +4172,14 @@ mod tests {
             let plain = label.replace("/pacecap:4", "");
             let &(_, without) = results.iter().find(|(other, _)| *other == plain).expect("each binding cap has its run without the cap");
             assert!((with - without).abs() > 1e-3 * without, "{}: {} with the cap and {} without", label, with, without);
+        }
+        // and FREE where it frees some of the binding cap's shrinks, from the cap alone and
+        // from the pace without the cap
+        for &(label, with) in results.iter().filter(|(label, _)| label.contains("/pacecap:4:0.1/")) {
+            for other in [label.replace("/pacecap:4:0.1", "/pacecap:4"), label.replace("/pacecap:4:0.1", "")] {
+                let &(_, without) = results.iter().find(|(label, _)| *label == other).expect("each FREE case has its runs with the cap alone and without it");
+                assert!((with - without).abs() > 1e-3 * without, "{}: {} with FREE and {} as {}", label, with, without, other);
+            }
         }
     }
 

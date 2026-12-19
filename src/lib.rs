@@ -90,11 +90,14 @@ Options:
                    product of the factors its pace applied since the last restart, taking
                    back what the pace did (the lab's E17). 0.1:undo with --restarts --gainp
                    10:0.6 was the lab's best rule on its big games and pokesim's endgames
-  --pace-cap CAP   With --pace: the pace shrinks an infoset's regrets at most CAP times
-                   all told, since the last restart with undo and else since the start
+  --pace-cap CAP[:FREE]  With --pace: the pace shrinks an infoset's regrets at most CAP
+                   times all told, since the last restart with undo and else since the start
                    (CAP at least 1). Once restarts stop the pace can keep shrinking an
                    infoset that drifts, which keeps it drifting; in the lab's E18 a cap
-                   of 100 ended that
+                   of 100 ended that. With FREE (above 0), the cap holds only for shrinks
+                   where g is FREE or more; below it the pace shrinks without limit, but
+                   those shrinks still count towards the CAP (the lab's E19). 100:0.001
+                   was the lab's best all-round rule (UCF)
   --warmup N       With --restarts: no restart checks before iteration N
   --trend          With --restarts: also restart along the iterate's drift, extrapolated
                    until an action's share reaches zero, when that does no worse than the
@@ -157,8 +160,10 @@ pub struct Options {
     /// `pace_undo` (`FullWidth::with_pace_undone_at_restarts`)
     pace: Option<(f64, Option<f64>, f64)>,
     pace_undo: bool,
-    /// `--pace-cap CAP` (`FullWidth::with_pace_cap`)
+    /// `--pace-cap CAP[:FREE]` (`FullWidth::with_pace_cap`, and with FREE
+    /// `FullWidth::with_pace_cap_free`)
     pace_cap: Option<f64>,
+    pace_cap_free: Option<f64>,
     sampling: cfr::Sampling,
     max_infosets: Option<u64>,
 }
@@ -214,6 +219,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         pace: None,
         pace_undo: false,
         pace_cap: None,
+        pace_cap_free: None,
         sampling: cfr::Sampling::External,
         max_infosets: None,
     };
@@ -288,7 +294,16 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
                 };
                 options.pace = Some((low, (high != 0.0).then_some(high), rate));
             }
-            "--pace-cap" => options.pace_cap = Some(number(flag, args.next())?),
+            "--pace-cap" => {
+                let value = args.next().ok_or(format!("{} needs a value", flag))?;
+                let bad = || format!("Bad value for {}: {} (CAP[:FREE])", flag, value);
+                let (cap, free) = match value.split_once(':') {
+                    Some((cap, free)) => (cap, Some(free.replace('_', "").parse::<f64>().map_err(|_| bad())?)),
+                    None => (value.as_str(), None),
+                };
+                options.pace_cap = Some(cap.replace('_', "").parse().map_err(|_| bad())?);
+                options.pace_cap_free = free;
+            }
             "--switch" => {
                 let value = args.next().ok_or(format!("{} needs a value", flag))?;
                 let parts: Vec<&str> = value.split(':').collect();
@@ -393,6 +408,9 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         }
         if !(cap >= 1.0 && cap.is_finite()) {
             return Err(String::from("--pace-cap must be at least 1"));
+        }
+        if options.pace_cap_free.is_some_and(|free| !(free > 0.0 && free.is_finite())) {
+            return Err(String::from("--pace-cap's FREE must be above 0 and finite"));
         }
     }
     if let Some(n) = options.warmup {
@@ -750,7 +768,8 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
             shrink + &high.map(|h| format!(", regrets lifted where g > {}", h)).unwrap_or_default()
         }).unwrap_or_default()
         + if options.pace_undo { ", the pace undone at restarts" } else { "" }
-        + &options.pace_cap.map(|cap| format!(", the pace's shrinking capped at {} times", cap)).unwrap_or_default();
+        + &options.pace_cap.map(|cap| format!(", the pace's shrinking capped at {} times", cap)).unwrap_or_default()
+        + &options.pace_cap_free.map(|free| format!(" where g >= {}", free)).unwrap_or_default();
     println!("game {}, full-width CFR, algorithm {}{} {:?}", options.game, options.algorithm, scale, options.regret_config);
     let walk = Instant::now();
     let mut solver = full_width::FullWidth::new(&make_game(), options.regret_config.clone());
@@ -786,6 +805,9 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     }
     if let Some(cap) = options.pace_cap {
         solver = solver.with_pace_cap(cap);
+    }
+    if let Some(free) = options.pace_cap_free {
+        solver = solver.with_pace_cap_free(free);
     }
     let best = options.predict || options.restarts;
     println!("{} iterations{}; tree of {} nodes and {} infosets, walked in {:.2} s{}",
@@ -1155,5 +1177,22 @@ mod tests {
         assert!(cap("--pace 0.1 --pace-cap").is_err());
         // and the pace still needs its gain
         assert!(parse("leduc --full-width --algorithm pdcfr+ --restarts --pace 0.1:undo --pace-cap 100").is_err());
+    }
+
+    /// `--pace-cap CAP:FREE`: FREE read with the cap, and refused at 0 or below, not
+    /// finite, not a number or empty, with a third field, or with a bad CAP
+    #[test]
+    fn pace_cap_free() {
+        let cap = |line: &str| parse(&format!("leduc --full-width --algorithm pdcfr+ --gainp 10:0.6 {}", line)).map(|o| (o.pace_undo, o.pace_cap, o.pace_cap_free));
+        // E19's UCF, whole
+        assert_eq!(cap("--restarts --pace 0.1:undo --pace-cap 100:0.001").unwrap(), (true, Some(100.0), Some(0.001)));
+        assert_eq!(cap("--pace-cap 4:1e-300 --pace 0.4").unwrap(), (false, Some(4.0), Some(1e-300)));
+        assert_eq!(cap("--pace 0.4 --pace-cap 4").unwrap(), (false, Some(4.0), None));
+        for bad in ["100:0", "100:-1", "100:-0.001", "100:x", "100:inf", "100:NaN", "100:", "100:0.001:1", "100:undo", "0.5:0.001", ":0.001", "x:0.001"] {
+            let line = format!("--restarts --pace 0.1:undo --pace-cap {}", bad);
+            assert!(cap(&line).is_err(), "{}", bad);
+        }
+        assert!(cap("--pace-cap 100:0.001").unwrap_err().contains("--pace-cap needs --pace"));
+        assert!(cap("--pace 0.1 --pace-cap 100:0").unwrap_err().contains("FREE"));
     }
 }
