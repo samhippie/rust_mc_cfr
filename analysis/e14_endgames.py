@@ -1,9 +1,9 @@
-"""E14 to E17: rules on pokesim's endgames e8 to e10 at equal work
+"""E14 to E18: rules on pokesim's endgames e8 to e10 at equal work
 
-    python analysis/e14_endgames.py      (reads results/e14-endgames/ to e17-endgames/, writes
-                                         results/e17-endgames.md; E14's table is
+    python analysis/e14_endgames.py      (reads results/e14-endgames/ to e18-endgames/, writes
+                                         results/e18-endgames.md; E14's table is
                                          results/e14-endgames.md, E15's e15-endgames.md, E16's
-                                         e16-endgames.md)
+                                         e16-endgames.md, E17's e17-endgames.md)
 
 Work is iterations plus restart checks (pokesim-mccfr's counter). The score is nash_conv_best
 (the best of the average, the last iterate and the restart point) at the last check at or
@@ -26,8 +26,10 @@ RULES = {"P": "PDCFR+", "R": "R/sparse", "R25": "R, scale 0.25", "DCFR": "DCFR",
          # and the chosen pace on all three
          "PGP-P01": "PDCFR+ + gainp, pace 0.1", "PGP-P04": "PDCFR+ + gainp, pace 0.4",
          "PGP-P04H2": "PDCFR+ + gainp, pace 0.4:2", "PGP-P08": "PDCFR+ + gainp, pace 0.8:1.2",
-         "GPP": "R + gainp + pace", "PGPP": "PDCFR+ + gainp + pace", "GPPU": "R + gainp + pace, undone at restarts"}
-DIRS = ("e14-endgames", "e15-endgames", "e16-endgames", "e17-endgames")
+         "GPP": "R + gainp + pace", "PGPP": "PDCFR+ + gainp + pace", "GPPU": "R + gainp + pace, undone at restarts",
+         # E18's, in results/e18-endgames/ (experiments/e18_endgames.py)
+         "PMU": "GPPU with the gain pooled and lifted", "UC": "GPPU with the pace capped at 100"}
+DIRS = ("e14-endgames", "e15-endgames", "e16-endgames", "e17-endgames", "e18-endgames")
 POINTS = [60, 120, 240, 480, 1000, 2000, 3000]
 
 
@@ -42,7 +44,7 @@ def load(path):
 
 
 def main():
-    out = ["# E14 to E17: pokesim endgames at equal work", "", "nash_conv_best at the last check at or before each work (iterations plus checks; up to 5 over for runs that stop at 3,001); the lowest per column in bold.", ""]
+    out = ["# E14 to E18: pokesim endgames at equal work", "", "nash_conv_best at the last check at or before each work (iterations plus checks; up to 5 over for runs that stop at 3,001); the lowest per column in bold.", ""]
     every = {}
     for game in ["e8", "e9", "e10"]:
         logs = {r: next((path for d in DIRS if (path := R / d / f"{game}-{r}.txt").exists()), None) for r in RULES}
@@ -65,7 +67,7 @@ def main():
     for r in common:
         out.append(f"| {RULES[r]} | " + " | ".join(f"**{v:.2e}**" if v == best[i] else f"{v:.2e}" for i, v in enumerate(means[r])) + " |")
     out.append("")
-    (R / "e17-endgames.md").write_text("\n".join(out), encoding="utf-8")
+    (R / "e18-endgames.md").write_text("\n".join(out), encoding="utf-8")
     print("\n".join(out))
 
 

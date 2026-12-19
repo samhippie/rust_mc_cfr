@@ -79,16 +79,21 @@ lab run options:
                    regrets that came next (within [-1, 1], averaged over about M
                    iterations, kept within [LOW, 1]); /flip:M[:LOW] cuts it toward LOW
                    where the actions played flip back and forth with period two;
-                   /gain:M[:C[:mass]] holds each infoset's guess to at most C/g - 1/2
-                   (C 0.8 unless given), g = k/S its gain in E12's cycle model (k fitted
-                   over about M iterations), and with mass lifts its regrets where
-                   even no guess would cycle; /gainp:M[:C[:mass]] fits k through the
-                   strategy's normalisation. With either, /pace:LO[:HI[:RATE]][:undo]
-                   sets each infoset's step from its g: where 0 < g < LO its regrets are
-                   multiplied by g/LO, but by at least RATE (0.5) a pass and never below
-                   the regrets the pass added, and where g > HI (0 for none) by g/HI; with
-                   undo, each restart divides an infoset's regrets by the product of the
-                   factors its pace applied since the last one. With restarts
+                   /gain:M[:C[:mass][:pooled]] holds each infoset's guess to at most
+                   C/g - 1/2 (C 0.8 unless given), g = k/S its gain in E12's cycle model
+                   (k fitted over about M iterations; with pooled, as one ratio of
+                   running means), and with mass lifts its regrets where even no guess
+                   would cycle; /gainp:M[:C[:mass][:pooled]] fits k through the
+                   strategy's normalisation. With either,
+                   /pace:LO[:HI[:RATE]][:refund][:undo] sets each infoset's step from its
+                   g: where 0 < g < LO its regrets are multiplied by g/LO, but by at least
+                   RATE (0.5) a pass and never below the regrets the pass added, and
+                   where g > HI (0 for none) by g/HI, with refund only as far as gives
+                   back what the pace took; with undo, each restart divides an infoset's
+                   regrets by the product of the factors its pace applied since the last
+                   one; /pacecap:CAP keeps that product at 1/CAP or above, and
+                   /pacehold:F[:MIN] takes the pace back and holds it once restarts stop
+                   (read as /switch reads it) until the next. With restarts
                    too, /switch:SCALE:F[:MIN] switches the guess's
                    scale between the rule's and SCALE whenever F times the
                    iterations of the last restart (at least MIN, 100) pass without
@@ -468,9 +473,9 @@ fn trace(args: &[String]) -> Result<(), String> {
 /// `lab cycle --games G --algos R --steps T --window W --out FILE`: runs each rule (full
 /// passes) for T iterations, then W more, and after each of those writes per action the
 /// strategy, instant regret and accumulated regret, and per infoset its reach, the gain's
-/// running k and the guess's scale (`Solver::diagnostics`); with each run's NashConv of the
-/// last iterate at T and T + W, and with `/pace` how many times it shrank and lifted an
-/// infoset's regrets. For E16's look at which cycles `/gain` misses.
+/// running k, the guess's scale and the product of its pace's factors (`Solver::diagnostics`);
+/// with each run's NashConv of the last iterate at T and T + W, and with `/pace` how many times
+/// it shrank and lifted an infoset's regrets. For E16's look at which cycles `/gain` misses.
 fn cycle(args: &[String]) -> Result<(), String> {
     let mut game_names = vec![];
     let mut rules = vec![Rule::predictive_discounted_plus()];
@@ -520,8 +525,8 @@ fn cycle(args: &[String]) -> Result<(), String> {
             solver.step();
             let (played, instant, regrets, per) = solver.diagnostics();
             for i in 0..tree.infosets() {
-                let [cf, own, k, scale] = per[i];
-                infosets += &format!("{},{},{},{},{},{:e},{:e},{:e},{:e}\n", name, label, step, i, tree.info_player[i], cf, own, k, scale);
+                let [cf, own, k, scale, pace] = per[i];
+                infosets += &format!("{},{},{},{},{},{:e},{:e},{:e},{:e},{:e}\n", name, label, step, i, tree.info_player[i], cf, own, k, scale, pace);
                 for (j, a) in tree.actions(i).enumerate() {
                     let guess = if instant.is_empty() { 0.0 } else { instant[a] };
                     actions += &format!("{},{},{},{},{},{:e},{:e},{:e}\n", name, label, step, i, j, played[a], guess, regrets[a]);
@@ -536,7 +541,7 @@ fn cycle(args: &[String]) -> Result<(), String> {
         Ok((actions, infosets))
     });
     let mut actions = String::from("game,rule,step,infoset,action,sigma,instant,regret\n");
-    let mut infosets = String::from("game,rule,step,infoset,player,cf_reach,own_reach,k,scale\n");
+    let mut infosets = String::from("game,rule,step,infoset,player,cf_reach,own_reach,k,scale,pace\n");
     for r in results {
         let (a, i) = r?;
         actions += &a;

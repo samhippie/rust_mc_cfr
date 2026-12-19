@@ -158,7 +158,11 @@ fit, which reads the gain the model means (the lab's `/gainp`; `.with_projected_
 in code). At two actions it reads between one and two times the plain fit's gain (two where
 the action that swings is rarely played), so the same margin takes a larger C: the lab chose
 `--gainp 10:0.6`. Without restarts it is the best start on pokesim's endgames; with them
-`--gain 10:0.3` stayed the default until E17's pace.
+`--gain 10:0.3` stayed the default until E17's pace. Both take flags after C (`--gainp
+10:0.6:pooled`): `pooled` fits k as one ratio of running means, so a pass that barely moves
+counts for little (`.with_pooled_gain()`), and `mass` lifts an infoset's regrets where g > 2C
+(`.with_gain_lift()`), each after `with_gain` or `with_projected_gain`. Neither is in a
+default: in the lab's E18 the lift with the pace froze runs on stalled games.
 
 `--pace LO[:HI[:RATE]][:undo]` (with `--gain` or `--gainp`) sets a step size per infoset from
 the same gain: where an infoset's g is below LO it crawls, so its regret sums shrink, by at
@@ -170,6 +174,9 @@ one. `--restarts --gainp 10:0.6 --pace 0.1:undo` is the lab's
 pokesim's three endgames, where it solves e9 to 2e-14. In code, `.with_pace(0.1, None, 0.5)`
 after `.with_projected_gain(10, 0.6)`, then `.with_pace_undone_at_restarts()` after
 `.with_restarts(...)`; `FullWidth::paced_down` and `paced_up` count the shrinks and lifts.
+`--pace-cap CAP` holds what the pace shrinks an infoset, all told, to CAP times since the
+last restart (with `undo`) or the start (the lab's `/pacecap:CAP`, E18; `.with_pace_cap(100.0)`
+after `.with_pace(...)`).
 
 A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
 put subtrees in the order its threads finished, so results varied in their last bits, and
@@ -283,9 +290,11 @@ full passes only:
 | `RULE/predict/shrink[:K]` | Each infoset multiplies its `cur` guess by signal² / (signal² + K·noise²), from the running mean and variance of its actions' regrets over the iterations it was visited in; no guess before two such iterations (new) |
 | `RULE/adapt:M[:LOW]` | With full passes and prediction: each infoset multiplies its guess by how well the guess it played predicted the regrets the pass added (least squares, within [−1, 1]), averaged over about M iterations and kept within [LOW, 1]. A cycle of period two shows as a fit near −1 (new; E13) |
 | `RULE/flip:M[:LOW]` | With full passes and prediction: each infoset cuts its guess toward LOW by the share of iterations (over about M) whose played actions flip back and forth with period two (new; E13) |
-| `pdcfr+/gain:M[:C[:mass]]/...` | With full passes and prediction: a prediction scale per infoset from E12's cycle model. Each pass fits k, how fast the infoset's instant regret falls per unit its strategy moves (a running mean over the last M passes), and the gain g = k / S over its accumulated positive regret S; the scale is min(1, C / g - 1/2), zero at g ≥ 2C, so an infoset that would cycle with period two at the full scale (g > 2/3) predicts less. With `mass`, where g > 2C the regrets are multiplied by g / 2C instead (new; E15) |
-| `pdcfr+/gainp:M[:C[:mass]]/...` | `/gain` with k measured through the normalisation the strategy follows: σ = R⁺/S has the Jacobian (I − σ1ᵀ)/S on its support, so k = −Δσ·(Δr − m(1·Δr))/\|Δσ\|², m the mean of the two strategies. The plain fit reads half the gain where a rarely played action carries a cycle; with this one cycles set in at C = 1, as the model says (new; E16) |
-| `pdcfr+/gain:M:C/pace:LO[:HI[:RATE]][:undo]/...` | With `/gain` or `/gainp`: a step size per infoset from the same gain. Under regret matching+ an infoset's step is about 1/S, and in the cycle model its error shrinks by \|1 − g\| a pass, so g far below 1 means it crawls (its S, built up early in the run, is far too large for the regrets it gets now) and g above 2 that it cycles. After each pass, where 0 < g < LO its regrets are multiplied by max(g/LO, RATE, \|r\|₁/S) if that is below 1, \|r\|₁ the regrets the pass added: g rises to LO, but its steps grow by at most a factor 1/RATE a pass (RATE 0.5 unless given), and its sum never falls below what one pass adds. With HI (0 for none), where g > HI they are multiplied by g/HI, which brings g down to HI. Only the accumulated regrets are scaled, so the fit of k still sees the game's own regrets and the guess moves the infoset at its new pace at once; `Solver::paced_down` and `paced_up` count the shrinks and lifts. With `:undo` (and `/restart-avg`), each infoset keeps the product of the factors its pace applied since the last restart, and a restart divides its sum by it: the restart takes back the pace's shrinking, which the pace then redoes where the infoset still crawls (new; E17) |
+| `pdcfr+/gain:M[:C[:mass][:pooled]]/...` | With full passes and prediction: a prediction scale per infoset from E12's cycle model. Each pass fits k, how fast the infoset's instant regret falls per unit its strategy moves (a running mean over the last M passes), and the gain g = k / S over its accumulated positive regret S; the scale is min(1, C / g - 1/2), zero at g ≥ 2C, so an infoset that would cycle with period two at the full scale (g > 2/3) predicts less. With `mass`, where g > 2C the regrets are multiplied by g / 2C instead (new; E15). With `pooled`, k is one ratio of running means, the fit's numerator over its denominator \|Δσ\|², over about the last M passes that moved, with a restart's own move left out: a pass that barely moves then counts for little, where the running mean of each pass's ratio took it at full weight (new; E18) |
+| `pdcfr+/gainp:M[:C[:mass][:pooled]]/...` | `/gain` with k measured through the normalisation the strategy follows: σ = R⁺/S has the Jacobian (I − σ1ᵀ)/S on its support, so k = −Δσ·(Δr − m(1·Δr))/\|Δσ\|², m the mean of the two strategies. The plain fit reads half the gain where a rarely played action carries a cycle; with this one cycles set in at C = 1, as the model says (new; E16) |
+| `pdcfr+/gain:M:C/pace:LO[:HI[:RATE]][:refund][:undo]/...` | With `/gain` or `/gainp`: a step size per infoset from the same gain. Under regret matching+ an infoset's step is about 1/S, and in the cycle model its error shrinks by \|1 − g\| a pass, so g far below 1 means it crawls (its S, built up early in the run, is far too large for the regrets it gets now) and g above 2 that it cycles. After each pass, where 0 < g < LO its regrets are multiplied by max(g/LO, RATE, \|r\|₁/S) if that is below 1, \|r\|₁ the regrets the pass added: g rises to LO, but its steps grow by at most a factor 1/RATE a pass (RATE 0.5 unless given), and its sum never falls below what one pass adds. With HI (0 for none), where g > HI they are multiplied by g/HI, which brings g down to HI. Only the accumulated regrets are scaled, so the fit of k still sees the game's own regrets and the guess moves the infoset at its new pace at once; `Solver::paced_down` and `paced_up` count the shrinks and lifts. With `:undo` (and `/restart-avg`), each infoset keeps the product of the factors its pace applied since the last restart, and a restart divides its sum by it: the restart takes back the pace's shrinking, which the pace then redoes where the infoset still crawls (new; E17). With `:refund` (and HI), where g > HI the regrets are multiplied only by as much as gives back what the pace took since the last restart (or the start), min(g/HI, 1/product) (new; E18) |
+| `.../pace:...:undo/pacehold:F[:MIN]/...` | With `/pace` undone at restarts: when the run goes F times as many iterations as it had at its last restart or reanchor (at least MIN, 100) without another, as `/switch` reads it, every infoset's sum is divided by its product of pace factors, as a restart would, and the pace shrinks nothing until the next restart or reanchor. Where restarts keep coming the pace works as before; once they stop the run goes on as the gain alone would (new; E18) |
+| `.../pace:.../pacecap:CAP/...` | With `/pace`: no infoset's regrets are shrunk more than CAP times all told, since the last restart with `:undo` or the start without; each shrink's factor is raised to at least 1/(CAP · product). Once restarts stop, the pace can keep shrinking an infoset that drifts (to 1e-11 on `leduc:bets=2-2`), which keeps it drifting (new; E18) |
 | `RULE/restart-avg:F/.../switch:SCALE:G[:MIN]` | With full passes, prediction and exact checks: whenever G times the iterations of the last restart (or reanchor, or switch; counted as at least MIN, 100 unless given) pass without another, the guess's scale switches between the rule's and SCALE (new; E13) |
 | `RULE/floor:K` | Regrets are floored at −K times the root mean square of the action's recent updates, where `+` floors at 0 (new) |
 | `mmd...` under sampling | Each infoset collects the reach-weighted mean of its sampled action values over an iteration and takes MMD's step at its next visit; annealing counts the infoset's own steps (new) |
@@ -1901,6 +1910,161 @@ is `results/e17-endgames.md`.
   orders; and the pace only shrinks sums, since growing one where g is high feeds on the
   fit's noise. Without restarts `--gainp 10:0.6` stays the short-run choice, and the pace
   adds little there (1.4e-6 against 1.5e-6 over the endgames at 3,000 work).
+
+### The open questions after E17 (E18)
+
+E17 left five questions: why its pace loses by orders on three stalled games, how its default
+does on E11's six big games, whether a partial undo beats none and all, whether regret sums
+that are too small can be grown safely, and whether the pace helps without restarts.
+`experiments/e18.py` runs the lab's games and `experiments/e18_endgames.py` pokesim's
+endgames; `analysis/e18.py` writes `results/e18-tables.md`, and the endgame table is
+`results/e18-endgames.md`. UNDO is E17's default,
+`pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse`; ratios are
+of geometric-mean NashConv against it unless a row says otherwise.
+
+- **The six big games.** At E12's budgets UNDO has 0.0024 times R/sparse's NashConv and
+  0.0057 times `/gain:10:0.3`'s, and is never 10 times behind either (log10 NashConv):
+
+  | Game | Budget | R/sparse | gain | UNDO | UC (below) |
+  |---|---|---|---|---|---|
+  | `liars-dice:sides=8` | 10,000 | -4.97 | -8.18 | -10.16 | **-12.21** |
+  | `goofspiel:6:order=fixed` | 5,000 | -14.90 | -14.95 | **-15.00** | -8.52 |
+  | `leduc:ranks=10` | 50,000 | -6.04 | -14.55 | **-14.90** | -14.59 |
+  | `liars-dice:dice=2-1:sides=4` | 50,000 | **-15.00** | -10.57 | **-15.00** | **-15.00** |
+  | `leduc:ranks=13` | 20,000 | -5.97 | -6.06 | -7.18 | **-7.20** |
+  | `liars-dice:sides=7` | 20,000 | -14.46 | -9.23 | -14.80 | **-14.95** |
+
+  It gains two orders on `liars-dice:sides=8` and one on `leduc:ranks=13`, where every
+  earlier rule stopped near 1e-6.
+- **Why the pace loses by orders: it shrinks too far once restarts stop.** On
+  `leduc:bets=2-2` UNDO's last restart is at iteration 886. After it nothing takes back what
+  the pace does, and it keeps shrinking the infosets that drift: by 20,000 iterations five
+  infosets' products of pace factors are below 0.01, the least 1.1e-11
+  (`results/e18/cycle-bets20k`). Their sums are 20 to 500 times smaller than under gainp,
+  and the two shrunk most have g near 0.9, against 0.004 and 0.04 under gainp, so the gain's
+  prediction scale (C/g − 1/2) is 0.2 where gainp's is 1: they have lost most of their
+  guess. 57 of the 288
+  infosets still move at 20,000, against none under gainp. The two games every rule stalls
+  on, `signal:seed=9` and `leduc+noise:0.1:953+skew:2:122`, are different: the pace hardly
+  touches them (the infosets that move have products of 1), and 84% of those have θ = 0
+  and g near 2, regret matching's own marginal cycle; their sums would have to grow. These
+  seven games move by orders with any change to the rule (`results/e18-tables.md` has them
+  under 14 rules), so they show mechanisms, not which rule is better.
+- **Capping the pace.** `/pacecap:CAP` (new; `--pace-cap CAP` in the crate,
+  `FullWidth::with_pace_cap`, matching the lab check for check) holds each infoset's product
+  of pace factors at 1/CAP or above, since the last restart with `:undo` or the start
+  without: a shrink's factor is raised to at least 1/(CAP · product). UNDO with caps of 10,
+  30 and 100:
+
+  | Set | CAP 10 | CAP 30 | CAP 100 (UC) |
+  |---|---|---|---|
+  | Half A of the 192 | 1.26 | 1.06 | 0.959 |
+  | Half B | 1.16 | 0.801 | 0.755 |
+  | 14 hard, 100,000 iterations | 0.245 | 0.248 | 0.193 |
+  | 69 stalled, 50,000 | 0.652 | 0.523 | 0.659 |
+  | 18 fresh big games | | | 2.02 |
+  | Six big games | | | 5.76 |
+  | pokesim's endgames, 3,000 work | | | 0.77 |
+
+  Half A chose 100, and half B agrees. On the lab's small sets UC is a clean improvement:
+  no game of the 192, the hard or the stalled sets is 10 times behind UNDO, every cap fixes
+  `leduc:bets=2-2` (from 1e-5 to 3e-15 or below) and caps of 100 or less fix
+  `duel:seed=24` (4e-13 to 1e-15), and on the stalled set UC is ahead of gainp alone
+  (0.733) where UNDO was behind (1.11). The big games are another matter. On
+  `goofspiel:6:order=fixed` UC stops at 3e-9 where UNDO reaches 1e-15: restarts keep coming
+  there (17 and 20 in 5,000 iterations), and each undo restores sums built up early in the
+  run that the pace must then shrink by more than a million times again; with caps of 1,000,
+  10,000 and 1,000,000 it ends at 1.6e-10, 2.5e-11 and 4.8e-13. On the fresh
+  `leduc:ranks=9+mistake:10:0.5` UC ends at 1.2e-9, against 7e-15. Tight caps have wins of
+  their own, one run each: CAP 10 takes `duel:seed=27` from 6e-9 to 7e-14, CAP 3
+  `signal:seed=554+mistake:30:1:257` from 2.5e-9 to 6e-14, but CAP 3 loses `duel:seed=51`
+  (1e-15 to 1.6e-7). How far an infoset's sums should shrink differs by more than six
+  orders from game to game.
+- **Holding the pace once restarts stop.** `/pacehold:F` (new) leaves the pace alone while
+  restarts come, and when F times the run's age at its last restart passes without
+  another, as `/switch` reads it, takes the pace back as a restart would and shrinks
+  nothing until the next restart. Against `/gainp:10:0.6` and UNDO (log10, 50,000
+  iterations unless a budget is given):
+
+  | Game | gainp | UNDO | UC | Held, F 1 | Held, F 0.25 |
+  |---|---|---|---|---|---|
+  | `leduc:bets=2-2` | -14.54 | -4.96 | -14.85 | -14.88 | **-14.95** |
+  | `duel:seed=24` | **-15.00** | -12.38 | **-15.00** | **-15.00** | -14.81 |
+  | `signal:seed=554+mistake:30:1:257` | **-14.06** | -8.60 | -8.60 | -6.90 | -13.32 |
+  | `duel:seed=51` | -6.63 | **-14.93** | **-14.93** | -6.73 | -6.59 |
+  | `leduc:ranks=9+mistake:10:0.5` | -6.91 | **-14.16** | -8.92 | -7.42 | -7.35 |
+  | `goofspiel:6:order=fixed`, 5,000 | | **-15.00** | -8.52 | **-15.00** | -14.98 |
+
+  It keeps `goofspiel:6:order=fixed` and fixes the games the pace lost, but where the pace's
+  shrinking after restarts stop is what solves the game, as on `duel:seed=51` and
+  `leduc:ranks=9+mistake:10:0.5`, it falls back to gainp's level. The same late shrinking
+  stalls `leduc:bets=2-2` and solves `duel:seed=51`, and neither the cap nor the hold can
+  tell the two apart; it was not run further.
+- **A partial undo.** With `/pace:LO:HI:refund` (new), where g rises above HI the pace gives
+  back what it took, by min(g/HI, 1/product), so it never lifts a sum above where it would
+  stand without the pace:
+
+  | Rule | Half A | Half B | 14 hard | 69 stalled |
+  |---|---|---|---|---|
+  | UNDO, refund above 0.4 | 1.17 | 2.11 | 41.6 | 4.48 |
+  | UNDO, refund above 1 | 0.813 | 1.50 | 1.47 | 1.82 |
+  | Pace with refund above 0.4, not undone | 1.61 | 2.55 | 3.98 | 3.04 |
+
+  A refund above 0.4 solves `signal:seed=554+...` (5e-14) and `leduc:bets=2-2`, but it gives
+  back shrinking the infosets still need: it loses `duel:seed=24`, `duel:seed=51` and
+  `signal:seed=30` by up to 9 orders. No partial undo beat the whole.
+- **Growing sums.** Two new flags on the gain: `pooled` fits k as one ratio of running means
+  (a pass that barely moves counts for little), and `mass` (E15's) lifts an infoset's
+  regrets where g > 2C. Neither helps alone: against gainp the pooled fit is 1.33 and 0.90
+  times on the two halves of the 192, and with `mass` 4.5 and 2.7. Under UNDO, with both
+  (PMU, `pdcfr+/gainp:10:0.6:mass:pooled/pace:0.1:undo/...`), g is held between the pace's
+  0.1 and the lift's 1.2. PMU solves the two games every rule stalls on, `signal:seed=9` (to
+  1e-15) and `leduc+noise:0.1:953+skew:2:122` (1e-12), and is 0.734 and 0.712 times UNDO on
+  the two halves and 0.028 times on the hard games. But it is 9.5 times behind on the
+  stalled games, 10 times behind on 18 of them, and on 10 of those its NashConv at 50,000
+  iterations is within an order of where it was at 5,000, between 4e-9 and 4e-5. On
+  `duel:seed=56` (`results/e18/cycle-frozen`) its iterate still moves 2e-4 an iteration at
+  10,000, against 5e-9 under UNDO, at a NashConv of 4e-5, with pace products down to
+  1e-11. Capping its pace at 100 brings 6 of the 10 to 1e-14 or below and loses
+  `leduc+noise` again (3e-7). PMU was also behind on 6 of the first 10 fresh big games, by
+  1.8 to 8.6 orders, and on the 4 big games it finished (`liars-dice:sides=7` from 1.6e-15
+  to 4e-4), so those runs were stopped; on pokesim's e8 it lifted 82 million times and
+  shrank 25 million in 3,000 work. Sums can be grown, but not safely: the lift and the
+  pace pull against each other.
+- **Without restarts**, on the 192 at 5,000 iterations, against PDCFR+ with gainp:
+
+  | Rule | Half A | Half B | 10x behind gainp (A, B) |
+  |---|---|---|---|
+  | PDCFR+ | 1.59 | 1.56 | 14, 14 |
+  | PDCFR+ + gainp + pace 0.1 | **0.725** | **0.539** | 5, 4 |
+  | the same with a refund above 0.4 | 1.94 | 1.19 | 9, 9 |
+
+  The pace helps without restarts too, though less than with them (with restarts UNDO is
+  0.58 and 0.39 times gainp); over pokesim's endgames it added little (1.4e-6 against
+  1.5e-6 at 3,000 work, E17).
+- **pokesim's endgames**, at 3,000 work (`experiments/e18_endgames.py`, pokesim-mccfr rebuilt
+  against this crate):
+
+  | Rule | e8 | e9 | e10 | Geometric mean |
+  |---|---|---|---|---|
+  | R + gain 10:0.3 (E15) | **4.7e-7** | 1.7e-8 | 9.1e-6 | 4.2e-7 |
+  | UNDO (E17) | 2.1e-6 | 2.1e-14 | 3.5e-6 | 5.4e-9 |
+  | PMU | 2.0e-6 | 3.6e-10 | 3.6e-6 | 1.4e-7 |
+  | UC | 2.4e-6 | **8.3e-15** | 3.5e-6 | **4.1e-9** |
+
+  UC matches UNDO: on e10 the cap never binds (the two runs are the same to the last
+  digit), and on e9 it ends 2.5 times lower. PMU leads at 1,000 work (1.1e-6 over the
+  three, against 2.7e-6) and falls behind after, to 3.6e-10 on e9.
+- **What changes.** Nothing in the defaults: UNDO stays the rule for long runs, in the crate
+  `--restarts --gainp 10:0.6 --pace 0.1:undo`. On the lab's small games UC
+  (`.../pace:0.1:undo/pacecap:100/...`, `--pace-cap 100`) is better and never 10 times
+  behind, and it matches UNDO on pokesim's endgames, but it is 2 and 5.8 times behind on
+  the two sets of big games, where infosets need their sums shrunk by more than a million
+  times after every restart. The new options (`/pacecap`, `/pacehold`, `:refund`,
+  `:pooled`) stay as tools. What is open is telling the infosets whose late shrinking cures
+  them (`duel:seed=51`, `leduc:ranks=9+mistake:10:0.5`) from those it stalls
+  (`leduc:bets=2-2`, `duel:seed=24`): the bets=2-2 record suggests the harm runs through
+  the prediction scale, which falls as g rises.
 
 ## Limitations
 

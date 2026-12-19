@@ -66,14 +66,21 @@ Options:
                    prediction's scale and S whenever F times as many iterations as the run
                    had at its last restart or switch (at least M, default 100) pass without
                    a restart. 0.25:3 was the most even rule across the lab's games
-  --gain M:C       With pcfr+ or pdcfr+: scale the prediction per infoset by at most
-                   C/g - 1/2, where g is the infoset's gain in the lab's cycle model (how
-                   fast its regrets fall per unit its strategy moves, a running mean over
-                   M iterations, over its accumulated regret). 10:0.3 with --restarts beat
-                   --switch 0.25:3 on every set of the lab's games it ran on
-  --gainp M:C      --gain with k fitted to the regrets' change projected through the
-                   strategy's normalisation (the lab's E16): the plain fit reads a rare
-                   action's response as half of it, so --gain needs C far below 1
+  --gain M:C[:mass][:pooled]  With pcfr+ or pdcfr+: scale the prediction per infoset by
+                   at most C/g - 1/2, where g is the infoset's gain in the lab's cycle model
+                   (how fast its regrets fall per unit its strategy moves, a running mean
+                   over M iterations, over its accumulated regret). 10:0.3 with --restarts
+                   beat --switch 0.25:3 on every set of the lab's games it ran on. With
+                   mass, where g > 2C after a pass the infoset's regrets are multiplied by
+                   g/(2C) (a lift: no scale stops a cycle there). With pooled, k is one ratio
+                   of running means over M passes rather than a mean of each pass's ratio
+                   clipped at 0, and each infoset's pass after a restart is left out (the
+                   lab's E18). With --restarts and --pace 0.1:undo, --gainp
+                   10:0.6:mass:pooled had about 0.7 times the NashConv of --gainp 10:0.6 on
+                   the lab's small games; mass without --pace did far worse
+  --gainp M:C[:mass][:pooled]  --gain with k fitted to the regrets' change projected
+                   through the strategy's normalisation (the lab's E16): the plain fit reads
+                   a rare action's response as half of it, so --gain needs C far below 1
   --pace LO[:HI[:RATE]][:undo]  With --gain or --gainp: a step size per infoset from
                    the same gain g (the lab's /pace). Where 0 < g < LO the infoset
                    crawls, and its regrets are multiplied by g/LO, but by at least RATE
@@ -83,6 +90,11 @@ Options:
                    product of the factors its pace applied since the last restart, taking
                    back what the pace did (the lab's E17). 0.1:undo with --restarts --gainp
                    10:0.6 was the lab's best rule on its big games and pokesim's endgames
+  --pace-cap CAP   With --pace: the pace shrinks an infoset's regrets at most CAP times
+                   all told, since the last restart with undo and else since the start
+                   (CAP at least 1). Once restarts stop the pace can keep shrinking an
+                   infoset that drifts, which keeps it drifting; in the lab's E18 a cap
+                   of 100 ended that
   --warmup N       With --restarts: no restart checks before iteration N
   --trend          With --restarts: also restart along the iterate's drift, extrapolated
                    until an action's share reaches zero, when that does no worse than the
@@ -133,14 +145,20 @@ pub struct Options {
     warmup: Option<u64>,
     /// `--trend` (`FullWidth::with_trend`)
     trend: bool,
-    /// `--gain MEMORY:MARGIN` (`FullWidth::with_gain`), or with `--gainp` the projected fit
-    /// (`FullWidth::with_projected_gain`)
+    /// `--gain MEMORY:MARGIN[:mass][:pooled]` (`FullWidth::with_gain`), or with `--gainp` the
+    /// projected fit (`FullWidth::with_projected_gain`); with `mass`, `gain_lift`
+    /// (`FullWidth::with_gain_lift`), and with `pooled`, `gain_pooled`
+    /// (`FullWidth::with_pooled_gain`)
     gain: Option<(u32, f64)>,
     gain_projected: bool,
+    gain_lift: bool,
+    gain_pooled: bool,
     /// `--pace LO[:HI[:RATE]][:undo]` (`FullWidth::with_pace`), HI 0 for none; with `undo`,
     /// `pace_undo` (`FullWidth::with_pace_undone_at_restarts`)
     pace: Option<(f64, Option<f64>, f64)>,
     pace_undo: bool,
+    /// `--pace-cap CAP` (`FullWidth::with_pace_cap`)
+    pace_cap: Option<f64>,
     sampling: cfr::Sampling,
     max_infosets: Option<u64>,
 }
@@ -191,8 +209,11 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         trend: false,
         gain: None,
         gain_projected: false,
+        gain_lift: false,
+        gain_pooled: false,
         pace: None,
         pace_undo: false,
+        pace_cap: None,
         sampling: cfr::Sampling::External,
         max_infosets: None,
     };
@@ -225,13 +246,24 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
             "--trend" => options.trend = true,
             "--gain" | "--gainp" => {
                 let value = args.next().ok_or(format!("{} needs a value", flag))?;
-                let bad = || format!("Bad value for {}: {} (MEMORY:MARGIN)", flag, value);
-                let (memory, margin) = value.split_once(':').ok_or_else(bad)?;
+                let bad = || format!("Bad value for {}: {} (MEMORY:MARGIN[:mass][:pooled])", flag, value);
+                let parts: Vec<&str> = value.split(':').collect();
+                if parts.len() < 2 {
+                    return Err(bad());
+                }
                 if options.gain.is_some() {
                     return Err(String::from("--gain and --gainp are one option: give one"));
                 }
-                options.gain = Some((memory.parse().map_err(|_| bad())?, margin.parse().map_err(|_| bad())?));
+                options.gain = Some((parts[0].parse().map_err(|_| bad())?, parts[1].parse().map_err(|_| bad())?));
                 options.gain_projected = flag == "--gainp";
+                // after the margin, the lift and the pooled fit, in either order, each once
+                for part in &parts[2..] {
+                    match *part {
+                        "mass" if !options.gain_lift => options.gain_lift = true,
+                        "pooled" if !options.gain_pooled => options.gain_pooled = true,
+                        _ => return Err(bad()),
+                    }
+                }
             }
             "--pace" => {
                 let value = args.next().ok_or(format!("{} needs a value", flag))?;
@@ -256,6 +288,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
                 };
                 options.pace = Some((low, (high != 0.0).then_some(high), rate));
             }
+            "--pace-cap" => options.pace_cap = Some(number(flag, args.next())?),
             "--switch" => {
                 let value = args.next().ok_or(format!("{} needs a value", flag))?;
                 let parts: Vec<&str> = value.split(':').collect();
@@ -352,6 +385,14 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         }
         if options.pace_undo && !options.restarts {
             return Err(String::from("--pace with undo needs --restarts: it is undone at restarts"));
+        }
+    }
+    if let Some(cap) = options.pace_cap {
+        if options.pace.is_none() {
+            return Err(String::from("--pace-cap needs --pace: it caps what the pace shrinks"));
+        }
+        if !(cap >= 1.0 && cap.is_finite()) {
+            return Err(String::from("--pace-cap must be at least 1"));
         }
     }
     if let Some(n) = options.warmup {
@@ -700,13 +741,16 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
         + &options.switch.map(|(s, f, m)| format!(", switching to {} after {} times the last restart's iterations (at least {})", s, f, m)).unwrap_or_default()
         + &options.warmup.map(|n| format!(", no restart checks before iteration {}", n)).unwrap_or_default()
         + if options.trend { ", trend restarts" } else { "" }
-        + &options.gain.map(|(m, c)| format!(", prediction held to {}/g - 1/2 by the cycle model's gain over {} iterations{}", c, m,
-            if options.gain_projected { ", k projected" } else { "" })).unwrap_or_default()
+        + &options.gain.map(|(m, c)| format!(", prediction held to {}/g - 1/2 by the cycle model's gain over {} iterations{}{}{}", c, m,
+            if options.gain_projected { ", k projected" } else { "" },
+            if options.gain_pooled { ", k pooled" } else { "" },
+            if options.gain_lift { format!(", regrets lifted where g > {}", 2.0 * c) } else { String::new() })).unwrap_or_default()
         + &options.pace.map(|(low, high, rate)| {
             let shrink = if low > 0.0 { format!(", regrets shrunk where g < {} (by at least {} a pass)", low, rate) } else { String::new() };
             shrink + &high.map(|h| format!(", regrets lifted where g > {}", h)).unwrap_or_default()
         }).unwrap_or_default()
-        + if options.pace_undo { ", the pace undone at restarts" } else { "" };
+        + if options.pace_undo { ", the pace undone at restarts" } else { "" }
+        + &options.pace_cap.map(|cap| format!(", the pace's shrinking capped at {} times", cap)).unwrap_or_default();
     println!("game {}, full-width CFR, algorithm {}{} {:?}", options.game, options.algorithm, scale, options.regret_config);
     let walk = Instant::now();
     let mut solver = full_width::FullWidth::new(&make_game(), options.regret_config.clone());
@@ -728,11 +772,20 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     if let Some((memory, margin)) = options.gain {
         solver = if options.gain_projected { solver.with_projected_gain(memory, margin) } else { solver.with_gain(memory, margin) };
     }
+    if options.gain_lift {
+        solver = solver.with_gain_lift();
+    }
+    if options.gain_pooled {
+        solver = solver.with_pooled_gain();
+    }
     if let Some((low, high, rate)) = options.pace {
         solver = solver.with_pace(low, high, rate);
     }
     if options.pace_undo {
         solver = solver.with_pace_undone_at_restarts();
+    }
+    if let Some(cap) = options.pace_cap {
+        solver = solver.with_pace_cap(cap);
     }
     let best = options.predict || options.restarts;
     println!("{} iterations{}; tree of {} nodes and {} infosets, walked in {:.2} s{}",
@@ -768,6 +821,9 @@ pub fn train_full_width<G>(options: &Options, make_game: fn() -> G, mut report: 
     }
     if options.pace.is_some() {
         println!("pace: {} shrinks, {} lifts", solver.paced_down, solver.paced_up);
+    }
+    if options.gain_lift {
+        println!("gain: {} lifts", solver.lifts);
     }
     solver
 }
@@ -1048,5 +1104,56 @@ mod tests {
         for bad in ["undo", "0.1:undo:0.5", "0.1:undo:undo", "0.4:2:0.5:1:undo", "0.1:UNDO", "0.1:undo:", "0:undo", "0:0:undo", "0.4:0.2:undo", "0.4:2:1:undo"] {
             assert!(pace(&format!("--restarts --pace {}", bad)).is_err(), "{}", bad);
         }
+    }
+
+    /// `mass` (the lift) and `pooled` (the pooled fit) after the gain's margin: on --gain and
+    /// --gainp alike, in either order, each at most once; anything else there is refused with
+    /// the form in the message
+    #[test]
+    fn gain_takes_mass_and_pooled() {
+        let gain = |line: &str| parse(&format!("leduc --full-width --algorithm pdcfr+ {}", line)).map(|o| (o.gain, o.gain_projected, o.gain_lift, o.gain_pooled));
+        assert_eq!(gain("--gainp 10:0.6:mass:pooled").unwrap(), (Some((10, 0.6)), true, true, true));
+        assert_eq!(gain("--gainp 10:0.6:pooled:mass").unwrap(), (Some((10, 0.6)), true, true, true));
+        assert_eq!(gain("--gain 10:0.3:mass").unwrap(), (Some((10, 0.3)), false, true, false));
+        assert_eq!(gain("--gain 3:1:pooled").unwrap(), (Some((3, 1.0)), false, false, true));
+        assert_eq!(gain("--gainp 10:0.8").unwrap(), (Some((10, 0.8)), true, false, false));
+        assert_eq!(gain("--restarts").unwrap(), (None, false, false, false));
+        // E18's rule, whole
+        assert!(gain("--restarts --gainp 10:0.6:mass:pooled --pace 0.1:undo").is_ok());
+        for bad in ["10:0.6:mass:mass", "10:0.6:pooled:pooled", "10:0.6:mass:pooled:mass", "10:0.6:pool", "10:0.6:MASS", "10:0.6:undo", "10:0.6:", "10:0.6:mass:", "10:mass", "10:pooled:0.6", "mass:pooled", "10::mass"] {
+            for flag in ["--gain", "--gainp"] {
+                let message = gain(&format!("{} {}", flag, bad)).unwrap_err();
+                assert!(message.contains("(MEMORY:MARGIN[:mass][:pooled])"), "{} {}: {}", flag, bad, message);
+            }
+        }
+        // still one gain, for prediction, with its memory and margin checked
+        assert!(gain("--gain 10:0.3:mass --gainp 10:0.6:pooled").is_err());
+        assert!(parse("leduc --full-width --algorithm plus --restarts --gainp 10:0.6:mass:pooled").is_err());
+        assert!(gain("--gainp 0:0.6:mass").is_err());
+        assert!(gain("--gainp 10:1.5:pooled").is_err());
+    }
+
+    /// `--pace-cap CAP`: with any pace, the undo and restarts or not, in any place on the
+    /// line; refused without a pace, with its own message, and below 1 or not finite
+    #[test]
+    fn pace_cap_needs_a_pace() {
+        let cap = |line: &str| parse(&format!("leduc --full-width --algorithm pdcfr+ --gainp 10:0.6 {}", line)).map(|o| (o.pace, o.pace_undo, o.pace_cap));
+        // E18's UC, whole
+        assert_eq!(cap("--restarts --pace 0.1:undo --pace-cap 100").unwrap(), (Some((0.1, None, 0.5)), true, Some(100.0)));
+        assert_eq!(cap("--pace-cap 4 --restarts --pace 0.4").unwrap(), (Some((0.4, None, 0.5)), false, Some(4.0)));
+        assert_eq!(cap("--pace 0.1:2 --pace-cap 1").unwrap(), (Some((0.1, Some(2.0), 0.5)), false, Some(1.0)));
+        assert_eq!(cap("--pace 0.1 --pace-cap 2.5").unwrap().2, Some(2.5));
+        assert_eq!(cap("--restarts --pace 0.1:undo").unwrap().2, None);
+        // the cap bounds what the pace shrinks: without one it is refused, with its own message
+        for line in ["--pace-cap 100", "--restarts --pace-cap 100"] {
+            let message = cap(line).unwrap_err();
+            assert!(message.contains("--pace-cap needs --pace"), "{}: {}", line, message);
+        }
+        for bad in ["0.5", "0", "-1", "inf", "NaN", "x", "100:undo"] {
+            assert!(cap(&format!("--restarts --pace 0.1:undo --pace-cap {}", bad)).is_err(), "{}", bad);
+        }
+        assert!(cap("--pace 0.1 --pace-cap").is_err());
+        // and the pace still needs its gain
+        assert!(parse("leduc --full-width --algorithm pdcfr+ --restarts --pace 0.1:undo --pace-cap 100").is_err());
     }
 }

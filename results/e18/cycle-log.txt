@@ -1,0 +1,16 @@
+E18's lab cycle records (lab cycle --steps N --window W; T = /restart-avg:0.5:1.5/extrapolate:10:10/sparse)
+
+In the repository:
+cycle-bets20k: leduc:bets=2-2 at 20,000 to 20,010 under pdcfr+/gainp:10:0.6 + T, pdcfr+/gainp:10:0.6/pace:0.1:undo + T
+  (UNDO) and pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100 + T (UC); its summary lines are in cycle-bets20k-log.txt.
+  Under UNDO 57 of 288 infosets still move (by more than 1e-9 an iteration) and 5 have pace products below
+  0.01, the least 1.1e-11; under UC and gainp none move, and UC's least product is 0.01.
+cycle-frozen: duel:seed=56 at 10,000 to 10,100 under PMU (pdcfr+/gainp:10:0.6:mass:pooled/pace:0.1:undo + T) and UNDO.
+  PMU: last iterate's NashConv 4.4e-5, 3,344 shrinks, pace products down to 6.5e-12; UNDO: 4.0e-10, 759 shrinks.
+
+Kept outside the repository (8 to 27 MB each gzipped); deterministic, so the same commands record them again:
+cycle-bets: leduc:bets=2-2 at 5,001 to 5,200 under gainp and UNDO.
+cycle-signal: signal:seed=554+mistake:30:1:257 at 10,001 to 10,200 under gainp and UNDO.
+cycle-stalled: signal:seed=9 and leduc+noise:0.1:953+skew:2:122 at 20,001 to 20,200 under UNDO.
+cycle-pace: signal:seed=9, leduc+noise:0.1:953+skew:2:122 and leduc:bets=2-2 at 20,001 to 20,100 under gainp and UNDO.
+cycle-undo-restart: leduc:ranks=10:independent=1 at 2,050 to 2,109 under UNDO, around its restart at 2,051.

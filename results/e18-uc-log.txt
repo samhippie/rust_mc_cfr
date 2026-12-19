@@ -1,0 +1,29 @@
+  24 of 192 mixed games
+  48 of 192 mixed games
+  72 of 192 mixed games
+  96 of 192 mixed games
+  120 of 192 mixed games
+  144 of 192 mixed games
+  168 of 192 mixed games
+  192 of 192 mixed games
+  hard games done
+  stalled games done
+  leduc:ranks=7:suits=3 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=10:independent=1 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  liars-dice:sides=7:wild=0 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=10:table=7 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=9:bets=3-3 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=12 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=5:rounds=3 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=8:suits=3 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=6:suits=4 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  duel:seed=201:stages=4 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  liars-dice:dice=1-2:sides=4 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  liars-dice:sides=6:wild=0 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=11 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=11+skew:1 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  goofspiel:6:info=winners pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  goofspiel:6:info=winners:payoff=points pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  goofspiel:6:payoff=points pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+done

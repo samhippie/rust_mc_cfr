@@ -126,7 +126,8 @@ pub struct FullWidth {
     switch_mark: u64,
     /// With `with_gain`: its memory and margin; per action, the regrets the infoset's pass
     /// before last added and the strategy its last pass played; per infoset, the running
-    /// mean of k and how many passes it has seen (at most the memory, plus one)
+    /// mean of k (with `with_pooled_gain`, the ratio of two) and how many passes it has seen
+    /// (at most the memory, plus one)
     gain: Option<(u32, f64)>,
     /// With `with_projected_gain`: k fitted to the regrets' change projected through the
     /// strategy's normalisation (the lab's `/gainp`)
@@ -135,16 +136,31 @@ pub struct FullWidth {
     gain_sigma: Vec<f64>,
     gain_k: Vec<f64>,
     gain_count: Vec<u32>,
+    /// With `with_pooled_gain`: per infoset, the running means of -dr . dx and of |dx|^2
+    /// whose ratio is its k, and whether its next pass follows a restart (and is left out)
+    gain_cross: Vec<f64>,
+    gain_square: Vec<f64>,
+    gain_skip: Vec<bool>,
+    /// With `with_gain_lift`: regrets lifted where the gain is above twice the margin
+    gain_lift: bool,
     /// With `with_pace`: the gain's low and high bounds and the least factor a pass shrinks
     /// an infoset's regrets by
     pace: Option<(f64, Option<f64>, f64)>,
-    /// With `with_pace_undone_at_restarts`: per infoset, the product of the factors its pace
-    /// has applied since the last restart (empty otherwise)
+    /// With `with_pace_undone_at_restarts`: restarts take back what the pace did
+    pace_undo: bool,
+    /// With `with_pace_cap`: the most the pace may shrink an infoset's regrets, all told
+    pace_cap: Option<f64>,
+    /// With `with_pace_undone_at_restarts` or `with_pace_cap`: per infoset, the product of
+    /// the factors its pace has applied since the last restart (with the undo) or the start
+    /// (empty otherwise)
     pace_factor: Vec<f64>,
     /// With `with_pace`: infosets' regrets shrunk because their gain was below the low
     /// bound, and lifted because it was above the high one, all told
     pub paced_down: u64,
     pub paced_up: u64,
+    /// With `with_gain_lift`: infosets' regrets lifted because their gain was above twice
+    /// the margin, all told
+    pub lifts: u64,
     /// Completed iterations (each one pass per player)
     pub iterations: u64,
     /// Exact exploitability evaluations made to decide restarts
@@ -216,10 +232,17 @@ impl FullWidth {
             gain_sigma: vec![],
             gain_k: vec![],
             gain_count: vec![],
+            gain_cross: vec![],
+            gain_square: vec![],
+            gain_skip: vec![],
+            gain_lift: false,
             pace: None,
+            pace_undo: false,
+            pace_cap: None,
             pace_factor: vec![],
             paced_down: 0,
             paced_up: 0,
+            lifts: 0,
             iterations: 0,
             checks: 0,
             restarts: 0,
@@ -373,6 +396,46 @@ impl FullWidth {
         solver
     }
 
+    /// With the gain: k fitted as one ratio of running means, -mean(dr . dx) / mean(|dx|^2)
+    /// over about the last `memory` passes, clipped at 0 once, rather than as the running
+    /// mean of each pass's ratio clipped at 0 (`:pooled` on the lab's `/gain` and `/gainp`,
+    /// E18). A pass whose strategy barely moved has a noisy ratio, and clipping each one reads
+    /// that noise as a larger k; pooled, such a pass weighs |dx|^2 and adds no bias. That
+    /// bias is why E17's lifts (the pace's, above its high bound) failed: an infoset slowed
+    /// down by a larger sum read ever larger gains and was lifted again. Each restart marks
+    /// every infoset's next pass to be left out of the fit, its move being the restart's; a
+    /// check where only the average starts again is no restart here. With the lift and a
+    /// pace undone at restarts (`--restarts --gainp 10:0.6:mass:pooled --pace 0.1:undo`), on
+    /// the lab's 192 small mixed games at 5,000 iterations, it had 0.73 and 0.71 times the
+    /// NashConv of the same rule without either on the two halves. Set before the first
+    /// iteration, after `with_gain` or `with_projected_gain`.
+    pub fn with_pooled_gain(mut self) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The pooled gain is set before the first iteration");
+        assert!(self.gain.is_some(), "The pooled fit is the gain's: set with_gain or with_projected_gain first");
+        let infosets = self.players.len();
+        self.gain_cross = vec![0.0; infosets];
+        self.gain_square = vec![0.0; infosets];
+        self.gain_skip = vec![false; infosets];
+        self
+    }
+
+    /// With the gain: where an infoset's gain g = k / S is above twice the margin after its
+    /// pass, its regrets are multiplied by g / (2 margin), which brings g down to twice the
+    /// margin (`:mass` on the lab's `/gain` and `/gainp`, E15). There the gain already holds
+    /// the prediction at 0, so no scale stops a cycle; a larger sum takes shorter steps
+    /// instead. The lift comes before the pace in the pass, and restarts don't take it back;
+    /// `lifts` counts the lifts, an infoset's pass each. Only the pace shrinks a lifted sum
+    /// again: in the lab's E18 the lift without a pace was 4 to 8 times worse, and with a
+    /// pace undone at restarts and the pooled fit (`with_pooled_gain`, which keeps noise from
+    /// reading as a large gain) it did best. Set before the first iteration, after `with_gain`
+    /// or `with_projected_gain`.
+    pub fn with_gain_lift(mut self) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The gain's lift is set before the first iteration");
+        assert!(self.gain.is_some(), "The lift is set from the gain: set with_gain or with_projected_gain first");
+        self.gain_lift = true;
+        self
+    }
+
     /// With the gain: a step size per infoset, set from the same gain g = k / S (the lab's
     /// `/pace:LO:HI:RATE`). Under regret matching+ an infoset's step is about 1 / S, and in
     /// the cycle model its error shrinks by |1 - g| a pass: with g far below 1 it crawls (an S
@@ -410,14 +473,36 @@ impl FullWidth {
         assert_eq!(self.iterations, 0, "The pace's undo is set before the first iteration");
         assert!(self.pace.is_some(), "The undo takes back what the pace did: set with_pace first");
         assert!(self.renewal.is_some(), "The pace is undone at restarts: set with_restarts first");
+        self.pace_undo = true;
+        self.pace_factor = vec![1.0; self.players.len()];
+        self
+    }
+
+    /// With the pace: the most it may shrink an infoset's regrets, all told (the lab's
+    /// `/pacecap:CAP`, E18). Each infoset keeps the product of the factors its pace applied,
+    /// lifts included, and a shrink is held to what keeps that product at 1 / `cap` or more.
+    /// With `with_pace_undone_at_restarts` the product counts from the last restart, which
+    /// starts it again at 1; without it, from the start, and restarts keep it. Once restarts
+    /// stop, the pace can keep shrinking an infoset that drifts: in the lab's E18 the
+    /// products fell to 1e-11 on `leduc:bets=2-2`, which kept those infosets drifting (and
+    /// would make the next undo a lift by as much); a cap of 100 ended that. `cap` is at
+    /// least 1 and finite. Set before the first iteration, after `with_pace`.
+    pub fn with_pace_cap(mut self, cap: f64) -> FullWidth {
+        assert_eq!(self.iterations, 0, "The pace's cap is set before the first iteration");
+        assert!(self.pace.is_some(), "The cap bounds what the pace shrinks: set with_pace first");
+        assert!(cap >= 1.0 && cap.is_finite(), "The pace's cap is at least 1 and finite");
+        self.pace_cap = Some(cap);
+        // the products the cap holds, with the undo or without
         self.pace_factor = vec![1.0; self.players.len()];
         self
     }
 
     /// With `with_gain`, after a pass (its regrets added and floored): the cycle model's k
     /// at the infoset, fitted from the change in the regrets its last two passes added
-    /// against the change in the strategies they played, folded into its running mean
-    fn gain_update(&mut self, infoset: usize, memory: u32) {
+    /// against the change in the strategies they played, folded into its running mean (with
+    /// `with_pooled_gain`, the two sides into theirs, unless the pass follows a restart); with
+    /// `with_gain_lift`, its regrets then lifted where g is above twice the margin
+    fn gain_update(&mut self, infoset: usize, memory: u32, margin: f64) {
         let range = self.actions(infoset);
         let (mut cross, mut square, mut tilt, mut total) = (0.0, 0.0, 0.0, 0.0);
         for a in range.clone() {
@@ -431,19 +516,41 @@ impl FullWidth {
             // dr projected through the normalisation: dx . (dr - m (1 . dr))
             cross -= tilt * total;
         }
-        self.gain_sigma[range.clone()].copy_from_slice(&self.sigma[range]);
+        self.gain_sigma[range.clone()].copy_from_slice(&self.sigma[range.clone()]);
         let seen = self.gain_count[infoset];
         if seen == 0 {
             // the first pass: nothing to compare with
             self.gain_count[infoset] = 1;
             return;
         }
-        // a strategy that didn't move says nothing about k
-        if square > 1e-18 {
+        if !self.gain_skip.is_empty() {
+            if std::mem::replace(&mut self.gain_skip[infoset], false) {
+                // the move was the restart's
+            } else if square > 0.0 {
+                let n = seen.min(memory) as f64;
+                self.gain_count[infoset] = (seen + 1).min(memory + 1);
+                self.gain_cross[infoset] += (-cross - self.gain_cross[infoset]) / n;
+                self.gain_square[infoset] += (square - self.gain_square[infoset]) / n;
+                self.gain_k[infoset] = (self.gain_cross[infoset] / self.gain_square[infoset]).max(0.0);
+            }
+        } else if square > 1e-18 {
+            // a strategy that didn't move says nothing about k
             let k = (-cross / square).max(0.0);
             let n = seen.min(memory);
             self.gain_count[infoset] = (seen + 1).min(memory + 1);
             self.gain_k[infoset] += (k - self.gain_k[infoset]) / n as f64;
+        }
+        if self.gain_lift {
+            let held: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
+            let g = if held > 0.0 { self.gain_k[infoset] / held } else { 0.0 };
+            if g > 2.0 * margin {
+                // no scale stops this cycle: a larger regret sum takes shorter steps
+                let factor = g / (2.0 * margin);
+                for r in &mut self.regrets[range] {
+                    *r *= factor;
+                }
+                self.lifts += 1;
+            }
         }
     }
 
@@ -451,7 +558,8 @@ impl FullWidth {
     /// gain moves into [low, high]. Below `low` they shrink by g / `low`, but by no less than
     /// `rate` and not below what the pass added (its regrets' L1 norm over their sum); above
     /// `high` they grow by g / `high`. Nothing until the gain has a fit. With
-    /// `with_pace_undone_at_restarts`, the factor joins the infoset's product.
+    /// `with_pace_undone_at_restarts` or `with_pace_cap`, the factor joins the infoset's
+    /// product; with `with_pace_cap`, a shrink never takes that product below 1 / cap.
     fn pace_update(&mut self, infoset: usize, low: f64, high: Option<f64>, rate: f64) {
         if self.gain_count[infoset] < 2 {
             return;
@@ -473,7 +581,11 @@ impl FullWidth {
                 // crawling: a smaller sum takes longer steps, at most 1 / rate times as long
                 // after one pass, and never a sum smaller than the regrets this pass added
                 let size: f64 = self.instant[range.clone()].iter().map(|r| r.abs()).sum();
-                let factor = (g / low).max(rate).max(size / held);
+                let mut factor = (g / low).max(rate).max(size / held);
+                if let Some(cap) = self.pace_cap {
+                    // and never more than `cap` all told
+                    factor = factor.max(1.0 / (cap * self.pace_factor[infoset]));
+                }
                 if factor >= 1.0 {
                     return;
                 }
@@ -483,7 +595,7 @@ impl FullWidth {
             _ => return,
         };
         if !self.pace_factor.is_empty() {
-            // for the next restart to take back
+            // for the next restart to take back, or the cap to hold
             self.pace_factor[infoset] *= factor;
         }
         for r in &mut self.regrets[range] {
@@ -602,10 +714,10 @@ impl FullWidth {
                     }
                 }
             }
-            if let Some((memory, _)) = self.gain {
+            if let Some((memory, margin)) = self.gain {
                 for i in 0..self.players.len() {
                     if self.players[i] == p {
-                        self.gain_update(i, memory);
+                        self.gain_update(i, memory, margin);
                         if let Some((low, high, rate)) = self.pace {
                             self.pace_update(i, low, high, rate);
                         }
@@ -837,12 +949,14 @@ impl FullWidth {
     /// weight, the regrets become its shares times their sum as it stood, and the guess is
     /// dropped. With `with_pace_undone_at_restarts`, every infoset's sum is first divided by
     /// the product of the factors its pace applied since the last restart, and the product
-    /// starts again at 1.
+    /// starts again at 1; without it (with only `with_pace_cap`) the products are kept. With
+    /// `with_pooled_gain`, every infoset's next pass is left out of its fit of k.
     fn restart_from(&mut self, target: &[f64]) {
+        self.gain_skip.fill(true);
         for i in 0..self.players.len() {
             // with the pace undone at restarts: what takes the sum back to where it would
-            // stand without the pace
-            let undo = if self.pace_factor.is_empty() { 1.0 } else { 1.0 / std::mem::replace(&mut self.pace_factor[i], 1.0) };
+            // stand without the pace (with only the cap, the products carry on)
+            let undo = if self.pace_undo { 1.0 / std::mem::replace(&mut self.pace_factor[i], 1.0) } else { 1.0 };
             if let Some((total, mass)) = self.settable(target, i) {
                 let mass = mass * undo;
                 for a in self.actions(i) {
@@ -1240,6 +1354,95 @@ mod tests {
             .with_restarts(Restarts::default())
             .with_gain(10, 0.3)
             .with_pace_undone_at_restarts();
+    }
+
+    /// A capped pace: over runs with restarts no infoset's product of pace factors falls
+    /// below 1 / cap, and a cap of 4 holds some at 1/4. Without the undo a restart keeps the
+    /// products (and the sums as the pace left them); with it, set before the cap or after, a
+    /// restart still divides each sum by its product and starts the products again at 1.
+    #[test]
+    fn pace_capped() {
+        let paced = || FullWidth::with_threads(&Leduc::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_restarts(Restarts::default())
+            .with_projected_gain(10, 0.6)
+            .with_pace(0.4, None, 0.5);
+        // the undo after the cap here, and before it below
+        let runs = [
+            (4.0, paced().with_pace_cap(4.0)),
+            (4.0, paced().with_pace_cap(4.0).with_pace_undone_at_restarts()),
+            (100.0, paced().with_pace_cap(100.0)),
+        ];
+        for (cap, mut solver) in runs {
+            let undo = solver.pace_undo;
+            let mut held = 0;
+            for _ in 0..300 {
+                solver.iterate();
+                for &f in &solver.pace_factor {
+                    assert!(f * cap >= 1.0 - 1e-12, "cap {}, undo {}: {}", cap, undo, f);
+                    held += ((f * cap - 1.0).abs() <= 1e-12) as usize;
+                }
+            }
+            assert!(solver.paced_down > 0 && solver.restarts > 0, "cap {}, undo {}", cap, undo);
+            if cap == 4.0 {
+                // a cap this low binds
+                assert!(held > 0, "cap {}, undo {}", cap, undo);
+            }
+        }
+        // by hand: a restart to the current strategy, with every product at a half
+        let sum = |s: &FullWidth, i: usize| s.regrets[s.actions(i)].iter().sum::<f64>();
+        for undo in [false, true] {
+            let mut solver = if undo { paced().with_pace_undone_at_restarts().with_pace_cap(4.0) } else { paced().with_pace_cap(4.0) };
+            for _ in 0..100 {
+                solver.iterate();
+            }
+            let i = (0..solver.infosets()).find(|&i| sum(&solver, i) > 0.0).unwrap();
+            let before = sum(&solver, i);
+            solver.pace_factor.fill(0.5);
+            let target = solver.current_strategy();
+            solver.restart_from(&target);
+            let (after, want) = (sum(&solver, i), if undo { 2.0 * before } else { before });
+            assert!((after - want).abs() <= 1e-12 * want, "undo {}: {} then {}", undo, before, after);
+            assert!(solver.pace_factor.iter().all(|&f| f == if undo { 1.0 } else { 0.5 }), "undo {}", undo);
+        }
+    }
+
+    #[test]
+    #[should_panic(expected = "The cap bounds what the pace shrinks: set with_pace first")]
+    fn pace_cap_needs_a_pace() {
+        let _ = FullWidth::with_threads(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_restarts(Restarts::default())
+            .with_gain(10, 0.3)
+            .with_pace_cap(100.0);
+    }
+
+    #[test]
+    #[should_panic(expected = "The pace's cap is at least 1 and finite")]
+    fn pace_cap_is_at_least_one() {
+        let _ = FullWidth::with_threads(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_gain(10, 0.3)
+            .with_pace(0.1, None, 0.5)
+            .with_pace_cap(0.5);
+    }
+
+    #[test]
+    #[should_panic(expected = "The lift is set from the gain: set with_gain or with_projected_gain first")]
+    fn gain_lift_needs_a_gain() {
+        let _ = FullWidth::with_threads(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_restarts(Restarts::default())
+            .with_gain_lift();
+    }
+
+    #[test]
+    #[should_panic(expected = "The pooled fit is the gain's: set with_gain or with_projected_gain first")]
+    fn pooled_gain_needs_a_gain() {
+        let _ = FullWidth::with_threads(&KuhnPoker::new(), RegretConfig::predictive_discounted_plus(), 1)
+            .predictive()
+            .with_restarts(Restarts::default())
+            .with_pooled_gain();
     }
 
     #[test]

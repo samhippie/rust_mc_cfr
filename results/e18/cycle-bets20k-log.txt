@@ -1,0 +1,3 @@
+leduc:bets=2-2 pdcfr+/gainp:10:0.6/restart-avg:0.5:1.5/extrapolate:10:10/sparse: last iterate's NashConv 7.324e-17 at 20000 and 1.087e-16 at 20010
+leduc:bets=2-2 pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse: last iterate's NashConv 1.894e-6 at 20000 and 1.112e-6 at 20010; pace: 2733 shrinks, 0 lifts
+leduc:bets=2-2 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse: last iterate's NashConv 3.161e-17 at 20000 and 6.476e-17 at 20010; pace: 5972 shrinks, 0 lifts
