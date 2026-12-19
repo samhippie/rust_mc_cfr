@@ -1,0 +1,17 @@
+284 games
+  1 of 284 (kuhn:3, 0s)
+  21 of 284 (signal:seed=20, 1s)
+  41 of 284 (duel:seed=68, 0s)
+  61 of 284 (signal:seed=30, 0s)
+  81 of 284 (duel:seed=776+reveal:0.1+mistake:30:1:668, 0s)
+  101 of 284 (leduc+depth:6, 0s)
+  121 of 284 (signal:seed=187+reveal:0.1, 0s)
+  141 of 284 (signal:seed=39, 0s)
+  161 of 284 (duel:seed=54, 0s)
+  181 of 284 (kuhn:6+reveal:0.1+skew:1:174, 0s)
+  201 of 284 (signal:seed=40, 0s)
+  221 of 284 (duel:seed=26, 0s)
+  241 of 284 (signal:seed=392+mistake:30:1:590, 0s)
+  261 of 284 (duel:seed=41, 0s)
+  281 of 284 (matrix:seed=3, 0s)
+wrote results/t08-games.csv
