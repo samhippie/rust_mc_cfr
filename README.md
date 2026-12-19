@@ -176,7 +176,15 @@ after `.with_projected_gain(10, 0.6)`, then `.with_pace_undone_at_restarts()` af
 `.with_restarts(...)`; `FullWidth::paced_down` and `paced_up` count the shrinks and lifts.
 `--pace-cap CAP` holds what the pace shrinks an infoset, all told, to CAP times since the
 last restart (with `undo`) or the start (the lab's `/pacecap:CAP`, E18; `.with_pace_cap(100.0)`
-after `.with_pace(...)`).
+after `.with_pace(...)`). With FREE, `--pace-cap CAP:FREE` holds it only for shrinks where g
+is FREE or more (the lab's E19; `.with_pace_cap_free(0.001)` after `.with_pace_cap(...)`).
+
+The recommended full-width rule since E19 is UCF:
+`--algorithm pdcfr+ --restarts --gainp 10:0.6 --pace 0.1:undo --pace-cap 100:0.001`. Against
+the rule above it has 0.96 and 0.73 times the NashConv on the two halves of the lab's 192
+mixed games, 0.21 on the 14 hard ones, 0.66 on the 69 stalled ones and 0.17 on E11's six big
+games. It is 1.45 times behind on the 18 fresh big games, all of it from one game
+(`leduc:ranks=9+mistake:10:0.5`), and level over pokesim's three endgames (0.85).
 
 A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
 put subtrees in the order its threads finished, so results varied in their last bits, and
