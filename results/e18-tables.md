@@ -1,6 +1,6 @@
 # E18 tables
 
-Written by `analysis/e18.py`. screen The refunds and the pooled gain on R/sparse, on the 192 mixed games at 5,000 iterations: half A picks, half B checks; and the gain and the pace without restarts, against PDCFR+. sensitive The seven stalled games E17 left: the three the undone pace loses by orders to the gain alone, the two it wins by orders, and two every rule stalls on; with UC and UNDO capped at 10 and at 3. capped The pace capped (`/pacecap:CAP`), on UNDO and PMU, on the 20 stalled games PMU or UNDO stall on (50,000). sets The refunds, PMU (the pooled gain with its lift, under the undone pace) and UC (UNDO with the pace capped at 100) on the 14 hard games (100,000) and E11's 69 stalled games (50,000). fresh PMU (stopped after 10 of them) and UC on the 18 fresh big games at their budgets. big The undone pace, PMU (stopped after 4) and UC on E11's six big games at E12's budgets. loose Caps from 10 to 1,000,000 on four sensitive games (50,000) and goofspiel:6:order=fixed (5,000). hold The pace held once restarts stop (`/pacehold:F`) on the sensitive games, duel:53, leduc:ranks=9+mistake:10:0.5 and goofspiel:6:order=fixed. Ratios are geometric means of NashConv (log10 of the better of the average or restart point and the last iterate, floored at -15), below 1 in the rule's favour. A run counts at 5,000 iterations if its last point is at most 5 past it.
+Written by `analysis/e18.py`. screen The refunds and the pooled gain on R/sparse, on the 192 mixed games at 5,000 iterations: half A picks, half B checks; and the gain and the pace without restarts, against PDCFR+. sensitive The seven stalled games E17 left: the three the undone pace loses by orders to the gain alone, the two it wins by orders, and two every rule stalls on; with UC and UNDO capped at 10 and at 3. capped The pace capped (`/pacecap:CAP`), on UNDO and PMU, on the 20 stalled games PMU or UNDO stall on (50,000). sets The refunds, PMU (the pooled gain with its lift, under the undone pace) and UC (UNDO with the pace capped at 100) on the 14 hard games (100,000) and E11's 69 stalled games (50,000). fresh PMU (stopped after 10 of them) and UC on the 18 fresh big games at their budgets. big The undone pace, PMU (stopped after 4) and UC on E11's six big games at E12's budgets. loose Caps from 10 to 1,000,000 on four sensitive games (50,000) and goofspiel:6:order=fixed (5,000). hold The pace held once restarts stop (`/pacehold:F`) on the sensitive games, duel:53, leduc:ranks=9+mistake:10:0.5 and goofspiel:6:order=fixed. gap Where restarts stop and come back under gainp, UNDO and the hold on three of the sensitive games, and under UNDO, UC and the looser caps on leduc:ranks=9+mistake:10:0.5 and goofspiel:6:order=fixed; and on how many of the 69 stalled games UC's run is UNDO's to the last digit (its cap never binds). Ratios are geometric means of NashConv (log10 of the better of the average or restart point and the last iterate, floored at -15), below 1 in the rule's favour. A run counts at 5,000 iterations if its last point is at most 5 past it.
 
 ## Refunds and the pooled gain on the 192 mixed games
 
@@ -239,4 +239,29 @@ Written by `analysis/e18.py`. screen The refunds and the pooled gain on R/sparse
 | `duel:seed=53` | 50,000 | -7.24 | -7.66 | -7.66 | -7.24 | -7.24 |
 | `leduc:ranks=9+mistake:10:0.5` | 50,000 | -6.91 | -14.16 | -8.92 | -7.42 | -7.35 |
 | `goofspiel:6:order=fixed` | 5,000 | nan | -15.00 | -8.52 | -15.00 | -14.98 |
+
+## Where restarts stop and come back
+
+Every restart (to the average or the extrapolated point), and the longest stretch without one, ending at the restart that closed it.
+
+| Game | Rule | Budget | log10 NashConv at the end | Restarts | Last restart | Longest gap | Restarts at |
+|---|---|---|---|---|---|---|---|
+| `duel:seed=51` | UNDO, held (F 1) | 50,000 | -6.73 | 6 | 1,562 | 1,493 (to 1,520) | 6, 9, 18, 27, 1,520, 1,562 |
+| `duel:seed=51` | gainp | 50,000 | -6.63 | 4 | 27 | 9 (to 18) | 6, 9, 18, 27 |
+| `duel:seed=51` | pace undone (UNDO) | 50,000 | -14.93 | 8 | 20,024 | 18,207 (to 19,999) | 6, 9, 18, 27, 1,792, 19,999, 20,005, 20,024 |
+| `duel:seed=24` | UNDO, held (F 1) | 50,000 | -15.00 | 15 | 21,231 | 12,279 (to 12,300) | 4, 11, 21, 12,300, 12,774, 13,485, 14,196, 14,290, 15,001, 20,396, 20,459, 20,522, 20,616, 21,090, 21,231 |
+| `duel:seed=24` | gainp | 50,000 | -15.00 | 17 | 5,016 | 1,540 (to 1,561) | 4, 11, 21, 1,561, 1,877, 2,588, 3,062, 3,378, 3,382, 4,093, 4,567, 4,883, 4,946, 4,948, 5,011, 5,014, 5,016 |
+| `duel:seed=24` | pace undone (UNDO) | 50,000 | -12.38 | 14 | 47,720 | 19,806 (to 47,720) | 4, 11, 21, 162, 1,228, 1,939, 3,538, 4,604, 5,315, 6,026, 9,623, 9,665, 27,914, 47,720 |
+| `leduc:bets=2-2` | UNDO, held (F 1) | 50,000 | -14.88 | 24 | 14,732 | 12,454 (to 13,468) | 6, 42, 70, 281, 309, 372, 846, 888, 951, 1,014, 13,468, 13,523, 13,551, 13,692, 13,786, 13,880, 13,922, 14,016, 14,110, 14,267, 14,427, 14,549, 14,591, 14,732 |
+| `leduc:bets=2-2` | gainp | 50,000 | -14.54 | 26 | 4,705 | 1,599 (to 2,852) | 6, 23, 42, 136, 164, 375, 990, 1,018, 1,112, 1,253, 2,852, 2,946, 3,115, 3,368, 3,509, 3,666, 3,760, 3,788, 3,882, 3,976, 4,070, 4,164, 4,206, 4,522, 4,663, 4,705 |
+| `leduc:bets=2-2` | pace undone (UNDO) | 50,000 | -4.96 | 9 | 886 | 474 (to 825) | 6, 42, 70, 281, 309, 351, 825, 844, 886 |
+| `leduc:ranks=9+mistake:10:0.5` | UC (UNDO, pace capped at 100) | 50,000 | -8.92 | 16 | 23,819 | 18,207 (to 21,026) | 4, 10, 36, 55, 196, 238, 280, 2,678, 2,819, 21,026, 21,641, 21,782, 22,493, 23,204, 23,678, 23,819 |
+| `leduc:ranks=9+mistake:10:0.5` | pace undone (UNDO) | 50,000 | -14.16 | 27 | 17,696 | 8,092 (to 8,352) | 4, 10, 36, 55, 149, 155, 218, 260, 8,352, 8,493, 9,559, 9,875, 10,349, 10,823, 10,917, 11,391, 11,865, 12,339, 12,813, 13,524, 13,552, 14,263, 14,357, 15,423, 16,489, 16,630, 17,696 |
+| `goofspiel:6:order=fixed` | UC (UNDO, pace capped at 100) | 5,000 | -8.52 | 17 | 3,980 | 1,599 (to 2,381) | 13, 19, 28, 75, 182, 498, 502, 511, 515, 534, 562, 604, 646, 740, 782, 2,381, 3,980 |
+| `goofspiel:6:order=fixed` | UNDO, capped at 1,000 | 5,000 | -9.80 | 16 | 4,527 | 3,597 (to 4,527) | 13, 19, 28, 75, 182, 656, 659, 668, 672, 681, 687, 700, 742, 836, 930, 4,527 |
+| `goofspiel:6:order=fixed` | UNDO, capped at 1,000,000 | 5,000 | -12.32 | 16 | 1,450 | 480 (to 662) | 13, 19, 28, 75, 182, 662, 681, 709, 772, 835, 854, 1,065, 1,084, 1,400, 1,431, 1,450 |
+| `goofspiel:6:order=fixed` | UNDO, capped at 10,000 | 5,000 | -10.61 | 14 | 1,085 | 474 (to 656) | 13, 19, 28, 75, 182, 656, 659, 663, 682, 701, 842, 861, 874, 1,085 |
+| `goofspiel:6:order=fixed` | pace undone (UNDO) | 5,000 | -15.00 | 20 | 1,462 | 474 (to 1,400) | 13, 19, 28, 75, 182, 498, 500, 502, 506, 525, 567, 630, 841, 904, 917, 926, 1,400, 1,406, 1,434, 1,462 |
+
+On 50 of the 69 stalled games UC's run is UNDO's to the last digit at every point, so its cap never binds; among them `duel:seed=51`, `duel:seed=53`, `signal:seed=554+mistake:30:1:257`.
 

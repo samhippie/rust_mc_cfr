@@ -1913,12 +1913,12 @@ is `results/e17-endgames.md`.
 
 ### The open questions after E17 (E18)
 
-E17 left five questions: why its pace loses by orders on three stalled games, how its default
-does on E11's six big games, whether a partial undo beats none and all, whether regret sums
-that are too small can be grown safely, and whether the pace helps without restarts.
-`experiments/e18.py` runs the lab's games and `experiments/e18_endgames.py` pokesim's
-endgames; `analysis/e18.py` writes `results/e18-tables.md`, and the endgame table is
-`results/e18-endgames.md`. UNDO is E17's default,
+E17 left five questions: why its pace loses by orders on three stalled games, how its
+default does on E11's six big games, whether a partial undo beats none and all, whether
+regret sums that are too small can be grown safely, and whether the pace helps without
+restarts. `experiments/e18.py` runs the lab's games and `experiments/e18_endgames.py`
+pokesim's endgames; `analysis/e18.py` writes `results/e18-tables.md`, and the endgame table
+is `results/e18-endgames.md`. UNDO is E17's default,
 `pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse`; ratios are
 of geometric-mean NashConv against it unless a row says otherwise.
 
@@ -1934,22 +1934,27 @@ of geometric-mean NashConv against it unless a row says otherwise.
   | `leduc:ranks=13` | 20,000 | -5.97 | -6.06 | -7.18 | **-7.20** |
   | `liars-dice:sides=7` | 20,000 | -14.46 | -9.23 | -14.80 | **-14.95** |
 
-  It gains two orders on `liars-dice:sides=8` and one on `leduc:ranks=13`, where every
-  earlier rule stopped near 1e-6.
-- **Why the pace loses by orders: it shrinks too far once restarts stop.** On
-  `leduc:bets=2-2` UNDO's last restart is at iteration 886. After it nothing takes back what
-  the pace does, and it keeps shrinking the infosets that drift: by 20,000 iterations five
-  infosets' products of pace factors are below 0.01, the least 1.1e-11
+  It gains two orders on `liars-dice:sides=8`, and one on `leduc:ranks=13`, where every rule
+  run on it before ended between 8e-7 and 1.7e-6.
+- **Why the pace loses by orders on `leduc:bets=2-2`: it keeps shrinking once restarts
+  stop.** On `leduc:bets=2-2` UNDO's last restart is at iteration 886. After it nothing
+  takes back what the pace does, and it keeps shrinking the infosets that drift: by 20,000
+  iterations five infosets' products of pace factors are below 0.01, the least 1.1e-11
   (`results/e18/cycle-bets20k`). Their sums are 20 to 500 times smaller than under gainp,
   and the two shrunk most have g near 0.9, against 0.004 and 0.04 under gainp, so the gain's
   prediction scale (C/g − 1/2) is 0.2 where gainp's is 1: they have lost most of their
-  guess. 57 of the 288
-  infosets still move at 20,000, against none under gainp. The two games every rule stalls
-  on, `signal:seed=9` and `leduc+noise:0.1:953+skew:2:122`, are different: the pace hardly
-  touches them (the infosets that move have products of 1), and 84% of those have θ = 0
-  and g near 2, regret matching's own marginal cycle; their sums would have to grow. These
-  seven games move by orders with any change to the rule (`results/e18-tables.md` has them
-  under 14 rules), so they show mechanisms, not which rule is better.
+  guess. 57 of the 288 infosets still move at 20,000, against none under gainp. Of E17's
+  other two losses, `duel:seed=24` is harmed by deep shrinking too (a cap fixes it, below),
+  but on `signal:seed=554+mistake:30:1:257` the pace never shrinks an infoset 100 times
+  between restarts: capped there, the run is UNDO's to the last digit. The two games every
+  rule stalls on, `signal:seed=9` and `leduc+noise:0.1:953+skew:2:122`, are different again.
+  There 84% of the infosets still moving at 20,000 have θ = 0, under gainp as under UNDO,
+  and their median g is about 2, the cycle model's threshold for regret matching without
+  prediction: their sums would have to grow. The pace has shrunk a few of them (18 of 176
+  and 7 of 49, by at most 200 times), but gainp, which shrinks nothing, ends at the same
+  level. These seven games move by orders with any change to the rule
+  (`results/e18-tables.md` has them under 14 rules), so they show mechanisms, not which rule
+  is better.
 - **Capping the pace.** `/pacecap:CAP` (new; `--pace-cap CAP` in the crate,
   `FullWidth::with_pace_cap`, matching the lab check for check) holds each infoset's product
   of pace factors at 1/CAP or above, since the last restart with `:undo` or the start
@@ -1966,25 +1971,26 @@ of geometric-mean NashConv against it unless a row says otherwise.
   | Six big games | | | 5.76 |
   | pokesim's endgames, 3,000 work | | | 0.77 |
 
-  Half A chose 100, and half B agrees. On the lab's small sets UC is a clean improvement:
+  Half A chose 100, and half B agrees. On 50 of the 69 stalled games the cap never binds
+  (UC's run is UNDO's to the last digit). On the lab's small sets UC is a clean improvement:
   no game of the 192, the hard or the stalled sets is 10 times behind UNDO, every cap fixes
-  `leduc:bets=2-2` (from 1e-5 to 3e-15 or below) and caps of 100 or less fix
-  `duel:seed=24` (4e-13 to 1e-15), and on the stalled set UC is ahead of gainp alone
-  (0.733) where UNDO was behind (1.11). The big games are another matter. On
-  `goofspiel:6:order=fixed` UC stops at 3e-9 where UNDO reaches 1e-15: restarts keep coming
-  there (17 and 20 in 5,000 iterations), and each undo restores sums built up early in the
-  run that the pace must then shrink by more than a million times again; with caps of 1,000,
-  10,000 and 1,000,000 it ends at 1.6e-10, 2.5e-11 and 4.8e-13. On the fresh
-  `leduc:ranks=9+mistake:10:0.5` UC ends at 1.2e-9, against 7e-15. Tight caps have wins of
-  their own, one run each: CAP 10 takes `duel:seed=27` from 6e-9 to 7e-14, CAP 3
+  `leduc:bets=2-2` (from 1e-5 to 3e-15 or below) and caps of 100 or less fix `duel:seed=24`
+  (4e-13 to 1e-15), and on the stalled set UC is ahead of gainp alone (0.733) where UNDO was
+  behind (1.11). The big games are another matter. On `goofspiel:6:order=fixed` UC stops at
+  3e-9 where UNDO reaches 1e-15. There the pace shrinks some infosets more than a million
+  times between two restarts early in the run: a cap of 1,000,000 already changes the
+  restart cascade by its sixth restart (UNDO's is at iteration 498, the capped run's at
+  662), and caps of 1,000, 10,000 and 1,000,000 end at 1.6e-10, 2.5e-11 and 4.8e-13. On the
+  fresh `leduc:ranks=9+mistake:10:0.5` UC ends at 1.2e-9, against 7e-15. Tight caps have
+  wins of their own, one run each: CAP 10 takes `duel:seed=27` from 6e-9 to 7e-14, CAP 3
   `signal:seed=554+mistake:30:1:257` from 2.5e-9 to 6e-14, but CAP 3 loses `duel:seed=51`
-  (1e-15 to 1.6e-7). How far an infoset's sums should shrink differs by more than six
-  orders from game to game.
+  (1e-15 to 1.6e-7). How far an infoset's sums should shrink differs by more than six orders
+  from game to game.
 - **Holding the pace once restarts stop.** `/pacehold:F` (new) leaves the pace alone while
-  restarts come, and when F times the run's age at its last restart passes without
-  another, as `/switch` reads it, takes the pace back as a restart would and shrinks
-  nothing until the next restart. Against `/gainp:10:0.6` and UNDO (log10, 50,000
-  iterations unless a budget is given):
+  restarts come, and when F times the run's age at its last restart passes without another,
+  as `/switch` reads it, takes the pace back as a restart would and shrinks nothing until
+  the next restart. Against `/gainp:10:0.6` and UNDO (log10, 50,000 iterations unless a
+  budget is given):
 
   | Game | gainp | UNDO | UC | Held, F 1 | Held, F 0.25 |
   |---|---|---|---|---|---|
@@ -1995,11 +2001,17 @@ of geometric-mean NashConv against it unless a row says otherwise.
   | `leduc:ranks=9+mistake:10:0.5` | -6.91 | **-14.16** | -8.92 | -7.42 | -7.35 |
   | `goofspiel:6:order=fixed`, 5,000 | | **-15.00** | -8.52 | **-15.00** | -14.98 |
 
-  It keeps `goofspiel:6:order=fixed` and fixes the games the pace lost, but where the pace's
-  shrinking after restarts stop is what solves the game, as on `duel:seed=51` and
-  `leduc:ranks=9+mistake:10:0.5`, it falls back to gainp's level. The same late shrinking
-  stalls `leduc:bets=2-2` and solves `duel:seed=51`, and neither the cap nor the hold can
-  tell the two apart; it was not run further.
+  It keeps `goofspiel:6:order=fixed` and fixes the games the pace lost: on `leduc:bets=2-2`
+  its restarts go on to iteration 14,732, where UNDO's stop at 886 (`experiments/e18.py
+  gap`; every restart is listed in `results/e18-tables.md`). But on some games the shrinking
+  through a long gap is what brings restarts back. Under UNDO `duel:seed=51` goes 18,207
+  iterations without one (1,792 to 19,999), falling from 2e-7 to 2e-11 meanwhile, then
+  restarts to the floor; `leduc:ranks=9+mistake:10:0.5` goes 8,092 (260 to 8,352) before 19
+  more restarts take it to 7e-15. Held, both stay near gainp's level. The same shrinking
+  through a long gap stalls `leduc:bets=2-2` and revives `duel:seed=51`. Each limit loses a
+  game the unlimited pace solves: the cap `goofspiel:6:order=fixed` and
+  `leduc:ranks=9+mistake:10:0.5`, the hold `duel:seed=51` (where a cap of 100 never binds)
+  and `leduc:ranks=9+mistake:10:0.5`. The hold was not run further.
 - **A partial undo.** With `/pace:LO:HI:refund` (new), where g rises above HI the pace gives
   back what it took, by min(g/HI, 1/product), so it never lifts a sum above where it would
   stand without the pace:
@@ -2010,9 +2022,9 @@ of geometric-mean NashConv against it unless a row says otherwise.
   | UNDO, refund above 1 | 0.813 | 1.50 | 1.47 | 1.82 |
   | Pace with refund above 0.4, not undone | 1.61 | 2.55 | 3.98 | 3.04 |
 
-  A refund above 0.4 solves `signal:seed=554+...` (5e-14) and `leduc:bets=2-2`, but it gives
-  back shrinking the infosets still need: it loses `duel:seed=24`, `duel:seed=51` and
-  `signal:seed=30` by up to 9 orders. No partial undo beat the whole.
+  A refund above 0.4 solves `signal:seed=554+...` (5e-14) and `leduc:bets=2-2`, but loses
+  `duel:seed=24`, `duel:seed=51` and `signal:seed=30` by up to 9 orders. No partial undo beat
+  the whole.
 - **Growing sums.** Two new flags on the gain: `pooled` fits k as one ratio of running means
   (a pass that barely moves counts for little), and `mass` (E15's) lifts an infoset's
   regrets where g > 2C. Neither helps alone: against gainp the pooled fit is 1.33 and 0.90
@@ -2021,16 +2033,16 @@ of geometric-mean NashConv against it unless a row says otherwise.
   0.1 and the lift's 1.2. PMU solves the two games every rule stalls on, `signal:seed=9` (to
   1e-15) and `leduc+noise:0.1:953+skew:2:122` (1e-12), and is 0.734 and 0.712 times UNDO on
   the two halves and 0.028 times on the hard games. But it is 9.5 times behind on the
-  stalled games, 10 times behind on 18 of them, and on 10 of those its NashConv at 50,000
-  iterations is within an order of where it was at 5,000, between 4e-9 and 4e-5. On
+  stalled games and 10 times behind on 18 of them; on 12 of those its NashConv moves less
+  than an order between 5,623 and 50,000 iterations, ending between 4e-9 and 4e-5. On
   `duel:seed=56` (`results/e18/cycle-frozen`) its iterate still moves 2e-4 an iteration at
-  10,000, against 5e-9 under UNDO, at a NashConv of 4e-5, with pace products down to
-  1e-11. Capping its pace at 100 brings 6 of the 10 to 1e-14 or below and loses
-  `leduc+noise` again (3e-7). PMU was also behind on 6 of the first 10 fresh big games, by
-  1.8 to 8.6 orders, and on the 4 big games it finished (`liars-dice:sides=7` from 1.6e-15
+  10,000, against 5e-9 under UNDO, at a NashConv of 4e-5, with pace products down to 7e-12.
+  Capping its pace at 100 brings 6 of the 12 to 1e-14 or below and loses `leduc+noise` again
+  (3e-7). PMU was also more than an order behind on 6 of the first 10 fresh big games (by
+  1.8 to 8.6 orders), and on the 4 big games it finished (`liars-dice:sides=7` from 1.6e-15
   to 4e-4), so those runs were stopped; on pokesim's e8 it lifted 82 million times and
-  shrank 25 million in 3,000 work. Sums can be grown, but not safely: the lift and the
-  pace pull against each other.
+  shrank 25 million in 3,000 work. Sums can be grown, but not safely: the lift and the pace
+  pull against each other.
 - **Without restarts**, on the 192 at 5,000 iterations, against PDCFR+ with gainp:
 
   | Rule | Half A | Half B | 10x behind gainp (A, B) |
@@ -2040,10 +2052,10 @@ of geometric-mean NashConv against it unless a row says otherwise.
   | the same with a refund above 0.4 | 1.94 | 1.19 | 9, 9 |
 
   The pace helps without restarts too, though less than with them (with restarts UNDO is
-  0.58 and 0.39 times gainp); over pokesim's endgames it added little (1.4e-6 against
-  1.5e-6 at 3,000 work, E17).
-- **pokesim's endgames**, at 3,000 work (`experiments/e18_endgames.py`, pokesim-mccfr rebuilt
-  against this crate):
+  0.58 and 0.39 times gainp); over pokesim's endgames it added little (1.4e-6 against 1.5e-6
+  at 3,000 work, E17).
+- **pokesim's endgames**, at 3,000 work (`experiments/e18_endgames.py`, pokesim-mccfr
+  rebuilt against this crate):
 
   | Rule | e8 | e9 | e10 | Geometric mean |
   |---|---|---|---|---|
@@ -2052,19 +2064,20 @@ of geometric-mean NashConv against it unless a row says otherwise.
   | PMU | 2.0e-6 | 3.6e-10 | 3.6e-6 | 1.4e-7 |
   | UC | 2.4e-6 | **8.3e-15** | 3.5e-6 | **4.1e-9** |
 
-  UC matches UNDO: on e10 the cap never binds (the two runs are the same to the last
-  digit), and on e9 it ends 2.5 times lower. PMU leads at 1,000 work (1.1e-6 over the
-  three, against 2.7e-6) and falls behind after, to 3.6e-10 on e9.
+  UC matches UNDO: on e10 the cap never binds (the two runs are the same to the last digit),
+  and on e9 it ends 2.5 times lower. PMU leads at 1,000 work (1.1e-6 over the three, against
+  2.7e-6) and falls behind after, to 3.6e-10 on e9.
 - **What changes.** Nothing in the defaults: UNDO stays the rule for long runs, in the crate
   `--restarts --gainp 10:0.6 --pace 0.1:undo`. On the lab's small games UC
   (`.../pace:0.1:undo/pacecap:100/...`, `--pace-cap 100`) is better and never 10 times
-  behind, and it matches UNDO on pokesim's endgames, but it is 2 and 5.8 times behind on
-  the two sets of big games, where infosets need their sums shrunk by more than a million
-  times after every restart. The new options (`/pacecap`, `/pacehold`, `:refund`,
-  `:pooled`) stay as tools. What is open is telling the infosets whose late shrinking cures
-  them (`duel:seed=51`, `leduc:ranks=9+mistake:10:0.5`) from those it stalls
-  (`leduc:bets=2-2`, `duel:seed=24`): the bets=2-2 record suggests the harm runs through
-  the prediction scale, which falls as g rises.
+  behind, and it matches UNDO on pokesim's endgames, but it is 2.0 and 5.8 times behind on
+  the two sets of big games, where some games need the pace to shrink further than a
+  hundredfold between restarts (`goofspiel:6:order=fixed`, `leduc:ranks=9+mistake:10:0.5`).
+  The new options (`/pacecap`, `/pacehold`, `:refund`, `:pooled`) stay as tools. What is
+  open is telling where shrinking through a long gap revives the restarts (`duel:seed=51`,
+  `leduc:ranks=9+mistake:10:0.5`) from where it stalls them (`leduc:bets=2-2`) or slows the
+  run (`duel:seed=24`): the bets=2-2 record suggests the harm runs through the prediction
+  scale, which falls as g rises.
 
 ## Limitations
 

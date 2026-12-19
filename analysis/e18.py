@@ -20,6 +20,10 @@ loose       Caps from 10 to 1,000,000 on four sensitive games (50,000) and
             goofspiel:6:order=fixed (5,000).
 hold        The pace held once restarts stop (`/pacehold:F`) on the sensitive games, duel:53,
             leduc:ranks=9+mistake:10:0.5 and goofspiel:6:order=fixed.
+gap         Where restarts stop and come back under gainp, UNDO and the hold on three of the
+            sensitive games, and under UNDO, UC and the looser caps on
+            leduc:ranks=9+mistake:10:0.5 and goofspiel:6:order=fixed; and on how many of the 69
+            stalled games UC's run is UNDO's to the last digit (its cap never binds).
 Ratios are geometric means of NashConv (log10 of the better of the average or restart point
 and the last iterate, floored at -15), below 1 in the rule's favour. A run counts at 5,000
 iterations if its last point is at most 5 past it.
@@ -79,7 +83,8 @@ PACKED = ["e18-mixed.csv", "e18-pooled.csv", "e18-sens.csv", "e18-sens-events.cs
           "e18-big.csv", "e18-big-events.csv", "e18-pmu-hard.csv", "e18-pmu-long.csv", "e18-fresh.csv", "e18-fresh-events.csv",
           "e18-pmu-big.csv", "e18-pmu-big-events.csv", "e18-cap.csv", "e18-cap-events.csv", "e18-uc-mixed.csv", "e18-uc-hard.csv",
           "e18-uc-long.csv", "e18-capsens.csv", "e18-caps-mixed.csv", "e18-caps-hard.csv", "e18-caps-long.csv", "e18-capbig.csv", "e18-capbig-events.csv",
-          "e18-capbig-small.csv", "e18-hold.csv", "e18-hold-big.csv", "e18-hold-big-events.csv", "e18-uc-fresh.csv", "e18-uc-fresh-events.csv", "e18-uc-big.csv", "e18-uc-big-events.csv"]
+          "e18-capbig-small.csv", "e18-hold.csv", "e18-hold-big.csv", "e18-hold-big-events.csv", "e18-uc-fresh.csv", "e18-uc-fresh-events.csv", "e18-uc-big.csv", "e18-uc-big-events.csv",
+          "e18-gap.csv", "e18-gap-events.csv"]
 
 
 def csv(name):
@@ -191,17 +196,52 @@ def hold(out):
     e15a.per_game(out, q, {**small, **big})
 
 
+def gap(out):
+    out += ["## Where restarts stop and come back", "",
+            "Every restart (to the average or the extrapolated point), and the longest stretch without one, ending at the restart that closed it.", "",
+            "| Game | Rule | Budget | log10 NashConv at the end | Restarts | Last restart | Longest gap | Restarts at |", "|---|---|---|---|---|---|---|---|"]
+    rows = []
+    for runs, events in [("e18-gap.csv", "e18-gap-events.csv"), ("e17-fresh-undo.csv", "e17-fresh-undo-events.csv"), ("e18-uc-fresh.csv", "e18-uc-fresh-events.csv"),
+                         ("e18-big.csv", "e18-big-events.csv"), ("e18-uc-big.csv", "e18-uc-big-events.csv"), ("e18-capbig.csv", "e18-capbig-events.csv")]:
+        r, e = csv(runs), csv(events)
+        if r is None or e is None:
+            continue
+        keep = ["duel:seed=51", "duel:seed=24", "leduc:bets=2-2", "leduc:ranks=9+mistake:10:0.5", "goofspiel:6:order=fixed"]
+        r = r[r.game.isin(keep) & r.rule.isin([GP, UNDO, UC] + HOLDS + LOOSE)]
+        for (game, rule), x in r.groupby(["game", "rule"]):
+            last = x.sort_values("steps").iloc[-1]
+            score = np.log10(max(min(last.nash_conv, last.nash_conv_last), 1e-15))
+            steps = e[(e.game == game) & (e.rule == rule) & e.kind.isin(["average", "extrapolated"])].step.tolist()
+            gaps = np.diff([0] + steps) if steps else np.array([0])
+            at = ", ".join(f"{s:,}" for s in steps)
+            rows.append((keep.index(game), game, e15a.NAMES.get(rule, rule), int(last.steps), score, len(steps), steps[-1] if steps else 0,
+                         f"{gaps.max():,} (to {steps[int(np.argmax(gaps))]:,})" if steps else "", at))
+    for _, game, name, budget, score, count, final, longest, at in sorted(rows, key=lambda row: row[:3]):
+        out.append(f"| `{game}` | {name} | {budget:,} | {score:.2f} | {count} | {final:,} | {longest} | {at} |")
+    u, c = csv("e17-long.csv"), pd.concat([x for x in (csv("e18-uc-long.csv"), csv("e18-cap.csv")) if x is not None])
+    u, c = u[u.rule == UNDO], c[c.rule == UC].drop_duplicates(["game", "steps"])
+    j = u.merge(c, on=["game", "steps"], suffixes=("_u", "_c"))
+    same = j.groupby("game").apply(lambda x: bool(((x.nash_conv_u == x.nash_conv_c) & (x.nash_conv_last_u == x.nash_conv_last_c)).all()), include_groups=False)
+    out += ["", f"On {int(same.sum())} of the {len(same)} stalled games UC's run is UNDO's to the last digit at every point, so its cap never binds; "
+            f"among them {', '.join(f'`{g}`' for g in sorted(same[same].index) if g in SENSITIVE + ['duel:seed=53'])}.", ""]
+
+
 def main():
     out = ["# E18 tables", "", "Written by `analysis/e18.py`. " + " ".join(__doc__.split("\n\n", 2)[2].split()), ""]
     for part, needs in [(screen, "e18-mixed.csv"), (sensitive, "e18-sens.csv"), (capped, "e18-cap.csv"), (sets, "e18-long.csv"), (fresh, "e18-fresh.csv"),
-                        (big, "e18-big.csv"), (loose, "e18-capbig.csv"), (hold, "e18-hold.csv")]:
+                        (big, "e18-big.csv"), (loose, "e18-capbig.csv"), (hold, "e18-hold.csv"), (gap, "e18-gap.csv")]:
         if csv(needs) is not None:
             part(out)
     (RESULTS / "e18-tables.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     for name in PACKED:
-        raw = RESULTS / name
+        raw, packed = RESULTS / name, RESULTS / f"{name}.gz"
         if raw.exists():
-            with open(raw, "rb") as src, gzip.open(f"{raw}.gz", "wb") as dst:
+            # gzip stores a time, so rewriting unchanged data would change the file
+            if packed.exists():
+                with gzip.open(packed, "rb") as old:
+                    if old.read() == raw.read_bytes():
+                        continue
+            with open(raw, "rb") as src, gzip.open(packed, "wb") as dst:
                 shutil.copyfileobj(src, dst)
     print("\n".join(out))
 

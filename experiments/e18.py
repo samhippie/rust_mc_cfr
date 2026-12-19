@@ -44,8 +44,11 @@ hold     UNDO held once restarts stop (`/pacehold:F`, F 1 and 0.25): the pace ta
          held as /switch would switch, on the seven sensitive games and duel:seed=53 (50,000),
          then leduc:ranks=9+mistake:10:0.5 (50,000) and goofspiel:6:order=fixed (5,000),
          which a cap of 100 lost.
+gap      gainp, UNDO and UNDO held at F 1 on duel:seed=51, duel:seed=24 and leduc:bets=2-2
+         (50,000) with every restart check logged: where the restarts stop, and whether
+         they come back.
 
-    LAB=path/to/lab python experiments/e18.py big|sens|screen|small|pooled|pmu|pmu-big|cap|uc|uc-big|capsens|caps|capbig|hold
+    LAB=path/to/lab python experiments/e18.py big|sens|screen|small|pooled|pmu|pmu-big|cap|uc|uc-big|capsens|caps|capbig|hold|gap
 
 Results go to results/e18-*.csv; runs already there are skipped.
 """
@@ -142,6 +145,9 @@ def main():
         e12.lab(SENSITIVE + ["duel:seed=53"], HOLDS, 50_000, RESULTS / "e18-hold.csv", e5.JOBS)
         print("  sensitive games done", flush=True)
         e15.queued({"leduc:ranks=9+mistake:10:0.5": (50_000, 0.45), "goofspiel:6:order=fixed": (5_000, 2.7)}, HOLDS, "e18-hold-big")
+    elif part == "gap":
+        e12.lab(["duel:seed=51", "duel:seed=24", "leduc:bets=2-2"], [GAINP, UNDO, HOLDS[0]], 50_000, RESULTS / "e18-gap.csv", e5.JOBS,
+                events=RESULTS / "e18-gap-events.csv")
     elif part == "uc-big":
         e12.big([UC], "e18-uc-big")
     elif part == "pooled":
