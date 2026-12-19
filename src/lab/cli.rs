@@ -158,7 +158,8 @@ pub fn main() {
             eprintln!("  {:<16} {}", name, about);
         }
         for (name, about) in super::transform::TRANSFORMS {
-            eprintln!("    +{:<22} {}", name, about);
+            let plus = if name.is_empty() { " " } else { "+" };
+            eprintln!("    {}{:<22} {}", plus, name, about);
         }
         std::process::exit(2);
     }

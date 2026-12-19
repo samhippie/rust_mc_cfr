@@ -37,7 +37,7 @@ pub const GAMES: &[(&str, &str)] = &[
     ("duel:seed=S", "A generated simultaneous-move duel: keys stages, actions, types, levels, see,"),
     ("", "  draw, stay, spread, edge override the drawn rules (see games/duel.rs)"),
     ("matrix:seed=S", "A random matrix game: keys rows, cols, dist=normal|uniform|sign, rank"),
-    ("file:PATH", "A tree `lab export` wrote"),
+    ("file:PATH", "A tree `lab export` wrote (transforms may follow the path)"),
     ("GAME+T+T..", "A game changed by transforms, in order:"),
 ];
 
@@ -101,9 +101,13 @@ const POKER_KEYS: &[&str] = &["ranks", "suits", "rounds", "bets", "cap", "ante",
 
 /// The tree of a game: a name in `GAMES`, parameters and all, then any transforms
 pub fn build(name: &str, threads: usize) -> Result<GameTree, String> {
-    // a file's path may hold a +
+    // a file's path may hold a +: transforms start after the first + that ends a path to
+    // an existing file
     let (base, transforms) = match name.strip_prefix("file:") {
-        Some(_) => (name, ""),
+        Some(path) => match path.match_indices('+').map(|(k, _)| k).find(|&k| std::path::Path::new(&path[..k]).is_file()) {
+            Some(k) => (&name[..5 + k], &name[5 + k + 1..]),
+            None => (name, ""),
+        },
         None => name.split_once('+').unwrap_or((name, "")),
     };
     let mut tree = build_base(base, threads)?;

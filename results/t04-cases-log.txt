@@ -1,0 +1,29 @@
+{'player': 1, 'what': 'all', 'G_star': np.float64(0.166667), 'G_star_int': np.float64(0.166667), 'check_pi': np.float64(0.0), 'dv': 0.055556, 'G_min': 0.166667, 'case': 'minipoker', 'value': 0.055556}
+{'player': 2, 'what': 'all', 'G_star': np.float64(0.166667), 'G_star_int': np.float64(0.166667), 'check_pi': np.float64(0.0), 'dv': 0.055556, 'G_min': 0.166667, 'case': 'minipoker', 'value': 0.055556}
+{'player': 1, 'what': 'all', 'G_star': np.float64(0.243333), 'G_star_int': np.float64(0.216667), 'G_published': np.float64(0.21), 'check_pi': np.float64(0.0), 'dv': 0.15, 'G_min': 0.153333, 'case': 'one-card:10', 'value': 0.1, 'published_br_p1': np.float64(0.1)}
+{'player': 2, 'what': 'all', 'G_star': np.float64(0.22), 'G_star_int': np.float64(0.22), 'G_published': np.float64(0.22), 'check_pi': np.float64(-0.0), 'dv': 0.1, 'G_min': 0.22, 'case': 'one-card:10', 'value': 0.1, 'published_br_p1': np.float64(0.1)}
+{'player': 1, 'what': 'all', 'G_star': np.float64(0.27), 'G_star_int': np.float64(0.225278), 'G_published': np.float64(0.225), 'check_pi': np.float64(0.0), 'dv': 0.149167, 'G_min': 0.1575, 'case': 'one-card:20', 'value': 0.1, 'published_br_p1': np.float64(0.1)}
+{'player': 2, 'what': 'all', 'G_star': np.float64(0.23), 'G_star_int': np.float64(0.23), 'G_published': np.float64(0.23), 'check_pi': np.float64(0.0), 'dv': 0.1, 'G_min': 0.23, 'case': 'one-card:20', 'value': 0.1, 'published_br_p1': np.float64(0.1)}
+{'player': 1, 'what': 'all', 'G_star': np.float64(0.338542), 'G_star_int': np.float64(0.282865), 'G_published': np.float64(0.2325), 'check_pi': np.float64(-0.0), 'dv': 0.149792, 'G_min': 0.16125, 'case': 'one-card:40', 'value': 0.1, 'published_br_p1': np.float64(0.1)}
+{'player': 2, 'what': 'all', 'G_star': np.float64(0.235), 'G_star_int': np.float64(0.235), 'G_published': np.float64(0.235), 'check_pi': np.float64(0.0), 'dv': 0.1, 'G_min': 0.235, 'case': 'one-card:40', 'value': 0.1, 'published_br_p1': np.float64(0.1)}
+{'player': 1, 'what': 'all', 'G_star': np.float64(0.347604), 'G_star_int': np.float64(0.293908), 'G_published': np.float64(0.23625), 'check_pi': np.float64(0.0), 'dv': 0.149948, 'G_min': 0.163125, 'case': 'one-card:80', 'value': 0.1, 'published_br_p1': np.float64(0.1)}
+{'player': 2, 'what': 'all', 'G_star': np.float64(0.2375), 'G_star_int': np.float64(0.2375), 'G_published': np.float64(0.2375), 'check_pi': np.float64(-0.0), 'dv': 0.1, 'G_min': 0.2375, 'case': 'one-card:80', 'value': 0.1, 'published_br_p1': np.float64(0.1)}
+{'player': 1, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.25, 'G_min': 0.25, 'case': 'am1:stages=1', 'value': 0.25}
+{'player': 2, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.25, 'G_min': 0.25, 'case': 'am1:stages=1', 'value': 0.25}
+{'player': 1, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.125, 'G_min': 0.25, 'case': 'am1:stages=2', 'value': 0.25}
+{'player': 2, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.25, 'G_min': 0.25, 'case': 'am1:stages=2', 'value': 0.25}
+{'player': 1, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.083333, 'G_min': 0.25, 'case': 'am1:stages=3', 'value': 0.25}
+{'player': 2, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.25, 'G_min': 0.25, 'case': 'am1:stages=3', 'value': 0.25}
+{'player': 1, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.071429, 'G_min': 0.25, 'case': 'am1:stages=4', 'value': 0.25}
+{'player': 2, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.25, 'G_min': 0.25, 'case': 'am1:stages=4', 'value': 0.25}
+{'player': 1, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.057143, 'G_min': 0.25, 'case': 'am1:stages=5', 'value': 0.25}
+{'player': 2, 'what': 'chance', 'G_star': np.float64(0.25), 'G_star_int': np.float64(0.25), 'dv': 0.25, 'G_min': 0.25, 'case': 'am1:stages=5', 'value': 0.25}
+{'player': 1, 'what': 'chance', 'G_star': np.float64(2.0), 'G_star_int': np.float64(2.0), 'dv': 2.0, 'G_min': 2.0, 'case': 'am2:stages=1', 'value': -0.0}
+{'player': 2, 'what': 'chance', 'G_star': np.float64(1.0), 'G_star_int': np.float64(0.0), 'dv': 0.0, 'G_min': 0.0, 'case': 'am2:stages=1', 'value': -0.0}
+{'player': 1, 'what': 'chance', 'G_star': np.float64(2.0), 'G_star_int': np.float64(2.0), 'dv': 1.0, 'G_min': 2.0, 'case': 'am2:stages=2', 'value': -0.0}
+{'player': 2, 'what': 'chance', 'G_star': np.float64(1.0), 'G_star_int': np.float64(0.0), 'dv': 0.0, 'G_min': 0.0, 'case': 'am2:stages=2', 'value': -0.0}
+{'player': 1, 'what': 'chance', 'G_star': np.float64(2.0), 'G_star_int': np.float64(2.0), 'dv': 1.0, 'G_min': 2.0, 'case': 'am2:stages=3', 'value': -0.0}
+{'player': 2, 'what': 'chance', 'G_star': np.float64(1.0), 'G_star_int': np.float64(0.0), 'dv': 0.0, 'G_min': 0.0, 'case': 'am2:stages=3', 'value': -0.0}
+{'player': 1, 'what': 'chance', 'G_star': np.float64(2.0), 'G_star_int': np.float64(2.0), 'dv': 1.0, 'G_min': 2.0, 'case': 'am2:stages=4', 'value': -0.0}
+{'player': 2, 'what': 'chance', 'G_star': np.float64(0.75), 'G_star_int': np.float64(0.0), 'dv': 0.0, 'G_min': 0.0, 'case': 'am2:stages=4', 'value': -0.0}
+wrote results/t04-cases.csv

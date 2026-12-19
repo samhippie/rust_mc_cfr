@@ -1,0 +1,10 @@
+8 games, 4 processes
+1/8 kuhn 0.2s
+2/8 goofspiel:3:info=winners 0.3s
+3/8 goofspiel:3 0.4s
+4/8 goofspiel:3:info=winners:order=random 1.0s
+5/8 goofspiel:4:info=winners 1.9s
+6/8 liars-dice:sides=3:dice=1-1:wild=0 0.9s
+7/8 goofspiel:4 3.1s
+8/8 leduc 3.9s
+wrote results/t04-extra-reveal.csv, -infosets.csv, -games.csv
