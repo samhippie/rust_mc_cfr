@@ -1,0 +1,9 @@
+sampled: 4 rules x 67 games (half B, LP), 8 seeds, 1e8 nodes
+  10 of 67 games done
+  20 of 67 games done
+  30 of 67 games done
+  40 of 67 games done
+  50 of 67 games done
+  60 of 67 games done
+  67 of 67 games done
+done

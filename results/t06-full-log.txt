@@ -1,0 +1,9 @@
+full: 42 rules x 276 games, 5,000 iterations
+  classic done
+  dice done
+  duel done
+  goofspiel done
+  matrix done
+  signal done
+  transformed done
+done
