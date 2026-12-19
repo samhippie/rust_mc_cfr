@@ -29,7 +29,7 @@ pub const GAMES: &[(&str, &str)] = &[
     ("leduc:KEY=V:..", "The poker family, from Leduc's rules: ranks, suits, rounds (1-3), bets (sizes as 2-4),"),
     ("", "  cap (raises a round), ante, independent=1 (cards dealt with replacement), table=SEED"),
     ("", "  (a seeded showdown table). kuhn:KEY=V starts from Kuhn's rules."),
-    ("liars-dice:N", "Liar's dice with N-sided dice; or liars-dice:sides=N:dice=A-B:wild=0|1"),
+    ("liars-dice:N", "Liar's dice with N-sided dice; or liars-dice:sides=N:dice=A-B:wild=0|1:deal=joint|separate (separate: a die per chance node, P1's first)"),
     ("goofspiel:N", "Goofspiel with N cards; keys order=fixed|random, info=bids|winners,"),
     ("", "  payoff=winloss|points (defaults: fixed, bids, winloss)"),
     ("signal:seed=S", "A generated signal-and-betting game (the poker family, rules drawn from the seed;"),
@@ -154,7 +154,7 @@ fn build_base(name: &str, threads: usize) -> Result<GameTree, String> {
             Ok(GameTree::from_game(name, &poker::Poker::new(poker::generate(&params).map_err(named)?), threads))
         }
         "liars-dice" => {
-            params.only(&["sides", "dice", "wild"], 1).map_err(named)?;
+            params.only(&["sides", "dice", "wild", "deal"], 1).map_err(named)?;
             let sides: u8 = params.first("sides", 6).map_err(named)?;
             let dice = params.text("dice").unwrap_or("1");
             let dice: Vec<u8> = dice.split('-').map(|d| d.parse().map_err(|_| named(format!("bad dice {}", d)))).collect::<Result<_, _>>()?;
@@ -172,7 +172,13 @@ fn build_base(name: &str, threads: usize) -> Result<GameTree, String> {
                 return Err(named(format!("{} bids make about 2^{} histories per roll: too many", bids, bids)));
             }
             let wild = params.number("wild", 1u8).map_err(named)? == 1;
-            Ok(GameTree::from_game(name, &liars_dice::LiarsDice::with(sides, dice, wild), threads))
+            let game = liars_dice::LiarsDice::with(sides, dice, wild);
+            let game = match params.text("deal") {
+                None | Some("joint") => game,
+                Some("separate") => game.separate(),
+                Some(other) => return Err(named(format!("deal is joint or separate, not {}", other))),
+            };
+            Ok(GameTree::from_game(name, &game, threads))
         }
         "goofspiel" => {
             params.only(&["cards", "order", "info", "payoff"], 1).map_err(named)?;
@@ -248,5 +254,24 @@ mod tests {
         assert!(build("liars-dice:sides=6:dice=2", 1).is_err());
         assert!(build("kuhn+nonsense:1", 1).is_err());
         assert_eq!(build("kuhn+scale:2", 1).unwrap().name, "kuhn+scale:2");
+        assert!(build("liars-dice:3:deal=sometimes", 1).is_err());
+    }
+
+    /// With `deal=separate` each die has its own chance node, so `refine`'s `cJ` shows one
+    /// die: P1 seeing one of P2's two dice splits each P1 infoset in two, both dice in four
+    /// (they are shown in roll order); P2's infosets stay as they are
+    #[test]
+    fn separate_dice_can_be_shown_one_at_a_time() {
+        let count = |name: &str| {
+            let t = build(name, 1).unwrap();
+            let p1 = t.info_player.iter().filter(|&&p| p == 0).count();
+            (p1, t.infosets() - p1)
+        };
+        let base = "liars-dice:sides=2:dice=1-2:wild=0:deal=separate";
+        let (p1, p2) = count(base);
+        assert_eq!(count("liars-dice:sides=2:dice=1-2:wild=0"), (p1, p2));
+        assert_eq!(count(&format!("{}+refine:1:0:c2", base)), (2 * p1, p2));
+        assert_eq!(count(&format!("{}+refine:1:0:c3", base)), (2 * p1, p2));
+        assert_eq!(count(&format!("{}+refine:1:0:c2.3", base)), (4 * p1, p2));
     }
 }

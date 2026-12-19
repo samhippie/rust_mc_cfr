@@ -1,0 +1,96 @@
+P4: 34 games, 68 versions to measure
+1/68 duel:seed=12 0s
+2/68 duel:seed=11 0s
+3/68 duel:seed=14 0s
+4/68 duel:seed=16 0s
+5/68 duel:seed=19 0s
+6/68 duel:seed=2 0s
+7/68 duel:seed=24 0s
+8/68 duel:seed=22 0s
+9/68 duel:seed=34 0s
+10/68 duel:seed=35 0s
+11/68 duel:seed=31 0s
+12/68 duel:seed=383+depth:5 0s
+13/68 duel:seed=10 1s
+14/68 duel:seed=41 0s
+15/68 duel:seed=42 0s
+16/68 duel:seed=44 0s
+17/68 duel:seed=4 1s
+18/68 duel:seed=53 0s
+19/68 duel:seed=56 0s
+20/68 duel:seed=57 2s
+21/68 duel:seed=62 0s
+22/68 duel:seed=63 0s
+23/68 duel:seed=64 0s
+24/68 duel:seed=38 5s
+25/68 duel:seed=67 0s
+26/68 duel:seed=55 9s
+27/68 duel:seed=70 0s
+28/68 duel:seed=9 0s
+29/68 duel:seed=903+drop:0.5:854 0s
+30/68 duel:seed=65 13s
+31/68 goofspiel:4:info=winners+drop:0.25:997 9s
+32/68 goofspiel:4:info=winners+drop:0.5:821 6s
+33/68 duel:seed=69 19s
+34/68 duel:seed=11+refine:1:0:all+refine:2:0:past 0s
+35/68 duel:seed=12+refine:1:0:all+refine:2:0:past 0s
+36/68 duel:seed=14+refine:1:0:all+refine:2:0:past 0s
+37/68 duel:seed=16+refine:1:0:all+refine:2:0:past 0s
+38/68 duel:seed=19+refine:1:0:all+refine:2:0:past 0s
+39/68 duel:seed=2+refine:1:0:all+refine:2:0:past 0s
+40/68 duel:seed=22+refine:1:0:all+refine:2:0:past 0s
+41/68 duel:seed=24+refine:1:0:all+refine:2:0:past 0s
+42/68 duel:seed=31+refine:1:0:all+refine:2:0:past 1s
+43/68 duel:seed=34+refine:1:0:all+refine:2:0:past 0s
+44/68 duel:seed=35+refine:1:0:all+refine:2:0:past 0s
+45/68 duel:seed=10+refine:1:0:all+refine:2:0:past 11s
+46/68 duel:seed=383+depth:5+refine:1:0:all+refine:2:0:past 0s
+47/68 duel:seed=4+refine:1:0:all+refine:2:0:past 2s
+48/68 duel:seed=41+refine:1:0:all+refine:2:0:past 0s
+49/68 goofspiel:4:info=winners 15s
+50/68 duel:seed=44+refine:1:0:all+refine:2:0:past 0s
+51/68 duel:seed=42+refine:1:0:all+refine:2:0:past 0s
+52/68 duel:seed=53+refine:1:0:all+refine:2:0:past 0s
+53/68 duel:seed=56+refine:1:0:all+refine:2:0:past 0s
+54/68 duel:seed=38+refine:1:0:all+refine:2:0:past 18s
+55/68 duel:seed=57+refine:1:0:all+refine:2:0:past 10s
+56/68 duel:seed=62+refine:1:0:all+refine:2:0:past 1s
+57/68 duel:seed=63+refine:1:0:all+refine:2:0:past 0s
+58/68 duel:seed=64+refine:1:0:all+refine:2:0:past 0s
+59/68 duel:seed=67+refine:1:0:all+refine:2:0:past 0s
+60/68 duel:seed=69+refine:1:0:all+refine:2:0:past 18s
+61/68 duel:seed=70+refine:1:0:all+refine:2:0:past 0s
+62/68 duel:seed=9+refine:1:0:all+refine:2:0:past 0s
+63/68 duel:seed=903+drop:0.5:854+refine:1:0:all+refine:2:0:past 0s
+64/68 goofspiel:4:info=winners+drop:0.25:997+refine:1:0:all+refine:2:0:past 25s
+65/68 goofspiel:4:info=winners+drop:0.5:821+refine:1:0:all+refine:2:0:past 12s
+66/68 goofspiel:4:info=winners+refine:1:0:all+refine:2:0:past 47s
+67/68 duel:seed=55+refine:1:0:all+refine:2:0:past 677s
+68/68 duel:seed=65+refine:1:0:all+refine:2:0:past 1007s
+                        game                                             other  same_partition  infosets  infosets_other
+0   goofspiel:4:info=winners                             goofspiel:4:info=bids            True      1474            1474
+1               duel:seed=11  duel:seed=11+refine:1:0:chance+refine:2:0:chance            True         8               8
+2               duel:seed=12  duel:seed=12+refine:1:0:chance+refine:2:0:chance            True         2               2
+3               duel:seed=14  duel:seed=14+refine:1:0:chance+refine:2:0:chance            True         2               2
+4               duel:seed=16  duel:seed=16+refine:1:0:chance+refine:2:0:chance            True         8               8
+5               duel:seed=19  duel:seed=19+refine:1:0:chance+refine:2:0:chance            True         2               2
+6                duel:seed=2   duel:seed=2+refine:1:0:chance+refine:2:0:chance            True         8               8
+7               duel:seed=22  duel:seed=22+refine:1:0:chance+refine:2:0:chance            True        26              26
+8               duel:seed=24  duel:seed=24+refine:1:0:chance+refine:2:0:chance            True         8               8
+9               duel:seed=34  duel:seed=34+refine:1:0:chance+refine:2:0:chance            True         2               2
+10              duel:seed=35  duel:seed=35+refine:1:0:chance+refine:2:0:chance            True        18              18
+11              duel:seed=38  duel:seed=38+refine:1:0:chance+refine:2:0:chance            True       224             224
+12               duel:seed=4   duel:seed=4+refine:1:0:chance+refine:2:0:chance            True       104             104
+13              duel:seed=41  duel:seed=41+refine:1:0:chance+refine:2:0:chance            True         2               2
+14              duel:seed=42  duel:seed=42+refine:1:0:chance+refine:2:0:chance            True        18              18
+15              duel:seed=44  duel:seed=44+refine:1:0:chance+refine:2:0:chance            True         8               8
+16              duel:seed=53  duel:seed=53+refine:1:0:chance+refine:2:0:chance            True        18              18
+17              duel:seed=56  duel:seed=56+refine:1:0:chance+refine:2:0:chance            True        18              18
+18              duel:seed=57  duel:seed=57+refine:1:0:chance+refine:2:0:chance            True       234             234
+19              duel:seed=63  duel:seed=63+refine:1:0:chance+refine:2:0:chance            True        18              18
+20              duel:seed=64  duel:seed=64+refine:1:0:chance+refine:2:0:chance            True        18              18
+21              duel:seed=67  duel:seed=67+refine:1:0:chance+refine:2:0:chance            True         2               2
+22              duel:seed=69  duel:seed=69+refine:1:0:chance+refine:2:0:chance            True       314             314
+23              duel:seed=70  duel:seed=70+refine:1:0:chance+refine:2:0:chance            True        26              26
+24               duel:seed=9   duel:seed=9+refine:1:0:chance+refine:2:0:chance            True        18              18
+P4 runs done

@@ -6,6 +6,11 @@
 //! highest face is wild unless that is turned off. The bidder wins (+1) if the bid holds,
 //! the caller if not. With one six-sided die each and wilds it is the crate's game, and
 //! OpenSpiel's `liars_dice`.
+//!
+//! With `separate` (`deal=separate`) the dice are rolled one at a time, P1's first, each at
+//! its own chance node, so a transform can single one out (`refine:P:WHEN:cJ`: P1's dice
+//! are chance nodes 1..A, P2's A+1..A+B). Infosets see sorted hands as before, so the game is
+//! the same; only the tree has more chance nodes.
 
 use std::fmt::{Display, Formatter};
 
@@ -26,6 +31,10 @@ pub struct LiarsDice {
     wild: bool,
     /// Each player's dice, sorted; None until the roll
     hands: Option<(Vec<u8>, Vec<u8>)>,
+    /// Roll the dice one at a time (P1's first), each at its own chance node
+    separate: bool,
+    /// The dice rolled so far, in order, while `separate` rolls them
+    rolled: Vec<u8>,
     /// Bids so far, by rank: (quantity - 1) * sides + face - 1
     bids: Vec<u8>,
     /// The player who called liar
@@ -41,7 +50,12 @@ impl LiarsDice {
     pub fn with(sides: u8, dice: (u8, u8), wild: bool) -> LiarsDice {
         assert!((2..=20).contains(&sides), "Liar's dice takes 2 to 20 sides");
         assert!(dice.0 >= 1 && dice.1 >= 1 && (dice.0 + dice.1) as usize * sides as usize <= 64, "Liar's dice: at least a die each, and at most 64 bids");
-        LiarsDice { sides, dice, wild, hands: None, bids: vec![], caller: None }
+        LiarsDice { sides, dice, wild, hands: None, separate: false, rolled: vec![], bids: vec![], caller: None }
+    }
+
+    /// Rolls the dice one at a time, each at its own chance node
+    pub fn separate(self) -> LiarsDice {
+        LiarsDice { separate: true, ..self }
     }
 
     /// The bids there are
@@ -139,6 +153,22 @@ impl Game for LiarsDice {
             return None;
         }
         let mut outcomes = vec![];
+        if self.separate {
+            let total = (self.dice.0 + self.dice.1) as usize;
+            for face in 1..=self.sides {
+                let mut next = self.clone();
+                next.rolled.push(face);
+                if next.rolled.len() == total {
+                    let (a, b) = next.rolled.split_at(self.dice.0 as usize);
+                    let (mut h1, mut h2) = (a.to_vec(), b.to_vec());
+                    h1.sort_unstable();
+                    h2.sort_unstable();
+                    next.hands = Some((h1, h2));
+                }
+                outcomes.push((next, 1.0 / self.sides as f64));
+            }
+            return Some(outcomes);
+        }
         for (r1, p1) in rolls(self.dice.0, self.sides) {
             for (r2, p2) in rolls(self.dice.1, self.sides) {
                 outcomes.push((LiarsDice { hands: Some((r1.clone(), r2)), ..self.clone() }, p1 * p2));
@@ -210,5 +240,19 @@ mod tests {
         assert_eq!(plain.nodes.len(), tree.nodes.len());
         let value = |t: &GameTree| Evaluator::new(t).profile_value(&t.uniform());
         assert!((value(&plain) - value(&tree)).abs() > 1e-6);
+    }
+
+    #[test]
+    fn separate_rolls_are_the_same_game() {
+        for (sides, dice, wild) in [(2, (1, 2), false), (3, (2, 1), true), (3, (1, 1), true)] {
+            let joint = GameTree::from_game("", &LiarsDice::with(sides, dice, wild), 1);
+            let separate = GameTree::from_game("", &LiarsDice::with(sides, dice, wild).separate(), 1);
+            assert_eq!(joint.infosets(), separate.infosets());
+            assert_eq!(joint.num_actions(), separate.num_actions());
+            let nash_conv = |t: &GameTree| Evaluator::new(t).exploitability(&t.uniform()).nash_conv();
+            let value = |t: &GameTree| Evaluator::new(t).profile_value(&t.uniform());
+            assert!((nash_conv(&joint) - nash_conv(&separate)).abs() < 1e-12);
+            assert!((value(&joint) - value(&separate)).abs() < 1e-12);
+        }
     }
 }
