@@ -1,0 +1,12 @@
+duel:seed=53 round 0: widened 0, conv 749894, settle 706565, last unplayed gap 6.9e-08 prob 0.0e+00
+leduc:cap=1 round 0: widened 0, conv 749894, settle 515017, last played gap 0.0e+00 prob 3.0e-04
+leduc+skew:2:883+drop:0.25:838 round 0: widened 0, conv 64938, settle 55849, last played gap 0.0e+00 prob 3.1e-03
+signal:seed=34 round 0: widened 0, conv 273842, settle 165856, last unplayed gap 1.1e-05 prob 0.0e+00
+signal:seed=5 round 0: widened 0, conv 100000, settle 70622, last played gap 0.0e+00 prob 3.3e-04
+duel:seed=51 round 0: widened 0, conv 177828, settle 173204, last unplayed gap 1.4e-07 prob 0.0e+00
+duel:seed=53 round 1: widened 1, conv 316228, settle 281966, last unplayed gap 1.7e-07 prob 0.0e+00
+duel:seed=53 round 2: widened 2, conv 74989, settle 69091, last unplayed gap 6.9e-07 prob 0.0e+00
+signal:seed=34 round 1: widened 1, conv 237137, settle 166096, last played gap 5.1e-17 prob 1.2e-03
+duel:seed=51 round 1: widened 1, conv 177828, settle 165416, last unplayed gap 1.0e-07 prob 0.0e+00
+duel:seed=51 round 2: widened 2, conv 20535, settle 17353, last unplayed gap 1.4e-06 prob 0.0e+00
+t03-peel: 11 runs, 0 action rows
