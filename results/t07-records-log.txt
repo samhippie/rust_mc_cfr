@@ -1,0 +1,22 @@
+  r9m-1000: 638 moving infosets, 20 s
+  r9m-4000: 589 moving infosets, 18 s
+  r9m-7000: 397 moving infosets, 10 s
+  bets-1500: 57 moving infosets, 1 s
+  bets-3000: 57 moving infosets, 1 s
+  bets-10000: 57 moving infosets, 1 s
+  d24-3000: 4 moving infosets, 0 s
+  d24-12000: 0 moving infosets, 0 s
+  d24-20000: 0 moving infosets, 0 s
+  P8 bets-1500: 59 steps
+  P8 bets-3000: 0 steps
+  P8 bets-10000: 177 steps
+  P8 d24-3000: 59 steps
+  P8 d24-12000: 0 steps
+  P8 d24-20000: 0 steps
+  P8 r9m-7000: 63 steps
+  P8 bets-1500-w400: 1077 steps
+  P8 bets-3000-w400: 1077 steps
+  P8 bets-10000-w400: 1436 steps
+  P8 d24-3000-w400: 359 steps
+  P8 d24-12000-w400: 0 steps
+done
