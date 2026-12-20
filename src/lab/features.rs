@@ -208,7 +208,9 @@ fn m_constant(tree: &GameTree) -> [f64; 2] {
     }
     let mut m = [0.0; 2];
     for p in 0..2u8 {
-        let mut sizes = std::collections::HashMap::<u32, usize>::new();
+        // ordered by level, so the square roots are added in the same order every time (a
+        // HashMap's order changes from map to map, and with it the sum's last bits)
+        let mut sizes = std::collections::BTreeMap::<u32, usize>::new();
         for i in (0..tree.infosets()).filter(|&i| tree.info_player[i] == p) {
             *sizes.entry(level[i]).or_default() += 1;
         }
@@ -369,5 +371,20 @@ mod tests {
         assert!(get("cfr_last_end") > 1e-6);
         // external sampling for P1 visits fewer nodes than the tree
         assert!(get("es_nodes") < 55.0);
+    }
+
+    /// The M constant adds square roots over the levels of a player's infosets. In a
+    /// HashMap's order (randomly seeded per map) the sum's last bits changed from call to
+    /// call; in the levels' order they don't.
+    #[test]
+    fn m_constant_is_the_same_every_time() {
+        for name in ["leduc", "goofspiel:4:info=winners", "liars-dice:sides=3:dice=1-2:wild=1"] {
+            let tree = crate::lab::games::build(name, 1).unwrap();
+            let first = m_constant(&tree);
+            for _ in 0..200 {
+                let again = m_constant(&tree);
+                assert_eq!(again.map(f64::to_bits), first.map(f64::to_bits), "{}", name);
+            }
+        }
     }
 }

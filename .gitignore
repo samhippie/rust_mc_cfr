@@ -82,3 +82,6 @@
 /results/det-runs-*.csv
 /results/det-punish-old.csv
 /results/det-punish-new.csv
+/target-alt3
+/results/audit-shrinks-*.csv
+/results/audit-diverge-*.csv
