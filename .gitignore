@@ -68,3 +68,6 @@
 /results/t15-*.csv
 /results/t15-*-log.txt
 /results/t15-analysis-err.txt
+/results/t16-*.csv
+/results/t16-*-log.txt
+/results/t16-*-parts/

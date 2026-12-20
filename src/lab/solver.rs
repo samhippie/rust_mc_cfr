@@ -258,6 +258,46 @@ pub struct Rule {
     /// switches between the rule's and
     /// SCALE
     pub switch: Option<(f64, f64, u64)>,
+    /// With `chop` (`/chop:K:abs`, topic 16): the level is K itself, in payoff units, not K
+    /// times the infoset's largest regret increment: Smooth Predictive RM+ as published
+    /// (Farina et al. 2023), whose floor 1 at step size eta is 1/eta in regret units. The
+    /// sum is projected onto the chopped orthant directly, not floored first, and regrets
+    /// start at K spread evenly.
+    pub chop_abs: bool,
+    /// With `restart` (`/restart:K:abs`, topic 16): the level is K itself, in payoff units:
+    /// Stable Predictive RM+ as published (R0 / eta)
+    pub restart_abs: bool,
+    /// With full passes and prediction (`/apc:AMAX`, topic 16): APCFR+'s asymmetric step
+    /// (Meng, Yang, Zhang, Ge & Gao 2025). Each infoset's guess is multiplied by
+    /// 1 / (1 + alpha), alpha = min(sqrt(sum |r(t) - r(t-1)|^2 / sum |R(t+1) - R(t)|^2), AMAX)
+    /// over its passes so far: r the regrets a pass adds, R the accumulated regrets (after
+    /// any discount, before and after the pass)
+    pub apc: Option<f64>,
+    /// With full passes, prediction and the floor (`/ir`, topic 16): IR-PCFR+, the
+    /// optimistic IREG-PRM+ of Zhang, Anagnostides & Sandholm (2025) at each infoset. The
+    /// point played is [R + m - gamma]+ with gamma chosen so its L2 norm equals R's (m the
+    /// guess), and the pass's regrets go in with the same uniform shift, <m, x> - gamma, so
+    /// the norm never falls. An infoset whose R is 0 plays uniform and takes no shift.
+    pub ir: bool,
+    /// With full passes, prediction and the floor (`/mi[:ETA][:local]`, topic 16):
+    /// MI-SPCFR+ (Meng, Zhang, Yang, Li, Ding & Gao 2026). Smooth PRM+'s chopped orthant
+    /// with a floor that starts at 1/ETA (in regret units; ETA 1 unless given) and grows by
+    /// 1/ETA after each iteration where |F(t) - F(t-1)|^2 exceeds (|w(t) - z(t-1)|^2 +
+    /// |w(t) - z(t)|^2) / 4, F an iteration's instantaneous regrets, w the regrets before its
+    /// update and z the point it played, all summed over every infoset of both players (one
+    /// floor for the game); with `local`, each infoset's own floor and test.
+    pub mi: Option<(f64, bool)>,
+    /// APDCFR+'s weights (the `wpcfr+` base, topic 16): (KAPPA, BETA). Iteration t's regrets
+    /// enter with weight w(t) = t^BETA / (KAPPA + t^BETA), so the regrets are discounted by
+    /// w(t - 1) / w(t) before each iteration (positive and negative alike)
+    pub weights: Option<(f64, f64)>,
+    /// With `unit_mass` (`/unit:K:abs`, topic 16): a restart sets each infoset's regret sum
+    /// to K itself, in payoff units (Cai et al.'s unit size, with a floor of K)
+    pub unit_abs: bool,
+    /// With restarts that need no evaluation (`/restart-cur`, topic 16): a restart keeps
+    /// the current iterate and only resets the regret sums (Cai et al. 2025's restart), in
+    /// place of restarting from the average since the last one
+    pub restart_current: bool,
 }
 
 /// The realisation probability above which the support tracking counts a sequence as played
@@ -422,7 +462,7 @@ pub struct Mmd {
 const FIT_MEMORY: u32 = 1000;
 
 /// Names for whole rules; anything else is spelled out
-const PRESETS: &[&str] = &["cfr", "linear", "dcfr", "plus", "pcfr+", "dcfr+", "pdcfr+"];
+const PRESETS: &[&str] = &["cfr", "linear", "dcfr", "plus", "pcfr+", "dcfr+", "pdcfr+", "wpcfr+"];
 
 impl Rule {
     pub fn vanilla() -> Rule {
@@ -476,6 +516,14 @@ impl Rule {
             pace_exempt: None,
             flip: None,
             switch: None,
+            chop_abs: false,
+            restart_abs: false,
+            apc: None,
+            ir: false,
+            mi: None,
+            weights: None,
+            unit_abs: false,
+            restart_current: false,
         }
     }
 
@@ -508,6 +556,13 @@ impl Rule {
         Rule { alpha: Some(2.3), gamma: 5.0, floor: true, predict: true, ..Rule::vanilla() }
     }
 
+    /// APDCFR+'s weights and averaging without its asymmetric step (Meng et al. 2025,
+    /// Eq. 40-41): regrets weighted by t^1.5 / (500 + t^1.5), the average by t^2.5. APDCFR+
+    /// is `wpcfr+/apc:9`. (Their lambda, 20, scales every weight alike and drops out.)
+    pub fn weighted_predictive_plus() -> Rule {
+        Rule { weights: Some((500.0, 1.5)), gamma: 2.5, floor: true, predict: true, ..Rule::vanilla() }
+    }
+
     fn preset(name: &str) -> Option<Rule> {
         Some(match name {
             "cfr" | "vanilla" => Rule::vanilla(),
@@ -517,6 +572,7 @@ impl Rule {
             "pcfr+" => Rule::predictive_plus(),
             "dcfr+" => Rule::discounted_plus(),
             "pdcfr+" => Rule::predictive_discounted_plus(),
+            "wpcfr+" => Rule::weighted_predictive_plus(),
             _ => return None,
         })
     }
@@ -611,11 +667,38 @@ impl Rule {
                     rule.greedy = Some(number(f).ok().filter(|&f| f >= 0.0).ok_or_else(|| format!("{}: a weight floor is a multiple of the mean weight, at least 0", text))?)
                 }
                 Some(("chop", k)) => {
-                    rule.chop = Some(number(k).ok().filter(|&k| k >= 0.0).ok_or_else(|| format!("{}: chopping takes a multiple of the regret scale, at least 0", text))?)
+                    let (k, abs) = match k.strip_suffix(":abs") {
+                        Some(k) => (k, true),
+                        None => (k, false),
+                    };
+                    rule.chop = Some(number(k).ok().filter(|&k| k >= 0.0 && (!abs || k > 0.0)).ok_or_else(|| format!("{}: chopping takes a multiple of the regret scale, at least 0 (a level above 0 with abs)", text))?);
+                    rule.chop_abs = abs;
                 }
                 Some(("restart", k)) => {
-                    rule.restart = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: restarting takes a multiple of the regret scale, above 0", text))?)
+                    let (k, abs) = match k.strip_suffix(":abs") {
+                        Some(k) => (k, true),
+                        None => (k, false),
+                    };
+                    rule.restart = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: restarting takes a multiple of the regret scale, above 0", text))?);
+                    rule.restart_abs = abs;
                 }
+                Some(("apc", m)) => {
+                    rule.apc = Some(number(m).ok().filter(|&m| m >= 0.0 && m.is_finite()).ok_or_else(|| format!("{}: apc takes AMAX, the largest alpha, at least 0", text))?)
+                }
+                None if modifier == "ir" => rule.ir = true,
+                None if modifier == "mi" => rule.mi = Some((1.0, false)),
+                Some(("mi", spec)) => {
+                    let bad = || format!("{}: mi takes [ETA][:local], ETA above 0", text);
+                    let (eta, local) = match spec {
+                        "local" => ("1", true),
+                        _ => match spec.strip_suffix(":local") {
+                            Some(eta) => (eta, true),
+                            None => (spec, false),
+                        },
+                    };
+                    rule.mi = Some((number(eta).ok().filter(|&e| e > 0.0 && e.is_finite()).ok_or_else(bad)?, local));
+                }
+                None if modifier == "restart-cur" => rule.restart_current = true,
                 None if modifier == "observe" => rule.observe = true,
                 None if modifier == "sparse" => rule.sparse = true,
                 None if modifier == "trend" => rule.trend = true,
@@ -649,7 +732,12 @@ impl Rule {
                     rule.stable = Some((k.parse().ok().filter(|&k| k >= 1).ok_or_else(bad)?, once));
                 }
                 Some(("unit", k)) => {
-                    rule.unit_mass = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: a restart's unit mass is a multiple of the last pass's regrets, above 0", text))?)
+                    let (k, abs) = match k.strip_suffix(":abs") {
+                        Some(k) => (k, true),
+                        None => (k, false),
+                    };
+                    rule.unit_mass = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: a restart's unit mass is a multiple of the last pass's regrets, above 0", text))?);
+                    rule.unit_abs = abs;
                 }
                 Some(("trigger", "double")) => rule.trigger = Trigger::Double(10),
                 Some(("trigger", t)) if t.starts_with("double:") => {
@@ -828,7 +916,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, switch: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, unit_abs: false, restart_current: false, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -948,11 +1036,24 @@ impl Rule {
                 label += &format!("/paceexempt:{}:{}:{}", step, lo, hi);
             }
         }
+        if let Some(amax) = self.apc {
+            label += &format!("/apc:{}", amax);
+        }
+        if self.ir {
+            label += "/ir";
+        }
+        match self.mi {
+            Some((eta, false)) if eta == 1.0 => label += "/mi",
+            Some((eta, true)) if eta == 1.0 => label += "/mi:local",
+            Some((eta, false)) => label += &format!("/mi:{}", eta),
+            Some((eta, true)) => label += &format!("/mi:{}:local", eta),
+            None => {}
+        }
         if let Some(k) = self.chop {
-            label += &format!("/chop:{}", k);
+            label += &format!("/chop:{}{}", k, if self.chop_abs { ":abs" } else { "" });
         }
         if let Some(k) = self.restart {
-            label += &format!("/restart:{}", k);
+            label += &format!("/restart:{}{}", k, if self.restart_abs { ":abs" } else { "" });
         }
         match self.greedy {
             Some(f) if f == 1.0 => label += "/greedy",
@@ -1007,7 +1108,10 @@ impl Rule {
             None => {}
         }
         if let Some(k) = self.unit_mass {
-            label += &format!("/unit:{}", k);
+            label += &format!("/unit:{}{}", k, if self.unit_abs { ":abs" } else { "" });
+        }
+        if self.restart_current {
+            label += "/restart-cur";
         }
         match self.switch {
             Some((k, f, 100)) => label += &format!("/switch:{}:{}", k, f),
@@ -1051,6 +1155,11 @@ impl Rule {
             && self.gain.is_none()
             && self.pace.is_none()
             && self.switch.is_none()
+            && self.apc.is_none()
+            && !self.ir
+            && self.mi.is_none()
+            && self.weights.is_none()
+            && !self.restart_current
     }
 
     /// Iteration t's weight in the average, for the rules without a schedule
@@ -1088,6 +1197,7 @@ impl Rule {
     /// Whether regrets are ever discounted
     fn discounts(&self) -> bool {
         self.initial.is_some()
+            || self.weights.is_some()
             || match &self.schedule {
             Some(schedule) => schedule.regrets,
             None => self.alpha.is_some() || self.beta.is_some(),
@@ -1097,7 +1207,17 @@ impl Rule {
     /// What regrets brought up to date at iteration `from` owe at iteration `to`: the
     /// factors for positive and for negative ones
     fn discount(&self, from: u64, to: u64) -> (f64, f64) {
-        let (positive, negative) = match &self.schedule {
+        let (positive, negative) = if let Some((kappa, beta)) = self.weights {
+            // regrets added at iteration s weigh w(s); stored divided by the weight of the
+            // last iteration they took in, they owe w(from) / w(to)
+            let w = |t: u64| {
+                let x = (t as f64).powf(beta);
+                x / (kappa + x)
+            };
+            let f = if from == 0 || from >= to { 1.0 } else { w(from) / w(to) };
+            (f, f)
+        } else {
+            match &self.schedule {
             Some(schedule) if schedule.regrets => {
                 let (mut positive, mut negative) = (1.0, 1.0);
                 for t in from.max(1)..to {
@@ -1111,6 +1231,7 @@ impl Rule {
                 self.alpha.map_or(1.0, |e| discount::product(e, from, to)),
                 self.beta.map_or(1.0, |e| discount::product(e, from, to)),
             ),
+            }
         };
         match self.initial {
             Some(f) if from <= 1 && to > 1 => (positive * f, negative * f),
@@ -1330,6 +1451,20 @@ impl Algo {
         if (rule.chop.is_some() || rule.restart.is_some()) && (sampled || !rule.floor || rule.greedy.is_some()) {
             return Err(format!("{}: chopping and restarting are for floored rules with full passes", rule.label()));
         }
+        if rule.apc.is_some() && (sampled || !rule.predict || !scaled || rule.fit || rule.shrink.is_some()) {
+            return Err(format!("{}: the asymmetric step is for prediction with full passes", rule.label()));
+        }
+        if (rule.ir || rule.mi.is_some())
+            && (sampled || !rule.predict || !rule.floor || rule.chop.is_some() || rule.restart.is_some() || rule.greedy.is_some() || rule.mmd.is_some())
+        {
+            return Err(format!("{}: /ir and /mi are for floored predictive rules with full passes, without /chop or /restart", rule.label()));
+        }
+        if rule.ir && rule.mi.is_some() {
+            return Err(format!("{}: /ir and /mi don't go together", rule.label()));
+        }
+        if rule.restart_current && (sampled || rule.average_restart.is_none() || rule.trigger == Trigger::Exact) {
+            return Err(format!("{}: /restart-cur keeps the iterate at restarts without checks: it needs /restart-avg with a /trigger", rule.label()));
+        }
         if rule.greedy.is_some()
             && (sampled || rule.predict || rule.discounts() || rule.schedule.is_some() || rule.delay > 0 || !rule.simultaneous || rule.local)
         {
@@ -1349,7 +1484,7 @@ impl Algo {
             return Err(format!("{}: trend restarts are for full passes with exact checks", rule.label()));
         }
         if (rule.extrapolate.is_some() || rule.observe || rule.sparse || rule.trend || rule.rescale || rule.restart_mass.is_some() || rule.rollback.is_some() || rule.restart_cap.is_some() || rule.warmup.is_some() || rule.trigger != Trigger::Exact
-            || rule.stable.is_some() || rule.unit_mass.is_some())
+            || rule.stable.is_some() || rule.unit_mass.is_some() || rule.restart_current)
             && rule.average_restart.is_none()
         {
             return Err(format!("{}: /extrapolate, /observe, /sparse, /rescale, /mass, /rollback, /cap, /warmup, /trigger, /stable and /unit change what /restart-avg does", rule.label()));
@@ -1504,6 +1639,26 @@ pub struct Solver<'g> {
     /// With chopping or restarts: per infoset, the largest regret vector (L1) an iteration
     /// has added
     scale_max: Vec<f64>,
+    /// With `apc`: per action, the regrets the infoset's last pass added and its regrets
+    /// before this pass's update; per infoset, the running sums of |r(t) - r(t-1)|^2 and
+    /// |R(t+1) - R(t)|^2
+    apc_prev: Vec<f64>,
+    apc_base: Vec<f64>,
+    apc_num: Vec<f64>,
+    apc_den: Vec<f64>,
+    /// With `ir`: per infoset, the uniform shift its next update adds, set with the strategy
+    ir_shift: Vec<f64>,
+    /// With `mi`: per action, F(t-1) (the regrets the last pass added) and z(t-1) (the point
+    /// the last pass played); the floor's count (the level is count / eta), one for the game
+    /// or per infoset; this iteration's test sums (|dF|^2, the movement term); the floor's
+    /// growths all told and the iteration of the last
+    mi_prev: Vec<f64>,
+    mi_point: Vec<f64>,
+    mi_count: f64,
+    mi_local: Vec<f64>,
+    mi_sums: (f64, f64),
+    pub mi_growths: u64,
+    pub mi_last_growth: u64,
     /// With greedy weights: per action, the pass's own-reach-weighted strategy, before
     /// it is weighted; the weights so far and how many
     sums_now: Vec<f64>,
@@ -1581,7 +1736,7 @@ impl<'g> Solver<'g> {
         let pending = sampled_prediction && rule.guess.source != GuessSource::Current;
         let edges = if algo.baseline != Baseline::None { game.children.len() } else { 0 };
         let infosets = game.infosets();
-        Solver {
+        let mut solver = Solver {
             game,
             regrets: vec![0.0; actions],
             strategy_sums: vec![0.0; actions],
@@ -1633,6 +1788,18 @@ impl<'g> Solver<'g> {
             switched: false,
             switch_mark: 0,
             scale_max: vec![0.0; if rule.chop.is_some() || rule.restart.is_some() { infosets } else { 0 }],
+            apc_prev: vec![0.0; if rule.apc.is_some() { actions } else { 0 }],
+            apc_base: vec![0.0; if rule.apc.is_some() { actions } else { 0 }],
+            apc_num: vec![0.0; if rule.apc.is_some() { infosets } else { 0 }],
+            apc_den: vec![0.0; if rule.apc.is_some() { infosets } else { 0 }],
+            ir_shift: vec![0.0; if rule.ir { infosets } else { 0 }],
+            mi_prev: vec![0.0; if rule.mi.is_some() { actions } else { 0 }],
+            mi_point: vec![0.0; if rule.mi.is_some() { actions } else { 0 }],
+            mi_count: 1.0,
+            mi_local: vec![1.0; if rule.mi.is_some_and(|(_, local)| local) { infosets } else { 0 }],
+            mi_sums: (0.0, 0.0),
+            mi_growths: 0,
+            mi_last_growth: 0,
             sums_now: vec![0.0; if rule.greedy.is_some() || renew { actions } else { 0 }],
             greedy_sum: 0.0,
             greedy_count: 0,
@@ -1666,7 +1833,23 @@ impl<'g> Solver<'g> {
             scratch: vec![],
             top: 0,
             algo,
+        };
+        // Smooth PRM+ and MI-SPRM+ start at the floor, spread evenly (as does z(0))
+        let start = {
+            let rule = &solver.algo.rule;
+            if let Some((eta, _)) = rule.mi { Some(1.0 / eta) } else if rule.chop_abs { rule.chop } else { None }
+        };
+        if let Some(level) = start {
+            for infoset in 0..game.infosets() {
+                let range = game.actions(infoset);
+                let each = level / range.len() as f64;
+                solver.regrets[range.clone()].fill(each);
+                if !solver.mi_point.is_empty() {
+                    solver.mi_point[range].fill(each);
+                }
+            }
         }
+        solver
     }
 
     /// One full-width iteration, or one sampled traversal
@@ -1802,15 +1985,42 @@ impl<'g> Solver<'g> {
             softmax(&self.regrets[range], out);
         } else if self.algo.rule.predict {
             let scale = self.guess_scale(infoset);
-            for ((o, &r), &guess) in out.iter_mut().zip(&self.regrets[range.clone()]).zip(&self.instant[range]) {
+            for ((o, &r), &guess) in out.iter_mut().zip(&self.regrets[range.clone()]).zip(&self.instant[range.clone()]) {
                 *o = r + scale * guess;
             }
-            if let Some(k) = self.algo.rule.chop {
-                chop(out, k * self.scale_max[infoset]);
+            if self.algo.rule.ir {
+                let norm2: f64 = self.regrets[range].iter().map(|r| r.max(0.0).powi(2)).sum();
+                ir_point(out, norm2);
+            } else {
+                if let Some(level) = self.chop_level(infoset) {
+                    chop(out, level);
+                }
+                normalise_positive(out);
             }
-            normalise_positive(out);
         } else {
             regret_match(&self.regrets[range], out);
+        }
+    }
+
+    /// The level an infoset's regrets (and the point it plays) are projected up to, if any:
+    /// `/chop`'s (scaled or absolute) or MI-SPRM+'s floor
+    fn chop_level(&self, infoset: usize) -> Option<f64> {
+        let rule = &self.algo.rule;
+        if let Some((eta, local)) = rule.mi {
+            return Some(if local { self.mi_local[infoset] } else { self.mi_count } / eta);
+        }
+        rule.chop.map(|k| if rule.chop_abs { k } else { k * self.scale_max[infoset] })
+    }
+
+    /// With `apc`: an infoset's alpha, from its sums so far (0 before any)
+    fn apc_alpha(&self, infoset: usize, amax: f64) -> f64 {
+        let (num, den) = (self.apc_num[infoset], self.apc_den[infoset]);
+        if !(num > 0.0) {
+            0.0
+        } else if !(den > 0.0) {
+            amax
+        } else {
+            (num / den).sqrt().min(amax)
         }
     }
 
@@ -2200,6 +2410,9 @@ impl<'g> Solver<'g> {
         if let Some((_, low)) = rule.adapt {
             scale *= self.adapt_fit[infoset].clamp(low, 1.0);
         }
+        if let Some(amax) = rule.apc {
+            scale /= 1.0 + self.apc_alpha(infoset, amax);
+        }
         if let Some((_, low)) = rule.flip {
             scale *= 1.0 - (1.0 - low) * (2.0 * self.flip_share[infoset]).min(1.0);
         }
@@ -2406,6 +2619,14 @@ impl<'g> Solver<'g> {
             self.set_strategies(t, active);
             self.full_pass(active, t, w);
             self.touches += self.game.nodes.len() as u64;
+        }
+        if let Some((eta, false)) = self.algo.rule.mi {
+            // one floor for the game: the test over every infoset of both players
+            let (df, moved) = std::mem::replace(&mut self.mi_sums, (0.0, 0.0));
+            if df > moved {
+                self.mi_count += 1.0;
+                self.note_growth(t, self.mi_count / eta);
+            }
         }
         self.steps += 1;
         if self.renewal.is_some() {
@@ -2786,7 +3007,8 @@ impl<'g> Solver<'g> {
             self.log_event(EventKind::Average, state.count, anchor, bound, f64::NAN);
             let mut current = vec![];
             self.current_strategy(&mut current);
-            let mut target = state.sums.clone();
+            // with /restart-cur, Cai et al.'s restart: the iterate stays, the sums are reset
+            let mut target = if self.algo.rule.restart_current { current.clone() } else { state.sums.clone() };
             if sparse {
                 for (x, &now) in target.iter_mut().zip(&current) {
                     if now <= 0.0 {
@@ -2983,6 +3205,8 @@ impl<'g> Solver<'g> {
             }
             let total: f64 = target[range.clone()].iter().sum();
             let mass: f64 = match self.algo.rule.unit_mass {
+                // K itself, with abs
+                Some(k) if self.algo.rule.unit_abs => k,
                 // K times what the infoset's last pass added (Cai et al.'s unit size, scaled)
                 Some(k) => k * self.instant[range.clone()].iter().map(|r| r.abs()).sum::<f64>(),
                 None => self.regrets[range.clone()].iter().sum::<f64>() * scale * undo,
@@ -3019,6 +3243,27 @@ impl<'g> Solver<'g> {
             self.strategy_of(infoset, &mut sigma[game.actions(infoset)]);
         }
         self.sigma = sigma;
+        if self.algo.rule.ir && self.frozen.is_none() {
+            // the shift each active infoset's update takes: <m, x> - gamma
+            let mut point = vec![];
+            for (infoset, &owner) in game.info_player.iter().enumerate() {
+                if !active[owner as usize] {
+                    continue;
+                }
+                let range = game.actions(infoset);
+                let norm2: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0).powi(2)).sum();
+                if !(norm2 > 0.0) {
+                    self.ir_shift[infoset] = 0.0;
+                    continue;
+                }
+                let scale = self.guess_scale(infoset);
+                point.clear();
+                point.extend(self.regrets[range.clone()].iter().zip(&self.instant[range.clone()]).map(|(&r, &m)| r + scale * m));
+                let gamma = ir_gamma(&point, norm2);
+                let played: f64 = range.clone().map(|a| scale * self.instant[a] * self.sigma[a]).sum();
+                self.ir_shift[infoset] = played - gamma;
+            }
+        }
         if !first {
             for (infoset, &owner) in game.info_player.iter().enumerate() {
                 if active[owner as usize] {
@@ -3085,6 +3330,14 @@ impl<'g> Solver<'g> {
                         let range = g.actions(infoset);
                         self.gain_before[range.clone()].copy_from_slice(&self.instant[range]);
                     }
+                    if !self.apc_prev.is_empty() {
+                        let range = g.actions(infoset);
+                        self.apc_prev[range.clone()].copy_from_slice(&self.instant[range]);
+                    }
+                    if !self.mi_prev.is_empty() {
+                        let range = g.actions(infoset);
+                        self.mi_prev[range.clone()].copy_from_slice(&self.instant[range]);
+                    }
                     self.instant[g.actions(infoset)].fill(0.0);
                     if set_apart {
                         self.sums_now[g.actions(infoset)].fill(0.0);
@@ -3134,6 +3387,9 @@ impl<'g> Solver<'g> {
         }
         let (floor, mmd) = (self.algo.rule.floor, self.algo.rule.mmd.is_some());
         let (chop_k, restart_k) = (self.algo.rule.chop, self.algo.rule.restart);
+        let (chop_abs, restart_abs, ir, mi) = (self.algo.rule.chop_abs, self.algo.rule.restart_abs, self.algo.rule.ir, self.algo.rule.mi);
+        // Smooth PRM+ as published and MI-SPRM+ project the sum itself, unfloored
+        let projected = chop_abs || mi.is_some();
         let greedy = self.algo.rule.greedy.is_some();
         let weight = if greedy { self.greedy_weight(active) } else { 1.0 };
         for (infoset, &owner) in g.info_player.iter().enumerate() {
@@ -3151,9 +3407,34 @@ impl<'g> Solver<'g> {
             if let Some((memory, _)) = self.algo.rule.flip {
                 self.flip_update(infoset, memory);
             }
+            if !self.apc_base.is_empty() {
+                self.apc_base[range.clone()].copy_from_slice(&self.regrets[range.clone()]);
+            }
+            // MI-SPRM+: z(t), the point this pass played, from w(t) (the regrets now) and
+            // F(t-1); the test's terms; and the floor this update is projected onto
+            let mut mi_terms = None;
+            if let Some((_, local)) = mi {
+                let level = self.chop_level(infoset).expect("MI has a floor");
+                let scale = self.guess_scale(infoset);
+                let mut z: Vec<f64> = range.clone().map(|a| self.regrets[a] + scale * self.mi_prev[a]).collect();
+                chop(&mut z, level);
+                let (mut df, mut moved) = (0.0, 0.0);
+                for (k, a) in range.clone().enumerate() {
+                    df += (self.instant[a] - self.mi_prev[a]).powi(2);
+                    moved += (self.regrets[a] - self.mi_point[a]).powi(2) + (self.regrets[a] - z[k]).powi(2);
+                }
+                self.mi_point[range.clone()].copy_from_slice(&z);
+                mi_terms = Some((df, 0.25 * moved, level, local));
+            }
             if apart {
                 for (r, &added) in self.regrets[range.clone()].iter_mut().zip(&self.instant[range.clone()]) {
                     *r += weight * added;
+                }
+            }
+            if ir {
+                let shift = self.ir_shift[infoset];
+                for r in self.regrets[range.clone()].iter_mut() {
+                    *r += shift;
                 }
             }
             if !self.sums_now.is_empty() {
@@ -3163,9 +3444,22 @@ impl<'g> Solver<'g> {
                     *s += weight * now;
                 }
             }
-            if floor {
+            if floor && !projected {
                 for r in self.regrets[range.clone()].iter_mut() {
                     *r = r.max(0.0);
+                }
+            }
+            if let Some((df, moved, level, local)) = mi_terms {
+                chop(&mut self.regrets[range.clone()], level);
+                if local {
+                    if df > moved {
+                        self.mi_local[infoset] += 1.0;
+                        let eta = mi.map_or(1.0, |m| m.0);
+                        self.note_growth(t, self.mi_local[infoset] / eta);
+                    }
+                } else {
+                    self.mi_sums.0 += df;
+                    self.mi_sums.1 += moved;
                 }
             }
             if let Some((memory, c, mass)) = self.algo.rule.gain {
@@ -3180,18 +3474,63 @@ impl<'g> Solver<'g> {
                 *scale = scale.max(size);
                 let scale = *scale;
                 if let Some(k) = chop_k {
-                    chop(&mut self.regrets[range.clone()], k * scale);
+                    chop(&mut self.regrets[range.clone()], if chop_abs { k } else { k * scale });
                 }
                 if let Some(k) = restart_k {
-                    let level = k * scale;
+                    let level = if restart_abs { k } else { k * scale };
                     if level > 0.0 && self.regrets[range.clone()].iter().all(|&r| r <= level) {
                         self.regrets[range.clone()].fill(level);
                         // the next guess is dropped too
-                        self.instant[range].fill(0.0);
+                        self.instant[range.clone()].fill(0.0);
                     }
                 }
             }
+            if !self.apc_base.is_empty() {
+                let (mut num, mut den) = (0.0, 0.0);
+                for a in range.clone() {
+                    num += (self.instant[a] - self.apc_prev[a]).powi(2);
+                    den += (self.regrets[a] - self.apc_base[a]).powi(2);
+                }
+                self.apc_num[infoset] += num;
+                self.apc_den[infoset] += den;
+            }
         }
+    }
+
+    /// With `mi`: notes that a floor grew at iteration `t` to `level`, and logs it when the
+    /// growths so far are a power of two
+    fn note_growth(&mut self, t: u64, level: f64) {
+        self.mi_growths += 1;
+        self.mi_last_growth = t;
+        if self.mi_growths.is_power_of_two() {
+            let (count, checks) = (self.mi_growths, self.checks);
+            if let Some(events) = self.events.as_mut() {
+                events.push(RestartEvent {
+                    step: t,
+                    work: t + checks,
+                    kind: EventKind::Floor,
+                    count,
+                    anchor: level,
+                    average: f64::NAN,
+                    extrapolated: f64::NAN,
+                    iterate: f64::NAN,
+                    distance: f64::NAN,
+                    added: f64::NAN,
+                    dropped: f64::NAN,
+                    spread: f64::NAN,
+                    flips: 0,
+                    trend: f64::NAN,
+                });
+            }
+        }
+    }
+
+    /// With `mi`: (the iteration of the floor's last growth, its growths all told, the
+    /// highest level), for the event log's closing row
+    pub fn floor_summary(&self) -> Option<(u64, u64, f64)> {
+        let (eta, local) = self.algo.rule.mi?;
+        let top = if local { self.mi_local.iter().cloned().fold(0.0, f64::max) } else { self.mi_count };
+        Some((self.mi_last_growth, self.mi_growths, top / eta))
     }
 
     /// Greedy weights: the weight for this pass's regrets and strategies, from the regrets
@@ -3439,12 +3778,19 @@ impl<'g> Solver<'g> {
                 };
                 self.guess_at(infoset, t, &mut out[range.clone()]);
                 let scale = self.guess_scale(infoset);
+                let mut norm2 = 0.0;
                 for a in range.clone() {
                     let r = self.regrets[a];
-                    out[a] = r * if r > 0.0 { positive } else { negative } + scale * out[a];
+                    let base = r * if r > 0.0 { positive } else { negative };
+                    norm2 += base.max(0.0).powi(2);
+                    out[a] = base + scale * out[a];
                 }
-                if let Some(k) = rule.chop {
-                    chop(&mut out[range.clone()], k * self.scale_max[infoset]);
+                if rule.ir {
+                    ir_point(&mut out[range], norm2);
+                    continue;
+                }
+                if let Some(level) = self.chop_level(infoset) {
+                    chop(&mut out[range.clone()], level);
                 }
                 normalise_positive(&mut out[range]);
             } else {
@@ -3575,6 +3921,12 @@ pub enum EventKind {
     Trend,
     /// The iterate was better than the candidates: only the average started again
     Reanchor,
+    /// With `/mi`: the floor grew (logged when its growths are a power of two; `count` the
+    /// growths, `anchor` the new level)
+    Floor,
+    /// With `/mi`, the run's closing row: `count` the growths all told, `anchor` the
+    /// highest level, `step` the iteration of the last growth
+    FloorLast,
 }
 
 impl EventKind {
@@ -3585,6 +3937,8 @@ impl EventKind {
             EventKind::Extrapolated => "extrapolated",
             EventKind::Trend => "trend",
             EventKind::Reanchor => "reanchor",
+            EventKind::Floor => "floor",
+            EventKind::FloorLast => "floor-last",
         }
     }
 }
@@ -3660,6 +4014,51 @@ impl Probe {
         }
         self.touched.clear();
     }
+}
+
+/// IREG-PRM+'s shift: the gamma with |[y - gamma]+|_2^2 = `norm2` (above 0), the smaller
+/// root on the support that holds it
+fn ir_gamma(y: &[f64], norm2: f64) -> f64 {
+    let mut sorted = y.to_vec();
+    sorted.sort_by(|a, b| b.total_cmp(a));
+    let (mut s1, mut s2) = (0.0, 0.0);
+    for k in 0..sorted.len() {
+        s1 += sorted[k];
+        s2 += sorted[k] * sorted[k];
+        let n = (k + 1) as f64;
+        let disc = s1 * s1 - n * (s2 - norm2);
+        if disc < 0.0 {
+            continue;
+        }
+        let gamma = (s1 - disc.sqrt()) / n;
+        let next = sorted.get(k + 1).copied().unwrap_or(f64::NEG_INFINITY);
+        let slack = 1e-12 * (1.0 + gamma.abs());
+        if gamma <= sorted[k] + slack && gamma >= next - slack {
+            return gamma;
+        }
+    }
+    // rounding left no support exact: bisect the decreasing sum
+    let excess = |g: f64| sorted.iter().map(|&v| (v - g).max(0.0).powi(2)).sum::<f64>() - norm2;
+    let (mut lo, mut hi) = (sorted[sorted.len() - 1] - norm2.sqrt(), sorted[0]);
+    for _ in 0..200 {
+        let mid = 0.5 * (lo + hi);
+        if excess(mid) > 0.0 { lo = mid } else { hi = mid }
+    }
+    0.5 * (lo + hi)
+}
+
+/// IR-PCFR+'s point: `out` holds R + m (R the regrets, whose squared L2 norm is `norm2`) and
+/// becomes the strategy [R + m - gamma]+ normalised; uniform where R is 0
+fn ir_point(out: &mut [f64], norm2: f64) {
+    if !(norm2 > 0.0) {
+        out.fill(1.0 / out.len() as f64);
+        return;
+    }
+    let gamma = ir_gamma(out, norm2);
+    for o in out.iter_mut() {
+        *o -= gamma;
+    }
+    normalise_positive(out);
 }
 
 /// Positive regrets normalised, or uniform if there are none
@@ -5762,6 +6161,258 @@ mod tests {
             assert!((result.profile_value + 1.0 / 18.0).abs() < kuhn_bound, "{} on Kuhn: value {}", text, result.profile_value);
             let result = run(&leduc, text);
             assert!(result.nash_conv() < leduc_bound, "{} on Leduc: {}", text, result.nash_conv());
+        }
+    }
+    /// Topic 16's rules and modifiers parse back, are refused where they don't apply, and
+    /// reduce to the rules they modify where they should
+    #[test]
+    fn topic_16_labels() {
+        for text in ["pcfr+/apc:5", "wpcfr+/apc:9", "wpcfr+", "pdcfr+/apc:9", "pcfr+/ir", "pdcfr+/ir", "pcfr+/mi", "pcfr+/mi:local",
+                     "pcfr+/mi:10", "pcfr+/mi:0.5:local", "pcfr+/chop:1:abs", "pcfr+/restart:0.1:abs",
+                     "pcfr+/chop:1:abs/restart-avg:0.5:1/trigger:step/unit:1:abs/restart-cur",
+                     "pdcfr+/restart-avg:0.5:1.5/sparse/trigger:step/unit:3:abs"] {
+            let rule = Rule::parse(text).unwrap();
+            assert_eq!(rule.label(), text);
+            assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+            assert!(!rule.is_basic());
+        }
+        assert_eq!(Rule::parse("wpcfr+").unwrap(), Rule::weighted_predictive_plus());
+        for bad in ["pcfr+/apc:-1", "pcfr+/mi:0", "pcfr+/mi:x", "pcfr+/chop:0:abs", "pcfr+/restart:0:abs", "pcfr+/ir:2"] {
+            assert!(Rule::parse(bad).is_err(), "{}", bad);
+        }
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let sampled = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::External, 1);
+        assert!(full("plus/apc:5").check().is_err());
+        assert!(sampled("pcfr+/apc:5").check().is_err());
+        assert!(full("dcfr/predict/ir").check().is_err());
+        assert!(full("pcfr+/ir/chop:1").check().is_err());
+        assert!(full("pcfr+/mi/restart:1").check().is_err());
+        assert!(full("pcfr+/mi/ir").check().is_err());
+        assert!(full("plus/mi").check().is_err());
+        assert!(sampled("pcfr+/ir").check().is_err());
+        assert!(full("pcfr+/restart-cur").check().is_err());
+        assert!(full("pcfr+/restart-avg:0.5/restart-cur").check().is_err());
+        assert!(full("pcfr+/restart-avg:0.5/trigger:step/restart-cur").check().is_ok());
+        // a largest alpha of 0 is PCFR+ to the last bit, and a chop by abs at a level no
+        // regret sum ever falls to... is not: it starts at the floor, so compare only apc
+        let game = tree_of("leduc");
+        let run = |rule: &str| {
+            let mut solver = Solver::new(&game, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 1);
+            for _ in 0..50 {
+                solver.step();
+            }
+            (solver.regrets.clone(), solver.strategy_sums.clone())
+        };
+        assert_eq!(run("pcfr+"), run("pcfr+/apc:0"));
+        assert_eq!(run("pdcfr+"), run("pdcfr+/apc:0"));
+    }
+
+    /// APCFR+'s alpha: its running sums are what a direct computation from the passes gives,
+    /// and the scale stays within [1 / (1 + AMAX), 1]
+    #[test]
+    fn apc_follows_its_sums() {
+        let game = tree_of("leduc");
+        let mut solver = Solver::new(&game, Algo::new(Rule::parse("pcfr+/apc:5").unwrap(), Estimator::Full, 1), 1);
+        let (mut num, mut den) = (vec![0.0; game.infosets()], vec![0.0; game.infosets()]);
+        let mut last_instant = vec![0.0; game.num_actions()];
+        for _ in 0..40 {
+            let before = solver.regrets.clone();
+            solver.step();
+            for infoset in 0..game.infosets() {
+                for a in game.actions(infoset) {
+                    num[infoset] += (solver.instant[a] - last_instant[a]).powi(2);
+                    den[infoset] += (solver.regrets[a] - before[a]).powi(2);
+                }
+            }
+            last_instant.clone_from(&solver.instant);
+        }
+        for infoset in 0..game.infosets() {
+            assert!((solver.apc_num[infoset] - num[infoset]).abs() <= 1e-9 * (1.0 + num[infoset]), "{}", infoset);
+            assert!((solver.apc_den[infoset] - den[infoset]).abs() <= 1e-9 * (1.0 + den[infoset]), "{}", infoset);
+            let scale = solver.guess_scale(infoset);
+            assert!(scale >= 1.0 / 6.0 - 1e-12 && scale <= 1.0, "{}", scale);
+        }
+        assert!((0..game.infosets()).any(|i| solver.guess_scale(i) < 0.9));
+    }
+
+    /// wpcfr+'s discount is w(from) / w(to) with w(t) = t^1.5 / (500 + t^1.5), so the regrets
+    /// as stored are the weighted sum over the latest weight
+    #[test]
+    fn apdcfr_weights() {
+        let rule = Rule::weighted_predictive_plus();
+        let w = |t: f64| t.powf(1.5) / (500.0 + t.powf(1.5));
+        for (from, to) in [(1, 2), (1, 10), (7, 8), (100, 1000)] {
+            let (p, n) = rule.discount(from, to);
+            assert!((p - w(from as f64) / w(to as f64)).abs() < 1e-12 && p == n);
+        }
+        let (a, _) = rule.discount(3, 5);
+        let (b, _) = rule.discount(5, 9);
+        let (c, _) = rule.discount(3, 9);
+        assert!((a * b - c).abs() < 1e-12);
+    }
+
+    /// IR-PCFR+: gamma solves its equation, the point played keeps the regrets' L2 norm, and
+    /// each infoset's norm never falls from one update to the next
+    #[test]
+    fn ir_keeps_the_norm() {
+        let mut rng = FastRng::from_seed(3);
+        for _ in 0..200 {
+            let n = 2 + (rng.next_f64() * 5.0) as usize;
+            let y: Vec<f64> = (0..n).map(|_| 4.0 * rng.next_f64() - 2.0).collect();
+            let norm2 = 0.01 + 3.0 * rng.next_f64();
+            let gamma = ir_gamma(&y, norm2);
+            let got: f64 = y.iter().map(|&v| (v - gamma).max(0.0).powi(2)).sum();
+            assert!((got - norm2).abs() <= 1e-9 * norm2, "{:?} {} {}", y, norm2, got);
+        }
+        let game = tree_of("leduc");
+        let mut solver = Solver::new(&game, Algo::new(Rule::parse("pcfr+/ir").unwrap(), Estimator::Full, 1), 1);
+        let norms = |s: &Solver| -> Vec<f64> { (0..game.infosets()).map(|i| s.regrets[game.actions(i)].iter().map(|r| r * r).sum::<f64>().sqrt()).collect() };
+        let mut before = norms(&solver);
+        let mut shifted = 0;
+        for _ in 0..300 {
+            solver.step();
+            let now = norms(&solver);
+            for (i, (&b, &a)) in before.iter().zip(&now).enumerate() {
+                assert!(a >= b * (1.0 - 1e-9), "infoset {}: {} after {}", i, a, b);
+            }
+            shifted += solver.ir_shift.iter().filter(|&&s| s != 0.0).count();
+            before = now;
+        }
+        assert!(shifted > 0);
+        // PCFR+'s norm does fall somewhere in the same run
+        let mut plain = Solver::new(&game, Algo::new(Rule::predictive_plus(), Estimator::Full, 1), 1);
+        let mut before = norms(&plain);
+        let mut fell = false;
+        for _ in 0..300 {
+            plain.step();
+            let now = norms(&plain);
+            fell |= before.iter().zip(&now).any(|(&b, &a)| a < b * (1.0 - 1e-6));
+            before = now;
+        }
+        assert!(fell);
+    }
+
+    /// MI-SPCFR+ and the absolute chop keep every infoset's regret sum at the floor or above,
+    /// the floor never falls, and the global floor grows by the test summed over infosets
+    #[test]
+    fn floors_hold() {
+        let game = tree_of("leduc");
+        for rule in ["pcfr+/mi", "pcfr+/mi:local", "pcfr+/mi:100", "pcfr+/chop:0.5:abs"] {
+            let mut solver = Solver::new(&game, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 1);
+            let mut levels: Vec<f64> = (0..game.infosets()).map(|i| solver.chop_level(i).unwrap()).collect();
+            for _ in 0..200 {
+                solver.step();
+                for infoset in 0..game.infosets() {
+                    let level = solver.chop_level(infoset).unwrap();
+                    assert!(level >= levels[infoset]);
+                    levels[infoset] = level;
+                    let range = game.actions(infoset);
+                    assert!(solver.regrets[range.clone()].iter().all(|&r| r >= 0.0));
+                    // the update was projected at the level before any growth this iteration
+                    let sum: f64 = solver.regrets[range].iter().sum();
+                    let floor = if rule.contains("mi") { 1.0 / rule.strip_prefix("pcfr+/mi:").and_then(|e| e.parse::<f64>().ok()).unwrap_or(1.0) } else { 0.5 };
+                    assert!(sum >= floor * (1.0 - 1e-12), "{}: infoset {} sum {}", rule, infoset, sum);
+                }
+            }
+            if rule.contains("mi") {
+                assert!(solver.mi_growths > 0, "{}", rule);
+                let (last, growths, top) = solver.floor_summary().unwrap();
+                assert!(last >= 1 && last <= 200 && growths == solver.mi_growths && top >= 1.0 / 100.0);
+            }
+        }
+        // the global test by hand on one iteration: grows iff the summed |dF|^2 beats the
+        // summed movement
+        let mut solver = Solver::new(&game, Algo::new(Rule::parse("pcfr+/mi").unwrap(), Estimator::Full, 1), 1);
+        for _ in 0..30 {
+            let count = solver.mi_count;
+            let (prev, point) = (solver.instant.clone(), solver.mi_point.clone());
+            let base = solver.regrets.clone();
+            let level = count;
+            solver.step();
+            let (mut df, mut moved) = (0.0, 0.0);
+            for infoset in 0..game.infosets() {
+                let range = game.actions(infoset);
+                let mut z: Vec<f64> = range.clone().map(|a| base[a] + prev[a]).collect();
+                chop(&mut z, level);
+                for (k, a) in range.enumerate() {
+                    df += (solver.instant[a] - prev[a]).powi(2);
+                    moved += 0.25 * ((base[a] - point[a]).powi(2) + (base[a] - z[k]).powi(2));
+                }
+            }
+            assert_eq!(solver.mi_count > count, df > moved, "df {} moved {}", df, moved);
+        }
+    }
+
+    /// Cai et al.'s restart (`/unit:K:abs/restart-cur`) keeps the current iterate and sets
+    /// each infoset's regret sum to K; the absolute Stable restart resets to its level
+    #[test]
+    fn current_restarts_and_absolute_levels() {
+        let game = tree_of("leduc");
+        let rule = "pcfr+/chop:1:abs/restart-avg:0.5:1/trigger:step/unit:1:abs/restart-cur";
+        let mut solver = Solver::new(&game, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 1);
+        let mut seen = 0;
+        for _ in 0..400 {
+            let mut before = vec![];
+            solver.current_strategy(&mut before);
+            let restarts = solver.restarts;
+            solver.step();
+            if solver.restarts > restarts {
+                seen += 1;
+                // the restart kept the strategy the iteration ended with: the answer is it
+                let mut after = vec![];
+                let answer = solver.restart_point().unwrap().to_vec();
+                for infoset in 0..game.infosets() {
+                    let range = game.actions(infoset);
+                    let sum: f64 = solver.regrets[range.clone()].iter().sum();
+                    assert!((sum - 1.0).abs() < 1e-12, "{}", sum);
+                    for a in range {
+                        assert!((solver.regrets[a] - answer[a]).abs() < 1e-12);
+                    }
+                }
+                solver.current_strategy(&mut after);
+                for (x, y) in after.iter().zip(&answer) {
+                    // the guess was dropped, so the point played is the regrets' own
+                    assert!((x - y).abs() < 1e-12);
+                }
+            }
+        }
+        assert!(seen > 0);
+        let mut solver = Solver::new(&game, Algo::new(Rule::parse("pcfr+/restart:0.25:abs").unwrap(), Estimator::Full, 1), 1);
+        solver.step();
+        // every infoset's regrets start below 0.25 after one pass somewhere: reset to it
+        assert!((0..game.infosets()).any(|i| solver.regrets[game.actions(i)].iter().all(|&r| r == 0.25)));
+    }
+
+    #[test]
+    fn topic_16_rules_converge() {
+        let kuhn = tree_of("kuhn");
+        let leduc = tree_of("leduc");
+        for (rule, kuhn_bound, leduc_bound) in [
+            ("pcfr+/guess:cur:1:0.3333333333", 1e-6, 2e-3),
+            ("pcfr+/apc:5", 1e-6, 2e-3),
+            ("wpcfr+/apc:9", 1e-4, 2e-3),
+            ("pcfr+/ir", 1e-6, 2e-3),
+            ("pcfr+/mi", 1e-4, 5e-3),
+            ("pcfr+/chop:1:abs", 1e-5, 2e-3),
+            ("pcfr+/restart:1:abs", 1e-5, 5e-3),
+            ("pcfr+/chop:1:abs/restart-avg:0.5:1/trigger:step/unit:1:abs/restart-cur", 1e-5, 5e-3),
+        ] {
+            for (game, bound) in [(&kuhn, kuhn_bound), (&leduc, leduc_bound)] {
+                let mut solver = Solver::new(game, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 1);
+                while solver.steps + solver.checks < 2000 {
+                    solver.step();
+                }
+                let mut evaluator = Evaluator::new(game);
+                let mut sigma = vec![];
+                solver.average_strategy(&mut sigma);
+                let mut gap = evaluator.exploitability(&sigma).nash_conv();
+                solver.current_strategy(&mut sigma);
+                gap = gap.min(evaluator.exploitability(&sigma).nash_conv());
+                if let Some(point) = solver.restart_point() {
+                    gap = gap.min(evaluator.exploitability(point).nash_conv());
+                }
+                assert!(gap < bound, "{} on {}: {}", rule, game.name, gap);
+            }
         }
     }
 }

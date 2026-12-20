@@ -1,0 +1,14 @@
+  load 4%: 8 jobs
+  leduc:ranks=11 pdcfr+/guess:cur:1:0.3333333333: done
+  leduc:ranks=11+skew:1 pdcfr+/guess:cur:1:0.3333333333: done
+  duel:seed=201:stages=4 pcfr+/restart-avg:0.5: done
+  duel:seed=201:stages=4 pdcfr+/guess:cur:1:0.3333333333: done
+  leduc:ranks=11+skew:1 pcfr+/restart-avg:0.5: done
+  leduc:ranks=11 pcfr+/restart-avg:0.5: done
+  leduc:ranks=6:suits=4 pdcfr+/guess:cur:1:0.3333333333: done
+  leduc:ranks=6:suits=4 pcfr+/restart-avg:0.5: done
+  goofspiel:6:info=winners pdcfr+/guess:cur:1:0.3333333333: done
+  goofspiel:6:info=winners pcfr+/restart-avg:0.5: done
+  goofspiel:6:info=winners:payoff=points pdcfr+/guess:cur:1:0.3333333333: done
+  goofspiel:6:info=winners:payoff=points pcfr+/restart-avg:0.5: done
+done

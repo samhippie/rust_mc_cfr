@@ -1,0 +1,4 @@
+smooth=0.01
+stable=0.01
+mi=10000
+rs=0.1

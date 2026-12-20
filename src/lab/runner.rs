@@ -12,7 +12,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use super::games;
-use super::solver::{Algo, Baseline, Estimator, Rule, Solver};
+use super::solver::{Algo, Baseline, Estimator, EventKind, RestartEvent, Rule, Solver};
 use super::tree::{Evaluator, GameTree};
 use crate::cfr::{CounterFactualRegret, Sampling};
 use crate::game::{Game, Infoset, Player};
@@ -139,7 +139,7 @@ pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
 
 fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     let mut solver = Solver::new(game, spec.algo.clone(), spec.seed);
-    let logging = spec.algo.rule.average_restart.is_some() && EVENTS.lock().unwrap().is_some();
+    let logging = (spec.algo.rule.average_restart.is_some() || spec.algo.rule.mi.is_some()) && EVENTS.lock().unwrap().is_some();
     if logging {
         solver.events = Some(vec![]);
     }
@@ -198,6 +198,26 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
         }
     }
     if logging {
+        // with /mi, a closing row: the floor's last growth, its growths and highest level
+        if let Some((last, growths, level)) = solver.floor_summary() {
+            let work = last + solver.checks;
+            solver.events.as_mut().unwrap().push(RestartEvent {
+                step: last,
+                work,
+                kind: EventKind::FloorLast,
+                count: growths,
+                anchor: level,
+                average: f64::NAN,
+                extrapolated: f64::NAN,
+                iterate: f64::NAN,
+                distance: f64::NAN,
+                added: f64::NAN,
+                dropped: f64::NAN,
+                spread: f64::NAN,
+                flips: 0,
+                trend: f64::NAN,
+            });
+        }
         let id = spec.id();
         let mut rows = String::new();
         for e in solver.events.as_deref().unwrap_or_default() {

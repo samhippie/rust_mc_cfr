@@ -1,0 +1,9 @@
+  load 5%: 8 jobs
+  24 of 96 half-B games
+  load 5%: 8 jobs
+  48 of 96 half-B games
+  load 6%: 8 jobs
+  72 of 96 half-B games
+  load 5%: 8 jobs
+  96 of 96 half-B games
+done

@@ -1,0 +1,27 @@
+  load 18%: 8 jobs
+  24 of 96 half-A games
+  load 18%: 8 jobs
+  48 of 96 half-A games
+  load 18%: 8 jobs
+  72 of 96 half-A games
+  load 19%: 8 jobs
+  96 of 96 half-A games
+done
+  load 17%: 8 jobs
+  24 of 96 half-A games
+  load 18%: 8 jobs
+  48 of 96 half-A games
+  load 18%: 8 jobs
+  72 of 96 half-A games
+  load 18%: 8 jobs
+  96 of 96 half-A games
+done
+  load 18%: 8 jobs
+  24 of 96 half-A games
+  load 5%: 8 jobs
+  48 of 96 half-A games
+  load 6%: 8 jobs
+  72 of 96 half-A games
+  load 5%: 8 jobs
+  96 of 96 half-A games
+done

@@ -72,6 +72,17 @@ lab run options:
                    of the last two) falls to F times its value at the last restart.
                    /guess:cur:1:SCALE scales the prediction (the last iteration's
                    regrets) by SCALE.
+                   Topic 16 (published rules): /chop:K:abs and /restart:K:abs take the
+                   level K itself, in payoff units (Smooth and Stable PCFR+ as
+                   published, K = 1/eta); /apc:AMAX is APCFR+'s asymmetric step, the
+                   guess times 1/(1 + alpha) per infoset, alpha from its movement sums
+                   (at most AMAX); /ir is IR-PCFR+ (the norm-keeping shift of IREG-PRM+);
+                   /mi[:ETA][:local] is MI-SPCFR+, Smooth PRM+ with a floor that starts
+                   at 1/ETA and grows by 1/ETA when its stability test fails (one floor
+                   for the game, or per infoset); base wpcfr+ is APDCFR+'s weights and
+                   averaging (APDCFR+ is wpcfr+/apc:9); /unit:K:abs sets the regret sum
+                   a restart leaves to K itself; /restart-cur (with a /trigger) restarts
+                   from the current iterate, resetting only the sums (Cai et al.).
                    Under sampling: /guess:SOURCE[:SMOOTH[:SCALE]] picks prediction's
                    guess: cur (this or the last iteration's regrets, the default),
                    prev (the last finished iteration's, averaged over iterations with
