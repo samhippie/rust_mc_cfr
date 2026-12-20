@@ -1,0 +1,7 @@
+  load 24%: 7 jobs
+  variants 1-10 done
+  load 20%: 7 jobs
+  variants 11-20 done
+  load 21%: 7 jobs
+  variants 21-30 done
+done

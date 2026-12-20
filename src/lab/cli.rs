@@ -132,6 +132,10 @@ lab run options:
   --first N        First checkpoint, in the budget's unit (default: 1 for full-width
                    iterations, 1000 for traversals, 10000 for nodes)
   --points N       Checkpoints per factor of 10 after the first (default 4)
+  --at A,B         Topic 15: extra checkpoints, in the budget's unit
+  --stop X[:AFTER] Topic 15: end a full-width run at the first checkpoint at or after
+                   AFTER (default 0; added as a checkpoint) where the better of its two
+                   NashConvs is below X
   --engine E       lab (default), or reference: the crate's Game-walking sampler on one
                    thread, for checking the lab against it (--steps only)
   --jobs N         Runs at a time, one thread each (default 4)
@@ -225,6 +229,8 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
     let mut budget = Budget::Touches(1_000_000);
     let mut first = None;
     let mut points = 4.0;
+    let mut extra: Vec<u64> = vec![];
+    let mut stop_at: Option<(f64, u64)> = None;
     let mut engine = Engine::Lab;
     let mut jobs = 4usize;
     let mut out = None;
@@ -244,6 +250,15 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
             "--touches" => budget = Budget::Touches(number(flag, value)?),
             "--first" => first = Some(number(flag, value)?),
             "--points" => points = number(flag, value)?,
+            "--at" => extra = value.split(',').map(|v| number::<u64>(flag, v)).collect::<Result<_, _>>()?,
+            "--stop" => {
+                let (below, after) = value.split_once(':').unwrap_or((value.as_str(), "0"));
+                let below: f64 = number(flag, below)?;
+                if !(below > 0.0) {
+                    return Err(String::from("--stop takes X[:AFTER], X above 0"));
+                }
+                stop_at = Some((below, number(flag, after)?));
+            }
             "--jobs" => jobs = number(flag, value)?,
             "--out" => out = Some(std::path::PathBuf::from(value)),
             "--events" => {
@@ -326,6 +341,8 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
                             budget,
                             first: first.unwrap_or(default_first),
                             points_per_decade: points,
+                            extra: extra.clone(),
+                            stop: stop_at,
                         });
                     }
                 }

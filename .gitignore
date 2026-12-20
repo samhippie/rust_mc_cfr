@@ -65,3 +65,6 @@
 /results/t14-*-parts/
 /results/t14-*-log.txt
 /results/t14-cache/
+/results/t15-*.csv
+/results/t15-*-log.txt
+/results/t15-analysis-err.txt

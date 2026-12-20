@@ -58,6 +58,11 @@ pub struct RunSpec {
     /// The first checkpoint; later ones are spaced geometrically up to the budget
     pub first: u64,
     pub points_per_decade: f64,
+    /// Topic 15: extra checkpoints (`--at`), merged into the geometric ones
+    pub extra: Vec<u64>,
+    /// Topic 15 (`--stop X:AFTER`): end the run at the first checkpoint at or after AFTER
+    /// whose NashConv (the better of the average and the last iterate) is below X
+    pub stop: Option<(f64, u64)>,
 }
 
 impl RunSpec {
@@ -66,6 +71,14 @@ impl RunSpec {
         let text = format!("{}|{:?}|{}|{}|{}|{}|{:?}|{}|{}",
             self.game, self.engine, self.algo.rule.label(), self.algo.estimator_label(), self.algo.clock_label(),
             self.seed, self.budget, self.first, self.points_per_decade);
+        // the topic 15 options join the hash only when given, so earlier ids stay as they were
+        let mut text = text;
+        if !self.extra.is_empty() {
+            text += &format!("|at{:?}", self.extra);
+        }
+        if let Some((below, after)) = self.stop {
+            text += &format!("|stop{}:{}", below, after);
+        }
         format!("{:016x}", Infoset::new(text.as_str()).hash)
     }
 
@@ -142,7 +155,16 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     let mut curve = vec![];
     let mut solving = Duration::ZERO;
     let mut sigma = vec![];
-    for target in checkpoints(spec.first, budget, spec.points_per_decade) {
+    let mut targets = checkpoints(spec.first, budget, spec.points_per_decade);
+    targets.extend(spec.extra.iter().copied().filter(|&x| x >= 1 && x < budget));
+    if let Some((_, after)) = spec.stop {
+        if after >= 1 && after < budget {
+            targets.push(after);
+        }
+    }
+    targets.sort_unstable();
+    targets.dedup();
+    for target in targets {
         let start = Instant::now();
         // a restart's checks count as iterations
         while (if by_touches { solver.touches } else { solver.steps + solver.checks }) < target {
@@ -168,6 +190,12 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
             nash_conv_last: last,
             value: average.profile_value,
         });
+        if let Some((below, after)) = spec.stop {
+            let p = curve.last().unwrap();
+            if p.steps >= after && p.nash_conv.min(p.nash_conv_last) < below {
+                break;
+            }
+        }
     }
     if logging {
         let id = spec.id();
@@ -490,6 +518,8 @@ mod tests {
             budget: Budget::Steps(steps),
             first: steps,
             points_per_decade: 1.0,
+            extra: vec![],
+            stop: None,
         }
     }
 
@@ -511,6 +541,31 @@ mod tests {
             let (lab, reference) = (mean_log(Engine::Lab), mean_log(Engine::Reference));
             assert!((lab - reference).abs() < 0.15, "{}: lab {} vs reference {}", rule.label(), lab.exp(), reference.exp());
         }
+    }
+
+    /// Topic 15: `--at` adds checkpoints without changing the run, and `--stop` ends it at
+    /// the first checkpoint past AFTER below the threshold, the curve a prefix of the full one
+    #[test]
+    fn extra_checkpoints_and_stopping_leave_the_curve_alone() {
+        let tree = games::build("kuhn", 1).unwrap();
+        let rule = Rule::parse("pdcfr+/restart-avg:0.5:1.5").unwrap();
+        let base = RunSpec { algo: Algo::new(rule, Estimator::Full, 1), first: 1, points_per_decade: 10.0, ..spec("kuhn", Engine::Lab, Rule::vanilla(), 1, 0, 3000) };
+        let full = run(&tree, &base).unwrap();
+        let more = run(&tree, &RunSpec { extra: vec![777, 5000], ..base.clone() }).unwrap();
+        assert_eq!(more.len(), full.len() + 1);
+        assert!(more.iter().any(|p| p.steps >= 777 && p.steps < 790));
+        for p in &full {
+            let q = more.iter().find(|q| q.steps == p.steps).unwrap();
+            assert_eq!(p.nash_conv.to_bits(), q.nash_conv.to_bits());
+        }
+        let below = full[full.len() / 2].nash_conv.min(full[full.len() / 2].nash_conv_last) * 1.0001;
+        let stopped = run(&tree, &RunSpec { stop: Some((below, 100)), ..base.clone() }).unwrap();
+        assert!(stopped.len() < full.len() && stopped.last().unwrap().steps >= 100);
+        assert!(stopped.last().unwrap().nash_conv.min(stopped.last().unwrap().nash_conv_last) < below);
+        for (p, q) in stopped.iter().zip(&full) {
+            assert_eq!((p.steps, p.nash_conv.to_bits()), (q.steps, q.nash_conv.to_bits()));
+        }
+        assert_ne!(base.id(), RunSpec { stop: Some((below, 100)), ..base.clone() }.id());
     }
 
     #[test]
