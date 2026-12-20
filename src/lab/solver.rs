@@ -319,10 +319,30 @@ pub struct Rule {
     /// the current iterate and only resets the regret sums (Cai et al. 2025's restart), in
     /// place of restarting from the average since the last one
     pub restart_current: bool,
+    /// With a pace or restarts (`/margin:M`, a trial in results/stab-report.md): each
+    /// discrete decision whose quantity lies within M (relative) of its threshold goes the
+    /// conservative way: the pace's crawl test (g in (M LO, LO (1 - M))), its FREE test
+    /// (g < FREE (1 - M)), its lift test (g > HI (1 + M)) and a shrink only by a factor
+    /// below 1 - M; a restart check only when the anchor is above floor (1 + M), a candidate
+    /// accepted only at or below share x anchor x (1 - M), a later candidate preferred only
+    /// when below the earlier's NashConv x (1 - M), and the iterate kept (a reanchor) when
+    /// its NashConv is below the candidate's x (1 + M). The same in sampled runs' exact
+    /// checks; the cheap triggers (`/trigger:...`) have no margin
+    pub margin: Option<f64>,
+    /// With restarts (`/precise`): the restart checks evaluate NashConv with
+    /// `Evaluator::precise` (double-double, a rounding error near 1e-30 x range) in place of
+    /// the plain f64 passes
+    pub precise: bool,
 }
 
 /// The realisation probability above which the support tracking counts a sequence as played
 pub const SUPPORT_LEVEL: f64 = 1e-6;
+
+/// The smallest product of pace factors an infoset may reach (audit finding 6): the undo,
+/// `/pacehold` and the refund multiply its regrets by the product's inverse, which must stay
+/// far from overflow (1 / PACE_MIN times a regret sum below 1e100 is finite). No recorded run
+/// came near: the smallest product in 48 games x 20,000 UCF iterations was 2.5e-3.
+pub const PACE_MIN: f64 = 1e-200;
 
 /// What decides a restart from the average since the last one
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -547,6 +567,8 @@ impl Rule {
             weights: None,
             unit_abs: false,
             restart_current: false,
+            margin: None,
+            precise: false,
         }
     }
 
@@ -722,6 +744,10 @@ impl Rule {
                     rule.mi = Some((number(eta).ok().filter(|&e| e > 0.0 && e.is_finite()).ok_or_else(bad)?, local));
                 }
                 None if modifier == "restart-cur" => rule.restart_current = true,
+                None if modifier == "precise" => rule.precise = true,
+                Some(("margin", m)) => {
+                    rule.margin = Some(number(m).ok().filter(|&m| (0.0..0.1).contains(&m)).ok_or_else(|| format!("{}: margin takes a relative margin in [0, 0.1)", text))?)
+                }
                 None if modifier == "observe" => rule.observe = true,
                 None if modifier == "sparse" => rule.sparse = true,
                 None if modifier == "trend" => rule.trend = true,
@@ -947,7 +973,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_sig: None, pace_pun: None, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, unit_abs: false, restart_current: false, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_sig: None, pace_pun: None, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, unit_abs: false, restart_current: false, margin: None, precise: false, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1158,6 +1184,12 @@ impl Rule {
             Some((k, f, m)) => label += &format!("/switch:{}:{}:{}", k, f, m),
             None => {}
         }
+        if let Some(m) = self.margin {
+            label += &format!("/margin:{}", m);
+        }
+        if self.precise {
+            label += "/precise";
+        }
         label
     }
 
@@ -1200,6 +1232,8 @@ impl Rule {
             && self.mi.is_none()
             && self.weights.is_none()
             && !self.restart_current
+            && self.margin.is_none()
+            && !self.precise
     }
 
     /// Iteration t's weight in the average, for the rules without a schedule
@@ -1484,6 +1518,12 @@ impl Algo {
         }
         if rule.pace_pun.is_some() && (rule.pace.is_none() || rule.pace_sig.is_some()) {
             return Err(format!("{}: /pacepun swaps the pace's signal for the infosets' punishability, so it needs /pace (and not /pacesig, which reads the fit's error)", rule.label()));
+        }
+        if rule.margin.is_some() && rule.pace.is_none() && rule.average_restart.is_none() {
+            return Err(format!("{}: /margin widens the pace's and the restarts' tests, so it needs /pace or /restart-avg", rule.label()));
+        }
+        if rule.precise && rule.average_restart.is_none() {
+            return Err(format!("{}: /precise is how the restart checks evaluate, so it needs /restart-avg", rule.label()));
         }
         if rule.pace.is_some() && rule.gain.is_none() {
             return Err(format!("{}: /pace sets each infoset's step from the gain's g, so it needs /gain or /gainp", rule.label()));
@@ -1855,7 +1895,7 @@ impl<'g> Solver<'g> {
             sums_now: vec![0.0; if rule.greedy.is_some() || renew { actions } else { 0 }],
             greedy_sum: 0.0,
             greedy_count: 0,
-            renewal: renew.then(|| Box::new(Renewal::new(game))),
+            renewal: renew.then(|| Box::new(Renewal::new(game, algo.rule.precise))),
             checks: 0,
             restarts: 0,
             resets: 0,
@@ -2362,7 +2402,10 @@ impl<'g> Solver<'g> {
             Some(z) => g + z * self.gain_se(infoset) / total,
             None => g,
         };
-        let crawling = g > 0.0 && g_hi < low;
+        // with /margin:M, a gain within M (relative) of a threshold goes the conservative
+        // way: no crawl, no freedom from the cap (with M = 0 these are the plain tests)
+        let margin = self.algo.rule.margin.unwrap_or(0.0);
+        let crawling = g > margin * low && g_hi < low * (1.0 - margin);
         if !self.pace_streak.is_empty() {
             let streak = &mut self.pace_streak[infoset];
             *streak = if crawling { streak.saturating_add(1) } else { 0 };
@@ -2384,12 +2427,12 @@ impl<'g> Solver<'g> {
             self.pace_flips[infoset] = ((self.pace_flips[infoset] << 1) | flipped as u64) & mask;
         }
         // where the gain sees no self-feedback: no cap, and shrinks are kept, flip or not
-        let free = self.algo.rule.pace_cap_free.is_some_and(|free| g < free)
+        let free = self.algo.rule.pace_cap_free.is_some_and(|free| g < free * (1.0 - margin))
             || free_history.is_some_and(|(_, n, _)| self.pace_free_streak[infoset] >= n)
             || (exempt.is_some() && self.pace_exempt_state[infoset] == 1);
         let waited = self.algo.rule.pace_wait.is_none_or(|n| self.pace_streak[infoset] >= n);
         let factor = match high {
-            Some(high) if g > high => {
+            Some(high) if g > high * (1.0 + margin) => {
                 // a step so long the infoset would cycle: a larger sum takes shorter ones,
                 // with a refund only as much larger as the pace made it smaller
                 let factor = g / high;
@@ -2422,7 +2465,16 @@ impl<'g> Solver<'g> {
                     // and never more than CAP all told (where the gain sees self-feedback)
                     factor = factor.max(1.0 / (cap * self.pace_factor[infoset]));
                 }
-                if factor >= 1.0 {
+                // and never a product of factors below PACE_MIN: the undo, /pacehold and the
+                // refund divide by it (audit finding 6)
+                let mut least = self.pace_factor[infoset];
+                if sym && !free {
+                    least = least.min(self.pace_pending[infoset]);
+                }
+                factor = factor.max(PACE_MIN / least);
+                // with /margin:M, a factor within M of 1 is no shrink (a cap that binds
+                // exactly gives 1 give or take an ulp: audit finding 7)
+                if factor >= 1.0 - margin {
                     return;
                 }
                 self.paced_down += 1;
@@ -2828,6 +2880,9 @@ impl<'g> Solver<'g> {
         let (growth, observe, sparse, rollback, rescale) = (rule.check_growth, rule.observe, rule.sparse, rule.rollback, rule.rescale);
         let (mass, mass_ratio) = rule.restart_mass.unwrap_or((1.0, 0.0));
         let trend = rule.trend;
+        // with /margin:M, a NashConv within M (relative) of a test's threshold goes the
+        // conservative way: no check, no restart, the earlier candidate, the iterate kept
+        let margin = rule.margin.unwrap_or(0.0);
         // with the support-stability trigger, checks wait for the support to hold still
         let allowed = match rule.stable {
             Some((k, once)) => (once && self.restarts > self.resets) || self.steps - self.support_changed >= k,
@@ -2885,7 +2940,7 @@ impl<'g> Solver<'g> {
             let mid: Vec<f64> = if state.trend_last.is_empty() { plans.clone() } else { plans.iter().zip(&state.trend_last).map(|(a, b)| 0.5 * (a + b)).collect() };
             state.trend_last = plans;
             let count = state.count;
-            if count >= state.next_check && state.gap > state.floor
+            if count >= state.next_check && state.gap > state.floor * (1.0 + margin)
                 && let Some((_, then)) = state.trend_marks.iter().rev().find(|(c, _)| 2 * c <= count)
             {
                 drift = crate::extrapolation::trend_point(then, &mid);
@@ -2897,7 +2952,7 @@ impl<'g> Solver<'g> {
                 }
             }
         }
-        if state.count >= state.next_check && state.gap > state.floor && allowed {
+        if state.count >= state.next_check && state.gap > state.floor * (1.0 + margin) && allowed {
             state.next_check = (state.count + 1).max((state.count as f64 * growth) as u64);
             let mut current = vec![];
             self.current_strategy(&mut current);
@@ -2927,8 +2982,8 @@ impl<'g> Solver<'g> {
                 let gap = state.nash_conv(&sigma);
                 gaps[index] = gap;
                 checks += 1;
-                let passes = gap <= if index == 2 { 1.0 } else { share } * state.gap;
-                if found.as_ref().is_none_or(|f| (passes && !f.4) || (passes == f.4 && gap < f.0)) {
+                let passes = gap <= if index == 2 { 1.0 } else { share } * state.gap * (1.0 - margin);
+                if found.as_ref().is_none_or(|f| (passes && !f.4) || (passes == f.4 && gap < f.0 * (1.0 - margin))) {
                     found = Some((gap, target, sigma.clone(), index, passes));
                 }
             }
@@ -2943,7 +2998,7 @@ impl<'g> Solver<'g> {
                 self.switch_mark = self.steps;
                 self.hold_mark = self.steps;
                 self.holding = false;
-                if now < gap {
+                if now < gap * (1.0 + margin) {
                     // the iterate is better than either: only the average starts again
                     kind = EventKind::Reanchor;
                     state.gap = now;
@@ -3134,6 +3189,7 @@ impl<'g> Solver<'g> {
             return;
         }
         let (share, growth, trigger) = (rule.average_restart.expect("restarts are on"), rule.check_growth, rule.trigger);
+        let margin = rule.margin.unwrap_or(0.0);
         let next = self.traversal().1;
         let mut state = self.renewal.take().expect("restarts are on");
         let mut sigma = std::mem::take(&mut state.sigma);
@@ -3147,7 +3203,7 @@ impl<'g> Solver<'g> {
         state.count += 1;
         let due = match trigger {
             Trigger::Double(first) => state.count >= first.saturating_mul(1u64 << self.restarts.min(40)),
-            _ => state.count >= state.next_check && state.gap > state.floor,
+            _ => state.count >= state.next_check && state.gap > state.floor * (1.0 + margin),
         };
         if due {
             state.next_check = (state.count + 1).max((state.count as f64 * growth) as u64);
@@ -3162,12 +3218,13 @@ impl<'g> Solver<'g> {
                 let gap = state.nash_conv(&sigma);
                 checks += 1;
                 (seen, kind) = (gap, EventKind::Check);
-                if gap <= share * state.gap {
+                if gap <= share * state.gap * (1.0 - margin) {
                     let now = state.nash_conv(&current);
                     checks += 1;
                     iterate = now;
-                    kind = if now < gap { EventKind::Reanchor } else { EventKind::Average };
-                    if now < gap {
+                    let reanchor = now < gap * (1.0 + margin);
+                    kind = if reanchor { EventKind::Reanchor } else { EventKind::Average };
+                    if reanchor {
                         // the iterate is better: only the average starts again
                         state.gap = now;
                         state.answer = current.clone();
@@ -4023,9 +4080,11 @@ impl EventKind {
 }
 
 impl<'g> Renewal<'g> {
-    fn new(game: &'g GameTree) -> Renewal<'g> {
+    fn new(game: &'g GameTree, precise: bool) -> Renewal<'g> {
+        let mut evaluator = Evaluator::new(game);
+        evaluator.precise = precise;
         Renewal {
-            evaluator: Evaluator::new(game),
+            evaluator,
             sums: vec![0.0; game.num_actions()],
             count: 0,
             next_check: 1,
@@ -4049,7 +4108,7 @@ impl<'g> Renewal<'g> {
     }
 
     fn nash_conv(&mut self, sigma: &[f64]) -> f64 {
-        self.evaluator.best_response(0, sigma) + self.evaluator.best_response(1, sigma)
+        self.evaluator.nash_conv(sigma)
     }
 }
 
@@ -6608,5 +6667,101 @@ mod tests {
                 assert!(gap < bound, "{} on {}: {}", rule, game.name, gap);
             }
         }
+    }
+
+    /// Audit finding 6: shrinks without a cap drive the product of pace factors down by a
+    /// factor each pass; it stops at PACE_MIN, so the undo's inverse stays finite (before,
+    /// it fell to 0 after about 1,100 halvings and the undo made regrets inf or NaN)
+    #[test]
+    fn pace_product_stays_above_its_floor() {
+        let game = tree_of("kuhn");
+        let rule = Rule::parse("pdcfr+/gainp:10:0.6/pace:1e9:0:0.1").unwrap();
+        let mut solver = Solver::new(&game, Algo::new(rule, Estimator::Full, 1), 0);
+        for _ in 0..3000 {
+            solver.step();
+        }
+        let least = solver.pace_factor.iter().cloned().fold(f64::INFINITY, f64::min);
+        assert!(least < 1e-150, "the floor was never approached: {}", least);
+        assert!(solver.pace_factor.iter().all(|&f| f >= PACE_MIN * (1.0 - 1e-9) && f.is_finite()), "{:?}", solver.pace_factor);
+        assert!(solver.regrets.iter().all(|r| r.is_finite()));
+        // the undo at a restart multiplies by the inverse: finite
+        solver.algo.rule.pace_undo = true;
+        let mut target = vec![];
+        solver.current_strategy(&mut target);
+        solver.restart_from(&target, 1.0);
+        assert!(solver.regrets.iter().all(|r| r.is_finite()), "{:?}", solver.regrets);
+        assert!(solver.pace_factor.iter().all(|&f| f == 1.0));
+    }
+
+    /// `/margin:M`: labels read back, it needs a pace or restarts, M = 0 is the plain rule
+    /// bit for bit, and with M every shrink is by a factor below 1 - M (audit finding 7)
+    #[test]
+    fn margin() {
+        let ucf = "pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let text = format!("{}/margin:0.000000001", ucf);
+        let rule = Rule::parse(&text).unwrap();
+        assert_eq!(rule.margin, Some(1e-9));
+        assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+        for bad in ["/margin:-1", "/margin:0.1", "/margin:x", "/margin:nan"] {
+            assert!(Rule::parse(&format!("{}{}", ucf, bad)).is_err(), "{}", bad);
+        }
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        assert!(full("pdcfr+/margin:0.001").check().is_err());
+        assert!(full("pdcfr+/restart-avg:0.5/margin:0.001").check().is_ok());
+        let game = tree_of("leduc");
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            while solver.steps + solver.checks < 400 {
+                solver.step();
+            }
+            (solver.regrets.clone(), solver.paced_down, solver.restarts, solver.resets)
+        };
+        let (plain, zero) = (run(ucf), run(&format!("{}/margin:0", ucf)));
+        assert!(plain.0.iter().zip(&zero.0).all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert_eq!((plain.1, plain.2, plain.3), (zero.1, zero.2, zero.3));
+        let m = 1e-3;
+        let mut solver = Solver::new(&game, full(&format!("{}/margin:{}", ucf, m)), 0);
+        let mut shrinks = 0;
+        while solver.steps + solver.checks < 400 {
+            let (before, restarts) = (solver.pace_factor.clone(), solver.restarts);
+            solver.step();
+            if solver.restarts == restarts {
+                for (a, b) in before.iter().zip(&solver.pace_factor) {
+                    if b < a {
+                        assert!(b / a < 1.0 - m * (1.0 - 1e-9), "a shrink by {}", b / a);
+                        shrinks += 1;
+                    }
+                }
+            }
+        }
+        assert!(shrinks > 0 && solver.restarts > 0);
+    }
+
+    /// `/precise`: labels read back, it needs restarts, and its restart checks give a run
+    /// that solves as well as the plain one
+    #[test]
+    fn precise_restart_checks() {
+        let ucf = "pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let rule = Rule::parse(&format!("{}/margin:0.001/precise", ucf)).unwrap();
+        assert!(rule.precise);
+        assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+        assert!(Algo::new(Rule::parse("pdcfr+/precise").unwrap(), Estimator::Full, 1).check().is_err());
+        let game = tree_of("leduc");
+        let mut gaps = vec![];
+        for text in [ucf.to_string(), format!("{}/precise", ucf)] {
+            let mut solver = Solver::new(&game, Algo::new(Rule::parse(&text).unwrap(), Estimator::Full, 1), 0);
+            while solver.steps + solver.checks < 500 {
+                solver.step();
+            }
+            assert!(solver.restarts > 0, "{}", text);
+            let mut sigma = vec![];
+            solver.average_strategy(&mut sigma);
+            let mut gap = Evaluator::new(&game).nash_conv(&sigma);
+            if let Some(point) = solver.restart_point() {
+                gap = gap.min(Evaluator::new(&game).nash_conv(point));
+            }
+            gaps.push(gap);
+        }
+        assert!(gaps[1] < 1e-2 && gaps[0] < 1e-2, "{:?}", gaps);
     }
 }

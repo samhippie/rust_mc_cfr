@@ -569,6 +569,22 @@ pub struct Evaluator<'g> {
     values: Vec<f64>,
     best: Vec<u32>,
     totals: Vec<f64>,
+    /// Whether `nash_conv` uses the double-double passes (`precise_best_response`) in place
+    /// of the f64 ones. Off unless set.
+    pub precise: bool,
+    /// Their buffers, made on first use
+    dd: Option<Box<DdBuffers>>,
+}
+
+/// The double-double passes' buffers
+struct DdBuffers {
+    reach: Vec<Dd>,
+    values: Vec<Dd>,
+    totals: Vec<Dd>,
+    /// Per edge: the chance probability over its node's total (1 at decisions)
+    chance: Vec<Dd>,
+    /// Per action: the strategy's probability over its infoset's total
+    sigma: Vec<Dd>,
 }
 
 impl<'g> Evaluator<'g> {
@@ -579,7 +595,131 @@ impl<'g> Evaluator<'g> {
             values: vec![0.0; game.nodes.len()],
             best: vec![0; game.infosets()],
             totals: vec![0.0; game.max_actions()],
+            precise: false,
+            dd: None,
         }
+    }
+
+    /// One evaluating with the double-double passes
+    pub fn precise(game: &'g GameTree) -> Evaluator<'g> {
+        Evaluator { precise: true, ..Evaluator::new(game) }
+    }
+
+    /// NashConv of `sigma`: BR_1 + BR_2. With `precise`, both best responses and their sum
+    /// in double-double arithmetic, with each infoset's probabilities (and each chance
+    /// node's) taken over their total, so the large, nearly equal values never cancel in
+    /// f64: the error is about 1e-30 x the payoff range, where the f64 passes' is about
+    /// 4e-17 x range and can make the sum negative (results/stab-report.md). Without it,
+    /// `best_response(0) + best_response(1)`, bit for bit as before.
+    pub fn nash_conv(&mut self, sigma: &[f64]) -> f64 {
+        if self.precise {
+            let a = self.precise_best_response(0, sigma);
+            let b = self.precise_best_response(1, sigma);
+            a.add(b).hi
+        } else {
+            self.best_response(0, sigma) + self.best_response(1, sigma)
+        }
+    }
+
+    /// `best_response` in double-double arithmetic (hi, lo): reaches, the best responder's
+    /// totals and every value, with the probabilities normalised per infoset and chance node
+    pub fn precise_best_response_parts(&mut self, player: u8, sigma: &[f64]) -> (f64, f64) {
+        let v = self.precise_best_response(player, sigma);
+        (v.hi, v.lo)
+    }
+
+    fn precise_best_response(&mut self, player: u8, sigma: &[f64]) -> Dd {
+        let g = self.game;
+        let dd = self.dd.get_or_insert_with(|| {
+            let mut chance = vec![Dd::ONE; g.children.len()];
+            for (i, n) in g.nodes.iter().enumerate() {
+                if n.kind == Kind::Chance {
+                    let total = g.edges(i).fold(Dd::ZERO, |t, e| t.add(Dd::from(g.chance[e])));
+                    for e in g.edges(i) {
+                        chance[e] = Dd::from(g.chance[e]).div(total);
+                    }
+                }
+            }
+            Box::new(DdBuffers {
+                reach: vec![Dd::ZERO; g.nodes.len()],
+                values: vec![Dd::ZERO; g.nodes.len()],
+                totals: vec![Dd::ZERO; g.max_actions()],
+                chance,
+                sigma: vec![Dd::ZERO; g.num_actions()],
+            })
+        });
+        // the other player's probabilities over each infoset's total
+        let other = 1 - player;
+        for i in 0..g.infosets() {
+            if g.info_player[i] != other {
+                continue;
+            }
+            let range = g.actions(i);
+            let total = range.clone().fold(Dd::ZERO, |t, a| t.add(Dd::from(sigma[a])));
+            let exact = total.hi == 1.0 && total.lo == 0.0;
+            for a in range {
+                dd.sigma[a] = if exact || !(total.hi > 0.0) { Dd::from(sigma[a]) } else { Dd::from(sigma[a]).div(total) };
+            }
+        }
+        dd.reach[0] = Dd::ONE;
+        for (i, n) in g.nodes.iter().enumerate() {
+            let reach = dd.reach[i];
+            match n.kind {
+                Kind::Terminal => {}
+                Kind::Chance => {
+                    for e in g.edges(i) {
+                        dd.reach[g.children[e] as usize] = reach.mul(dd.chance[e]);
+                    }
+                }
+                Kind::Decision(p) if p == player => {
+                    for e in g.edges(i) {
+                        dd.reach[g.children[e] as usize] = reach;
+                    }
+                }
+                Kind::Decision(_) => {
+                    let start = g.info_offset[n.infoset as usize] as usize;
+                    for (k, e) in g.edges(i).enumerate() {
+                        dd.reach[g.children[e] as usize] = reach.mul(dd.sigma[start + k]);
+                    }
+                }
+            }
+        }
+        const UNDECIDED: u32 = u32::MAX;
+        self.best.fill(UNDECIDED);
+        for &i in &g.order[player as usize] {
+            let i = i as usize;
+            let n = &g.nodes[i];
+            dd.values[i] = match n.kind {
+                Kind::Terminal => Dd::from(if player == 0 { n.value } else { -n.value }),
+                Kind::Chance => g.edges(i).fold(Dd::ZERO, |t, e| t.add(dd.chance[e].mul(dd.values[g.children[e] as usize]))),
+                Kind::Decision(p) if p == player => {
+                    let id = n.infoset as usize;
+                    if self.best[id] == UNDECIDED {
+                        let count = n.num_edges as usize;
+                        dd.totals[..count].fill(Dd::ZERO);
+                        for &h in g.histories(id) {
+                            let reach = dd.reach[h as usize];
+                            for (k, e) in g.edges(h as usize).enumerate() {
+                                dd.totals[k] = dd.totals[k].add(reach.mul(dd.values[g.children[e] as usize]));
+                            }
+                        }
+                        let mut best = 0;
+                        for k in 1..count {
+                            if dd.totals[k].greater(dd.totals[best]) {
+                                best = k;
+                            }
+                        }
+                        self.best[id] = best as u32;
+                    }
+                    dd.values[g.children[n.first_edge as usize + self.best[id] as usize] as usize]
+                }
+                Kind::Decision(_) => {
+                    let start = g.info_offset[n.infoset as usize] as usize;
+                    g.edges(i).enumerate().fold(Dd::ZERO, |t, (k, e)| t.add(dd.sigma[start + k].mul(dd.values[g.children[e] as usize])))
+                }
+            };
+        }
+        dd.values[0]
     }
 
     /// What `player` gets by best responding to the other player's part of `sigma`
@@ -675,6 +815,91 @@ impl<'g> Evaluator<'g> {
     }
 }
 
+/// A double-double number, hi + lo with |lo| at most half an ulp of hi (Dekker 1971; the
+/// QD library's algorithms). Products use Dekker's split rather than a fused multiply-add,
+/// so they don't depend on the C runtime or the x87 precision (src/fp_mode.rs).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct Dd {
+    pub hi: f64,
+    pub lo: f64,
+}
+
+#[inline]
+fn two_sum(a: f64, b: f64) -> (f64, f64) {
+    let s = a + b;
+    let v = s - a;
+    (s, (a - (s - v)) + (b - v))
+}
+
+#[inline]
+fn quick_two_sum(a: f64, b: f64) -> (f64, f64) {
+    let s = a + b;
+    (s, b - (s - a))
+}
+
+#[inline]
+fn split(a: f64) -> (f64, f64) {
+    let c = 134_217_729.0 * a;
+    let hi = c - (c - a);
+    (hi, a - hi)
+}
+
+#[inline]
+fn two_prod(a: f64, b: f64) -> (f64, f64) {
+    let p = a * b;
+    let (ah, al) = split(a);
+    let (bh, bl) = split(b);
+    (p, ((ah * bh - p) + ah * bl + al * bh) + al * bl)
+}
+
+impl Dd {
+    pub const ZERO: Dd = Dd { hi: 0.0, lo: 0.0 };
+    pub const ONE: Dd = Dd { hi: 1.0, lo: 0.0 };
+
+    #[inline]
+    pub fn from(x: f64) -> Dd {
+        Dd { hi: x, lo: 0.0 }
+    }
+
+    #[inline]
+    pub fn add(self, o: Dd) -> Dd {
+        let (s1, s2) = two_sum(self.hi, o.hi);
+        let (t1, t2) = two_sum(self.lo, o.lo);
+        let (s1, s2) = quick_two_sum(s1, s2 + t1);
+        let (hi, lo) = quick_two_sum(s1, s2 + t2);
+        Dd { hi, lo }
+    }
+
+    #[inline]
+    pub fn mul(self, o: Dd) -> Dd {
+        let (p, e) = two_prod(self.hi, o.hi);
+        let (hi, lo) = quick_two_sum(p, e + (self.hi * o.lo + self.lo * o.hi));
+        Dd { hi, lo }
+    }
+
+    #[inline]
+    fn mul_f(self, b: f64) -> Dd {
+        let (p, e) = two_prod(self.hi, b);
+        let (hi, lo) = quick_two_sum(p, e + self.lo * b);
+        Dd { hi, lo }
+    }
+
+    pub fn div(self, o: Dd) -> Dd {
+        let q1 = self.hi / o.hi;
+        let r = self.add(o.mul_f(-q1));
+        let q2 = r.hi / o.hi;
+        let r = r.add(o.mul_f(-q2));
+        let q3 = r.hi / o.hi;
+        let (hi, lo) = quick_two_sum(q1, q2);
+        Dd { hi, lo }.add(Dd::from(q3))
+    }
+
+    #[inline]
+    pub fn greater(self, o: Dd) -> bool {
+        self.hi > o.hi || (self.hi == o.hi && self.lo > o.lo)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -744,5 +969,129 @@ mod tests {
         let a = Evaluator::new(&leduc).exploitability(&sigma).nash_conv();
         let b = Evaluator::new(&back).exploitability(&sigma).nash_conv();
         assert_eq!(a, b);
+    }
+
+    fn keyed_strategy(tree: &GameTree, salt: u64) -> Vec<f64> {
+        let mut sigma = vec![0.0; tree.num_actions()];
+        for i in 0..tree.infosets() {
+            let range = tree.actions(i);
+            let w: Vec<f64> = (0..range.len()).map(|k| 1.0 + (crate::regret::mix64(tree.info_key[i] ^ salt ^ k as u64) % 1000) as f64 / 7.0).collect();
+            let total: f64 = w.iter().sum();
+            for (a, x) in range.zip(&w) {
+                sigma[a] = x / total;
+            }
+        }
+        sigma
+    }
+
+    fn shifted(tree: &GameTree, c: f64) -> GameTree {
+        let nodes: Vec<Node> = tree.nodes.iter().map(|n| {
+            let mut n = *n;
+            if n.kind == Kind::Terminal {
+                n.value += c;
+            }
+            n
+        }).collect();
+        GameTree::from_parts(&tree.name, nodes, tree.children.clone(), tree.chance.clone(), tree.info_player.clone(), tree.info_key.clone())
+    }
+
+    /// Double-double arithmetic: exact products and sums where f64 rounds
+    #[test]
+    fn double_double_keeps_what_f64_rounds() {
+        let x = 1.0 + 2f64.powi(-30);
+        let p = Dd::from(x).mul(Dd::from(x));
+        // (1 + 2^-30)^2 = 1 + 2^-29 + 2^-60: f64 drops the last term
+        assert_eq!((p.hi, p.lo), (1.0 + 2f64.powi(-29), 2f64.powi(-60)));
+        let s = Dd::from(1e16).add(Dd::from(1.0)).add(Dd::from(-1e16));
+        assert_eq!((s.hi, s.lo), (1.0, 0.0));
+        let third = Dd::ONE.div(Dd::from(3.0));
+        let back = third.mul(Dd::from(3.0)).add(Dd::from(-1.0));
+        assert!(back.hi.abs() < 1e-31, "{:?}", back);
+        assert!(Dd { hi: 1.0, lo: 1e-20 }.greater(Dd::ONE) && !Dd::ONE.greater(Dd::ONE));
+    }
+
+    /// The precise evaluation agrees with the plain one to rounding, and plain `nash_conv`
+    /// is the plain best responses' sum bit for bit
+    #[test]
+    fn precise_evaluation_matches_the_plain_one() {
+        for (name, tree) in [("kuhn", GameTree::from_game("kuhn", &KuhnPoker::new(), 1)), ("leduc", GameTree::from_game("leduc", &Leduc::new(), 1)),
+                             ("liars-dice", GameTree::from_game("liars-dice", &LiarsDice::new(), 2))] {
+            let (low, high) = tree.payoff_range();
+            for salt in 0..3 {
+                let sigma = keyed_strategy(&tree, salt);
+                let mut plain = Evaluator::new(&tree);
+                let want = plain.best_response(0, &sigma) + plain.best_response(1, &sigma);
+                assert_eq!(plain.nash_conv(&sigma).to_bits(), want.to_bits());
+                let mut precise = Evaluator::precise(&tree);
+                let got = precise.nash_conv(&sigma);
+                assert!((got - want).abs() < 1e-13 * (high - low), "{}: {} vs {}", name, got, want);
+                for player in 0..2 {
+                    let (hi, _) = precise.precise_best_response_parts(player, &sigma);
+                    assert!((hi - plain.best_response(player, &sigma)).abs() < 1e-13 * (high - low), "{} {}", name, player);
+                }
+                // it is the same evaluator for any number of calls
+                assert_eq!(precise.nash_conv(&sigma).to_bits(), got.to_bits());
+            }
+        }
+    }
+
+    /// Shifting every payoff by c changes no NashConv in exact arithmetic. With c exact on
+    /// leduc's integer payoffs, the precise evaluation gives the same value to about 1e-30
+    /// of the range, and it stays so when the strategy's probabilities don't sum to 1 in f64
+    /// (they're taken over their total); the plain one moves by rounding
+    #[test]
+    fn precise_evaluation_is_shift_invariant() {
+        let leduc = GameTree::from_game("leduc", &Leduc::new(), 1);
+        let mut sigma = keyed_strategy(&leduc, 7);
+        // the uniform strategy over three actions: thirds don't sum to 1 in f64 at every infoset
+        for i in 0..leduc.infosets() {
+            let range = leduc.actions(i);
+            if i % 3 == 0 {
+                let p = 1.0 / range.len() as f64;
+                sigma[range].fill(p);
+            }
+        }
+        let base = Evaluator::precise(&leduc).nash_conv(&sigma);
+        let mut plain_spread: f64 = 0.0;
+        let plain_base = Evaluator::new(&leduc).nash_conv(&sigma);
+        for c in [0.5, 8.0, -4.0, 1024.0] {
+            let t = shifted(&leduc, c);
+            let got = Evaluator::precise(&t).nash_conv(&sigma);
+            assert!((got - base).abs() <= 1e-28 * 26.0, "shift {}: {} vs {}", c, got, base);
+            plain_spread = plain_spread.max((Evaluator::new(&t).nash_conv(&sigma) - plain_base).abs());
+        }
+        assert!(plain_spread > 0.0, "the plain evaluation was expected to move");
+        // the same strategy scaled by 1 + 1e-12: the same precise value
+        let scaled: Vec<f64> = sigma.iter().map(|p| p * (1.0 + 1e-12)).collect();
+        assert!((Evaluator::precise(&leduc).nash_conv(&scaled) - base).abs() <= 1e-26);
+    }
+
+    /// At an exact equilibrium (uniform play in rock-paper-scissors, payoffs shifted by
+    /// constants that round) the exact NashConv is 0 up to the payoffs' rounding, and never
+    /// negative: the precise value stays above minus its own error
+    #[test]
+    fn precise_nash_conv_is_not_negative() {
+        let m = [[0.0, -1.0, 1.0], [1.0, 0.0, -1.0], [-1.0, 1.0, 0.0]];
+        let mut plain_worst: f64 = 0.0;
+        for k in 0..40 {
+            let c = 0.1 + 0.7317 * k as f64;
+            let mut b = Builder::new(100);
+            let root = b.decision(0, 1, 3).unwrap();
+            for (i, row) in m.iter().enumerate() {
+                let n = b.decision(1, 2, 3).unwrap();
+                b.link(root, i, n);
+                for (j, &x) in row.iter().enumerate() {
+                    let t = b.terminal(c + x).unwrap();
+                    b.link(n, j, t);
+                }
+            }
+            let rps = b.finish("rps");
+            let sigma = rps.uniform();
+            let nc = Evaluator::precise(&rps).nash_conv(&sigma);
+            assert!(nc >= -1e-30 && nc < 1e-15, "shift {}: {}", c, nc);
+            // the plain sum's error is of the same order as the payoffs' rounding here
+            plain_worst = plain_worst.max((Evaluator::new(&rps).nash_conv(&sigma) - nc).abs());
+        }
+        assert!(plain_worst < 1e-14, "{}", plain_worst);
     }
 }

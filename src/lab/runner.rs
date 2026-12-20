@@ -30,6 +30,12 @@ pub static SUPPORT: Mutex<Option<std::fs::File>> = Mutex::new(None);
 
 pub const SUPPORT_HEADER: &str = "run_id,game,rule,first,last,flips";
 
+/// Whether `lab run` scores checkpoints (`nash_conv`, `nash_conv_last`, and which of the
+/// average and the restart point answers) with `Evaluator::precise` (`--nc precise`). Off by
+/// default; it changes no rule's decisions (restart checks use the rule's own evaluator,
+/// `/precise`), only the reported values and, with `--stop`, where a run stops.
+pub static PRECISE_SCORES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
 /// Topic 11: per game, the static pace signal of `/pacepun` (`lab run --pace-signal`), as
 /// (infoset, value) pairs; infosets not given have none
 pub static SIGNALS: Mutex<Option<HashMap<String, Vec<(usize, f64)>>>> = Mutex::new(None);
@@ -178,6 +184,7 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
         solver.support_log = Some(vec![]);
     }
     let mut evaluator = Evaluator::new(game);
+    evaluator.precise = PRECISE_SCORES.load(std::sync::atomic::Ordering::Relaxed);
     let (budget, by_touches) = match spec.budget {
         Budget::Steps(n) => (n, false),
         Budget::Touches(n) => (n, true),
@@ -202,23 +209,25 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
         }
         solving += start.elapsed();
         solver.average_strategy(&mut sigma);
-        let mut average = evaluator.exploitability(&sigma);
+        let mut nash_conv = evaluator.nash_conv(&sigma);
+        let mut value = evaluator.profile_value(&sigma);
         // a restarted run answers with the better of its average and its last restart point
         if let Some(point) = solver.restart_point() {
-            let restarted = evaluator.exploitability(point);
-            if restarted.nash_conv() < average.nash_conv() {
-                average = restarted;
+            let restarted = evaluator.nash_conv(point);
+            if restarted < nash_conv {
+                nash_conv = restarted;
+                value = evaluator.profile_value(point);
             }
         }
         solver.current_strategy(&mut sigma);
-        let last = evaluator.best_response(0, &sigma) + evaluator.best_response(1, &sigma);
+        let last = evaluator.nash_conv(&sigma);
         curve.push(Point {
             steps: solver.steps + solver.checks,
             touches: solver.touches,
             seconds: solving.as_secs_f64(),
-            nash_conv: average.nash_conv(),
+            nash_conv,
             nash_conv_last: last,
-            value: average.profile_value,
+            value,
         });
         if let Some((below, after)) = spec.stop {
             let p = curve.last().unwrap();

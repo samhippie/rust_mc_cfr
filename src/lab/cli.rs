@@ -155,6 +155,11 @@ lab run options:
                    thread, for checking the lab against it (--steps only)
   --jobs N         Runs at a time, one thread each (default 4); also the threads that
                    build the trees. Results don't depend on it (see src/fp_mode.rs).
+  --nc plain|precise
+                   How checkpoints are scored: plain (default) sums two f64 best
+                   responses; precise evaluates in double-double (error about 1e-30 x
+                   range in place of 4e-17 x range, never negative beyond that). Changes
+                   no rule's decisions (the rule modifier /precise is for restart checks)
   --events FILE    Also log every restart check of runs with /restart-avg to this CSV
                    (see RestartEvent in src/lab/solver.rs)
   --support FILE   Also log, for runs with /restart-avg, the iterations after which the
@@ -289,6 +294,14 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
             }
             "--jobs" => jobs = number(flag, value)?,
             "--out" => out = Some(std::path::PathBuf::from(value)),
+            "--nc" => {
+                let precise = match value.as_str() {
+                    "plain" => false,
+                    "precise" => true,
+                    _ => return Err(String::from("--nc takes plain or precise")),
+                };
+                runner::PRECISE_SCORES.store(precise, std::sync::atomic::Ordering::Relaxed);
+            }
             "--events" => {
                 use std::io::Write;
                 let path = std::path::PathBuf::from(value);

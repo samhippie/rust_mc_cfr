@@ -7,7 +7,8 @@
 //! leaves rarely visited infosets with regrets from early iterations at nearly full weight:
 //! on Leduc that cost Linear CFR, discounting every traversal, a third of its accuracy.)
 
-use std::sync::OnceLock;
+use std::collections::BTreeMap;
+use std::sync::{PoisonError, RwLock};
 
 /// Iterations whose running sums are kept in a table; later ones use an integral
 const TABLE: u64 = 1 << 20;
@@ -47,10 +48,8 @@ pub fn product(exponent: f64, from: u64, to: u64) -> f64 {
     let mut log = 0.0;
     let table_end = to.min(TABLE + 1);
     if from < table_end {
-        log += match table(e) {
-            Some(prefix) => prefix[table_end as usize - 1] - prefix[from as usize - 1],
-            None => -(from..table_end).map(|t| (t as f64).powf(-e).ln_1p()).sum::<f64>(),
-        };
+        let prefix = table(&TABLES, e, TABLE);
+        log += prefix[table_end as usize - 1] - prefix[from as usize - 1];
     }
     let tail_start = from.max(TABLE + 1);
     if tail_start < to {
@@ -88,30 +87,37 @@ fn integral(e: f64, x: f64) -> f64 {
     sum
 }
 
-/// `prefix[k]` = ln d(1) + ... + ln d(k) for one exponent, shared by every thread and
-/// built on first use (8 MB). None once `SLOTS` exponents have tables; `product` then adds
-/// the terms up itself.
-fn table(exponent: f64) -> Option<&'static [f64]> {
-    const SLOTS: usize = 64;
-    static TABLES: [OnceLock<(u64, Vec<f64>)>; SLOTS] = [const { OnceLock::new() }; SLOTS];
-    let bits = exponent.to_bits();
-    for slot in TABLES.iter() {
-        let (owner, prefix) = slot.get_or_init(|| {
-            let mut prefix = Vec::with_capacity(TABLE as usize + 1);
-            let mut sum = 0.0;
-            prefix.push(sum);
-            for t in 1..=TABLE {
-                // ln d(t) = -ln(1 + t^-e)
-                sum -= (t as f64).powf(-exponent).ln_1p();
-                prefix.push(sum);
-            }
-            (bits, prefix)
-        });
-        if *owner == bits {
-            return Some(prefix);
-        }
+/// Prefix tables by exponent (keyed by its bits), each built on first use and kept for
+/// the life of the process: 8 MB per exponent at `TABLE`. Unbounded on purpose: with a fixed
+/// number of slots, exponents past the last had to sum their terms directly, which rounds
+/// differently, so a run's result depended on which other runs in the process had taken
+/// the slots first (audit finding 5).
+type Tables = RwLock<BTreeMap<u64, &'static [f64]>>;
+
+static TABLES: Tables = RwLock::new(BTreeMap::new());
+
+/// `prefix[k]` = ln d(1) + ... + ln d(k) for k in 0..=len
+fn build_prefix(exponent: f64, len: u64) -> Vec<f64> {
+    let mut prefix = Vec::with_capacity(len as usize + 1);
+    let mut sum = 0.0;
+    prefix.push(sum);
+    for t in 1..=len {
+        // ln d(t) = -ln(1 + t^-e)
+        sum -= (t as f64).powf(-exponent).ln_1p();
+        prefix.push(sum);
     }
-    None
+    prefix
+}
+
+/// `exponent`'s prefix table in `tables` (of length `len`), shared by every thread. The same
+/// exponent always gets the same table, built the same way, whatever was asked for before.
+fn table(tables: &Tables, exponent: f64, len: u64) -> &'static [f64] {
+    let bits = exponent.to_bits();
+    if let Some(&prefix) = tables.read().unwrap_or_else(PoisonError::into_inner).get(&bits) {
+        return prefix;
+    }
+    let mut map = tables.write().unwrap_or_else(PoisonError::into_inner);
+    map.entry(bits).or_insert_with(|| Box::leak(build_prefix(exponent, len).into_boxed_slice()))
 }
 
 #[cfg(test)]
@@ -145,6 +151,35 @@ mod tests {
                 let got = product(e, from, to);
                 assert!((got - want).abs() <= 1e-9 * want, "e {} {}..{}: {} vs {}", e, from, to, got, want);
             }
+        }
+    }
+
+    /// Audit finding 5: with 64 slots, the 65th exponent fell back to summing its terms
+    /// directly and got different bits. Every exponent now has its own table, so a product's
+    /// bits don't depend on how many other exponents came first.
+    #[test]
+    fn every_exponent_keeps_its_own_table() {
+        static SMALL: Tables = RwLock::new(BTreeMap::new());
+        let exponents: Vec<f64> = (0..100).map(|k| 0.3 + 0.017 * k as f64).collect();
+        let first: Vec<*const f64> = exponents.iter().map(|&e| table(&SMALL, e, 1000).as_ptr()).collect();
+        for (k, &e) in exponents.iter().enumerate() {
+            let prefix = table(&SMALL, e, 1000);
+            assert_eq!(prefix.as_ptr(), first[k], "exponent {} got a new table", e);
+            let fresh = build_prefix(e, 1000);
+            assert!(prefix.iter().zip(&fresh).all(|(a, b)| a.to_bits() == b.to_bits()), "exponent {}", e);
+        }
+        assert_eq!(SMALL.read().unwrap().len(), 100);
+    }
+
+    /// `product` within the table is the table's difference, bit for bit, as it was for every
+    /// exponent that got a slot before
+    #[test]
+    fn products_come_from_the_table() {
+        let e = 1.2345;
+        let prefix = build_prefix(e, 5000);
+        for &(from, to) in &[(1u64, 3u64), (7, 1000), (100, 5001)] {
+            let want = (prefix[to as usize - 1] - prefix[from as usize - 1]).exp();
+            assert_eq!(product(e, from, to).to_bits(), want.to_bits(), "{}..{}", from, to);
         }
     }
 
