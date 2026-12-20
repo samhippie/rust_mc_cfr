@@ -63,6 +63,13 @@ lab run options:
                    restart by the restart point's NashConv over the iterate's;
                    /mass:K[:R] multiplies it by K, with R only where the iterate's
                    NashConv is at least R times the restart point's.
+                   Topic 09: /stable:K[:once] holds exact checks back until the last
+                   iterate's support (realisation probability above 1e-6) has gone K
+                   iterations without changing (with once, only until the first
+                   restart); /unit:K sets each infoset's regret sum at a restart to K
+                   times the size of its last pass's regrets; /trigger:step restarts
+                   without checks when the regrets' step per iteration (L1, the mean
+                   of the last two) falls to F times its value at the last restart.
                    /guess:cur:1:SCALE scales the prediction (the last iteration's
                    regrets) by SCALE.
                    Under sampling: /guess:SOURCE[:SMOOTH[:SCALE]] picks prediction's
@@ -122,6 +129,10 @@ lab run options:
   --jobs N         Runs at a time, one thread each (default 4)
   --events FILE    Also log every restart check of runs with /restart-avg to this CSV
                    (see RestartEvent in src/lab/solver.rs)
+  --support FILE   Also log, for runs with /restart-avg, the iterations after which the
+                   last iterate's support (sequences with realisation probability above
+                   1e-6) changed, as runs of consecutive iterations: first, last, and
+                   how many sequences changed status
   --out FILE       Append the curves to this CSV file and skip runs it already holds;
                    without it they are printed
 
@@ -236,6 +247,16 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
                     writeln!(file, "{}", runner::EVENTS_HEADER).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?;
                 }
                 *runner::EVENTS.lock().unwrap() = Some(file);
+            }
+            "--support" => {
+                use std::io::Write;
+                let path = std::path::PathBuf::from(value);
+                let new = !path.exists();
+                let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(|e| format!("Couldn't open {}: {}", path.display(), e))?;
+                if new {
+                    writeln!(file, "{}", runner::SUPPORT_HEADER).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?;
+                }
+                *runner::SUPPORT.lock().unwrap() = Some(file);
             }
             "--engine" => engine = match value.as_str() {
                 "lab" => Engine::Lab,

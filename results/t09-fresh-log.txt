@@ -1,0 +1,10 @@
+  leduc:ranks=6:suits=4 pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30: done
+  leduc:ranks=6:suits=4 pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/warmup:100: done
+  leduc:ranks=12 pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30: done
+  leduc:ranks=9:bets=3-3 pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30: done
+  leduc:ranks=11+skew:1 pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30: done
+  leduc:ranks=11+skew:1 pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/warmup:100: done
+  liars-dice:sides=6:wild=0 pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30: done
+  goofspiel:6:info=winners pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30: done
+  goofspiel:6:order=fixed pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30: done
+done

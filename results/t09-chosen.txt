@@ -1,0 +1,5 @@
+stable pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30
+applegate pdcfr+/restart-avg:0.368:1.5/sparse
+applegate-x pdcfr+/restart-avg:0.368:1.5/extrapolate:10:10/sparse
+unit pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/unit:3
+step pdcfr+/restart-avg:0.5:1.5/sparse/trigger:step

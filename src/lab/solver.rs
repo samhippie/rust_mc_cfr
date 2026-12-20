@@ -124,6 +124,17 @@ pub struct Rule {
     pub warmup: Option<u64>,
     /// With restarts: what decides a restart, in place of exact NashConv checks
     pub trigger: Trigger,
+    /// With full passes and exact restart checks (topic 09's support-stability trigger):
+    /// (K, ONCE): a check waits until the last iterate's support (the sequences it plays with
+    /// realisation probability above 1e-6) has gone K iterations without changing; with
+    /// ONCE, only until the first restart
+    pub stable: Option<(u64, bool)>,
+    /// With full passes and restarts (topic 09, after Cai et al. 2025, who rescale the regret
+    /// vector to unit size at a restart): a restart sets each infoset's regret sum to K times
+    /// the size (L1) of the regrets its last pass added, in place of the sum as it stood,
+    /// spread over the actions as the candidate's strategy says. An infoset whose last pass
+    /// added nothing keeps its sum.
+    pub unit_mass: Option<f64>,
     /// With full passes and prediction: (M, LOW): scale each infoset's guess by how well
     /// its guesses predicted the regrets that came next: each iteration's least-squares fit
     /// of the infoset's regrets on the guess it played (within [-1, 1]), averaged over
@@ -223,6 +234,9 @@ pub struct Rule {
     pub switch: Option<(f64, f64, u64)>,
 }
 
+/// The realisation probability above which the support tracking counts a sequence as played
+pub const SUPPORT_LEVEL: f64 = 1e-6;
+
 /// What decides a restart from the average since the last one
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Trigger {
@@ -235,6 +249,13 @@ pub enum Trigger {
     Bound,
     /// No check at all: restart from the average after N iterations, then 2N, 4N and so on
     Double(u64),
+    /// The step the regrets take in an iteration (L1 over every action, of the regrets as
+    /// stored: discounted and floored), as the mean of the last two iterations' steps (which
+    /// cancels a cycle of period two), against its value at the last restart (topic 09, after
+    /// Cai et al. 2025, who restart when the step in regret space falls below a threshold
+    /// that halves at each restart). Checked on the exact checks' schedule; needs no
+    /// evaluation.
+    Step,
 }
 
 /// The guess predictive regret matching adds to the accumulated regrets, under sampling
@@ -410,6 +431,8 @@ impl Rule {
             restart_cap: None,
             warmup: None,
             trigger: Trigger::Exact,
+            stable: None,
+            unit_mass: None,
             adapt: None,
             gain: None,
             gain_projected: false,
@@ -585,6 +608,19 @@ impl Rule {
                 Some(("warmup", n)) => rule.warmup = Some(n.parse().ok().filter(|&n| n >= 1).ok_or_else(|| format!("{}: a warm-up is a whole number of iterations, at least 1", text))?),
                 Some(("cap", k)) => rule.restart_cap = Some(k.parse().map_err(|_| format!("{}: a cap is a whole number of restarts", text))?),
                 Some(("trigger", "bound")) => rule.trigger = Trigger::Bound,
+                Some(("trigger", "step")) => rule.trigger = Trigger::Step,
+                Some(("stable", spec)) => {
+                    let bad = || format!("{}: a support-stability trigger takes K[:once], K a whole number of iterations, at least 1", text);
+                    let (k, once) = match spec.split_once(':') {
+                        Some((k, "once")) => (k, true),
+                        Some(_) => return Err(bad()),
+                        None => (spec, false),
+                    };
+                    rule.stable = Some((k.parse().ok().filter(|&k| k >= 1).ok_or_else(bad)?, once));
+                }
+                Some(("unit", k)) => {
+                    rule.unit_mass = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: a restart's unit mass is a multiple of the last pass's regrets, above 0", text))?)
+                }
                 Some(("trigger", "double")) => rule.trigger = Trigger::Double(10),
                 Some(("trigger", t)) if t.starts_with("double:") => {
                     rule.trigger = Trigger::Double(t["double:".len()..].parse().ok().filter(|&n| n >= 1).ok_or_else(|| format!("{}: doubling starts from a whole number of iterations, at least 1", text))?)
@@ -717,7 +753,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, switch: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, switch: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -872,6 +908,15 @@ impl Rule {
             Trigger::Bound => label += "/trigger:bound",
             Trigger::Double(10) => label += "/trigger:double",
             Trigger::Double(n) => label += &format!("/trigger:double:{}", n),
+            Trigger::Step => label += "/trigger:step",
+        }
+        match self.stable {
+            Some((k, false)) => label += &format!("/stable:{}", k),
+            Some((k, true)) => label += &format!("/stable:{}:once", k),
+            None => {}
+        }
+        if let Some(k) = self.unit_mass {
+            label += &format!("/unit:{}", k);
         }
         match self.switch {
             Some((k, f, 100)) => label += &format!("/switch:{}:{}", k, f),
@@ -908,6 +953,8 @@ impl Rule {
             && self.restart_cap.is_none()
             && self.warmup.is_none()
             && self.trigger == Trigger::Exact
+            && self.stable.is_none()
+            && self.unit_mass.is_none()
             && self.adapt.is_none()
             && self.flip.is_none()
             && self.gain.is_none()
@@ -1196,17 +1243,25 @@ impl Algo {
         }
         if rule.average_restart.is_some()
             && sampled
-            && (rule.mmd.is_some() || rule.local || rule.extrapolate.is_some() || rule.sparse || rule.rescale || rule.restart_mass.is_some() || rule.observe || rule.rollback.is_some() || rule.trigger == Trigger::Bound)
+            && (rule.mmd.is_some() || rule.local || rule.extrapolate.is_some() || rule.sparse || rule.rescale || rule.restart_mass.is_some() || rule.observe || rule.rollback.is_some() || rule.trigger == Trigger::Bound
+                || rule.trigger == Trigger::Step || rule.stable.is_some() || rule.unit_mass.is_some())
         {
             return Err(format!("{}: under sampling, restarting from the average takes exact checks or doubling, and no other restart modifier but /cap", rule.label()));
         }
         if rule.trend && (sampled || rule.trigger != Trigger::Exact) {
             return Err(format!("{}: trend restarts are for full passes with exact checks", rule.label()));
         }
-        if (rule.extrapolate.is_some() || rule.observe || rule.sparse || rule.trend || rule.rescale || rule.restart_mass.is_some() || rule.rollback.is_some() || rule.restart_cap.is_some() || rule.warmup.is_some() || rule.trigger != Trigger::Exact)
+        if (rule.extrapolate.is_some() || rule.observe || rule.sparse || rule.trend || rule.rescale || rule.restart_mass.is_some() || rule.rollback.is_some() || rule.restart_cap.is_some() || rule.warmup.is_some() || rule.trigger != Trigger::Exact
+            || rule.stable.is_some() || rule.unit_mass.is_some())
             && rule.average_restart.is_none()
         {
-            return Err(format!("{}: /extrapolate, /observe, /sparse, /rescale, /mass, /rollback, /cap, /warmup and /trigger change what /restart-avg does", rule.label()));
+            return Err(format!("{}: /extrapolate, /observe, /sparse, /rescale, /mass, /rollback, /cap, /warmup, /trigger, /stable and /unit change what /restart-avg does", rule.label()));
+        }
+        if rule.stable.is_some() && rule.trigger != Trigger::Exact {
+            return Err(format!("{}: the support-stability trigger holds back exact checks", rule.label()));
+        }
+        if rule.unit_mass.is_some() && (rule.rescale || rule.restart_mass.is_some() || rule.observe) {
+            return Err(format!("{}: a unit mass sets the regret sum a restart leaves, which /rescale and /mass scale and observing never sets", rule.label()));
         }
         if rule.restart_mass.is_some() && rule.observe {
             return Err(format!("{}: a restart's mass needs a restart, which observing never makes", rule.label()));
@@ -1352,6 +1407,18 @@ pub struct Solver<'g> {
     /// With restarts, when set to `Some`: every check, for study. Logging evaluates the
     /// current iterate at every check, which isn't counted as work and changes nothing else.
     pub events: Option<Vec<RestartEvent>>,
+    /// With `stable` or the support log: per sequence, whether the last iterate plays it
+    /// (realisation probability above `SUPPORT_LEVEL`); the infosets in an order that puts
+    /// each one's parent sequence first, with that sequence's slot (`u32::MAX` at the root);
+    /// two buffers; and the last iteration at which the support changed
+    support: Vec<bool>,
+    support_order: Vec<(u32, u32)>,
+    support_buffers: (Vec<f64>, Vec<f64>),
+    support_changed: u64,
+    /// With restarts, when set to `Some`: the iterations after which the last iterate's
+    /// support changed, as runs of consecutive iterations (first, last, sequences that
+    /// changed status, all told). Changes nothing else.
+    pub support_log: Option<Vec<(u64, u64, u64)>>,
     /// Per edge (`GameTree::children`): the baseline, and for `Baseline::Mean` the samples
     baseline: Vec<f64>,
     visits: Vec<u32>,
@@ -1451,6 +1518,11 @@ impl<'g> Solver<'g> {
             resets: 0,
             rollbacks: 0,
             events: None,
+            support: vec![],
+            support_order: vec![],
+            support_buffers: (vec![], vec![]),
+            support_changed: 0,
+            support_log: None,
             baseline: vec![0.0; edges],
             visits: vec![0; if algo.baseline == Baseline::Mean { edges } else { 0 }],
             probe: None,
@@ -2165,6 +2237,9 @@ impl<'g> Solver<'g> {
     /// last restart, keeps a snapshot if one is due, and when a check is due restarts
     /// from the best candidate if its NashConv is low enough
     fn renew(&mut self) {
+        if self.algo.rule.stable.is_some() || self.support_log.is_some() {
+            self.track_support();
+        }
         let rule = &self.algo.rule;
         if let Some((_, factor, least)) = rule.switch
             && (self.steps - self.switch_mark) as f64 > factor * self.switch_mark.max(least) as f64
@@ -2207,6 +2282,61 @@ impl<'g> Solver<'g> {
         }
     }
 
+    /// Compares the last iterate's support (the sequences it plays with realisation
+    /// probability above `SUPPORT_LEVEL`) with the last iteration's, and notes when it changed
+    fn track_support(&mut self) {
+        let g = self.game;
+        if self.support_order.is_empty() {
+            // nodes come parents first, so infosets in the order they are first met do too
+            let mut seen = vec![false; g.infosets()];
+            let mut parents = vec![[u32::MAX; 2]; g.nodes.len()];
+            for (i, n) in g.nodes.iter().enumerate() {
+                let here = parents[i];
+                if let Kind::Decision(p) = n.kind
+                    && !std::mem::replace(&mut seen[n.infoset as usize], true)
+                {
+                    self.support_order.push((n.infoset, here[p as usize]));
+                }
+                for (k, e) in g.edges(i).enumerate() {
+                    let mut next = here;
+                    if let Kind::Decision(p) = n.kind {
+                        next[p as usize] = g.info_offset[n.infoset as usize] + k as u32;
+                    }
+                    parents[g.children[e] as usize] = next;
+                }
+            }
+            self.support = vec![false; g.num_actions()];
+        }
+        let (mut sigma, mut plans) = std::mem::take(&mut self.support_buffers);
+        self.current_strategy(&mut sigma);
+        plans.resize(sigma.len(), 0.0);
+        let mut flips = 0u64;
+        for &(infoset, parent) in &self.support_order {
+            let reach = if parent == u32::MAX { 1.0 } else { plans[parent as usize] };
+            for a in g.actions(infoset as usize) {
+                plans[a] = reach * sigma[a];
+                let played = plans[a] > SUPPORT_LEVEL;
+                if played != self.support[a] {
+                    self.support[a] = played;
+                    flips += 1;
+                }
+            }
+        }
+        self.support_buffers = (sigma, plans);
+        if flips > 0 {
+            self.support_changed = self.steps;
+            if let Some(log) = self.support_log.as_mut() {
+                match log.last_mut() {
+                    Some(run) if run.1 + 1 == self.steps => {
+                        run.1 = self.steps;
+                        run.2 += flips;
+                    }
+                    _ => log.push((self.steps, self.steps, flips)),
+                }
+            }
+        }
+    }
+
     /// `renew` with exact checks
     fn renew_exact(&mut self) {
         let g = self.game;
@@ -2215,6 +2345,11 @@ impl<'g> Solver<'g> {
         let (growth, observe, sparse, rollback, rescale) = (rule.check_growth, rule.observe, rule.sparse, rule.rollback, rule.rescale);
         let (mass, mass_ratio) = rule.restart_mass.unwrap_or((1.0, 0.0));
         let trend = rule.trend;
+        // with the support-stability trigger, checks wait for the support to hold still
+        let allowed = match rule.stable {
+            Some((k, once)) => (once && self.restarts > self.resets) || self.steps - self.support_changed >= k,
+            None => true,
+        };
         let mut state = self.renewal.take().expect("restarts are on");
         let mut sigma = std::mem::take(&mut state.sigma);
         let mut checks = 0;
@@ -2279,7 +2414,7 @@ impl<'g> Solver<'g> {
                 }
             }
         }
-        if state.count >= state.next_check && state.gap > state.floor {
+        if state.count >= state.next_check && state.gap > state.floor && allowed {
             state.next_check = (state.count + 1).max((state.count as f64 * growth) as u64);
             let mut current = vec![];
             self.current_strategy(&mut current);
@@ -2442,11 +2577,29 @@ impl<'g> Solver<'g> {
                     }
                 }
             }
+            Trigger::Step => {
+                // the step the regrets took this iteration, and its mean with the last one's
+                let step = if state.step_prev.is_empty() { f64::NAN } else { self.regrets.iter().zip(&state.step_prev).map(|(a, b)| (a - b).abs()).sum() };
+                let mean = 0.5 * (step + state.step_last);
+                state.step_last = step;
+                if state.count >= state.next_check {
+                    state.next_check = (state.count + 1).max((state.count as f64 * growth) as u64);
+                    // NaN until two iterations since the start or the last restart
+                    if !mean.is_nan() {
+                        bound = mean;
+                        if state.gap.is_nan() {
+                            state.gap = mean;
+                        } else {
+                            due = state.gap > state.floor && mean <= share * state.gap;
+                        }
+                    }
+                }
+            }
             Trigger::Double(first) => due = state.count >= first.saturating_mul(1u64 << self.restarts.min(40)),
             Trigger::Exact => unreachable!("exact checks are renew_exact's"),
         }
         if due {
-            let anchor = if trigger == Trigger::Bound { state.gap } else { f64::NAN };
+            let anchor = if matches!(trigger, Trigger::Bound | Trigger::Step) { state.gap } else { f64::NAN };
             self.log_event(EventKind::Average, state.count, anchor, bound, f64::NAN);
             let mut current = vec![];
             self.current_strategy(&mut current);
@@ -2467,10 +2620,18 @@ impl<'g> Solver<'g> {
                 state.gap = bound;
                 state.regrets.fill(0.0);
             }
+            if trigger == Trigger::Step {
+                state.gap = bound;
+                state.step_last = f64::NAN;
+            }
             state.sums.fill(0.0);
             state.count = 0;
             state.next_check = 1;
             self.restarts += 1;
+        }
+        if trigger == Trigger::Step {
+            // the regrets as the next iteration starts from them
+            state.step_prev.clone_from(&self.regrets);
         }
         self.renewal = Some(state);
     }
@@ -2628,7 +2789,11 @@ impl<'g> Solver<'g> {
             // with a pace undone at restarts, the sum as it would stand without the pace
             let undo = if self.algo.rule.pace_undo { 1.0 / std::mem::replace(&mut self.pace_factor[infoset], 1.0) } else { 1.0 };
             let total: f64 = target[range.clone()].iter().sum();
-            let mass: f64 = self.regrets[range.clone()].iter().sum::<f64>() * scale * undo;
+            let mass: f64 = match self.algo.rule.unit_mass {
+                // K times what the infoset's last pass added (Cai et al.'s unit size, scaled)
+                Some(k) => k * self.instant[range.clone()].iter().map(|r| r.abs()).sum::<f64>(),
+                None => self.regrets[range.clone()].iter().sum::<f64>() * scale * undo,
+            };
             if total > 0.0 && mass > 0.0 {
                 for a in range.clone() {
                     self.regrets[a] = target[a] / total * mass;
@@ -3171,6 +3336,10 @@ struct Renewal<'g> {
     /// at the last two powers of two in iterations since the last restart (count, plans)
     trend_last: Vec<f64>,
     trend_marks: Vec<(u64, Vec<f64>)>,
+    /// With `Trigger::Step`: the regrets as the last iteration left them, and the step it
+    /// took (NaN for the first iteration after the start or a restart)
+    step_prev: Vec<f64>,
+    step_last: f64,
 }
 
 /// A restart check, as `Solver::events` logs it. Gaps are NashConv; a candidate's is NaN if
@@ -3248,6 +3417,8 @@ impl<'g> Renewal<'g> {
             regrets: vec![],
             trend_last: vec![],
             trend_marks: vec![],
+            step_prev: vec![],
+            step_last: f64::NAN,
         }
     }
 
@@ -3467,6 +3638,150 @@ mod tests {
                 assert_eq!(solver.touches, 2 * iterations * game.nodes.len() as u64);
             }
         }
+    }
+
+    /// Topic 09's modifiers parse back, and are refused where they don't apply
+    #[test]
+    fn topic_09_labels() {
+        let base = "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        for text in [format!("{}/stable:30", base), format!("{}/stable:100:once", base), format!("{}/unit:10", base),
+                     String::from("pdcfr+/restart-avg:0.5:1.5/sparse/trigger:step")] {
+            let rule = Rule::parse(&text).unwrap();
+            assert_eq!(rule.label(), text);
+            assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+        }
+        assert!(Rule::parse(&format!("{}/stable:0", base)).is_err());
+        assert!(Rule::parse(&format!("{}/stable:10:twice", base)).is_err());
+        assert!(Rule::parse(&format!("{}/unit:0", base)).is_err());
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        assert!(full("pdcfr+/stable:10").check().is_err());
+        assert!(full("pdcfr+/unit:10").check().is_err());
+        assert!(full("pdcfr+/restart-avg:0.5:1.5/sparse/trigger:bound/stable:10").check().is_err());
+        assert!(full(&format!("{}/unit:10/rescale", base)).check().is_err());
+        assert!(full("pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/trigger:step").check().is_err());
+        let sampled = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::External, 1);
+        assert!(sampled("dcfr:2:0.5:1/predict/restart-avg:0.5:1.5/trigger:step").check().is_err());
+        assert!(sampled("dcfr:2:0.5:1/predict/restart-avg:0.5:1.5/stable:10").check().is_err());
+    }
+
+    /// The support log notes exactly the iterations after which the last iterate's support
+    /// (realisation plans above the level) changed, and changes nothing about the run; the
+    /// support-stability trigger only checks once the support has held still K iterations
+    #[test]
+    fn support_tracking_and_the_stability_trigger() {
+        let game = crate::lab::games::build("duel:seed=11", 1).unwrap();
+        let base = "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let algo = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let mut logged = Solver::new(&game, algo(base), 0);
+        logged.support_log = Some(vec![]);
+        let mut plain = Solver::new(&game, algo(base), 0);
+        let mut before: Vec<bool> = vec![false; game.num_actions()];
+        let mut want: Vec<(u64, u64, u64)> = vec![];
+        let mut sigma = vec![];
+        for t in 1..=400u64 {
+            logged.step();
+            plain.step();
+            logged.current_strategy(&mut sigma);
+            let now: Vec<bool> = game.plans(&sigma).iter().map(|&x| x > SUPPORT_LEVEL).collect();
+            let flips = now.iter().zip(&before).filter(|(a, b)| a != b).count() as u64;
+            if flips > 0 {
+                match want.last_mut() {
+                    Some(run) if run.1 + 1 == t => {
+                        run.1 = t;
+                        run.2 += flips;
+                    }
+                    _ => want.push((t, t, flips)),
+                }
+            }
+            before = now;
+        }
+        assert_eq!(logged.support_log.as_ref().unwrap(), &want);
+        assert!(want.len() > 1);
+        assert_eq!(logged.regrets, plain.regrets);
+        assert_eq!((logged.restarts, logged.checks), (plain.restarts, plain.checks));
+        // with /stable:K a check comes only after K iterations without a change
+        for (k, once) in [(20u64, false), (20, true), (5, false)] {
+            let text = format!("{}/stable:{}{}", base, k, if once { ":once" } else { "" });
+            let mut solver = Solver::new(&game, algo(&text), 0);
+            solver.support_log = Some(vec![]);
+            let (mut checks, mut restarted, mut early) = (0, false, 0);
+            for t in 1..=600u64 {
+                solver.step();
+                // the first iteration's evaluation is the NashConv to beat, not a check
+                if solver.checks > checks && t > 1 {
+                    let last_change = solver.support_log.as_ref().unwrap().last().map_or(0, |run| run.1);
+                    if t - last_change < k {
+                        early += 1;
+                        assert!(once && restarted, "{}: checked at {} with the support changed at {}", text, t, last_change);
+                    }
+                }
+                checks = solver.checks;
+                restarted |= solver.restarts > solver.resets;
+            }
+            assert!(checks > 0 && solver.restarts > 0, "{}", text);
+            if once {
+                assert!(early > 0, "{}: no check came soon after a change", text);
+            }
+        }
+        // a K longer than the run never checks (beyond evaluating the NashConv to beat)
+        let mut solver = Solver::new(&game, algo(&format!("{}/stable:100000", base)), 0);
+        for _ in 0..300 {
+            solver.step();
+        }
+        assert_eq!((solver.checks, solver.restarts), (1, 0));
+    }
+
+    /// A unit mass sets each restarted infoset's regret sum to K times what its last pass
+    /// added, spread as the candidate says; with the step trigger, restarts come without checks
+    #[test]
+    fn unit_mass_and_the_step_trigger() {
+        let game = tree_of("leduc");
+        let rule = "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/unit:3";
+        let mut solver = Solver::new(&game, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 0);
+        for _ in 0..50 {
+            solver.step();
+        }
+        let instant = solver.instant.clone();
+        let before = solver.regrets.clone();
+        let target: Vec<f64> = (0..game.num_actions()).map(|a| 1.0 + (a % 3) as f64).collect();
+        solver.restart_from(&target, 1.0);
+        let mut moved = 0;
+        for infoset in 0..game.infosets() {
+            let range = game.actions(infoset);
+            let size: f64 = instant[range.clone()].iter().map(|r| r.abs()).sum();
+            let total: f64 = target[range.clone()].iter().sum();
+            for a in range {
+                let want = if size > 0.0 { 3.0 * size * target[a] / total } else { before[a] };
+                assert!((solver.regrets[a] - want).abs() <= 1e-12 * want.abs().max(1e-300), "infoset {}: {} vs {}", infoset, solver.regrets[a], want);
+            }
+            moved += (size > 0.0) as usize;
+        }
+        assert!(moved > game.infosets() / 2);
+        // and the run converges with it, as with the step trigger
+        let kuhn = tree_of("kuhn");
+        for rule in [rule, "pdcfr+/restart-avg:0.5:1.5/sparse/trigger:step", "pcfr+/restart-avg:0.5/trigger:step"] {
+            let mut solver = Solver::new(&kuhn, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 1);
+            while solver.steps + solver.checks < 2000 {
+                solver.step();
+            }
+            let mut sigma = vec![];
+            solver.current_strategy(&mut sigma);
+            let mut evaluator = Evaluator::new(&kuhn);
+            let mut gap = evaluator.exploitability(&sigma).nash_conv();
+            if let Some(point) = solver.restart_point() {
+                gap = gap.min(evaluator.exploitability(point).nash_conv());
+            }
+            assert!(gap < 1e-3 && solver.restarts > 0, "{}: {} after {} restarts", rule, gap, solver.restarts);
+            if rule.contains("step") {
+                assert_eq!(solver.checks, 0);
+            }
+        }
+        // a share so small the step never falls to it: no restarts
+        let mut solver = Solver::new(&game, Algo::new(Rule::parse("pdcfr+/restart-avg:0.000000000001:1.5/trigger:step").unwrap(), Estimator::Full, 1), 1);
+        for _ in 0..200 {
+            solver.step();
+        }
+        assert_eq!(solver.restarts, 0);
     }
 
     /// A warm-up of one iteration is no warm-up, one longer than the run is no restarts, and

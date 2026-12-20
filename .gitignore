@@ -58,3 +58,6 @@
 /results/t12-endgames/e8-reveal.infosets.csv.gz
 /results/t06-*.csv
 /results/t07-*.csv
+/results/t09-*.csv
+/results/t09-*-parts/
+/results/t09-*-log.txt

@@ -23,6 +23,12 @@ pub static EVENTS: Mutex<Option<std::fs::File>> = Mutex::new(None);
 
 pub const EVENTS_HEADER: &str = "run_id,game,rule,step,work,kind,count,anchor,average,extrapolated,iterate,distance,added,dropped,spread,flips,trend";
 
+/// Where `lab run --support` logs when the last iterate's support changed, in runs with
+/// restarts, if set (`Solver::support_log`)
+pub static SUPPORT: Mutex<Option<std::fs::File>> = Mutex::new(None);
+
+pub const SUPPORT_HEADER: &str = "run_id,game,rule,first,last,flips";
+
 /// What does the solving
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Engine {
@@ -124,6 +130,10 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     if logging {
         solver.events = Some(vec![]);
     }
+    let tracing = spec.algo.rule.average_restart.is_some() && SUPPORT.lock().unwrap().is_some();
+    if tracing {
+        solver.support_log = Some(vec![]);
+    }
     let mut evaluator = Evaluator::new(game);
     let (budget, by_touches) = match spec.budget {
         Budget::Steps(n) => (n, false),
@@ -169,6 +179,16 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
         }
         if let Some(file) = EVENTS.lock().unwrap().as_mut() {
             file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the events file");
+        }
+    }
+    if tracing {
+        let id = spec.id();
+        let mut rows = String::new();
+        for (first, last, flips) in solver.support_log.as_deref().unwrap_or_default() {
+            rows += &format!("{},{},{},{},{},{}\n", id, spec.game, spec.algo.rule.label(), first, last, flips);
+        }
+        if let Some(file) = SUPPORT.lock().unwrap().as_mut() {
+            file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the support file");
         }
     }
     curve
