@@ -75,3 +75,7 @@
 /results/t10-*-parts/
 /results/t10-*-log.txt
 /results/t10-*-err.txt
+/results/t11-*.csv
+/results/t11-*-parts/
+/results/t11-*-log*.txt
+/results/t11-signals-*.tsv

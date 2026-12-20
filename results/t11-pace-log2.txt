@@ -1,0 +1,451 @@
+  load 4%: 8 jobs
+  t11-screen2 7: signal:seed=533+noise:0.3:898 C 88.5 done
+  t11-screen2 6: signal:seed=14 C 88.5 done
+  t11-screen2 4: duel:seed=55 C 88.5 done
+  t11-screen2 5: signal:seed=55 C 88.5 done
+  t11-screen2 8: leduc C 88.5 done
+  t11-screen2 9: leduc+noise:0.1:953+skew:2:122 C 88.5 done
+  t11-screen2 12: signal:seed=1 C 88.5 done
+  t11-screen2 10: leduc:bets=2-2 C 88.5 done
+  t11-screen2 11: signal:seed=48 C 88.5 done
+  t11-screen2 13: signal:seed=113+noise:0.1:119+depth:6 C 88.5 done
+  t11-screen2 15: signal:seed=62 C 88.5 done
+  t11-screen2 14: leduc+depth:6 C 88.5 done
+  t11-screen2 19: duel:seed=57 C 88.5 done
+  t11-screen2 16: leduc+skew:2:883+drop:0.25:838 C 88.5 done
+  t11-screen2 18: signal:seed=38 C 88.5 done
+  t11-screen2 21: signal:seed=42 C 88.5 done
+  t11-screen2 22: signal:seed=318+mistake:100:1:912 C 88.5 done
+  t11-screen2 20: duel:seed=10 C 88.5 done
+  t11-screen2 3: signal:seed=7 C 88.5 done
+  t11-screen2 2: signal:seed=4 C 88.5 done
+  t11-screen2 25: signal:seed=17 C 88.5 done
+  t11-screen2 24: signal:seed=70 C 88.5 done
+  t11-screen2 27: duel:seed=62 C 88.5 done
+  t11-screen2 26: signal:seed=39 C 88.5 done
+  t11-screen2 23: signal:seed=15 C 88.5 done
+  t11-screen2 17: goofspiel:4:info=winners+drop:0.25:997 C 88.5 done
+  t11-screen2 1: signal:seed=54 C 88.5 done
+  t11-screen2 32: signal:seed=51 C 88.5 done
+  t11-screen2 29: signal:seed=16 C 88.5 done
+  t11-screen2 34: kuhn:6+mistake:15:1:308 C 88.5 done
+  t11-screen2 28: leduc+drop:0.5:227 C 88.5 done
+  t11-screen2 35: duel:seed=63 C 88.5 done
+  t11-screen2 33: signal:seed=60 C 88.5 done
+  t11-screen2 37: kuhn:6 C 88.5 done
+  t11-screen2 38: kuhn:6+skew:2:85 C 88.5 done
+  t11-screen2 39: signal:seed=36 C 88.5 done
+  t11-screen2 42: duel:seed=11 C 88.5 done
+  t11-screen2 31: signal:seed=52 C 88.5 done
+  t11-screen2 40: duel:seed=70 C 88.5 done
+  t11-screen2 43: duel:seed=16 C 88.5 done
+  t11-screen2 41: duel:seed=22 C 88.5 done
+  t11-screen2 30: liars-dice:sides=2:dice=1-2:wild=0 C 88.5 done
+  t11-screen2 44: duel:seed=44 C 88.5 done
+  t11-screen2 36: signal:seed=422+reveal:0.7+drop:0.25:670 C 88.5 done
+  t11-screen2 47: signal:seed=392+mistake:30:1:590 C 88.5 done
+  t11-screen2 48: duel:seed=2 C 88.5 done
+  t11-screen2 45: signal:seed=64 C 88.5 done
+  t11-screen2 49: kuhn+mistake:15:0.25:971 C 88.5 done
+  t11-screen2 50: kuhn+depth:5 C 88.5 done
+  t11-screen2 46: kuhn+noise:0.3:124+reveal:0.7 C 88.5 done
+  t11-screen2 51: kuhn+skew:0.5:391+depth:6 C 88.5 done
+  t11-screen2 52: kuhn+skew:0.5:662 C 88.5 done
+  t11-screen2 54: matrix:seed=2 C 88.5 done
+  t11-screen2 53: signal:seed=56 C 88.5 done
+  t11-screen2 55: matrix:seed=5 C 88.5 done
+  t11-screen2 56: duel:seed=12 C 88.5 done
+  t11-screen2 57: duel:seed=14 C 88.5 done
+  t11-screen2 58: duel:seed=19 C 88.5 done
+  t11-screen2 59: duel:seed=34 C 88.5 done
+  t11-screen2 60: duel:seed=67 C 88.5 done
+  t11-screen2 61: duel:seed=903+drop:0.5:854 C 88.5 done
+  t11-screen2 62: matrix:seed=12 C 88.5 done
+  t11-screen2 64: matrix:seed=26 C 88.5 done
+  t11-screen2 63: matrix:seed=25 C 88.5 done
+  t11-screen2 65: matrix:seed=30 C 88.5 done
+  t11-screen2 66: matrix:seed=4 C 88.5 done
+  t11-screen2 67: matrix:seed=8 C 88.5 done
+  t11-screen2 68: matrix:seed=3 C 88.5 done
+  t11-screen2 73: duel:seed=55 nofree C 0.0885 done
+  t11-screen2 75: signal:seed=14 nofree C 0.0885 done
+  t11-screen2 74: signal:seed=55 nofree C 0.0885 done
+  t11-screen2 77: leduc nofree C 0.0885 done
+  t11-screen2 76: signal:seed=533+noise:0.3:898 nofree C 0.0885 done
+  t11-screen2 0: signal:seed=37 C 88.5 done
+  t11-screen2 78: leduc+noise:0.1:953+skew:2:122 nofree C 0.0885 done
+  t11-screen2 72: signal:seed=7 nofree C 0.0885 done
+  t11-screen2 82: signal:seed=113+noise:0.1:119+depth:6 nofree C 0.0885 done
+  t11-screen2 71: signal:seed=4 nofree C 0.0885 done
+  t11-screen2 81: signal:seed=1 nofree C 0.0885 done
+  t11-screen2 70: signal:seed=54 nofree C 0.0885 done
+  t11-screen2 83: leduc+depth:6 nofree C 0.0885 done
+  t11-screen2 88: duel:seed=57 nofree C 0.0885 done
+  t11-screen2 84: signal:seed=62 nofree C 0.0885 done
+  t11-screen2 79: leduc:bets=2-2 nofree C 0.0885 done
+  t11-screen2 80: signal:seed=48 nofree C 0.0885 done
+  t11-screen2 87: signal:seed=38 nofree C 0.0885 done
+  t11-screen2 85: leduc+skew:2:883+drop:0.25:838 nofree C 0.0885 done
+  t11-screen2 93: signal:seed=70 nofree C 0.0885 done
+  t11-screen2 91: signal:seed=318+mistake:100:1:912 nofree C 0.0885 done
+  t11-screen2 92: signal:seed=15 nofree C 0.0885 done
+  t11-screen2 89: duel:seed=10 nofree C 0.0885 done
+  t11-screen2 90: signal:seed=42 nofree C 0.0885 done
+  t11-screen2 94: signal:seed=17 nofree C 0.0885 done
+  t11-screen2 95: signal:seed=39 nofree C 0.0885 done
+  t11-screen2 96: duel:seed=62 nofree C 0.0885 done
+  t11-screen2 98: signal:seed=16 nofree C 0.0885 done
+  t11-screen2 97: leduc+drop:0.5:227 nofree C 0.0885 done
+  t11-screen2 103: kuhn:6+mistake:15:1:308 nofree C 0.0885 done
+  t11-screen2 101: signal:seed=51 nofree C 0.0885 done
+  t11-screen2 102: signal:seed=60 nofree C 0.0885 done
+  t11-screen2 104: duel:seed=63 nofree C 0.0885 done
+  t11-screen2 106: kuhn:6 nofree C 0.0885 done
+  t11-screen2 107: kuhn:6+skew:2:85 nofree C 0.0885 done
+  t11-screen2 99: liars-dice:sides=2:dice=1-2:wild=0 nofree C 0.0885 done
+  t11-screen2 108: signal:seed=36 nofree C 0.0885 done
+  t11-screen2 111: duel:seed=11 nofree C 0.0885 done
+  t11-screen2 112: duel:seed=16 nofree C 0.0885 done
+  t11-screen2 109: duel:seed=70 nofree C 0.0885 done
+  t11-screen2 110: duel:seed=22 nofree C 0.0885 done
+  t11-screen2 100: signal:seed=52 nofree C 0.0885 done
+  t11-screen2 86: goofspiel:4:info=winners+drop:0.25:997 nofree C 0.0885 done
+  t11-screen2 113: duel:seed=44 nofree C 0.0885 done
+  t11-screen2 105: signal:seed=422+reveal:0.7+drop:0.25:670 nofree C 0.0885 done
+  t11-screen2 116: signal:seed=392+mistake:30:1:590 nofree C 0.0885 done
+  t11-screen2 117: duel:seed=2 nofree C 0.0885 done
+  t11-screen2 114: signal:seed=64 nofree C 0.0885 done
+  t11-screen2 119: kuhn+depth:5 nofree C 0.0885 done
+  t11-screen2 118: kuhn+mistake:15:0.25:971 nofree C 0.0885 done
+  t11-screen2 115: kuhn+noise:0.3:124+reveal:0.7 nofree C 0.0885 done
+  t11-screen2 120: kuhn+skew:0.5:391+depth:6 nofree C 0.0885 done
+  t11-screen2 123: matrix:seed=2 nofree C 0.0885 done
+  t11-screen2 124: matrix:seed=5 nofree C 0.0885 done
+  t11-screen2 125: duel:seed=12 nofree C 0.0885 done
+  t11-screen2 121: kuhn+skew:0.5:662 nofree C 0.0885 done
+  t11-screen2 122: signal:seed=56 nofree C 0.0885 done
+  t11-screen2 128: duel:seed=34 nofree C 0.0885 done
+  t11-screen2 127: duel:seed=19 nofree C 0.0885 done
+  t11-screen2 126: duel:seed=14 nofree C 0.0885 done
+  t11-screen2 130: duel:seed=903+drop:0.5:854 nofree C 0.0885 done
+  t11-screen2 129: duel:seed=67 nofree C 0.0885 done
+  t11-screen2 132: matrix:seed=25 nofree C 0.0885 done
+  t11-screen2 131: matrix:seed=12 nofree C 0.0885 done
+  t11-screen2 133: matrix:seed=26 nofree C 0.0885 done
+  t11-screen2 135: matrix:seed=4 nofree C 0.0885 done
+  t11-screen2 137: matrix:seed=3 nofree C 0.0885 done
+  t11-screen2 134: matrix:seed=30 nofree C 0.0885 done
+  t11-screen2 136: matrix:seed=8 nofree C 0.0885 done
+  t11-screen2 144: signal:seed=14 nofree C 0.885 done
+  t11-screen2 142: duel:seed=55 nofree C 0.885 done
+  t11-screen2 143: signal:seed=55 nofree C 0.885 done
+  t11-screen2 69: signal:seed=37 nofree C 0.0885 done
+  t11-screen2 145: signal:seed=533+noise:0.3:898 nofree C 0.885 done
+  t11-screen2 146: leduc nofree C 0.885 done
+  t11-screen2 147: leduc+noise:0.1:953+skew:2:122 nofree C 0.885 done
+  t11-screen2 151: signal:seed=113+noise:0.1:119+depth:6 nofree C 0.885 done
+  t11-screen2 150: signal:seed=1 nofree C 0.885 done
+  t11-screen2 140: signal:seed=4 nofree C 0.885 done
+  t11-screen2 141: signal:seed=7 nofree C 0.885 done
+  t11-screen2 148: leduc:bets=2-2 nofree C 0.885 done
+  t11-screen2 152: leduc+depth:6 nofree C 0.885 done
+  t11-screen2 139: signal:seed=54 nofree C 0.885 done
+  t11-screen2 149: signal:seed=48 nofree C 0.885 done
+  t11-screen2 153: signal:seed=62 nofree C 0.885 done
+  t11-screen2 156: signal:seed=38 nofree C 0.885 done
+  t11-screen2 160: signal:seed=318+mistake:100:1:912 nofree C 0.885 done
+  t11-screen2 157: duel:seed=57 nofree C 0.885 done
+  t11-screen2 159: signal:seed=42 nofree C 0.885 done
+  t11-screen2 158: duel:seed=10 nofree C 0.885 done
+  t11-screen2 154: leduc+skew:2:883+drop:0.25:838 nofree C 0.885 done
+  t11-screen2 165: duel:seed=62 nofree C 0.885 done
+  t11-screen2 162: signal:seed=70 nofree C 0.885 done
+  t11-screen2 164: signal:seed=39 nofree C 0.885 done
+  t11-screen2 163: signal:seed=17 nofree C 0.885 done
+  t11-screen2 161: signal:seed=15 nofree C 0.885 done
+  t11-screen2 166: leduc+drop:0.5:227 nofree C 0.885 done
+  t11-screen2 167: signal:seed=16 nofree C 0.885 done
+  t11-screen2 170: signal:seed=51 nofree C 0.885 done
+  t11-screen2 171: signal:seed=60 nofree C 0.885 done
+  t11-screen2 173: duel:seed=63 nofree C 0.885 done
+  t11-screen2 172: kuhn:6+mistake:15:1:308 nofree C 0.885 done
+  t11-screen2 175: kuhn:6 nofree C 0.885 done
+  t11-screen2 176: kuhn:6+skew:2:85 nofree C 0.885 done
+  t11-screen2 177: signal:seed=36 nofree C 0.885 done
+  t11-screen2 169: signal:seed=52 nofree C 0.885 done
+  t11-screen2 179: duel:seed=22 nofree C 0.885 done
+  t11-screen2 178: duel:seed=70 nofree C 0.885 done
+  t11-screen2 168: liars-dice:sides=2:dice=1-2:wild=0 nofree C 0.885 done
+  t11-screen2 180: duel:seed=11 nofree C 0.885 done
+  t11-screen2 174: signal:seed=422+reveal:0.7+drop:0.25:670 nofree C 0.885 done
+  t11-screen2 181: duel:seed=16 nofree C 0.885 done
+  t11-screen2 182: duel:seed=44 nofree C 0.885 done
+  t11-screen2 185: signal:seed=392+mistake:30:1:590 nofree C 0.885 done
+  t11-screen2 155: goofspiel:4:info=winners+drop:0.25:997 nofree C 0.885 done
+  t11-screen2 186: duel:seed=2 nofree C 0.885 done
+  t11-screen2 183: signal:seed=64 nofree C 0.885 done
+  t11-screen2 187: kuhn+mistake:15:0.25:971 nofree C 0.885 done
+  t11-screen2 184: kuhn+noise:0.3:124+reveal:0.7 nofree C 0.885 done
+  t11-screen2 188: kuhn+depth:5 nofree C 0.885 done
+  t11-screen2 189: kuhn+skew:0.5:391+depth:6 nofree C 0.885 done
+  t11-screen2 191: signal:seed=56 nofree C 0.885 done
+  t11-screen2 192: matrix:seed=2 nofree C 0.885 done
+  t11-screen2 190: kuhn+skew:0.5:662 nofree C 0.885 done
+  t11-screen2 193: matrix:seed=5 nofree C 0.885 done
+  t11-screen2 197: duel:seed=34 nofree C 0.885 done
+  t11-screen2 195: duel:seed=14 nofree C 0.885 done
+  t11-screen2 194: duel:seed=12 nofree C 0.885 done
+  t11-screen2 196: duel:seed=19 nofree C 0.885 done
+  t11-screen2 199: duel:seed=903+drop:0.5:854 nofree C 0.885 done
+  t11-screen2 198: duel:seed=67 nofree C 0.885 done
+  t11-screen2 200: matrix:seed=12 nofree C 0.885 done
+  t11-screen2 202: matrix:seed=26 nofree C 0.885 done
+  t11-screen2 204: matrix:seed=4 nofree C 0.885 done
+  t11-screen2 203: matrix:seed=30 nofree C 0.885 done
+  t11-screen2 201: matrix:seed=25 nofree C 0.885 done
+  t11-screen2 205: matrix:seed=8 nofree C 0.885 done
+  t11-screen2 206: matrix:seed=3 nofree C 0.885 done
+  t11-screen2 213: signal:seed=14 nofree C 8.85 done
+  t11-screen2 211: duel:seed=55 nofree C 8.85 done
+  t11-screen2 212: signal:seed=55 nofree C 8.85 done
+  t11-screen2 138: signal:seed=37 nofree C 0.885 done
+  t11-screen2 214: signal:seed=533+noise:0.3:898 nofree C 8.85 done
+  t11-screen2 215: leduc nofree C 8.85 done
+  t11-screen2 216: leduc+noise:0.1:953+skew:2:122 nofree C 8.85 done
+  t11-screen2 220: signal:seed=113+noise:0.1:119+depth:6 nofree C 8.85 done
+  t11-screen2 219: signal:seed=1 nofree C 8.85 done
+  t11-screen2 217: leduc:bets=2-2 nofree C 8.85 done
+  t11-screen2 218: signal:seed=48 nofree C 8.85 done
+  t11-screen2 209: signal:seed=4 nofree C 8.85 done
+  t11-screen2 210: signal:seed=7 nofree C 8.85 done
+  t11-screen2 222: signal:seed=62 nofree C 8.85 done
+  t11-screen2 208: signal:seed=54 nofree C 8.85 done
+  t11-screen2 221: leduc+depth:6 nofree C 8.85 done
+  t11-screen2 226: duel:seed=57 nofree C 8.85 done
+  t11-screen2 225: signal:seed=38 nofree C 8.85 done
+  t11-screen2 228: signal:seed=42 nofree C 8.85 done
+  t11-screen2 223: leduc+skew:2:883+drop:0.25:838 nofree C 8.85 done
+  t11-screen2 227: duel:seed=10 nofree C 8.85 done
+  t11-screen2 229: signal:seed=318+mistake:100:1:912 nofree C 8.85 done
+  t11-screen2 230: signal:seed=15 nofree C 8.85 done
+  t11-screen2 231: signal:seed=70 nofree C 8.85 done
+  t11-screen2 234: duel:seed=62 nofree C 8.85 done
+  t11-screen2 232: signal:seed=17 nofree C 8.85 done
+  t11-screen2 233: signal:seed=39 nofree C 8.85 done
+  t11-screen2 236: signal:seed=16 nofree C 8.85 done
+  t11-screen2 235: leduc+drop:0.5:227 nofree C 8.85 done
+  t11-screen2 239: signal:seed=51 nofree C 8.85 done
+  t11-screen2 242: duel:seed=63 nofree C 8.85 done
+  t11-screen2 241: kuhn:6+mistake:15:1:308 nofree C 8.85 done
+  t11-screen2 240: signal:seed=60 nofree C 8.85 done
+  t11-screen2 244: kuhn:6 nofree C 8.85 done
+  t11-screen2 246: signal:seed=36 nofree C 8.85 done
+  t11-screen2 245: kuhn:6+skew:2:85 nofree C 8.85 done
+  t11-screen2 249: duel:seed=11 nofree C 8.85 done
+  t11-screen2 238: signal:seed=52 nofree C 8.85 done
+  t11-screen2 247: duel:seed=70 nofree C 8.85 done
+  t11-screen2 237: liars-dice:sides=2:dice=1-2:wild=0 nofree C 8.85 done
+  t11-screen2 248: duel:seed=22 nofree C 8.85 done
+  t11-screen2 250: duel:seed=16 nofree C 8.85 done
+  t11-screen2 251: duel:seed=44 nofree C 8.85 done
+  t11-screen2 243: signal:seed=422+reveal:0.7+drop:0.25:670 nofree C 8.85 done
+  t11-screen2 255: duel:seed=2 nofree C 8.85 done
+  t11-screen2 254: signal:seed=392+mistake:30:1:590 nofree C 8.85 done
+  t11-screen2 252: signal:seed=64 nofree C 8.85 done
+  t11-screen2 256: kuhn+mistake:15:0.25:971 nofree C 8.85 done
+  t11-screen2 257: kuhn+depth:5 nofree C 8.85 done
+  t11-screen2 253: kuhn+noise:0.3:124+reveal:0.7 nofree C 8.85 done
+  t11-screen2 261: matrix:seed=2 nofree C 8.85 done
+  t11-screen2 258: kuhn+skew:0.5:391+depth:6 nofree C 8.85 done
+  t11-screen2 259: kuhn+skew:0.5:662 nofree C 8.85 done
+  t11-screen2 262: matrix:seed=5 nofree C 8.85 done
+  t11-screen2 224: goofspiel:4:info=winners+drop:0.25:997 nofree C 8.85 done
+  t11-screen2 260: signal:seed=56 nofree C 8.85 done
+  t11-screen2 263: duel:seed=12 nofree C 8.85 done
+  t11-screen2 264: duel:seed=14 nofree C 8.85 done
+  t11-screen2 265: duel:seed=19 nofree C 8.85 done
+  t11-screen2 267: duel:seed=67 nofree C 8.85 done
+  t11-screen2 266: duel:seed=34 nofree C 8.85 done
+  t11-screen2 268: duel:seed=903+drop:0.5:854 nofree C 8.85 done
+  t11-screen2 269: matrix:seed=12 nofree C 8.85 done
+  t11-screen2 270: matrix:seed=25 nofree C 8.85 done
+  t11-screen2 271: matrix:seed=26 nofree C 8.85 done
+  t11-screen2 272: matrix:seed=30 nofree C 8.85 done
+  t11-screen2 275: matrix:seed=3 nofree C 8.85 done
+  t11-screen2 274: matrix:seed=8 nofree C 8.85 done
+  t11-screen2 273: matrix:seed=4 nofree C 8.85 done
+  t11-screen2 282: signal:seed=14 nofree C 88.5 done
+  t11-screen2 280: duel:seed=55 nofree C 88.5 done
+  t11-screen2 281: signal:seed=55 nofree C 88.5 done
+  t11-screen2 207: signal:seed=37 nofree C 8.85 done
+  t11-screen2 283: signal:seed=533+noise:0.3:898 nofree C 88.5 done
+  t11-screen2 284: leduc nofree C 88.5 done
+  t11-screen2 285: leduc+noise:0.1:953+skew:2:122 nofree C 88.5 done
+  t11-screen2 289: signal:seed=113+noise:0.1:119+depth:6 nofree C 88.5 done
+  t11-screen2 279: signal:seed=7 nofree C 88.5 done
+  t11-screen2 278: signal:seed=4 nofree C 88.5 done
+  t11-screen2 288: signal:seed=1 nofree C 88.5 done
+  t11-screen2 286: leduc:bets=2-2 nofree C 88.5 done
+  t11-screen2 290: leduc+depth:6 nofree C 88.5 done
+  t11-screen2 291: signal:seed=62 nofree C 88.5 done
+  t11-screen2 277: signal:seed=54 nofree C 88.5 done
+  t11-screen2 292: leduc+skew:2:883+drop:0.25:838 nofree C 88.5 done
+  t11-screen2 297: signal:seed=42 nofree C 88.5 done
+  t11-screen2 295: duel:seed=57 nofree C 88.5 done
+  t11-screen2 287: signal:seed=48 nofree C 88.5 done
+  t11-screen2 298: signal:seed=318+mistake:100:1:912 nofree C 88.5 done
+  t11-screen2 296: duel:seed=10 nofree C 88.5 done
+  t11-screen2 294: signal:seed=38 nofree C 88.5 done
+  t11-screen2 303: duel:seed=62 nofree C 88.5 done
+  t11-screen2 300: signal:seed=70 nofree C 88.5 done
+  t11-screen2 301: signal:seed=17 nofree C 88.5 done
+  t11-screen2 299: signal:seed=15 nofree C 88.5 done
+  t11-screen2 302: signal:seed=39 nofree C 88.5 done
+  t11-screen2 304: leduc+drop:0.5:227 nofree C 88.5 done
+  t11-screen2 308: signal:seed=51 nofree C 88.5 done
+  t11-screen2 305: signal:seed=16 nofree C 88.5 done
+  t11-screen2 309: signal:seed=60 nofree C 88.5 done
+  t11-screen2 293: goofspiel:4:info=winners+drop:0.25:997 nofree C 88.5 done
+  t11-screen2 310: kuhn:6+mistake:15:1:308 nofree C 88.5 done
+  t11-screen2 311: duel:seed=63 nofree C 88.5 done
+  t11-screen2 313: kuhn:6 nofree C 88.5 done
+  t11-screen2 314: kuhn:6+skew:2:85 nofree C 88.5 done
+  t11-screen2 315: signal:seed=36 nofree C 88.5 done
+  t11-screen2 316: duel:seed=70 nofree C 88.5 done
+  t11-screen2 307: signal:seed=52 nofree C 88.5 done
+  t11-screen2 319: duel:seed=16 nofree C 88.5 done
+  t11-screen2 318: duel:seed=11 nofree C 88.5 done
+  t11-screen2 320: duel:seed=44 nofree C 88.5 done
+  t11-screen2 317: duel:seed=22 nofree C 88.5 done
+  t11-screen2 306: liars-dice:sides=2:dice=1-2:wild=0 nofree C 88.5 done
+  t11-screen2 312: signal:seed=422+reveal:0.7+drop:0.25:670 nofree C 88.5 done
+  t11-screen2 324: duel:seed=2 nofree C 88.5 done
+  t11-screen2 321: signal:seed=64 nofree C 88.5 done
+  t11-screen2 323: signal:seed=392+mistake:30:1:590 nofree C 88.5 done
+  t11-screen2 325: kuhn+mistake:15:0.25:971 nofree C 88.5 done
+  t11-screen2 326: kuhn+depth:5 nofree C 88.5 done
+  t11-screen2 327: kuhn+skew:0.5:391+depth:6 nofree C 88.5 done
+  t11-screen2 322: kuhn+noise:0.3:124+reveal:0.7 nofree C 88.5 done
+  t11-screen2 330: matrix:seed=2 nofree C 88.5 done
+  t11-screen2 328: kuhn+skew:0.5:662 nofree C 88.5 done
+  t11-screen2 329: signal:seed=56 nofree C 88.5 done
+  t11-screen2 331: matrix:seed=5 nofree C 88.5 done
+  t11-screen2 332: duel:seed=12 nofree C 88.5 done
+  t11-screen2 334: duel:seed=19 nofree C 88.5 done
+  t11-screen2 333: duel:seed=14 nofree C 88.5 done
+  t11-screen2 337: duel:seed=903+drop:0.5:854 nofree C 88.5 done
+  t11-screen2 335: duel:seed=34 nofree C 88.5 done
+  t11-screen2 336: duel:seed=67 nofree C 88.5 done
+  t11-screen2 339: matrix:seed=25 nofree C 88.5 done
+  t11-screen2 338: matrix:seed=12 nofree C 88.5 done
+  t11-screen2 343: matrix:seed=8 nofree C 88.5 done
+  t11-screen2 341: matrix:seed=30 nofree C 88.5 done
+  t11-screen2 340: matrix:seed=26 nofree C 88.5 done
+  t11-screen2 344: matrix:seed=3 nofree C 88.5 done
+  t11-screen2 342: matrix:seed=4 nofree C 88.5 done
+  t11-screen2 276: signal:seed=37 nofree C 88.5 done
+wrote results/t11-screen2.csv
+  load 5%: 8 jobs
+  t11-punish 6: signal:seed=29 done
+  t11-punish 7: goofspiel:5:order=fixed:info=winners:payoff=points done
+  t11-punish 8: goofspiel:5:order=fixed:info=winners:payoff=winloss done
+  t11-punish 9: goofspiel:4:order=random+skew:0.5:224 done
+  t11-punish 10: goofspiel:4:order=random:info=bids:payoff=winloss done
+  t11-punish 12: leduc+reveal:0.1+dup:2:0.5:930 done
+  t11-punish 11: goofspiel:4:order=random:info=winners:payoff=points done
+  t11-punish 13: signal:seed=20 done
+  t11-punish 0: duel:seed=201:stages=4 done
+  t11-punish 14: signal:seed=890+skew:1:891 done
+  t11-punish 15: signal:seed=5 done
+  t11-punish 17: duel:seed=51 done
+  t11-punish 16: signal:seed=68 done
+  t11-punish 18: leduc:suits=3 done
+  t11-punish 1: leduc:ranks=11+skew:1 done
+  t11-punish 2: leduc:ranks=11 done
+  t11-punish 19: signal:seed=34 done
+  t11-punish 20: duel:seed=49 done
+  t11-punish 21: leduc:ranks=4 done
+  t11-punish 22: signal:seed=22 done
+  t11-punish 25: duel:seed=65 done
+  t11-punish 23: duel:seed=32 done
+  t11-punish 27: signal:seed=65 done
+  t11-punish 24: duel:seed=46 done
+  t11-punish 26: duel:seed=27 done
+  t11-punish 28: signal:seed=30 done
+  t11-punish 31: signal:seed=12 done
+  t11-punish 33: signal:seed=27 done
+  t11-punish 29: duel:seed=183+noise:0.3:63 done
+  t11-punish 32: duel:seed=932+reveal:0.7 done
+  t11-punish 30: liars-dice:4+mistake:100:0.5:258 done
+  t11-punish 35: signal:seed=18 done
+  t11-punish 36: signal:seed=63 done
+  t11-punish 37: goofspiel:4:info=winners+mistake:100:1:166 done
+  t11-punish 39: signal:seed=31 done
+  t11-punish 40: duel:seed=38 done
+  t11-punish 43: leduc:cap=1 done
+  t11-punish 41: signal:seed=280+mistake:30:0.5:335+noise:0.03:555 done
+  t11-punish 38: goofspiel:4:info=winners+mistake:15:1:622+skew:0.5:597 done
+  t11-punish 44: signal:seed=43 done
+  t11-punish 46: ocp done
+  t11-punish 42: signal:seed=19 done
+  t11-punish 47: signal:seed=23 done
+  t11-punish 49: signal:seed=73 done
+  t11-punish 34: goofspiel:4:info=winners+reveal:0.5 done
+  t11-punish 51: leduc+drop:0.5:452+mistake:30:1:365 done
+  t11-punish 48: duel:seed=69 done
+  t11-punish 45: goofspiel:4:info=winners+noise:0.1:858 done
+  t11-punish 53: leduc+depth:5+depth:6 done
+  t11-punish 52: signal:seed=53 done
+  t11-punish 55: signal:seed=61 done
+  t11-punish 56: signal:seed=10 done
+  t11-punish 58: signal:seed=72 done
+  t11-punish 57: signal:seed=3 done
+  t11-punish 59: signal:seed=32 done
+  t11-punish 60: duel:seed=31 done
+  t11-punish 61: signal:seed=66 done
+  t11-punish 63: duel:seed=4 done
+  t11-punish 54: goofspiel:4:info=winners+drop:0.5:821 done
+  t11-punish 64: signal:seed=44 done
+  t11-punish 65: signal:seed=45 done
+  t11-punish 50: signal:seed=187+reveal:0.1 done
+  t11-punish 62: goofspiel:4:order=random+depth:5 done
+  t11-punish 66: kuhn:9 done
+  t11-punish 67: kuhn:6+dup:2:0.5:664+mistake:15:0.25:690 done
+  t11-punish 69: leduc:rounds=1 done
+  t11-punish 71: duel:seed=35 done
+  t11-punish 70: kuhn:6+dup:2:0.25:100 done
+  t11-punish 72: duel:seed=56 done
+  t11-punish 73: duel:seed=64 done
+  t11-punish 74: goofspiel:4:order=random+mistake:30:0.25:927+depth:4 done
+  t11-punish 75: duel:seed=42 done
+  t11-punish 77: kuhn:6+skew:2:426+depth:3 done
+  t11-punish 76: kuhn:6+skew:2:422 done
+  t11-punish 78: signal:seed=57 done
+  t11-punish 79: signal:seed=838+skew:0.5:159 done
+  t11-punish 80: duel:seed=9 done
+  t11-punish 82: duel:seed=53 done
+  t11-punish 81: signal:seed=47 done
+  t11-punish 83: duel:seed=24 done
+  t11-punish 87: duel:seed=383+depth:5 done
+  t11-punish 68: kuhn:6+reveal:0.1+skew:1:174 done
+  t11-punish 85: kuhn:4 done
+  t11-punish 86: signal:seed=33 done
+  t11-punish 84: liars-dice:sides=2:dice=1-1:wild=0 done
+  t11-punish 88: kuhn+mistake:100:0.25:953 done
+  t11-punish 89: kuhn done
+  t11-punish 91: duel:seed=41 done
+  t11-punish 92: matrix:seed=16 done
+  t11-punish 95: matrix:seed=18 done
+  t11-punish 96: matrix:seed=19 done
+  t11-punish 93: matrix:seed=37 done
+  t11-punish 94: matrix:seed=38 done
+  t11-punish 90: kuhn+noise:0.03:905 done
+  t11-punish 97: matrix:seed=22 done
+  t11-punish 98: matrix:seed=34 done
+  t11-punish 101: matrix:seed=27 done
+  t11-punish 99: matrix:seed=21 done
+  t11-punish 100: matrix:seed=28 done
+  t11-punish 3: leduc:ranks=6:suits=4 done
+  t11-punish 5: goofspiel:6:info=winners:payoff=points done
+  t11-punish 4: goofspiel:6:info=winners done
+wrote results/t11-punish.csv

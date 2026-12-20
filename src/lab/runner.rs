@@ -29,6 +29,24 @@ pub static SUPPORT: Mutex<Option<std::fs::File>> = Mutex::new(None);
 
 pub const SUPPORT_HEADER: &str = "run_id,game,rule,first,last,flips";
 
+/// Topic 11: per game, the static pace signal of `/pacepun` (`lab run --pace-signal`), as
+/// (infoset, value) pairs; infosets not given have none
+pub static SIGNALS: Mutex<Option<HashMap<String, Vec<(usize, f64)>>>> = Mutex::new(None);
+
+/// The game's `/pacepun` signal as a per-infoset vector (NaN where none is given), if
+/// `--pace-signal` gave any for it
+pub fn pace_signal(game: &GameTree) -> Option<Vec<f64>> {
+    let signals = SIGNALS.lock().unwrap();
+    let pairs = signals.as_ref()?.get(&game.name)?;
+    let mut out = vec![f64::NAN; game.infosets()];
+    for &(i, v) in pairs {
+        if i < out.len() {
+            out[i] = v;
+        }
+    }
+    Some(out)
+}
+
 /// What does the solving
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Engine {
@@ -128,6 +146,9 @@ pub fn checkpoints(first: u64, budget: u64, per_decade: f64) -> Vec<u64> {
 
 pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
     spec.algo.check()?;
+    if spec.algo.rule.pace_pun.is_some() && pace_signal(game).is_none() {
+        return Err(format!("{} needs the infosets' punishability for {}: give it with --pace-signal", spec.algo.rule.label(), spec.game));
+    }
     match spec.engine {
         Engine::Lab => Ok(lab_curve(game, spec)),
         Engine::Reference if !spec.algo.rule.is_basic() => Err(format!("The reference engine doesn't have {}", spec.algo.rule.label())),
@@ -139,6 +160,9 @@ pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
 
 fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     let mut solver = Solver::new(game, spec.algo.clone(), spec.seed);
+    if spec.algo.rule.pace_pun.is_some() {
+        solver.pace_signal = pace_signal(game).unwrap_or_default();
+    }
     let logging = (spec.algo.rule.average_restart.is_some() || spec.algo.rule.mi.is_some()) && EVENTS.lock().unwrap().is_some();
     if logging {
         solver.events = Some(vec![]);
@@ -512,6 +536,107 @@ pub fn run_all(specs: &[RunSpec], trees: &HashMap<String, GameTree>, jobs: usize
         println!("{} runs in {:.1} s", results.len(), started.elapsed().as_secs_f64());
     }
     results.into_iter().map(|(index, curve)| (todo[index].clone(), curve)).collect()
+}
+
+/// Topic 11: an infoset's punishability at a profile (topic 02's one-pass version)
+#[derive(Clone, Debug)]
+pub struct Punish {
+    pub player: u8,
+    pub infoset: usize,
+    pub actions: usize,
+    /// The chance its own player's choices lead to it
+    pub own_reach: f64,
+    /// The least rate over the directions that cost anything (NaN if none does), over the
+    /// payoff range per unit L-infinity sequence-space move, and the action it moves toward
+    pub punish: f64,
+    pub argmin: Option<usize>,
+    /// Directions whose rate is below `FREE_RATE`, and the most negative rate among them
+    pub free: usize,
+    pub negative: f64,
+}
+
+/// Rates below this count as free (experiments/t02_sharpness.py's FREE)
+pub const FREE_RATE: f64 = 1e-9;
+
+/// The profile `punishability` measures at: the better (lower NashConv) of the run's
+/// answer as `lab run` scores it (its average, or its last restart point if better) and its
+/// last iterate (or the last iterate, with `force_last`), with both NashConvs
+pub fn final_profile(game: &GameTree, algo: &Algo, steps: u64, force_last: bool) -> (Vec<f64>, &'static str, f64, f64) {
+    let mut solver = Solver::new(game, algo.clone(), 0);
+    while solver.steps + solver.checks < steps {
+        solver.step();
+    }
+    let mut evaluator = Evaluator::new(game);
+    let mut average = vec![];
+    solver.average_strategy(&mut average);
+    let mut answer = evaluator.exploitability(&average).nash_conv();
+    if let Some(point) = solver.restart_point() {
+        let restarted = evaluator.exploitability(point).nash_conv();
+        if restarted < answer {
+            answer = restarted;
+            average = point.to_vec();
+        }
+    }
+    let mut last = vec![];
+    solver.current_strategy(&mut last);
+    let last_nc = evaluator.best_response(0, &last) + evaluator.best_response(1, &last);
+    if force_last || last_nc < answer { (last, "last", answer, last_nc) } else { (average, "average", answer, last_nc) }
+}
+
+/// Topic 02's one-pass punishability at `sigma`, for every infoset with two actions or more
+/// whose own player reaches it with probability above `reach`: for each action a it doesn't
+/// already play with certainty, sigma_I moves to sigma_I + eps (e_a - sigma_I); the loss is
+/// what the other player's best response gains (the player's guarantee before minus after),
+/// over the payoff range, and the rate is the loss over the sequence-space move,
+/// eps x own reach x max |e_a - sigma_I|. Infosets are shared among `jobs` threads.
+pub fn punishability(game: &GameTree, sigma: &[f64], eps: f64, reach: f64, jobs: usize) -> Vec<Punish> {
+    let (low, high) = game.payoff_range();
+    let span = high - low;
+    let plans = game.plans(sigma);
+    let mut base = Evaluator::new(game);
+    let br0 = [base.best_response(0, sigma), base.best_response(1, sigma)];
+    let todo: Vec<usize> = (0..game.infosets())
+        .filter(|&i| game.actions(i).len() >= 2 && game.actions(i).map(|s| plans[s]).sum::<f64>() > reach)
+        .collect();
+    let chunks: Vec<&[usize]> = todo.chunks(64).collect();
+    let parts = parallel(&chunks, jobs, |chunk| {
+        let mut evaluator = Evaluator::new(game);
+        let mut moved = sigma.to_vec();
+        let mut rows = vec![];
+        for &i in chunk.iter() {
+            let range = game.actions(i);
+            let player = game.info_player[i];
+            let other = 1 - player;
+            let own: f64 = range.clone().map(|s| plans[s]).sum();
+            let mut row = Punish { player, infoset: i, actions: range.len(), own_reach: own, punish: f64::NAN, argmin: None, free: 0, negative: 0.0 };
+            for (a, _) in range.clone().enumerate() {
+                let size = range.clone().enumerate()
+                    .map(|(b, s)| ((if a == b { 1.0 } else { 0.0 }) - sigma[s]).abs())
+                    .fold(0.0, f64::max);
+                if size <= 1e-12 {
+                    continue;
+                }
+                for (b, s) in range.clone().enumerate() {
+                    moved[s] = sigma[s] + eps * ((if a == b { 1.0 } else { 0.0 }) - sigma[s]);
+                }
+                let loss = (evaluator.best_response(other, &moved) - br0[other as usize]) / span;
+                moved[range.clone()].copy_from_slice(&sigma[range.clone()]);
+                let rate = loss / (eps * own * size);
+                if rate < FREE_RATE {
+                    row.free += 1;
+                    row.negative = row.negative.min(rate);
+                    continue;
+                }
+                if !(rate >= row.punish) {
+                    row.punish = rate;
+                    row.argmin = Some(a);
+                }
+            }
+            rows.push(row);
+        }
+        rows
+    });
+    parts.into_iter().flatten().collect()
 }
 
 #[cfg(test)]

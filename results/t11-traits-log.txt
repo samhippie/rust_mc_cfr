@@ -1,0 +1,21 @@
+  traits 1/276 signal:seed=554+mistake:30:1:257 0.7s
+  traits 21/276 liars-dice:sides=5:dice=1-1:wild=0 0.5s
+  traits 41/276 duel:seed=55 0.2s
+  traits 61/276 leduc 0.1s
+  traits 81/276 liars-dice:sides=2:dice=2-2:wild=0 0.1s
+  traits 101/276 goofspiel:4:order=fixed:info=bids:payoff=winloss 0.1s
+  traits 121/276 duel:seed=10 0.1s
+  traits 141/276 duel:seed=62 0.0s
+  traits 161/276 liars-dice:sides=2:dice=1-2:wild=1 0.0s
+  traits 181/276 duel:seed=35 0.0s
+  traits 201/276 kuhn:6+skew:2:426+depth:3 0.0s
+  traits 221/276 duel:seed=16 0.0s
+  traits 241/276 duel:seed=383+depth:5 0.0s
+  traits 261/276 matrix:seed=12 0.0s
+wrote results/t11-traits.csv
+  coupling 1/84 duel:seed=72
+  coupling 21/84 goofspiel:4:order=fixed:info=winners:payoff=points
+  coupling 41/84 duel:seed=71
+  coupling 61/84 duel:seed=8
+  coupling 81/84 duel:seed=662+depth:3
+wrote results/t11-coupling-degenerate.csv

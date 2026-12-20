@@ -1,0 +1,376 @@
+  load 5%: 8 jobs
+  t11-ucf 0: signal:seed=37 done
+  t11-ucf 1: signal:seed=29 done
+  t11-ucf 8: signal:seed=20 done
+  t11-ucf 9: signal:seed=890+skew:1:891 done
+  t11-ucf 7: leduc+reveal:0.1+dup:2:0.5:930 done
+  t11-ucf 10: signal:seed=5 done
+  t11-ucf 11: signal:seed=68 done
+  t11-ucf 2: goofspiel:5:order=fixed:info=winners:payoff=points done
+  t11-ucf 3: goofspiel:5:order=fixed:info=winners:payoff=winloss done
+  t11-ucf 12: duel:seed=51 done
+  t11-ucf 13: signal:seed=54 done
+  t11-ucf 14: leduc:suits=3 done
+  t11-ucf 16: signal:seed=4 done
+  t11-ucf 15: signal:seed=34 done
+  t11-ucf 17: signal:seed=7 done
+  t11-ucf 19: leduc:ranks=4 done
+  t11-ucf 20: signal:seed=22 done
+  t11-ucf 18: duel:seed=49 done
+  t11-ucf 21: duel:seed=32 done
+  t11-ucf 6: goofspiel:4:order=random:info=winners:payoff=points done
+  t11-ucf 23: duel:seed=65 done
+  t11-ucf 22: duel:seed=46 done
+  t11-ucf 25: duel:seed=55 done
+  t11-ucf 26: signal:seed=55 done
+  t11-ucf 24: duel:seed=27 done
+  t11-ucf 27: signal:seed=65 done
+  t11-ucf 28: signal:seed=14 done
+  t11-ucf 29: signal:seed=30 done
+  t11-ucf 30: duel:seed=183+noise:0.3:63 done
+  t11-ucf 32: signal:seed=533+noise:0.3:898 done
+  t11-ucf 33: leduc done
+  t11-ucf 34: leduc+noise:0.1:953+skew:2:122 done
+  t11-ucf 35: leduc:bets=2-2 done
+  t11-ucf 36: signal:seed=48 done
+  t11-ucf 37: signal:seed=12 done
+  t11-ucf 31: liars-dice:4+mistake:100:0.5:258 done
+  t11-ucf 40: signal:seed=27 done
+  t11-ucf 39: signal:seed=1 done
+  t11-ucf 38: duel:seed=932+reveal:0.7 done
+  t11-ucf 46: signal:seed=113+noise:0.1:119+depth:6 done
+  t11-ucf 42: signal:seed=18 done
+  t11-ucf 43: signal:seed=63 done
+  t11-ucf 47: signal:seed=31 done
+  t11-ucf 48: duel:seed=38 done
+  t11-ucf 45: goofspiel:4:info=winners+mistake:15:1:622+skew:0.5:597 done
+  t11-ucf 44: goofspiel:4:info=winners+mistake:100:1:166 done
+  t11-ucf 51: leduc:cap=1 done
+  t11-ucf 53: leduc+depth:6 done
+  t11-ucf 49: signal:seed=280+mistake:30:0.5:335+noise:0.03:555 done
+  t11-ucf 52: signal:seed=43 done
+  t11-ucf 54: signal:seed=62 done
+  t11-ucf 57: ocp done
+  t11-ucf 56: leduc+skew:2:883+drop:0.25:838 done
+  t11-ucf 58: signal:seed=23 done
+  t11-ucf 50: signal:seed=19 done
+  t11-ucf 60: signal:seed=73 done
+  t11-ucf 59: duel:seed=69 done
+  t11-ucf 41: goofspiel:4:info=winners+reveal:0.5 done
+  t11-ucf 63: signal:seed=38 done
+  t11-ucf 55: goofspiel:4:info=winners+noise:0.1:858 done
+  t11-ucf 64: duel:seed=57 done
+  t11-ucf 65: duel:seed=10 done
+  t11-ucf 66: signal:seed=42 done
+  t11-ucf 67: leduc+drop:0.5:452+mistake:30:1:365 done
+  t11-ucf 61: goofspiel:4:info=winners+drop:0.25:997 done
+  t11-ucf 69: signal:seed=318+mistake:100:1:912 done
+  t11-ucf 70: leduc+depth:5+depth:6 done
+  t11-ucf 72: signal:seed=15 done
+  t11-ucf 73: signal:seed=61 done
+  t11-ucf 74: signal:seed=10 done
+  t11-ucf 75: signal:seed=70 done
+  t11-ucf 62: signal:seed=187+reveal:0.1 done
+  t11-ucf 76: signal:seed=17 done
+  t11-ucf 68: signal:seed=53 done
+  t11-ucf 77: signal:seed=39 done
+  t11-ucf 78: signal:seed=3 done
+  t11-ucf 81: duel:seed=62 done
+  t11-ucf 79: signal:seed=72 done
+  t11-ucf 80: signal:seed=32 done
+  t11-ucf 82: duel:seed=31 done
+  t11-ucf 84: signal:seed=66 done
+  t11-ucf 85: signal:seed=16 done
+  t11-ucf 83: leduc+drop:0.5:227 done
+  t11-ucf 71: goofspiel:4:info=winners+drop:0.5:821 done
+  t11-ucf 87: duel:seed=4 done
+  t11-ucf 92: kuhn:9 done
+  t11-ucf 90: signal:seed=45 done
+  t11-ucf 88: signal:seed=44 done
+  t11-ucf 93: signal:seed=51 done
+  t11-ucf 94: kuhn:6+dup:2:0.5:664+mistake:15:0.25:690 done
+  t11-ucf 91: signal:seed=52 done
+  t11-ucf 89: liars-dice:sides=2:dice=1-2:wild=0 done
+  t11-ucf 86: goofspiel:4:order=random+depth:5 done
+  t11-ucf 100: duel:seed=63 done
+  t11-ucf 96: leduc:rounds=1 done
+  t11-ucf 98: kuhn:6+mistake:15:1:308 done
+  t11-ucf 99: kuhn:6+dup:2:0.25:100 done
+  t11-ucf 97: signal:seed=60 done
+  t11-ucf 101: duel:seed=35 done
+  t11-ucf 102: duel:seed=56 done
+  t11-ucf 103: duel:seed=64 done
+  t11-ucf 106: duel:seed=42 done
+  t11-ucf 95: kuhn:6+reveal:0.1+skew:1:174 done
+  t11-ucf 107: kuhn:6 done
+  t11-ucf 108: kuhn:6+skew:2:85 done
+  t11-ucf 105: goofspiel:4:order=random+mistake:30:0.25:927+depth:4 done
+  t11-ucf 109: kuhn:6+skew:2:422 done
+  t11-ucf 111: duel:seed=70 done
+  t11-ucf 110: signal:seed=36 done
+  t11-ucf 112: duel:seed=22 done
+  t11-ucf 113: kuhn:6+skew:2:426+depth:3 done
+  t11-ucf 104: signal:seed=422+reveal:0.7+drop:0.25:670 done
+  t11-ucf 114: signal:seed=57 done
+  t11-ucf 116: duel:seed=9 done
+  t11-ucf 117: duel:seed=11 done
+  t11-ucf 118: duel:seed=16 done
+  t11-ucf 115: signal:seed=838+skew:0.5:159 done
+  t11-ucf 119: duel:seed=44 done
+  t11-ucf 121: duel:seed=53 done
+  t11-ucf 123: duel:seed=24 done
+  t11-ucf 120: signal:seed=47 done
+  t11-ucf 122: signal:seed=64 done
+  t11-ucf 126: kuhn:4 done
+  t11-ucf 124: liars-dice:sides=2:dice=1-1:wild=0 done
+  t11-ucf 125: kuhn+noise:0.3:124+reveal:0.7 done
+  t11-ucf 128: signal:seed=392+mistake:30:1:590 done
+  t11-ucf 129: duel:seed=2 done
+  t11-ucf 127: signal:seed=33 done
+  t11-ucf 130: kuhn+mistake:15:0.25:971 done
+  t11-ucf 131: duel:seed=383+depth:5 done
+  t11-ucf 132: kuhn+mistake:100:0.25:953 done
+  t11-ucf 133: kuhn+depth:5 done
+  t11-ucf 134: kuhn+skew:0.5:391+depth:6 done
+  t11-ucf 135: kuhn+skew:0.5:662 done
+  t11-ucf 136: signal:seed=56 done
+  t11-ucf 137: kuhn done
+  t11-ucf 139: matrix:seed=2 done
+  t11-ucf 141: duel:seed=12 done
+  t11-ucf 140: matrix:seed=5 done
+  t11-ucf 138: kuhn+noise:0.03:905 done
+  t11-ucf 142: duel:seed=14 done
+  t11-ucf 143: duel:seed=19 done
+  t11-ucf 144: duel:seed=34 done
+  t11-ucf 145: duel:seed=67 done
+  t11-ucf 146: duel:seed=903+drop:0.5:854 done
+  t11-ucf 147: duel:seed=41 done
+  t11-ucf 150: matrix:seed=37 done
+  t11-ucf 149: matrix:seed=12 done
+  t11-ucf 148: matrix:seed=16 done
+  t11-ucf 152: matrix:seed=25 done
+  t11-ucf 151: matrix:seed=38 done
+  t11-ucf 153: matrix:seed=18 done
+  t11-ucf 158: matrix:seed=26 done
+  t11-ucf 155: matrix:seed=22 done
+  t11-ucf 154: matrix:seed=19 done
+  t11-ucf 156: matrix:seed=34 done
+  t11-ucf 159: matrix:seed=30 done
+  t11-ucf 157: matrix:seed=21 done
+  t11-ucf 161: matrix:seed=28 done
+  t11-ucf 162: matrix:seed=8 done
+  t11-ucf 164: matrix:seed=27 done
+  t11-ucf 163: matrix:seed=3 done
+  t11-ucf 160: matrix:seed=4 done
+  t11-ucf 4: goofspiel:4:order=random+skew:0.5:224 done
+  t11-ucf 5: goofspiel:4:order=random:info=bids:payoff=winloss done
+wrote results/t11-ucf.csv
+  load 4%: 8 jobs
+  t11-screen 7: signal:seed=533+noise:0.3:898 C 0.0885 done
+  t11-screen 6: signal:seed=14 C 0.0885 done
+  t11-screen 4: duel:seed=55 C 0.0885 done
+  t11-screen 5: signal:seed=55 C 0.0885 done
+  t11-screen 8: leduc C 0.0885 done
+  t11-screen 9: leduc+noise:0.1:953+skew:2:122 C 0.0885 done
+  t11-screen 10: leduc:bets=2-2 C 0.0885 done
+  t11-screen 13: signal:seed=113+noise:0.1:119+depth:6 C 0.0885 done
+  t11-screen 12: signal:seed=1 C 0.0885 done
+  t11-screen 14: leduc+depth:6 C 0.0885 done
+  t11-screen 11: signal:seed=48 C 0.0885 done
+  t11-screen 15: signal:seed=62 C 0.0885 done
+  t11-screen 16: leduc+skew:2:883+drop:0.25:838 C 0.0885 done
+  t11-screen 18: signal:seed=38 C 0.0885 done
+  t11-screen 3: signal:seed=7 C 0.0885 done
+  t11-screen 2: signal:seed=4 C 0.0885 done
+  t11-screen 19: duel:seed=57 C 0.0885 done
+  t11-screen 21: signal:seed=42 C 0.0885 done
+  t11-screen 20: duel:seed=10 C 0.0885 done
+  t11-screen 24: signal:seed=70 C 0.0885 done
+  t11-screen 22: signal:seed=318+mistake:100:1:912 C 0.0885 done
+  t11-screen 23: signal:seed=15 C 0.0885 done
+  t11-screen 25: signal:seed=17 C 0.0885 done
+  t11-screen 1: signal:seed=54 C 0.0885 done
+  t11-screen 26: signal:seed=39 C 0.0885 done
+  t11-screen 27: duel:seed=62 C 0.0885 done
+  t11-screen 32: signal:seed=51 C 0.0885 done
+  t11-screen 29: signal:seed=16 C 0.0885 done
+  t11-screen 35: duel:seed=63 C 0.0885 done
+  t11-screen 17: goofspiel:4:info=winners+drop:0.25:997 C 0.0885 done
+  t11-screen 34: kuhn:6+mistake:15:1:308 C 0.0885 done
+  t11-screen 28: leduc+drop:0.5:227 C 0.0885 done
+  t11-screen 33: signal:seed=60 C 0.0885 done
+  t11-screen 31: signal:seed=52 C 0.0885 done
+  t11-screen 38: kuhn:6+skew:2:85 C 0.0885 done
+  t11-screen 37: kuhn:6 C 0.0885 done
+  t11-screen 39: signal:seed=36 C 0.0885 done
+  t11-screen 40: duel:seed=70 C 0.0885 done
+  t11-screen 30: liars-dice:sides=2:dice=1-2:wild=0 C 0.0885 done
+  t11-screen 43: duel:seed=16 C 0.0885 done
+  t11-screen 42: duel:seed=11 C 0.0885 done
+  t11-screen 44: duel:seed=44 C 0.0885 done
+  t11-screen 41: duel:seed=22 C 0.0885 done
+  t11-screen 45: signal:seed=64 C 0.0885 done
+  t11-screen 48: duel:seed=2 C 0.0885 done
+  t11-screen 49: kuhn+mistake:15:0.25:971 C 0.0885 done
+  t11-screen 47: signal:seed=392+mistake:30:1:590 C 0.0885 done
+  t11-screen 50: kuhn+depth:5 C 0.0885 done
+  t11-screen 36: signal:seed=422+reveal:0.7+drop:0.25:670 C 0.0885 done
+  t11-screen 46: kuhn+noise:0.3:124+reveal:0.7 C 0.0885 done
+  t11-screen 51: kuhn+skew:0.5:391+depth:6 C 0.0885 done
+  t11-screen 54: matrix:seed=2 C 0.0885 done
+  t11-screen 56: duel:seed=12 C 0.0885 done
+  t11-screen 57: duel:seed=14 C 0.0885 done
+  t11-screen 52: kuhn+skew:0.5:662 C 0.0885 done
+  t11-screen 55: matrix:seed=5 C 0.0885 done
+  t11-screen 53: signal:seed=56 C 0.0885 done
+  t11-screen 58: duel:seed=19 C 0.0885 done
+  t11-screen 62: matrix:seed=12 C 0.0885 done
+  t11-screen 60: duel:seed=67 C 0.0885 done
+  t11-screen 59: duel:seed=34 C 0.0885 done
+  t11-screen 61: duel:seed=903+drop:0.5:854 C 0.0885 done
+  t11-screen 64: matrix:seed=26 C 0.0885 done
+  t11-screen 63: matrix:seed=25 C 0.0885 done
+  t11-screen 65: matrix:seed=30 C 0.0885 done
+  t11-screen 68: matrix:seed=3 C 0.0885 done
+  t11-screen 67: matrix:seed=8 C 0.0885 done
+  t11-screen 66: matrix:seed=4 C 0.0885 done
+  t11-screen 75: signal:seed=14 C 0.885 done
+  t11-screen 73: duel:seed=55 C 0.885 done
+  t11-screen 74: signal:seed=55 C 0.885 done
+  t11-screen 76: signal:seed=533+noise:0.3:898 C 0.885 done
+  t11-screen 77: leduc C 0.885 done
+  t11-screen 0: signal:seed=37 C 0.0885 done
+  t11-screen 78: leduc+noise:0.1:953+skew:2:122 C 0.885 done
+  t11-screen 82: signal:seed=113+noise:0.1:119+depth:6 C 0.885 done
+  t11-screen 72: signal:seed=7 C 0.885 done
+  t11-screen 71: signal:seed=4 C 0.885 done
+  t11-screen 81: signal:seed=1 C 0.885 done
+  t11-screen 79: leduc:bets=2-2 C 0.885 done
+  t11-screen 84: signal:seed=62 C 0.885 done
+  t11-screen 83: leduc+depth:6 C 0.885 done
+  t11-screen 70: signal:seed=54 C 0.885 done
+  t11-screen 80: signal:seed=48 C 0.885 done
+  t11-screen 90: signal:seed=42 C 0.885 done
+  t11-screen 85: leduc+skew:2:883+drop:0.25:838 C 0.885 done
+  t11-screen 87: signal:seed=38 C 0.885 done
+  t11-screen 89: duel:seed=10 C 0.885 done
+  t11-screen 91: signal:seed=318+mistake:100:1:912 C 0.885 done
+  t11-screen 88: duel:seed=57 C 0.885 done
+  t11-screen 92: signal:seed=15 C 0.885 done
+  t11-screen 93: signal:seed=70 C 0.885 done
+  t11-screen 96: duel:seed=62 C 0.885 done
+  t11-screen 95: signal:seed=39 C 0.885 done
+  t11-screen 94: signal:seed=17 C 0.885 done
+  t11-screen 98: signal:seed=16 C 0.885 done
+  t11-screen 97: leduc+drop:0.5:227 C 0.885 done
+  t11-screen 101: signal:seed=51 C 0.885 done
+  t11-screen 104: duel:seed=63 C 0.885 done
+  t11-screen 102: signal:seed=60 C 0.885 done
+  t11-screen 103: kuhn:6+mistake:15:1:308 C 0.885 done
+  t11-screen 100: signal:seed=52 C 0.885 done
+  t11-screen 106: kuhn:6 C 0.885 done
+  t11-screen 107: kuhn:6+skew:2:85 C 0.885 done
+  t11-screen 108: signal:seed=36 C 0.885 done
+  t11-screen 111: duel:seed=11 C 0.885 done
+  t11-screen 112: duel:seed=16 C 0.885 done
+  t11-screen 99: liars-dice:sides=2:dice=1-2:wild=0 C 0.885 done
+  t11-screen 110: duel:seed=22 C 0.885 done
+  t11-screen 109: duel:seed=70 C 0.885 done
+  t11-screen 113: duel:seed=44 C 0.885 done
+  t11-screen 86: goofspiel:4:info=winners+drop:0.25:997 C 0.885 done
+  t11-screen 117: duel:seed=2 C 0.885 done
+  t11-screen 105: signal:seed=422+reveal:0.7+drop:0.25:670 C 0.885 done
+  t11-screen 114: signal:seed=64 C 0.885 done
+  t11-screen 116: signal:seed=392+mistake:30:1:590 C 0.885 done
+  t11-screen 118: kuhn+mistake:15:0.25:971 C 0.885 done
+  t11-screen 123: matrix:seed=2 C 0.885 done
+  t11-screen 119: kuhn+depth:5 C 0.885 done
+  t11-screen 115: kuhn+noise:0.3:124+reveal:0.7 C 0.885 done
+  t11-screen 120: kuhn+skew:0.5:391+depth:6 C 0.885 done
+  t11-screen 121: kuhn+skew:0.5:662 C 0.885 done
+  t11-screen 124: matrix:seed=5 C 0.885 done
+  t11-screen 122: signal:seed=56 C 0.885 done
+  t11-screen 125: duel:seed=12 C 0.885 done
+  t11-screen 129: duel:seed=67 C 0.885 done
+  t11-screen 128: duel:seed=34 C 0.885 done
+  t11-screen 126: duel:seed=14 C 0.885 done
+  t11-screen 127: duel:seed=19 C 0.885 done
+  t11-screen 130: duel:seed=903+drop:0.5:854 C 0.885 done
+  t11-screen 131: matrix:seed=12 C 0.885 done
+  t11-screen 133: matrix:seed=26 C 0.885 done
+  t11-screen 135: matrix:seed=4 C 0.885 done
+  t11-screen 134: matrix:seed=30 C 0.885 done
+  t11-screen 132: matrix:seed=25 C 0.885 done
+  t11-screen 137: matrix:seed=3 C 0.885 done
+  t11-screen 136: matrix:seed=8 C 0.885 done
+  t11-screen 142: duel:seed=55 C 8.85 done
+  t11-screen 144: signal:seed=14 C 8.85 done
+  t11-screen 143: signal:seed=55 C 8.85 done
+  t11-screen 69: signal:seed=37 C 0.885 done
+  t11-screen 145: signal:seed=533+noise:0.3:898 C 8.85 done
+  t11-screen 146: leduc C 8.85 done
+  t11-screen 147: leduc+noise:0.1:953+skew:2:122 C 8.85 done
+  t11-screen 150: signal:seed=1 C 8.85 done
+  t11-screen 151: signal:seed=113+noise:0.1:119+depth:6 C 8.85 done
+  t11-screen 140: signal:seed=4 C 8.85 done
+  t11-screen 148: leduc:bets=2-2 C 8.85 done
+  t11-screen 152: leduc+depth:6 C 8.85 done
+  t11-screen 139: signal:seed=54 C 8.85 done
+  t11-screen 153: signal:seed=62 C 8.85 done
+  t11-screen 141: signal:seed=7 C 8.85 done
+  t11-screen 149: signal:seed=48 C 8.85 done
+  t11-screen 158: duel:seed=10 C 8.85 done
+  t11-screen 157: duel:seed=57 C 8.85 done
+  t11-screen 156: signal:seed=38 C 8.85 done
+  t11-screen 154: leduc+skew:2:883+drop:0.25:838 C 8.85 done
+  t11-screen 159: signal:seed=42 C 8.85 done
+  t11-screen 161: signal:seed=15 C 8.85 done
+  t11-screen 160: signal:seed=318+mistake:100:1:912 C 8.85 done
+  t11-screen 162: signal:seed=70 C 8.85 done
+  t11-screen 163: signal:seed=17 C 8.85 done
+  t11-screen 164: signal:seed=39 C 8.85 done
+  t11-screen 165: duel:seed=62 C 8.85 done
+  t11-screen 167: signal:seed=16 C 8.85 done
+  t11-screen 166: leduc+drop:0.5:227 C 8.85 done
+  t11-screen 170: signal:seed=51 C 8.85 done
+  t11-screen 171: signal:seed=60 C 8.85 done
+  t11-screen 172: kuhn:6+mistake:15:1:308 C 8.85 done
+  t11-screen 173: duel:seed=63 C 8.85 done
+  t11-screen 175: kuhn:6 C 8.85 done
+  t11-screen 176: kuhn:6+skew:2:85 C 8.85 done
+  t11-screen 177: signal:seed=36 C 8.85 done
+  t11-screen 169: signal:seed=52 C 8.85 done
+  t11-screen 168: liars-dice:sides=2:dice=1-2:wild=0 C 8.85 done
+  t11-screen 178: duel:seed=70 C 8.85 done
+  t11-screen 179: duel:seed=22 C 8.85 done
+  t11-screen 180: duel:seed=11 C 8.85 done
+  t11-screen 181: duel:seed=16 C 8.85 done
+  t11-screen 182: duel:seed=44 C 8.85 done
+  t11-screen 174: signal:seed=422+reveal:0.7+drop:0.25:670 C 8.85 done
+  t11-screen 185: signal:seed=392+mistake:30:1:590 C 8.85 done
+  t11-screen 186: duel:seed=2 C 8.85 done
+  t11-screen 183: signal:seed=64 C 8.85 done
+  t11-screen 187: kuhn+mistake:15:0.25:971 C 8.85 done
+  t11-screen 188: kuhn+depth:5 C 8.85 done
+  t11-screen 184: kuhn+noise:0.3:124+reveal:0.7 C 8.85 done
+  t11-screen 189: kuhn+skew:0.5:391+depth:6 C 8.85 done
+  t11-screen 190: kuhn+skew:0.5:662 C 8.85 done
+  t11-screen 192: matrix:seed=2 C 8.85 done
+  t11-screen 193: matrix:seed=5 C 8.85 done
+  t11-screen 194: duel:seed=12 C 8.85 done
+  t11-screen 191: signal:seed=56 C 8.85 done
+  t11-screen 195: duel:seed=14 C 8.85 done
+  t11-screen 197: duel:seed=34 C 8.85 done
+  t11-screen 196: duel:seed=19 C 8.85 done
+  t11-screen 155: goofspiel:4:info=winners+drop:0.25:997 C 8.85 done
+  t11-screen 198: duel:seed=67 C 8.85 done
+  t11-screen 200: matrix:seed=12 C 8.85 done
+  t11-screen 199: duel:seed=903+drop:0.5:854 C 8.85 done
+  t11-screen 201: matrix:seed=25 C 8.85 done
+  t11-screen 202: matrix:seed=26 C 8.85 done
+  t11-screen 203: matrix:seed=30 C 8.85 done
+  t11-screen 204: matrix:seed=4 C 8.85 done
+  t11-screen 206: matrix:seed=3 C 8.85 done
+  t11-screen 205: matrix:seed=8 C 8.85 done
+  t11-screen 138: signal:seed=37 C 8.85 done
+wrote results/t11-screen.csv

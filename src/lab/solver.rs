@@ -262,6 +262,17 @@ pub struct Rule {
     /// shrinks nothing, while a crawl at the floor (k near 0 on every pass, SE near 0)
     /// shrinks as before.
     pub pace_sig: Option<f64>,
+    /// With `pace` (`/pacepun:C`, topic 11): the pace's signal swapped for a static one. In
+    /// place of the fitted gain g = k/S, the pace reads g = C v / S, where v is the infoset's
+    /// punishability (topic 02: how fast its player's guarantee falls per unit L-infinity
+    /// sequence-space move toward an action, the least rate over the directions that cost
+    /// anything) times the payoff range, given per infoset with `lab run --pace-signal`
+    /// (`Solver::pace_signal`). A flat infoset (small v) then reads a small g, and the pace
+    /// gives it a smaller sum, so longer steps; everything else about the pace (LO, RATE,
+    /// the cap and FREE, undo) is unchanged, and the gain still sets the guess's scale. An
+    /// infoset without a value (NaN: not reached by its own player at the equilibrium the
+    /// values came from, or one action) is left alone by the pace.
+    pub pace_pun: Option<f64>,
     /// With full passes, prediction and exact restart checks: (SCALE, F): when the run goes
     /// F times as many iterations as it had at its last restart (or reanchor, or switch;
     /// counted as at least MIN, 100 unless given) without another, the guess's scale
@@ -525,6 +536,7 @@ impl Rule {
             pace_free_history: None,
             pace_exempt: None,
             pace_sig: None,
+            pace_pun: None,
             flip: None,
             switch: None,
             chop_abs: false,
@@ -895,6 +907,10 @@ impl Rule {
                     rule.pace_sig = Some(number(spec).ok().filter(|&z| z > 0.0 && z.is_finite())
                         .ok_or_else(|| format!("{}: pacesig takes Z, above 0", text))?);
                 }
+                Some(("pacepun", spec)) => {
+                    rule.pace_pun = Some(number(spec).ok().filter(|&c| c > 0.0 && c.is_finite())
+                        .ok_or_else(|| format!("{}: pacepun takes C, above 0", text))?);
+                }
                 Some(("pacewait", spec)) => {
                     rule.pace_wait = Some(spec.parse::<u32>().ok().filter(|&n| n >= 1)
                         .ok_or_else(|| format!("{}: pacewait takes N, at least 1 pass", text))?);
@@ -931,7 +947,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_sig: None, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, unit_abs: false, restart_current: false, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_sig: None, pace_pun: None, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, unit_abs: false, restart_current: false, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1053,6 +1069,12 @@ impl Rule {
             if let Some(z) = self.pace_sig {
                 label += &format!("/pacesig:{}", z);
             }
+            if let Some(c) = self.pace_pun {
+                label += &format!("/pacepun:{}", c);
+            }
+        } else if let Some(c) = self.pace_pun {
+            // refused by `check`, but kept in the label so the refusal names it
+            label += &format!("/pacepun:{}", c);
         }
         if let Some(amax) = self.apc {
             label += &format!("/apc:{}", amax);
@@ -1460,6 +1482,9 @@ impl Algo {
         if rule.pace_wait.is_some() && rule.pace.is_none() {
             return Err(format!("{}: /pacewait waits before the pace shrinks, so it needs /pace", rule.label()));
         }
+        if rule.pace_pun.is_some() && (rule.pace.is_none() || rule.pace_sig.is_some()) {
+            return Err(format!("{}: /pacepun swaps the pace's signal for the infosets' punishability, so it needs /pace (and not /pacesig, which reads the fit's error)", rule.label()));
+        }
         if rule.pace.is_some() && rule.gain.is_none() {
             return Err(format!("{}: /pace sets each infoset's step from the gain's g, so it needs /gain or /gainp", rule.label()));
         }
@@ -1713,6 +1738,9 @@ pub struct Solver<'g> {
     /// support changed, as runs of consecutive iterations (first, last, sequences that
     /// changed status, all told). Changes nothing else.
     pub support_log: Option<Vec<(u64, u64, u64)>>,
+    /// With `pace_pun`: per infoset, the static signal v (punishability times the payoff
+    /// range) the pace reads as k, NaN where there is none; set before the first step
+    pub pace_signal: Vec<f64>,
     /// Per edge (`GameTree::children`): the baseline, and for `Baseline::Mean` the samples
     baseline: Vec<f64>,
     visits: Vec<u32>,
@@ -1838,6 +1866,7 @@ impl<'g> Solver<'g> {
             support_buffers: (vec![], vec![]),
             support_changed: 0,
             support_log: None,
+            pace_signal: vec![],
             baseline: vec![0.0; edges],
             visits: vec![0; if algo.baseline == Baseline::Mean { edges } else { 0 }],
             probe: None,
@@ -2320,7 +2349,14 @@ impl<'g> Solver<'g> {
             total *= back;
             self.paced_back += 1;
         }
-        let g = self.gain_k[infoset] / total;
+        let g = match self.algo.rule.pace_pun {
+            // topic 11: the static punishability signal in place of the fitted k
+            Some(c) => match self.pace_signal.get(infoset) {
+                Some(&v) if v.is_finite() => c * v / total,
+                _ => return,
+            },
+            None => self.gain_k[infoset] / total,
+        };
         // with /pacesig: the fit's upper bound, k + Z SE, over the sum
         let g_hi = match self.algo.rule.pace_sig {
             Some(z) => g + z * self.gain_se(infoset) / total,
@@ -4719,6 +4755,80 @@ mod tests {
         assert_eq!(never, 0);
         let (_, some) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacewait:5{}", t));
         assert!(some > 0 && some < down, "{} {}", some, down);
+    }
+
+    /// The punishability signal (topic 11): the label reads back, it needs a pace and not
+    /// /pacesig; with no value at any infoset the pace never acts and the run is the rule
+    /// without the pace, to the last bit; with a value it shrinks exactly where C v / S is
+    /// below LO, to LO or by RATE or down to the pass's regrets, and leaves infosets without
+    /// a value alone
+    #[test]
+    fn pace_punishability() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let text = format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/pacepun:2.5{}", t);
+        let rule = Rule::parse(&text).unwrap();
+        assert_eq!(rule.pace_pun, Some(2.5));
+        assert_eq!(rule.label(), text);
+        assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+        assert!(full(&text).check().is_ok());
+        assert!(full(&format!("pdcfr+/gainp:10:0.6/pacepun:2{}", t)).check().is_err());
+        assert!(full(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacesig:2/pacepun:2{}", t)).check().is_err());
+        for spec in ["0", "-1", "x", "", "inf"] {
+            assert!(Rule::parse(&format!("pdcfr+/gainp:10:0.6/pace:0.1/pacepun:{}", spec)).is_err(), "{}", spec);
+        }
+        let game = tree_of("leduc");
+        let n = game.infosets();
+        // no values: the rule without the pace, bit for bit
+        let run = |text: &str, signal: Vec<f64>, steps: usize| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            solver.pace_signal = signal;
+            for _ in 0..steps {
+                solver.step();
+            }
+            solver
+        };
+        let none = run(&text, vec![f64::NAN; n], 300);
+        let plain = run(&format!("pdcfr+/gainp:10:0.6{}", t), vec![], 300);
+        assert_eq!(none.paced_down, 0);
+        assert!(none.regrets.iter().zip(&plain.regrets).all(|(a, b)| a.to_bits() == b.to_bits()));
+        // a value at every other infoset: each pass, where C v / S < LO the sum is raised to
+        // LO, or shrunk by RATE, or held at the pass's regrets; elsewhere and where there is
+        // no value it is left alone
+        let text = "pdcfr+/gainp:10:0.6/pace:0.4/pacepun:2";
+        let (low, _, rate) = Rule::parse(text).unwrap().pace.unwrap();
+        let signal: Vec<f64> = (0..n).map(|i| if i % 2 == 0 { 0.05 * (1 + i % 5) as f64 } else { f64::NAN }).collect();
+        let mut solver = Solver::new(&game, full(text), 0);
+        solver.pace_signal = signal.clone();
+        let mut seen = [0u32; 4];
+        for t in 1..=60 {
+            solver.step();
+            for i in 0..n {
+                if solver.gain_count[i] < 2 {
+                    continue;
+                }
+                let range = game.actions(i);
+                let before = solver.pace_before[i];
+                let after: f64 = solver.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
+                if !(before > 0.0) || signal[i].is_nan() {
+                    assert_eq!(after, before, "{} {}", t, i);
+                    seen[3] += (before > 0.0) as u32;
+                    continue;
+                }
+                let g = 2.0 * signal[i] / before;
+                if g < low {
+                    let size: f64 = solver.instant[range].iter().map(|r| r.abs()).sum();
+                    let raised = 2.0 * signal[i] / after >= low * (1.0 - 1e-12);
+                    let held = (after / before - rate).abs() <= 1e-12;
+                    let floored = (after - size).abs() <= 1e-12 * size || (size >= before && after == before);
+                    assert!(raised || held || floored, "{} {}: g {}, regrets {} to {}, the pass's {}", t, i, g, before, after, size);
+                    seen[if raised { 0 } else if held { 1 } else { 2 }] += 1;
+                } else {
+                    assert_eq!(after, before, "{} {}", t, i);
+                }
+            }
+        }
+        assert!(seen[0] > 0 && seen[1] > 0 && seen[3] > 0, "{:?}", seen);
     }
 
     /// The significance gate (topic 10): the label reads back and needs a pace with an

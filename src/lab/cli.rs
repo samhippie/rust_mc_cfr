@@ -123,7 +123,9 @@ lab run options:
                    below T for N passes; /paceexempt:STEP:GLO:GHI exempts from the cap
                    the infosets with g in [GLO, GHI] after STEP iterations. Topic 10:
                    /pacesig:Z shrinks only where the fit's upper bound (k + Z SE) / S
-                   is below LO (SE from each pass's fitted k), and to that bound. With restarts
+                   is below LO (SE from each pass's fitted k), and to that bound.
+                   Topic 11: /pacepun:C reads g = C v / S in place of k / S, v the
+                   infoset's punishability times the payoff range (--pace-signal). With restarts
                    too, /switch:SCALE:F[:MIN] switches the guess's
                    scale between the rule's and SCALE whenever F times the
                    iterations of the last restart (at least MIN, 100) pass without
@@ -160,6 +162,9 @@ lab run options:
                    how many sequences changed status
   --out FILE       Append the curves to this CSV file and skip runs it already holds;
                    without it they are printed
+  --pace-signal FILE  Topic 11: the static signal /pacepun reads, as tab-separated lines
+                   GAME, INFOSET (the tree's number), VALUE; lines that don't parse
+                   (a header) are skipped
 
 lab probe [run's options] --warm N --samples M [--out FILE]
                    Runs N steps, then holds the strategy and measures M traversals'
@@ -174,6 +179,14 @@ lab trace --games A,B [--algos A,B] [--steps N] [--points N] [--jobs N] [--out F
                    probability there and in the run's final strategy (the better of its
                    average and last iterate), for the average and the last iterate.
                    NashConv over that gap estimates the equilibrium's sharpness.
+lab punish --games A,B --algos RULE --steps N [--eps E] [--reach R] [--profile P] [--jobs N] --out FILE
+                   Topic 11: runs RULE (full passes) for N iterations, takes the better of
+                   its answer and its last iterate (--profile last: the last iterate),
+                   and writes per infoset (two actions
+                   or more, own reach above R, default 1e-9) topic 02's one-pass
+                   punishability there (eps E, default 1e-4), over the payoff range per
+                   unit L-infinity sequence move; the tree is built on one thread, as
+                   `lab run --jobs 1` builds it, and the passes run on N threads
 lab info GAME...
 lab export GAME FILE
 lab features GAME... [--solve N] [--probe N] [--jobs N] [--out FILE]
@@ -210,6 +223,7 @@ fn dispatch(args: &[String]) -> Result<(), String> {
         Some("features") => features(&args[1..]),
         Some("trace") => trace(&args[1..]),
         Some("cycle") => cycle(&args[1..]),
+        Some("punish") => punish(&args[1..]),
         Some("--help") | Some("-h") | None => Err(String::from("lab: experiments with CFR variants on small games")),
         Some(other) => Err(format!("Unknown command: {}", other)),
     }
@@ -293,6 +307,19 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
                     writeln!(file, "{}", runner::SUPPORT_HEADER).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?;
                 }
                 *runner::SUPPORT.lock().unwrap() = Some(file);
+            }
+            "--pace-signal" => {
+                let text = std::fs::read_to_string(value).map_err(|e| format!("Couldn't read {}: {}", value, e))?;
+                let mut map: HashMap<String, Vec<(usize, f64)>> = HashMap::new();
+                for line in text.lines() {
+                    let fields: Vec<&str> = line.trim_end_matches('\r').split('\t').collect();
+                    if let [game, infoset, v] = fields[..]
+                        && let (Ok(i), Ok(v)) = (infoset.parse::<usize>(), v.parse::<f64>())
+                    {
+                        map.entry(game.to_string()).or_default().push((i, v));
+                    }
+                }
+                *runner::SIGNALS.lock().unwrap() = Some(map);
             }
             "--engine" => engine = match value.as_str() {
                 "lab" => Engine::Lab,
@@ -528,6 +555,71 @@ fn trace(args: &[String]) -> Result<(), String> {
     match out {
         Some(path) => std::fs::write(&path, text).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?,
         None => print!("{}", text),
+    }
+    Ok(())
+}
+
+/// `lab punish --games G --algos R --steps T [--eps E] [--reach R] [--jobs N] --out FILE`
+/// (topic 11): see `runner::final_profile` and `runner::punishability`
+fn punish(args: &[String]) -> Result<(), String> {
+    use std::io::Write;
+    let mut game_names = vec![];
+    let mut rule = None;
+    let (mut steps, mut jobs, mut eps, mut reach) = (1000u64, 4usize, 1e-4f64, 1e-9f64);
+    let mut force_last = false;
+    let mut out: Option<std::path::PathBuf> = None;
+    let mut args = args.iter();
+    while let Some(flag) = args.next() {
+        let value = args.next().ok_or(format!("{} needs a value", flag))?;
+        match flag.as_str() {
+            "--games" => game_names = value.split(',').map(String::from).collect(),
+            "--algos" => rule = Some(Rule::parse(value)?),
+            "--steps" => steps = number(flag, value)?,
+            "--eps" => eps = number(flag, value)?,
+            "--reach" => reach = number(flag, value)?,
+            "--profile" => force_last = match value.as_str() {
+                "better" => false,
+                "last" => true,
+                _ => return Err(String::from("--profile must be better or last")),
+            },
+            "--jobs" => jobs = number(flag, value)?,
+            "--out" => out = Some(std::path::PathBuf::from(value)),
+            _ => return Err(format!("Unknown option: {}", flag)),
+        }
+    }
+    let Some(out) = out else { return Err(String::from("lab punish needs --out")) };
+    let Some(rule) = rule else { return Err(String::from("lab punish needs --algos (one rule)")) };
+    if game_names.is_empty() {
+        return Err(String::from("lab punish needs --games"));
+    }
+    if !(eps > 0.0 && eps < 1.0) {
+        return Err(String::from("--eps must be in (0, 1)"));
+    }
+    lower_priority();
+    let new = !out.exists();
+    let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&out).map_err(|e| format!("Couldn't open {}: {}", out.display(), e))?;
+    if new {
+        writeln!(file, "game,rule,steps,profile,nash_conv,nash_conv_answer,nash_conv_last,range,player,infoset,actions,own_reach,punish,argmin,free,negative,seconds")
+            .map_err(|e| format!("Couldn't write {}: {}", out.display(), e))?;
+    }
+    for name in &game_names {
+        let tree = games::build(name, 1)?;
+        let rule = if rule.needs_horizon() { rule.clone().with_horizon(steps) } else { rule.clone() };
+        let algo = Algo::new(rule, Estimator::Full, 1);
+        algo.check()?;
+        let start = std::time::Instant::now();
+        let (sigma, which, answer, last) = runner::final_profile(&tree, &algo, steps, force_last);
+        let rows = runner::punishability(&tree, &sigma, eps, reach, jobs);
+        let seconds = start.elapsed().as_secs_f64();
+        let (low, high) = tree.payoff_range();
+        let mut text = String::new();
+        for r in &rows {
+            text += &format!("{},{},{},{},{:e},{:e},{:e},{},{},{},{},{:e},{:e},{},{},{:e},{:.1}\n",
+                name, algo.rule.label(), steps, which, answer.min(last), answer, last, high - low, r.player + 1, r.infoset, r.actions,
+                r.own_reach, r.punish, r.argmin.map_or(-1, |a| a as i64), r.free, r.negative, seconds);
+        }
+        file.write_all(text.as_bytes()).and_then(|_| file.flush()).map_err(|e| format!("Couldn't write {}: {}", out.display(), e))?;
+        println!("{}: {} infosets, NashConv {:e} ({}), {:.1}s", name, rows.len(), answer.min(last), which, seconds);
     }
     Ok(())
 }
