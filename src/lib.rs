@@ -12,6 +12,7 @@ pub mod regret;
 pub mod rng;
 mod mcts_exploit;
 pub mod best_response;
+pub mod fp_mode;
 pub mod extrapolation;
 pub mod full_width;
 pub mod lab;

@@ -254,7 +254,14 @@ impl Tree {
         Tree::build_parallel_with(root, threads, true)
     }
 
+    /// The walk runs with `fp_mode::building`'s precision on every thread: games that call
+    /// `f64::exp` or `powf` (the lab's duel) would otherwise get different numbers on the
+    /// calling thread and the workers, so a different tree for each thread count
     fn build_parallel_with<G: Game + Clone + Send>(root: &G, threads: usize, labelled: bool) -> Tree {
+        crate::fp_mode::building(|| Tree::build_parallel_inner(root, threads, labelled))
+    }
+
+    fn build_parallel_inner<G: Game + Clone + Send>(root: &G, threads: usize, labelled: bool) -> Tree {
         let mut depth = if threads > 1 { 1 } else { usize::MAX };
         loop {
             let mut tree = Tree { labelled, ..Tree::default() };
@@ -272,12 +279,12 @@ impl Tree {
             let done = std::sync::Mutex::new(vec![]);
             std::thread::scope(|s| {
                 for _ in 0..threads {
-                    s.spawn(|| loop {
+                    s.spawn(|| crate::fp_mode::building(|| loop {
                         let Some((index, game)) = work.lock().unwrap().pop() else { break };
                         let mut sub = Tree { labelled, ..Tree::default() };
                         sub.build(&game, usize::MAX, &mut vec![]);
                         done.lock().unwrap().push((index, sub));
-                    });
+                    }));
                 }
             });
             // in the placeholders' order, not the order the threads finished in: the nodes'

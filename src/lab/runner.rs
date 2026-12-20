@@ -15,6 +15,7 @@ use super::games;
 use super::solver::{Algo, Baseline, Estimator, EventKind, RestartEvent, Rule, Solver};
 use super::tree::{Evaluator, GameTree};
 use crate::cfr::{CounterFactualRegret, Sampling};
+use crate::fp_mode;
 use crate::game::{Game, Infoset, Player};
 use crate::regret::{RegretProvider, SharedRegretProvider};
 
@@ -145,6 +146,11 @@ pub fn checkpoints(first: u64, budget: u64, per_decade: f64) -> Vec<u64> {
 }
 
 pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
+    // the job threads' precision, whichever thread calls
+    fp_mode::solving(|| run_here(game, spec))
+}
+
+fn run_here(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
     spec.algo.check()?;
     if spec.algo.rule.pace_pun.is_some() && pace_signal(game).is_none() {
         return Err(format!("{} needs the infosets' punishability for {}: give it with --pace-signal", spec.algo.rule.label(), spec.game));
@@ -433,18 +439,19 @@ pub fn probe(game: &GameTree, algo: &Algo, seed: u64, warm: u64, samples: u64) -
     result
 }
 
-/// `f` on each item, on `jobs` threads; results in the items' order
+/// `f` on each item, on `jobs` threads (with `fp_mode::solving`'s precision); results in
+/// the items' order
 pub fn parallel<T: Sync, R: Send>(items: &[T], jobs: usize, f: impl Fn(&T) -> R + Sync) -> Vec<R> {
     let next = AtomicUsize::new(0);
     let results: Mutex<Vec<(usize, R)>> = Mutex::new(vec![]);
     std::thread::scope(|scope| {
         for _ in 0..jobs.clamp(1, items.len().max(1)) {
-            std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, || loop {
+            std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, || fp_mode::solving(|| loop {
                 let index = next.fetch_add(1, Ordering::Relaxed);
                 let Some(item) = items.get(index) else { break };
                 let result = f(item);
                 results.lock().unwrap().push((index, result));
-            }).expect("Couldn't start a job thread");
+            })).expect("Couldn't start a job thread");
         }
     });
     let mut results = results.into_inner().unwrap();
@@ -479,7 +486,7 @@ fn finished_runs(path: &std::path::Path) -> HashSet<String> {
 /// Threads' stacks: sampled traversals recurse once per decision of the updating player
 const STACK: usize = 64 << 20;
 
-/// Runs every spec on `jobs` threads. With `out`, curves are appended to that CSV file and
+/// Runs every spec on `jobs` threads (with `fp_mode::solving`'s precision). With `out`, curves are appended to that CSV file and
 /// specs it already holds are skipped; without, they're printed. Returns the runs done now,
 /// in the order given.
 pub fn run_all(specs: &[RunSpec], trees: &HashMap<String, GameTree>, jobs: usize, out: Option<&std::path::Path>) -> Vec<(RunSpec, Vec<Point>)> {
@@ -505,7 +512,7 @@ pub fn run_all(specs: &[RunSpec], trees: &HashMap<String, GameTree>, jobs: usize
     let started = Instant::now();
     std::thread::scope(|scope| {
         for _ in 0..jobs.clamp(1, todo.len().max(1)) {
-            std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, || loop {
+            std::thread::Builder::new().stack_size(STACK).spawn_scoped(scope, || fp_mode::solving(|| loop {
                 let index = next.fetch_add(1, Ordering::Relaxed);
                 let Some(spec) = todo.get(index) else { break };
                 let curve = match run(&trees[&spec.game], spec) {
@@ -527,7 +534,7 @@ pub fn run_all(specs: &[RunSpec], trees: &HashMap<String, GameTree>, jobs: usize
                     None => print!("{}", rows),
                 }
                 results.lock().unwrap().push((index, curve));
-            }).expect("Couldn't start a job thread");
+            })).expect("Couldn't start a job thread");
         }
     });
     let mut results = results.into_inner().unwrap();
@@ -561,7 +568,14 @@ pub const FREE_RATE: f64 = 1e-9;
 /// The profile `punishability` measures at: the better (lower NashConv) of the run's
 /// answer as `lab run` scores it (its average, or its last restart point if better) and its
 /// last iterate (or the last iterate, with `force_last`), with both NashConvs
+///
+/// Solves with `fp_mode::solving`'s precision, as `lab run`'s job threads do, so on the
+/// main thread too it follows the run's trajectory.
 pub fn final_profile(game: &GameTree, algo: &Algo, steps: u64, force_last: bool) -> (Vec<f64>, &'static str, f64, f64) {
+    fp_mode::solving(|| final_profile_here(game, algo, steps, force_last))
+}
+
+fn final_profile_here(game: &GameTree, algo: &Algo, steps: u64, force_last: bool) -> (Vec<f64>, &'static str, f64, f64) {
     let mut solver = Solver::new(game, algo.clone(), 0);
     while solver.steps + solver.checks < steps {
         solver.step();
@@ -588,8 +602,14 @@ pub fn final_profile(game: &GameTree, algo: &Algo, steps: u64, force_last: bool)
 /// already play with certainty, sigma_I moves to sigma_I + eps (e_a - sigma_I); the loss is
 /// what the other player's best response gains (the player's guarantee before minus after),
 /// over the payoff range, and the rate is the loss over the sequence-space move,
-/// eps x own reach x max |e_a - sigma_I|. Infosets are shared among `jobs` threads.
+/// eps x own reach x max |e_a - sigma_I|. Infosets are shared among `jobs` threads, in
+/// fixed chunks, so the rows don't depend on `jobs`; all of it with `fp_mode::solving`'s
+/// precision.
 pub fn punishability(game: &GameTree, sigma: &[f64], eps: f64, reach: f64, jobs: usize) -> Vec<Punish> {
+    fp_mode::solving(|| punishability_here(game, sigma, eps, reach, jobs))
+}
+
+fn punishability_here(game: &GameTree, sigma: &[f64], eps: f64, reach: f64, jobs: usize) -> Vec<Punish> {
     let (low, high) = game.payoff_range();
     let span = high - low;
     let plans = game.plans(sigma);
@@ -728,5 +748,97 @@ mod tests {
         assert_eq!(text.lines().count(), 4);
         assert!(text.starts_with(CSV_HEADER));
         let _ = std::fs::remove_file(&path);
+    }
+
+    /// A tree's file bytes: every node, edge, probability and infoset, bit for bit
+    fn tree_bytes(tree: &GameTree) -> Vec<u8> {
+        let mut bytes = vec![];
+        tree.save(&mut bytes).unwrap();
+        bytes
+    }
+
+    /// Games whose trees call `exp` or `powf` (duel's moves and rules, the skew transform)
+    /// or not, small enough for a debug build
+    const DETERMINISM_GAMES: &[&str] = &[
+        "duel:seed=56", "duel:seed=64", "duel:seed=35", "duel:seed=2", "duel:seed=183+noise:0.3:63",
+        "kuhn:6+skew:2:422", "leduc+skew:2:883+drop:0.25:838", "signal:seed=5", "kuhn",
+    ];
+
+    /// The same tree for 1, 2, 4 or 8 threads, called from a thread at either x87 precision
+    /// (the main thread's or a worker's: see `fp_mode`). Before the fix `lab run --jobs 1`
+    /// and `--jobs 4` built duels whose chance probabilities differed in the last bit.
+    #[test]
+    fn trees_dont_depend_on_the_threads_that_build_them() {
+        for &name in DETERMINISM_GAMES {
+            let reference = tree_bytes(&games::build(name, 1).unwrap());
+            for threads in [1, 2, 4, 8] {
+                let as_main = fp_mode::as_main_thread(|| games::build(name, threads)).unwrap();
+                let as_worker = fp_mode::as_worker_thread(|| games::build(name, threads)).unwrap();
+                let elsewhere = std::thread::spawn(move || games::build(name, threads)).join().unwrap().unwrap();
+                for (caller, tree) in [("main", as_main), ("worker", as_worker), ("new thread", elsewhere)] {
+                    assert!(tree_bytes(&tree) == reference, "{}: {} threads from a {} thread built another tree", name, threads, caller);
+                }
+            }
+        }
+    }
+
+    /// UCF's NashConv curve (its rule has every part that calls `powf` or `exp`), bit for bit
+    fn ucf_curve(tree: &GameTree, game: &str, steps: u64) -> Vec<(u64, u64, u64)> {
+        let rule = Rule::parse("pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse/pacecap:100:0.001").unwrap();
+        let algo = Algo::new(rule.with_horizon(steps), Estimator::Full, 1);
+        let spec = RunSpec { algo, first: 1, points_per_decade: 4.0, ..spec(game, Engine::Lab, Rule::vanilla(), 1, 0, steps) };
+        run(tree, &spec).unwrap().iter().map(|p| (p.steps, p.nash_conv.to_bits(), p.nash_conv_last.to_bits())).collect()
+    }
+
+    /// A short run gives bit-identical NashConvs whatever built its tree and whichever thread
+    /// runs it. duel:seed=56 is the game whose UCF score at 5,000 iterations was -6.35 with
+    /// `--jobs 1` and -7.26 with `--jobs 4` (results/t16-tables.md).
+    #[test]
+    fn runs_dont_depend_on_the_thread_count_or_thread() {
+        for game in ["duel:seed=56", "duel:seed=64", "kuhn:6+skew:2:422"] {
+            let reference = ucf_curve(&games::build(game, 1).unwrap(), game, 200);
+            for threads in [2, 4, 8] {
+                let tree = games::build(game, threads).unwrap();
+                assert_eq!(ucf_curve(&tree, game, 200), reference, "{} built on {} threads", game, threads);
+                // run from a thread at the main thread's precision
+                assert_eq!(fp_mode::as_main_thread(|| ucf_curve(&tree, game, 200)), reference, "{} run as on the main thread", game);
+            }
+            // and through `run_all`'s job threads, at any --jobs
+            let mut trees = HashMap::new();
+            trees.insert(game.to_string(), games::build(game, 4).unwrap());
+            let rule = Rule::parse("pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse/pacecap:100:0.001").unwrap();
+            let one = RunSpec { algo: Algo::new(rule.with_horizon(200), Estimator::Full, 1), first: 1, points_per_decade: 4.0, ..spec(game, Engine::Lab, Rule::vanilla(), 1, 0, 200) };
+            for jobs in [1, 3] {
+                let done = run_all(&[one.clone(), one.clone()], &trees, jobs, None);
+                for (_, curve) in done {
+                    let bits: Vec<(u64, u64, u64)> = curve.iter().map(|p| (p.steps, p.nash_conv.to_bits(), p.nash_conv_last.to_bits())).collect();
+                    assert_eq!(bits, reference, "{} through run_all with {} jobs", game, jobs);
+                }
+            }
+        }
+    }
+
+    /// `lab punish`'s solve (`final_profile`) follows `lab run`'s trajectory: the same
+    /// answer and last iterate, bit for bit, also when called from the main thread (as
+    /// `lab punish` does). Before the fix it solved at the main thread's precision, where
+    /// PDCFR+'s `powf` discounts differ.
+    #[test]
+    fn punish_solves_as_run_does() {
+        for (game, rule) in [("leduc", "pdcfr+"), ("duel:seed=56", "pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse/pacecap:100:0.001")] {
+            let steps = 150;
+            let tree = games::build(game, 1).unwrap();
+            let rule = Rule::parse(rule).unwrap();
+            let rule = if rule.needs_horizon() { rule.with_horizon(steps) } else { rule };
+            let algo = Algo::new(rule, Estimator::Full, 1);
+            let spec = RunSpec { algo: algo.clone(), first: steps, ..spec(game, Engine::Lab, Rule::vanilla(), 1, 0, steps) };
+            let last = *run(&tree, &spec).unwrap().last().unwrap();
+            assert_eq!(last.steps, steps);
+            for caller in ["main", "worker"] {
+                let solve = || final_profile(&tree, &algo, steps, false);
+                let (_, _, answer, last_nc) = if caller == "main" { fp_mode::as_main_thread(solve) } else { fp_mode::as_worker_thread(solve) };
+                assert_eq!((answer.to_bits(), last_nc.to_bits()), (last.nash_conv.to_bits(), last.nash_conv_last.to_bits()),
+                    "{}: punish from a {} thread vs run", game, caller);
+            }
+        }
     }
 }

@@ -79,3 +79,6 @@
 /results/t11-*-parts/
 /results/t11-*-log*.txt
 /results/t11-signals-*.tsv
+/results/det-runs-*.csv
+/results/det-punish-old.csv
+/results/det-punish-new.csv

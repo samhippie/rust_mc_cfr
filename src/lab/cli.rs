@@ -153,7 +153,8 @@ lab run options:
                    NashConvs is below X
   --engine E       lab (default), or reference: the crate's Game-walking sampler on one
                    thread, for checking the lab against it (--steps only)
-  --jobs N         Runs at a time, one thread each (default 4)
+  --jobs N         Runs at a time, one thread each (default 4); also the threads that
+                   build the trees. Results don't depend on it (see src/fp_mode.rs).
   --events FILE    Also log every restart check of runs with /restart-avg to this CSV
                    (see RestartEvent in src/lab/solver.rs)
   --support FILE   Also log, for runs with /restart-avg, the iterations after which the
@@ -185,8 +186,8 @@ lab punish --games A,B --algos RULE --steps N [--eps E] [--reach R] [--profile P
                    and writes per infoset (two actions
                    or more, own reach above R, default 1e-9) topic 02's one-pass
                    punishability there (eps E, default 1e-4), over the payoff range per
-                   unit L-infinity sequence move; the tree is built on one thread, as
-                   `lab run --jobs 1` builds it, and the passes run on N threads
+                   unit L-infinity sequence move; the run follows `lab run`'s
+                   trajectory exactly, and the passes run on N threads
 lab info GAME...
 lab export GAME FILE
 lab features GAME... [--solve N] [--probe N] [--jobs N] [--out FILE]

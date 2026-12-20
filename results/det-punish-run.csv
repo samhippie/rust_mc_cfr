@@ -1,0 +1,9 @@
+run_id,game,engine,rule,estimator,batch,seed,steps,touches,seconds,nash_conv,nash_conv_last,value
+dc3cba86254d7108,duel:seed=12,lab,pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse,full,1,0,1000,82000,0.0014,7.632783294297951e-16,3.0531133177191805e-16,0.061180862
+d0a309ec7b5d2247,duel:seed=35,lab,pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse,full,1,0,1000,722000,0.0043,5.354194634737963e-7,6.285131683835682e-7,0.008910769
+bc55a778f5e99625,duel:seed=56,lab,pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse,full,1,0,1000,722000,0.0046,1.594975344072075e-5,4.4898045579389034e-5,-0.031933694
+037d4d342c8b8245,duel:seed=64,lab,pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse,full,1,0,1000,722000,0.0048,2.0848576951643105e-8,3.255292266475529e-8,-0.008530386
+7342572b747ab949,kuhn:6+skew:2:422,lab,pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse,full,1,0,1000,542000,0.0077,3.1086244689504383e-15,1.1102230246251565e-16,-0.494290645
+347cb628ab4026e1,leduc+skew:2:883+drop:0.25:838,lab,pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse,full,1,0,1002,5829636,0.0600,1.2395479226062767e-4,1.0346374725764107e-2,-0.483596124
+f53fedeec3da4747,leduc,lab,pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse,full,1,0,1000,18902000,0.1974,2.61220812658558e-4,1.460139909847713e-2,-0.085606623
+674568757e006826,signal:seed=5,lab,pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse,full,1,0,1000,101138000,0.7324,1.249961633045249e-4,3.725338898609737e-3,-0.084301948

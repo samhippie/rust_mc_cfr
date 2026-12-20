@@ -99,8 +99,14 @@ impl Params {
 
 const POKER_KEYS: &[&str] = &["ranks", "suits", "rounds", "bets", "cap", "ante", "independent", "table"];
 
-/// The tree of a game: a name in `GAMES`, parameters and all, then any transforms
+/// The tree of a game: a name in `GAMES`, parameters and all, then any transforms. The same
+/// tree for any `threads` and on any thread: it is built with `fp_mode::building`'s
+/// precision (generated rules and transforms call `powf` and `exp`).
 pub fn build(name: &str, threads: usize) -> Result<GameTree, String> {
+    crate::fp_mode::building(|| build_with_threads(name, threads))
+}
+
+fn build_with_threads(name: &str, threads: usize) -> Result<GameTree, String> {
     // a file's path may hold a +: transforms start after the first + that ends a path to
     // an existing file
     let (base, transforms) = match name.strip_prefix("file:") {
