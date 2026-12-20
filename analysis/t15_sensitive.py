@@ -5,7 +5,7 @@
                                                control choice, made before any run)
 
 Reads experiments/t15_sensitive.py's results/t15-ens.csv (the 30 variants on the sensitive
-seven and seven controls, 6 on leduc:ranks=9+mistake:10:0.5), t15-mixed.csv (10
+seven and seven controls, 6 on leduc:ranks=9+mistake:10:0.5), t15-mixed.csv (8
 variants on the 192 at 6,144) and t15-cycle.csv (per-infoset g at 5,000 under UCF on the 69
 stalled games), and topic 03's results/t03-runs.csv (margins at z).
 
