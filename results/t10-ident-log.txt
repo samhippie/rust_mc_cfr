@@ -1,0 +1,72 @@
+{'n': 2, 'theta': 0.0, 'push': 'white', 'fit_over_S': np.float64(0.9837645124039367), 'formula': 1.0, 'threshold': 2.0}
+{'n': 2, 'theta': 0.0, 'push': 'ar1 0.5', 'fit_over_S': np.float64(0.48757611714857507), 'formula': 0.5, 'threshold': 2.0}
+{'n': 2, 'theta': 0.0, 'push': 'ar1 0.9', 'fit_over_S': np.float64(0.09768278702895265), 'formula': 0.09999999999999998, 'threshold': 2.0}
+{'n': 2, 'theta': 0.0, 'push': 'ar1 -0.5', 'fit_over_S': np.float64(1.486066158644096), 'formula': 1.5, 'threshold': 2.0}
+{'n': 2, 'theta': 0.0, 'push': 'alternating', 'fit_over_S': np.float64(2.000000105643283), 'formula': 2.0, 'threshold': 2.0}
+{'n': 2, 'theta': 0.0, 'push': 'sine P 4', 'fit_over_S': np.float64(0.9999042718385001), 'formula': np.float64(0.9999999999999999), 'threshold': 2.0}
+{'n': 2, 'theta': 0.0, 'push': 'sine P 19', 'fit_over_S': np.float64(0.05417536207920269), 'formula': np.float64(0.05418275829936536), 'threshold': 2.0}
+{'n': 2, 'theta': 0.0, 'push': 'sine P 100', 'fit_over_S': np.float64(0.0019781584439765095), 'formula': np.float64(0.001973271571728441), 'threshold': 2.0}
+{'n': 2, 'theta': 0.5, 'push': 'white', 'fit_over_S': np.float64(0.5919073788733143), 'formula': 0.6, 'threshold': 1.0}
+{'n': 2, 'theta': 0.5, 'push': 'ar1 0.5', 'fit_over_S': np.float64(0.34867482041273956), 'formula': 0.35714285714285715, 'threshold': 1.0}
+{'n': 2, 'theta': 0.5, 'push': 'ar1 0.9', 'fit_over_S': np.float64(0.08803223102365823), 'formula': 0.09130434782608694, 'threshold': 1.0}
+{'n': 2, 'theta': 0.5, 'push': 'ar1 -0.5', 'fit_over_S': np.float64(0.8027820016229297), 'formula': 0.8076923076923077, 'threshold': 1.0}
+{'n': 2, 'theta': 0.5, 'push': 'alternating', 'fit_over_S': np.float64(1.000000158468859), 'formula': 1.0, 'threshold': 1.0}
+{'n': 2, 'theta': 0.5, 'push': 'sine P 4', 'fit_over_S': np.float64(0.39987158186994237), 'formula': np.float64(0.3999999999999999), 'threshold': 1.0}
+{'n': 2, 'theta': 0.5, 'push': 'sine P 19', 'fit_over_S': np.float64(0.002700158202245044), 'formula': np.float64(0.0027151035942222877), 'threshold': 1.0}
+{'n': 2, 'theta': 0.5, 'push': 'sine P 100', 'fit_over_S': np.float64(9.347530840826514e-06), 'formula': np.float64(3.882309419604476e-06), 'threshold': 1.0}
+{'n': 2, 'theta': 1.0, 'push': 'white', 'fit_over_S': np.float64(0.39450456916344767), 'formula': 0.4, 'threshold': 0.6666666666666666}
+{'n': 2, 'theta': 1.0, 'push': 'ar1 0.5', 'fit_over_S': np.float64(0.24397185238634714), 'formula': 0.25, 'threshold': 0.6666666666666666}
+{'n': 2, 'theta': 1.0, 'push': 'ar1 0.9', 'fit_over_S': np.float64(0.07490520276736162), 'formula': 0.07857142857142849, 'threshold': 0.6666666666666666}
+{'n': 2, 'theta': 1.0, 'push': 'ar1 -0.5', 'fit_over_S': np.float64(0.5325830638501984), 'formula': 0.5357142857142857, 'threshold': 0.6666666666666666}
+{'n': 2, 'theta': 1.0, 'push': 'alternating', 'fit_over_S': np.float64(0.6666669131707461), 'formula': 0.6666666666666666, 'threshold': 0.6666666666666666}
+{'n': 2, 'theta': 1.0, 'push': 'sine P 4', 'fit_over_S': np.float64(0.19989842053851073), 'formula': np.float64(0.19999999999999996), 'threshold': 0.6666666666666666}
+{'n': 2, 'theta': 1.0, 'push': 'sine P 19', 'fit_over_S': np.float64(-0.03972509754312247), 'formula': np.float64(-0.039705747932271315), 'threshold': 0.6666666666666666}
+{'n': 2, 'theta': 1.0, 'push': 'sine P 100', 'fit_over_S': np.float64(-0.0019440846119731727), 'formula': np.float64(-0.0019500917280596078), 'threshold': 0.6666666666666666}
+{'n': 3, 'theta': 0.0, 'push': 'white', 'fit_over_S': np.float64(0.9844803059360652), 'formula': 1.0, 'threshold': 2.0}
+{'n': 3, 'theta': 0.0, 'push': 'ar1 0.5', 'fit_over_S': np.float64(0.4881191708458094), 'formula': 0.5, 'threshold': 2.0}
+{'n': 3, 'theta': 0.0, 'push': 'ar1 0.9', 'fit_over_S': np.float64(0.09778623174532396), 'formula': 0.09999999999999998, 'threshold': 2.0}
+{'n': 3, 'theta': 0.0, 'push': 'ar1 -0.5', 'fit_over_S': np.float64(1.4867371609417863), 'formula': 1.5, 'threshold': 2.0}
+{'n': 3, 'theta': 0.0, 'push': 'alternating', 'fit_over_S': np.float64(2.000000163026855), 'formula': 2.0, 'threshold': 2.0}
+{'n': 3, 'theta': 0.0, 'push': 'sine P 4', 'fit_over_S': np.float64(0.9999042737776627), 'formula': np.float64(0.9999999999999999), 'threshold': 2.0}
+{'n': 3, 'theta': 0.0, 'push': 'sine P 19', 'fit_over_S': np.float64(0.05417537734485819), 'formula': np.float64(0.05418275829936536), 'threshold': 2.0}
+{'n': 3, 'theta': 0.0, 'push': 'sine P 100', 'fit_over_S': np.float64(0.0019781724956727097), 'formula': np.float64(0.001973271571728441), 'threshold': 2.0}
+{'n': 3, 'theta': 0.5, 'push': 'white', 'fit_over_S': np.float64(0.5923877508822797), 'formula': 0.6, 'threshold': 1.0}
+{'n': 3, 'theta': 0.5, 'push': 'ar1 0.5', 'fit_over_S': np.float64(0.3491226954110527), 'formula': 0.35714285714285715, 'threshold': 1.0}
+{'n': 3, 'theta': 0.5, 'push': 'ar1 0.9', 'fit_over_S': np.float64(0.08816368549393275), 'formula': 0.09130434782608694, 'threshold': 1.0}
+{'n': 3, 'theta': 0.5, 'push': 'ar1 -0.5', 'fit_over_S': np.float64(0.8031806028445141), 'formula': 0.8076923076923077, 'threshold': 1.0}
+{'n': 3, 'theta': 0.5, 'push': 'alternating', 'fit_over_S': np.float64(1.0000002445473857), 'formula': 1.0, 'threshold': 1.0}
+{'n': 3, 'theta': 0.5, 'push': 'sine P 4', 'fit_over_S': np.float64(0.3998715850941261), 'formula': np.float64(0.3999999999999999), 'threshold': 1.0}
+{'n': 3, 'theta': 0.5, 'push': 'sine P 19', 'fit_over_S': np.float64(0.002700173580185536), 'formula': np.float64(0.0027151035942222877), 'threshold': 1.0}
+{'n': 3, 'theta': 0.5, 'push': 'sine P 100', 'fit_over_S': np.float64(9.361535749364064e-06), 'formula': np.float64(3.882309419604476e-06), 'threshold': 1.0}
+{'n': 3, 'theta': 1.0, 'push': 'white', 'fit_over_S': np.float64(0.3948621183173294), 'formula': 0.4, 'threshold': 0.6666666666666666}
+{'n': 3, 'theta': 1.0, 'push': 'ar1 0.5', 'fit_over_S': np.float64(0.24432987995712208), 'formula': 0.25, 'threshold': 0.6666666666666666}
+{'n': 3, 'theta': 1.0, 'push': 'ar1 0.9', 'fit_over_S': np.float64(0.07505628970497782), 'formula': 0.07857142857142849, 'threshold': 0.6666666666666666}
+{'n': 3, 'theta': 1.0, 'push': 'ar1 -0.5', 'fit_over_S': np.float64(0.5328660102445368), 'formula': 0.5357142857142857, 'threshold': 0.6666666666666666}
+{'n': 3, 'theta': 1.0, 'push': 'alternating', 'fit_over_S': np.float64(0.6666670470689888), 'formula': 0.6666666666666666, 'threshold': 0.6666666666666666}
+{'n': 3, 'theta': 1.0, 'push': 'sine P 4', 'fit_over_S': np.float64(0.1998984407560231), 'formula': np.float64(0.19999999999999996), 'threshold': 0.6666666666666666}
+{'n': 3, 'theta': 1.0, 'push': 'sine P 19', 'fit_over_S': np.float64(-0.03972508269688185), 'formula': np.float64(-0.039705747932271315), 'threshold': 0.6666666666666666}
+{'n': 3, 'theta': 1.0, 'push': 'sine P 100', 'fit_over_S': np.float64(-0.0019440707063885134), 'formula': np.float64(-0.0019500917280596078), 'threshold': 0.6666666666666666}
+{'n': 5, 'theta': 0.0, 'push': 'white', 'fit_over_S': np.float64(0.9844607207202996), 'formula': 1.0, 'threshold': 2.0}
+{'n': 5, 'theta': 0.0, 'push': 'ar1 0.5', 'fit_over_S': np.float64(0.4881096554707908), 'formula': 0.5, 'threshold': 2.0}
+{'n': 5, 'theta': 0.0, 'push': 'ar1 0.9', 'fit_over_S': np.float64(0.09755469313229563), 'formula': 0.09999999999999998, 'threshold': 2.0}
+{'n': 5, 'theta': 0.0, 'push': 'ar1 -0.5', 'fit_over_S': np.float64(1.4864898760968204), 'formula': 1.5, 'threshold': 2.0}
+{'n': 5, 'theta': 0.0, 'push': 'alternating', 'fit_over_S': np.float64(2.0000002787316484), 'formula': 2.0, 'threshold': 2.0}
+{'n': 5, 'theta': 0.0, 'push': 'sine P 4', 'fit_over_S': np.float64(0.9999042776876358), 'formula': np.float64(0.9999999999999999), 'threshold': 2.0}
+{'n': 5, 'theta': 0.0, 'push': 'sine P 19', 'fit_over_S': np.float64(0.05417540812581956), 'formula': np.float64(0.05418275829936536), 'threshold': 2.0}
+{'n': 5, 'theta': 0.0, 'push': 'sine P 100', 'fit_over_S': np.float64(0.0019782008418687633), 'formula': np.float64(0.001973271571728441), 'threshold': 2.0}
+{'n': 5, 'theta': 0.5, 'push': 'white', 'fit_over_S': np.float64(0.5921199371029557), 'formula': 0.6, 'threshold': 1.0}
+{'n': 5, 'theta': 0.5, 'push': 'ar1 0.5', 'fit_over_S': np.float64(0.34902043268181515), 'formula': 0.35714285714285715, 'threshold': 1.0}
+{'n': 5, 'theta': 0.5, 'push': 'ar1 0.9', 'fit_over_S': np.float64(0.08798917984605428), 'formula': 0.09130434782608694, 'threshold': 1.0}
+{'n': 5, 'theta': 0.5, 'push': 'ar1 -0.5', 'fit_over_S': np.float64(0.8028422906867588), 'formula': 0.8076923076923077, 'threshold': 1.0}
+{'n': 5, 'theta': 0.5, 'push': 'alternating', 'fit_over_S': np.float64(1.0000004181092177), 'formula': 1.0, 'threshold': 1.0}
+{'n': 5, 'theta': 0.5, 'push': 'sine P 4', 'fit_over_S': np.float64(0.39987159159518587), 'formula': np.float64(0.3999999999999999), 'threshold': 1.0}
+{'n': 5, 'theta': 0.5, 'push': 'sine P 19', 'fit_over_S': np.float64(0.0027002045870467765), 'formula': np.float64(0.0027151035942222877), 'threshold': 1.0}
+{'n': 5, 'theta': 0.5, 'push': 'sine P 100', 'fit_over_S': np.float64(9.38977878010228e-06), 'formula': np.float64(3.882309419604476e-06), 'threshold': 1.0}
+{'n': 5, 'theta': 1.0, 'push': 'white', 'fit_over_S': np.float64(0.3946217832211538), 'formula': 0.4, 'threshold': 0.6666666666666666}
+{'n': 5, 'theta': 1.0, 'push': 'ar1 0.5', 'fit_over_S': np.float64(0.2442091929755934), 'formula': 0.25, 'threshold': 0.6666666666666666}
+{'n': 5, 'theta': 1.0, 'push': 'ar1 0.9', 'fit_over_S': np.float64(0.07496801506461846), 'formula': 0.07857142857142849, 'threshold': 0.6666666666666666}
+{'n': 5, 'theta': 1.0, 'push': 'ar1 -0.5', 'fit_over_S': np.float64(0.5326248315068013), 'formula': 0.5357142857142857, 'threshold': 0.6666666666666666}
+{'n': 5, 'theta': 1.0, 'push': 'alternating', 'fit_over_S': np.float64(0.6666673170505664), 'formula': 0.6666666666666666, 'threshold': 0.6666666666666666}
+{'n': 5, 'theta': 1.0, 'push': 'sine P 4', 'fit_over_S': np.float64(0.19989848152108575), 'formula': np.float64(0.19999999999999996), 'threshold': 0.6666666666666666}
+{'n': 5, 'theta': 1.0, 'push': 'sine P 19', 'fit_over_S': np.float64(-0.03972505276228101), 'formula': np.float64(-0.039705747932271315), 'threshold': 0.6666666666666666}
+{'n': 5, 'theta': 1.0, 'push': 'sine P 100', 'fit_over_S': np.float64(-0.001944042672506886), 'formula': np.float64(-0.0019500917280596078), 'threshold': 0.6666666666666666}

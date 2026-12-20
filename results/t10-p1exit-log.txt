@@ -1,0 +1,53 @@
+  duel:seed=27: 219 actions
+  duel:seed=51: 42 actions
+  duel:seed=53: 4 actions
+  duel:seed=57: 17 actions
+  goofspiel:4:info=winners+drop:0.25:997: 1 actions
+  goofspiel:4:info=winners+mistake:100:1:166: 4 actions
+  leduc: 40 actions
+  leduc+noise:0.1:953+skew:2:122: 45 actions
+  leduc+skew:2:883+drop:0.25:838: 6 actions
+  leduc:bets=2-2: 25 actions
+  leduc:cap=1: 13 actions
+  leduc:ranks=4: 67 actions
+  leduc:ranks=5: 38 actions
+  leduc:suits=3: 35 actions
+  signal:seed=1: 18 actions
+  signal:seed=13: 18 actions
+  signal:seed=14: 13 actions
+  signal:seed=19: 75 actions
+  signal:seed=20: 13 actions
+  signal:seed=22: 16 actions
+  signal:seed=280+mistake:30:0.5:335+noise:0.03:555: 12 actions
+  signal:seed=29: 13 actions
+  signal:seed=30: 24 actions
+  signal:seed=34: 40 actions
+  signal:seed=37: 15 actions
+  signal:seed=44: 10 actions
+  signal:seed=48: 14 actions
+  signal:seed=49: 47 actions
+  signal:seed=5: 36 actions
+  signal:seed=533+noise:0.3:898: 37 actions
+  signal:seed=54: 31 actions
+  signal:seed=554+mistake:30:1:257: 68 actions
+  signal:seed=6: 52 actions
+  signal:seed=63: 70 actions
+  signal:seed=7: 4 actions
+  signal:seed=890+skew:1:891: 105 actions
+  signal:seed=9: 130 actions
+## P1 on topic 03's runs: an unplayed action's last exit against d S / (reach x margin)
+
+One row per action z leaves unplayed with a strict gap, last leaving at L >= 100 (results/t10-p1-exit.csv). Ratio = measured passes (L - T0) over predicted (share x S / (gap x range)) at T0, the last checkpoint at or before L/2 where it is played.
+
+| Subset | actions | games | median ratio | quartiles | within 2x | within 5x | Spearman(log pred, log measured) |
+|---|---|---|---|---|---|---|---|
+| all | 1349 | 37 | 108.25 | 20.74–680.43 | 5% | 11% | -0.04 |
+| left once (flips 1) | 43 | 20 | 1.51 | 1.17–2.38 | 56% | 88% | +0.72 |
+| re-entered (flips > 1) | 1306 | 37 | 116.46 | 24.61–722.75 | 3% | 9% | -0.02 |
+| T0 >= 1,000 | 177 | 23 | 3409.49 | 412.40–39026.82 | 3% | 9% | -0.08 |
+| T0 >= 1,000, left once | 5 | 3 | 2.11 | 2.09–2.53 | 20% | 100% | +0.70 |
+| duel games | 271 | 4 | 41.85 | 4.91–378.00 | 9% | 25% | +0.09 |
+| signal games | 813 | 23 | 117.69 | 27.46–878.45 | 4% | 8% | -0.11 |
+| leduc games | 260 | 8 | 154.56 | 40.17–690.23 | 3% | 6% | -0.13 |
+
+Per game, the median ratio has median 97.78 (quartiles 42.10–228.66) over 37 games.

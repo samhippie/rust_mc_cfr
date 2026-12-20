@@ -1,0 +1,6 @@
+duel:seed=24 pdcfr+/gainp:10:0.6: last iterate's NashConv 1.686e-5 at 3000 and 1.800e-5 at 3060
+duel:seed=24 pdcfr+/gainp:10:0.6/pace:0.4:2: last iterate's NashConv 2.731e-4 at 3000 and 2.980e-4 at 3060; pace: 2226 shrinks, 600 lifts
+duel:seed=56 pdcfr+/gainp:10:0.6: last iterate's NashConv 3.834e-5 at 3000 and 6.029e-4 at 3060
+duel:seed=56 pdcfr+/gainp:10:0.6/pace:0.4:2: last iterate's NashConv 6.962e-5 at 3000 and 6.994e-5 at 3060; pace: 2359 shrinks, 755 lifts
+leduc:bets=2-2 pdcfr+/gainp:10:0.6: last iterate's NashConv 2.117e-6 at 3000 and 1.527e-6 at 3060
+leduc:bets=2-2 pdcfr+/gainp:10:0.6/pace:0.4:2: last iterate's NashConv 4.456e-3 at 3000 and 3.198e-3 at 3060; pace: 30865 shrinks, 144380 lifts

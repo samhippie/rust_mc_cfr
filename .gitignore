@@ -71,3 +71,7 @@
 /results/t16-*.csv
 /results/t16-*-log.txt
 /results/t16-*-parts/
+/results/t10-*.csv
+/results/t10-*-parts/
+/results/t10-*-log.txt
+/results/t10-*-err.txt

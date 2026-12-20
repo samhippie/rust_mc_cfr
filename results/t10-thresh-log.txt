@@ -1,0 +1,70 @@
+           model  theta  phi_deg     h       low      high  high_over_real         g      fit1      fit2  g_plus_h
+0        complex    0.0      0.0   NaN  0.000100  1.999950        0.999975       NaN       NaN       NaN       NaN
+1        complex    0.0     10.0   NaN  0.000100  1.969551        0.984775       NaN       NaN       NaN       NaN
+2        complex    0.0     20.0   NaN  0.000100  1.879353        0.939677       NaN       NaN       NaN       NaN
+3        complex    0.0     30.0   NaN  0.000100  1.731957        0.865978       NaN       NaN       NaN       NaN
+4        complex    0.0     45.0   NaN  0.000100  1.414165        0.707082       NaN       NaN       NaN       NaN
+5        complex    0.0     60.0   NaN  0.000100  0.999975        0.499988       NaN       NaN       NaN       NaN
+6        complex    0.0     75.0   NaN  0.000100  0.517587        0.258794       NaN       NaN       NaN       NaN
+7        complex    0.0     85.0   NaN  0.000100  0.174296        0.087148       NaN       NaN       NaN       NaN
+8        complex    0.5      0.0   NaN  0.000100  0.999975        0.999975       NaN       NaN       NaN       NaN
+9        complex    0.5     10.0   NaN  0.000100  0.998275        0.998275       NaN       NaN       NaN       NaN
+10       complex    0.5     20.0   NaN  0.000100  0.992975        0.992975       NaN       NaN       NaN       NaN
+11       complex    0.5     30.0   NaN  0.000100  0.983375        0.983375       NaN       NaN       NaN       NaN
+12       complex    0.5     45.0   NaN  0.000100  0.958276        0.958276       NaN       NaN       NaN       NaN
+13       complex    0.5     60.0   NaN  0.000100  0.910777        0.910777       NaN       NaN       NaN       NaN
+14       complex    0.5     75.0   NaN  0.000100  0.808180        0.808180       NaN       NaN       NaN       NaN
+15       complex    0.5     85.0   NaN  0.000100  0.626484        0.626484       NaN       NaN       NaN       NaN
+16       complex    1.0      0.0   NaN  0.000100  0.666583        0.999875       NaN       NaN       NaN       NaN
+17       complex    1.0     10.0   NaN  0.000100  0.666183        0.999275       NaN       NaN       NaN       NaN
+18       complex    1.0     20.0   NaN  0.000100  0.664983        0.997475       NaN       NaN       NaN       NaN
+19       complex    1.0     30.0   NaN  0.000100  0.662683        0.994025       NaN       NaN       NaN       NaN
+20       complex    1.0     45.0   NaN  0.000100  0.656884        0.985325       NaN       NaN       NaN       NaN
+21       complex    1.0     60.0   NaN  0.000100  0.646484        0.969726       NaN       NaN       NaN       NaN
+22       complex    1.0     75.0   NaN  0.000100  0.626484        0.939727       NaN       NaN       NaN       NaN
+23       complex    1.0     85.0   NaN  0.000100  0.600285        0.900427       NaN       NaN       NaN       NaN
+24      pair-alt    0.0      NaN  0.00  0.000100  1.999550        0.999775       NaN       NaN       NaN       NaN
+25      pair-alt    0.0      NaN  0.03  0.000100  1.969551        0.984775       NaN       NaN       NaN       NaN
+26      pair-alt    0.0      NaN  0.10  0.000100  1.899553        0.949776       NaN       NaN       NaN       NaN
+27      pair-alt    0.0      NaN  0.30  0.000100  1.699558        0.849779       NaN       NaN       NaN       NaN
+28      pair-alt    0.0      NaN  0.60  0.000100  1.399565        0.699783       NaN       NaN       NaN       NaN
+29      pair-alt    0.0      NaN  1.00  0.000100  0.999575        0.499788       NaN       NaN       NaN       NaN
+30      pair-alt    0.5      NaN  0.00  0.000100  0.999575        0.999575       NaN       NaN       NaN       NaN
+31      pair-alt    0.5      NaN  0.03  0.000100  0.969576        0.969576       NaN       NaN       NaN       NaN
+32      pair-alt    0.5      NaN  0.10  0.000100  0.899578        0.899578       NaN       NaN       NaN       NaN
+33      pair-alt    0.5      NaN  0.30  0.000100  0.699583        0.699583       NaN       NaN       NaN       NaN
+34      pair-alt    0.5      NaN  0.60  0.000100  0.399590        0.399590       NaN       NaN       NaN       NaN
+35      pair-alt    0.5      NaN  1.00       NaN       NaN             NaN       NaN       NaN       NaN       NaN
+36      pair-alt    1.0      NaN  0.00  0.000100  0.666583        0.999875       NaN       NaN       NaN       NaN
+37      pair-alt    1.0      NaN  0.03  0.000100  0.636584        0.954876       NaN       NaN       NaN       NaN
+38      pair-alt    1.0      NaN  0.10  0.000100  0.566586        0.849879       NaN       NaN       NaN       NaN
+39      pair-alt    1.0      NaN  0.30  0.000100  0.366591        0.549886       NaN       NaN       NaN       NaN
+40      pair-alt    1.0      NaN  0.60  0.000100  0.066598        0.099898       NaN       NaN       NaN       NaN
+41      pair-alt    1.0      NaN  1.00       NaN       NaN             NaN       NaN       NaN       NaN       NaN
+42      pair-sim    0.0      NaN  0.00  0.000100  1.999550        0.999775       NaN       NaN       NaN       NaN
+43      pair-sim    0.0      NaN  0.03  0.000600  1.999050        0.999525       NaN       NaN       NaN       NaN
+44      pair-sim    0.0      NaN  0.10  0.005100  1.994550        0.997275       NaN       NaN       NaN       NaN
+45      pair-sim    0.0      NaN  0.30  0.046099  1.953551        0.976776       NaN       NaN       NaN       NaN
+46      pair-sim    0.0      NaN  0.60  0.200095  1.799555        0.899778       NaN       NaN       NaN       NaN
+47      pair-sim    0.0      NaN  1.00       NaN       NaN             NaN       NaN       NaN       NaN       NaN
+48      pair-sim    0.5      NaN  0.00  0.000100  0.999575        0.999575       NaN       NaN       NaN       NaN
+49      pair-sim    0.5      NaN  0.03  0.000100  0.999075        0.999075       NaN       NaN       NaN       NaN
+50      pair-sim    0.5      NaN  0.10  0.000100  0.994075        0.994075       NaN       NaN       NaN       NaN
+51      pair-sim    0.5      NaN  0.30  0.002600  0.948076        0.948076       NaN       NaN       NaN       NaN
+52      pair-sim    0.5      NaN  0.60  0.045099  0.764081        0.764081       NaN       NaN       NaN       NaN
+53      pair-sim    0.5      NaN  1.00       NaN       NaN             NaN       NaN       NaN       NaN       NaN
+54      pair-sim    1.0      NaN  0.00  0.000100  0.666583        0.999875       NaN       NaN       NaN       NaN
+55      pair-sim    1.0      NaN  0.03  0.000100  0.665583        0.998375       NaN       NaN       NaN       NaN
+56      pair-sim    1.0      NaN  0.10  0.000100  0.658584        0.987875       NaN       NaN       NaN       NaN
+57      pair-sim    1.0      NaN  0.30  0.000100  0.591585        0.887378       NaN       NaN       NaN       NaN
+58      pair-sim    1.0      NaN  0.60  0.061098  0.199595        0.299393       NaN       NaN       NaN       NaN
+59      pair-sim    1.0      NaN  1.00       NaN       NaN             NaN       NaN       NaN       NaN       NaN
+60  pair-alt fit    0.0      NaN  0.03       NaN       NaN             NaN  1.972000  2.002030  2.002030  2.002000
+61  pair-alt fit    0.0      NaN  0.10       NaN       NaN             NaN  1.902000  2.002105  2.002105  2.002000
+62  pair-alt fit    0.0      NaN  0.30       NaN       NaN             NaN  1.702000  2.002353  2.002353  2.002000
+63  pair-alt fit    0.5      NaN  0.03       NaN       NaN             NaN  0.972000  1.002041  1.002041  1.002000
+64  pair-alt fit    0.5      NaN  0.10       NaN       NaN             NaN  0.902000  1.002143  1.002143  1.002000
+65  pair-alt fit    0.5      NaN  0.30       NaN       NaN             NaN  0.702000  1.002500  1.002500  1.002000
+66  pair-alt fit    1.0      NaN  0.03       NaN       NaN             NaN  0.638667  0.668722  0.668722  0.668667
+67  pair-alt fit    1.0      NaN  0.10       NaN       NaN             NaN  0.568667  0.668864  0.668864  0.668667
+68  pair-alt fit    1.0      NaN  0.30       NaN       NaN             NaN  0.368667  0.669405  0.669405  0.668667

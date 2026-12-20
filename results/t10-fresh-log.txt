@@ -1,0 +1,14 @@
+  load 6%: 8 jobs
+  2 duel:seed=201:stages=4 pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  4 leduc:ranks=11+skew:1 pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  5 leduc:ranks=11+skew:1 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacesig:2/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  3 duel:seed=201:stages=4 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacesig:2/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  6 leduc:ranks=11 pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  7 leduc:ranks=11 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacesig:2/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  0 leduc:ranks=6:suits=4 pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  1 leduc:ranks=6:suits=4 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacesig:2/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  8 goofspiel:6:info=winners pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  9 goofspiel:6:info=winners pdcfr+/gainp:10:0.6/pace:0.1:undo/pacesig:2/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  11 goofspiel:6:info=winners:payoff=points pdcfr+/gainp:10:0.6/pace:0.1:undo/pacesig:2/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  10 goofspiel:6:info=winners:payoff=points pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+done

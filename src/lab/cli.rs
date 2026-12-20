@@ -121,7 +121,9 @@ lab run options:
                    its increment flipped on M of its last W passes, where g >= LO;
                    /pacefreeh:T:N[:g] frees a shrink from the cap where k (or g) has been
                    below T for N passes; /paceexempt:STEP:GLO:GHI exempts from the cap
-                   the infosets with g in [GLO, GHI] after STEP iterations. With restarts
+                   the infosets with g in [GLO, GHI] after STEP iterations. Topic 10:
+                   /pacesig:Z shrinks only where the fit's upper bound (k + Z SE) / S
+                   is below LO (SE from each pass's fitted k), and to that bound. With restarts
                    too, /switch:SCALE:F[:MIN] switches the guess's
                    scale between the rule's and SCALE whenever F times the
                    iterations of the last restart (at least MIN, 100) pass without
