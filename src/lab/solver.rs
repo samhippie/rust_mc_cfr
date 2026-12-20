@@ -226,6 +226,32 @@ pub struct Rule {
     /// (leduc:bets=2-2, E19). Rejected: it also holds back the short shrinks other games
     /// need (duel:seed=53) and lets through long ones that harm (duel:seed=24).
     pub pace_wait: Option<u32>,
+    /// With `pace` (`/pacesym`, topic 14): symmetric control. A shrink where the gain sees
+    /// self-feedback (all of them without `/pacecap:CAP:FREE`; with it, those where g is
+    /// FREE or more) is provisional: the pace makes it only on a pass whose regret increment
+    /// keeps its direction (the dot product of the instantaneous regrets of this pass and the
+    /// last, over the actions either played, at least 0), and the next pass where the
+    /// increment flips (the dot product below 0) takes back every provisional shrink since
+    /// the last flip, so a shrink made in a dip's trough is undone once the swing turns.
+    /// Shrinks below FREE are kept, flip or not. Takes nothing back above the sum the
+    /// infoset would have without them. Undone at restarts as the pace is.
+    pub pace_sym: bool,
+    /// With `pace` (`/pacegrow:M:W:F[:MAX]`, topic 14): Kesten-style growth. Where the
+    /// regret increment (as for `pace_sym`) flipped on at least M of the infoset's last W
+    /// passes and its gain is at least LO (where the pace does not shrink), its regrets
+    /// grow by F, and the count starts again; at most MAX (100 unless given) all told since
+    /// the last restart with undo, or the start. The trigger is the sign flips alone, never
+    /// the fitted gain's size (E17's and E18's lifts grew sums from it and ran away).
+    pub pace_grow: Option<(u32, u32, f64, f64)>,
+    /// With `pace_cap` (`/pacefreeh:T:N[:g]`, topic 14): the cap does not hold for a shrink
+    /// where the infoset's running k (with `:g`, its g) has been below T for each of its
+    /// last N passes; "no self-feedback" from k's history rather than from g at the shrink.
+    /// With FREE as well, either frees a shrink.
+    pub pace_free_history: Option<(f64, u32, bool)>,
+    /// With `pace_cap` (`/paceexempt:STEP:GLO:GHI`, topic 14, a hand experiment): the
+    /// infosets whose g is between GLO and GHI on the pass after STEP iterations are exempt
+    /// from the cap from then on.
+    pub pace_exempt: Option<(u64, f64, f64)>,
     /// With full passes, prediction and exact restart checks: (SCALE, F): when the run goes
     /// F times as many iterations as it had at its last restart (or reanchor, or switch;
     /// counted as at least MIN, 100 unless given) without another, the guess's scale
@@ -444,6 +470,10 @@ impl Rule {
             pace_cap_free: None,
             pace_hold: None,
             pace_wait: None,
+            pace_sym: false,
+            pace_grow: None,
+            pace_free_history: None,
+            pace_exempt: None,
             flip: None,
             switch: None,
         }
@@ -717,6 +747,51 @@ impl Rule {
                     rule.pace_hold = Some(pair.filter(|&(f, m)| f > 0.0 && f.is_finite() && m >= 1)
                         .ok_or_else(|| format!("{}: pacehold takes F[:MIN], F above 0 and MIN at least 1", text))?);
                 }
+                None if modifier == "pacesym" => rule.pace_sym = true,
+                Some(("pacegrow", spec)) => {
+                    let bad = || format!("{}: pacegrow takes M:W:F[:MAX], 1 <= M <= W <= 64, F above 1 and MAX at least F", text);
+                    let parts: Vec<&str> = spec.split(':').collect();
+                    if parts.len() < 3 || parts.len() > 4 {
+                        return Err(bad());
+                    }
+                    let m = parts[0].parse::<u32>().map_err(|_| bad())?;
+                    let w = parts[1].parse::<u32>().map_err(|_| bad())?;
+                    let f = number(parts[2]).map_err(|_| bad())?;
+                    let max = match parts.get(3) {
+                        Some(x) => number(x).map_err(|_| bad())?,
+                        None => 100.0,
+                    };
+                    if !(m >= 1 && m <= w && w <= 64 && f > 1.0 && f.is_finite() && max >= f && max.is_finite()) {
+                        return Err(bad());
+                    }
+                    rule.pace_grow = Some((m, w, f, max));
+                }
+                Some(("pacefreeh", spec)) => {
+                    let bad = || format!("{}: pacefreeh takes T:N[:g], T above 0 and N at least 1", text);
+                    let parts: Vec<&str> = spec.split(':').collect();
+                    let on_g = match parts[..] {
+                        [_, _] => false,
+                        [_, _, "g"] => true,
+                        _ => return Err(bad()),
+                    };
+                    let t = number(parts[0]).ok().filter(|&t| t > 0.0 && t.is_finite()).ok_or_else(bad)?;
+                    let n = parts[1].parse::<u32>().ok().filter(|&n| n >= 1).ok_or_else(bad)?;
+                    rule.pace_free_history = Some((t, n, on_g));
+                }
+                Some(("paceexempt", spec)) => {
+                    let bad = || format!("{}: paceexempt takes STEP:GLO:GHI, GLO at most GHI", text);
+                    let parts: Vec<&str> = spec.split(':').collect();
+                    if parts.len() != 3 {
+                        return Err(bad());
+                    }
+                    let step = parts[0].parse::<u64>().map_err(|_| bad())?;
+                    let lo = number(parts[1]).map_err(|_| bad())?;
+                    let hi = number(parts[2]).map_err(|_| bad())?;
+                    if !(lo <= hi) {
+                        return Err(bad());
+                    }
+                    rule.pace_exempt = Some((step, lo, hi));
+                }
                 Some(("pacewait", spec)) => {
                     rule.pace_wait = Some(spec.parse::<u32>().ok().filter(|&n| n >= 1)
                         .ok_or_else(|| format!("{}: pacewait takes N, at least 1 pass", text))?);
@@ -753,7 +828,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, switch: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, switch: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -855,6 +930,22 @@ impl Rule {
             }
             if let Some(n) = self.pace_wait {
                 label += &format!("/pacewait:{}", n);
+            }
+            if self.pace_sym {
+                label += "/pacesym";
+            }
+            match self.pace_grow {
+                Some((m, w, f, max)) if max == 100.0 => label += &format!("/pacegrow:{}:{}:{}", m, w, f),
+                Some((m, w, f, max)) => label += &format!("/pacegrow:{}:{}:{}:{}", m, w, f, max),
+                None => {}
+            }
+            match self.pace_free_history {
+                Some((t, n, true)) => label += &format!("/pacefreeh:{}:{}:g", t, n),
+                Some((t, n, false)) => label += &format!("/pacefreeh:{}:{}", t, n),
+                None => {}
+            }
+            if let Some((step, lo, hi)) = self.pace_exempt {
+                label += &format!("/paceexempt:{}:{}:{}", step, lo, hi);
             }
         }
         if let Some(k) = self.chop {
@@ -1218,6 +1309,12 @@ impl Algo {
         if rule.pace_cap.is_some() && rule.pace.is_none() {
             return Err(format!("{}: /pacecap caps what the pace shrinks, so it needs /pace", rule.label()));
         }
+        if (rule.pace_sym || rule.pace_grow.is_some()) && rule.pace.is_none() {
+            return Err(format!("{}: /pacesym and /pacegrow act on the pace's sums, so they need /pace", rule.label()));
+        }
+        if (rule.pace_free_history.is_some() || rule.pace_exempt.is_some()) && rule.pace_cap.is_none() {
+            return Err(format!("{}: /pacefreeh and /paceexempt free shrinks from the cap, so they need /pacecap", rule.label()));
+        }
         if rule.pace_wait.is_some() && rule.pace.is_none() {
             return Err(format!("{}: /pacewait waits before the pace shrinks, so it needs /pace", rule.label()));
         }
@@ -1377,6 +1474,25 @@ pub struct Solver<'g> {
     pace_factor: Vec<f64>,
     /// With `pace_wait`: per infoset, the passes in a row its gain has been below LO
     pace_streak: Vec<u32>,
+    /// With `pace_sym` or `pace_grow`: per infoset, whether its last pass's regret
+    /// increment pointed against the one before (the dot product over the actions either
+    /// pass played below 0)
+    pace_flip: Vec<bool>,
+    /// With `pace_sym`: per infoset, the product of its provisional shrinks since its last
+    /// flip
+    pace_pending: Vec<f64>,
+    /// With `pace_grow`: per infoset, its last W passes' flips (bit 0 the last) and its
+    /// product of growths since the last restart (with undo) or the start
+    pace_flips: Vec<u64>,
+    pace_grown: Vec<f64>,
+    /// With `pace_free_history`: per infoset, the passes in a row its k (or g) was below T
+    pace_free_streak: Vec<u32>,
+    /// With `pace_exempt`: per infoset, 0 undecided, 1 exempt from the cap, 2 not
+    pace_exempt_state: Vec<u8>,
+    /// With `pace_sym`: provisional shrinks taken back at flips, all told (as passes that
+    /// took any back); with `pace_grow`: growths
+    pub paced_back: u64,
+    pub paced_grown: u64,
     /// With a pace, for tests: per infoset, the sum of its positive regrets just before its
     /// last pass paced it
     #[cfg(test)]
@@ -1504,6 +1620,14 @@ impl<'g> Solver<'g> {
             holds: 0,
             pace_factor: vec![1.0; if rule.pace.is_some() { infosets } else { 0 }],
             pace_streak: vec![0; if rule.pace_wait.is_some() { infosets } else { 0 }],
+            pace_flip: vec![false; if rule.pace_sym || rule.pace_grow.is_some() { infosets } else { 0 }],
+            pace_pending: vec![1.0; if rule.pace_sym { infosets } else { 0 }],
+            pace_flips: vec![0; if rule.pace_grow.is_some() { infosets } else { 0 }],
+            pace_grown: vec![1.0; if rule.pace_grow.is_some() { infosets } else { 0 }],
+            pace_free_streak: vec![0; if rule.pace_free_history.is_some() { infosets } else { 0 }],
+            pace_exempt_state: vec![0; if rule.pace_exempt.is_some() { infosets } else { 0 }],
+            paced_back: 0,
+            paced_grown: 0,
             #[cfg(test)]
             pace_before: vec![f64::NAN; if rule.pace.is_some() { infosets } else { 0 }],
             switched: false,
@@ -1863,6 +1987,16 @@ impl<'g> Solver<'g> {
             // dr projected through the normalisation: dx . (dr - m (1 . dr))
             cross -= tilt * total;
         }
+        if !self.pace_flip.is_empty() {
+            // the regret increment against the last pass's, over the actions either played
+            let mut dot = 0.0;
+            for a in range.clone() {
+                if self.sigma[a] > 1e-9 || self.gain_sigma[a] > 1e-9 {
+                    dot += self.instant[a] * self.gain_before[a];
+                }
+            }
+            self.pace_flip[infoset] = self.gain_count[infoset] > 0 && dot < 0.0;
+        }
         self.gain_sigma[range.clone()].copy_from_slice(&self.sigma[range.clone()]);
         let seen = self.gain_count[infoset];
         if seen == 0 {
@@ -1916,7 +2050,7 @@ impl<'g> Solver<'g> {
             return;
         }
         let range = self.game.actions(infoset);
-        let total: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
+        let mut total: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
         #[cfg(test)]
         {
             self.pace_before[infoset] = total;
@@ -1925,12 +2059,45 @@ impl<'g> Solver<'g> {
             // no positive regret: no gain to set a pace by
             return;
         }
+        let rule = &self.algo.rule;
+        let (sym, grow, free_history, exempt) = (rule.pace_sym, rule.pace_grow, rule.pace_free_history, rule.pace_exempt);
+        let flipped = !self.pace_flip.is_empty() && self.pace_flip[infoset];
+        if sym && flipped && self.pace_pending[infoset] < 1.0 {
+            // the increment turned: take back the provisional shrinks since the last turn
+            let back = 1.0 / std::mem::replace(&mut self.pace_pending[infoset], 1.0);
+            self.pace_factor[infoset] *= back;
+            for r in self.regrets[range.clone()].iter_mut() {
+                *r *= back;
+            }
+            total *= back;
+            self.paced_back += 1;
+        }
         let g = self.gain_k[infoset] / total;
         let crawling = g > 0.0 && g < low;
         if !self.pace_streak.is_empty() {
             let streak = &mut self.pace_streak[infoset];
             *streak = if crawling { streak.saturating_add(1) } else { 0 };
         }
+        if let Some((t, _, on_g)) = free_history {
+            let x = if on_g { g } else { self.gain_k[infoset] };
+            let streak = &mut self.pace_free_streak[infoset];
+            *streak = if x < t { streak.saturating_add(1) } else { 0 };
+        }
+        if let Some((step, lo, hi)) = exempt
+            && self.pace_exempt_state[infoset] == 0
+            && self.steps >= step
+        {
+            // decided once, on the pass after STEP iterations
+            self.pace_exempt_state[infoset] = if self.steps == step && g >= lo && g <= hi { 1 } else { 2 };
+        }
+        if let Some((_, w, _, _)) = grow {
+            let mask = if w == 64 { u64::MAX } else { (1u64 << w) - 1 };
+            self.pace_flips[infoset] = ((self.pace_flips[infoset] << 1) | flipped as u64) & mask;
+        }
+        // where the gain sees no self-feedback: no cap, and shrinks are kept, flip or not
+        let free = self.algo.rule.pace_cap_free.is_some_and(|free| g < free)
+            || free_history.is_some_and(|(_, n, _)| self.pace_free_streak[infoset] >= n)
+            || (exempt.is_some() && self.pace_exempt_state[infoset] == 1);
         let waited = self.algo.rule.pace_wait.is_none_or(|n| self.pace_streak[infoset] >= n);
         let factor = match high {
             Some(high) if g > high => {
@@ -1955,13 +2122,13 @@ impl<'g> Solver<'g> {
                 self.paced_up += 1;
                 factor
             }
-            _ if crawling && waited && !self.holding => {
+            _ if crawling && waited && !self.holding && !(sym && flipped && !free) => {
                 // crawling: a smaller sum takes longer steps, at most 1 / RATE times as long
                 // after one pass, and never a sum smaller than the regrets this pass added
                 let size: f64 = self.instant[range.clone()].iter().map(|r| r.abs()).sum();
                 let mut factor = (g / low).max(rate).max(size / total);
                 if let Some(cap) = self.algo.rule.pace_cap
-                    && self.algo.rule.pace_cap_free.is_none_or(|free| g >= free)
+                    && !free
                 {
                     // and never more than CAP all told (where the gain sees self-feedback)
                     factor = factor.max(1.0 / (cap * self.pace_factor[infoset]));
@@ -1970,9 +2137,22 @@ impl<'g> Solver<'g> {
                     return;
                 }
                 self.paced_down += 1;
+                if sym && !free {
+                    self.pace_pending[infoset] *= factor;
+                }
                 factor
             }
-            _ => return,
+            _ => match grow {
+                // flipping again and again where the pace does not shrink: a longer memory
+                Some((m, _, f, max)) if g >= low && self.pace_flips[infoset].count_ones() >= m && self.pace_grown[infoset] < max => {
+                    let factor = f.min(max / self.pace_grown[infoset]);
+                    self.pace_grown[infoset] *= factor;
+                    self.pace_flips[infoset] = 0;
+                    self.paced_grown += 1;
+                    factor
+                }
+                _ => return,
+            },
         };
         if !self.pace_factor.is_empty() {
             self.pace_factor[infoset] *= factor;
@@ -2258,6 +2438,9 @@ impl<'g> Solver<'g> {
             self.holds += 1;
             for infoset in 0..self.game.infosets() {
                 let back = 1.0 / std::mem::replace(&mut self.pace_factor[infoset], 1.0);
+                if !self.pace_pending.is_empty() {
+                    self.pace_pending[infoset] = 1.0;
+                }
                 if back != 1.0 {
                     let range = self.game.actions(infoset);
                     for r in self.regrets[range].iter_mut() {
@@ -2788,6 +2971,16 @@ impl<'g> Solver<'g> {
             let range = self.game.actions(infoset);
             // with a pace undone at restarts, the sum as it would stand without the pace
             let undo = if self.algo.rule.pace_undo { 1.0 / std::mem::replace(&mut self.pace_factor[infoset], 1.0) } else { 1.0 };
+            if self.algo.rule.pace_undo {
+                // what the symmetric control and the growth track since the restart
+                if !self.pace_pending.is_empty() {
+                    self.pace_pending[infoset] = 1.0;
+                }
+                if !self.pace_grown.is_empty() {
+                    self.pace_grown[infoset] = 1.0;
+                    self.pace_flips[infoset] = 0;
+                }
+            }
             let total: f64 = target[range.clone()].iter().sum();
             let mass: f64 = match self.algo.rule.unit_mass {
                 // K times what the infoset's last pass added (Cai et al.'s unit size, scaled)
@@ -4084,6 +4277,194 @@ mod tests {
         assert_eq!(never, 0);
         let (_, some) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacewait:5{}", t));
         assert!(some > 0 && some < down, "{} {}", some, down);
+    }
+
+    /// Symmetric control (topic 14): the label reads back, it needs a pace; each pass's flip
+    /// is the sign of the dot product of this pass's and the last's regret increments over
+    /// the actions either played, recomputed here; after a pass that flipped no provisional
+    /// shrink is pending; it never lifts a sum above where it stood without the pace; it
+    /// takes shrinks back on this run; and where FREE frees every shrink it is the rule
+    /// without it, to the last bit
+    #[test]
+    fn pace_symmetric() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let text = format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4:0.001/pacesym{}", t);
+        let rule = Rule::parse(&text).unwrap();
+        assert!(rule.pace_sym);
+        assert_eq!(rule.label(), text);
+        assert!(full(&text).check().is_ok());
+        assert!(full(&format!("pdcfr+/gainp:10:0.6/pacesym{}", t)).check().is_err());
+        assert!(Rule::parse(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacesym:1{}", t)).is_err());
+        let game = tree_of("leduc");
+        let n = game.infosets();
+        let mut solver = Solver::new(&game, full(&text), 0);
+        let (mut flips, mut steady) = (0, 0);
+        for _ in 0..300 {
+            let before = solver.gain_sigma.clone();
+            let counted: Vec<u32> = solver.gain_count.clone();
+            let restarts = solver.restarts;
+            solver.step();
+            for i in 0..n {
+                let range = game.actions(i);
+                if solver.restarts == restarts {
+                    // (a restart drops the guess, and with it the pass's regrets this reads)
+                    let dot: f64 = range.clone().filter(|&a| solver.gain_sigma[a] > 1e-9 || before[a] > 1e-9).map(|a| solver.instant[a] * solver.gain_before[a]).sum();
+                    assert_eq!(solver.pace_flip[i], counted[i] > 0 && dot < 0.0, "{}", i);
+                }
+                if solver.pace_flip[i] {
+                    flips += 1;
+                    assert_eq!(solver.pace_pending[i], 1.0, "{}", i);
+                } else {
+                    steady += 1;
+                }
+                assert!(solver.pace_pending[i] > 0.0 && solver.pace_pending[i] <= 1.0);
+                assert!(solver.pace_factor[i] <= 1.0 + 1e-12, "{}: {}", i, solver.pace_factor[i]);
+            }
+        }
+        assert!(flips > 0 && steady > 0 && solver.paced_back > 0 && solver.paced_down > 0 && solver.restarts > 0,
+                "{} {} {} {}", flips, steady, solver.paced_back, solver.paced_down);
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..300 {
+                solver.step();
+            }
+            (solver.regrets.clone(), solver.paced_down, solver.paced_back)
+        };
+        let (plain, down, _) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4:1{}", t));
+        let (sym, sym_down, back) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4:1/pacesym{}", t));
+        assert!(down > 0 && sym_down == down && back == 0);
+        assert!(plain.iter().zip(&sym).all(|(a, b)| a.to_bits() == b.to_bits()));
+    }
+
+    /// Kesten-style growth (topic 14): the label reads back, bad specs are refused, it needs
+    /// a pace; it grows on this run, never past MAX since the last restart, and with MAX = F
+    /// at most once between restarts; with M above any run of flips it is the rule without
+    /// it, to the last bit
+    #[test]
+    fn pace_grown() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let text = format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/pacegrow:8:10:1.5{}", t);
+        let rule = Rule::parse(&text).unwrap();
+        assert_eq!(rule.pace_grow, Some((8, 10, 1.5, 100.0)));
+        assert_eq!(rule.label(), text);
+        assert!(full(&text).check().is_ok());
+        let capped = Rule::parse(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacegrow:2:4:1.5:3{}", t)).unwrap();
+        assert_eq!(capped.pace_grow, Some((2, 4, 1.5, 3.0)));
+        assert_eq!(Rule::parse(&capped.label()).unwrap(), capped);
+        assert!(full(&format!("pdcfr+/gainp:10:0.6/pacegrow:8:10:1.5{}", t)).check().is_err());
+        for spec in ["0:10:1.5", "11:10:1.5", "8:65:1.5", "8:10:1", "8:10:0.5", "8:10:1.5:1.2", "8:10", "8:10:1.5:3:3", "x:10:1.5"] {
+            assert!(Rule::parse(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacegrow:{}{}", spec, t)).is_err(), "{}", spec);
+        }
+        let game = tree_of("leduc");
+        for (spec, max) in [("2:4:1.5:3", 3.0), ("1:1:2:2", 2.0)] {
+            let text = format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacegrow:{}{}", spec, t);
+            let mut solver = Solver::new(&game, full(&text), 0);
+            for _ in 0..300 {
+                solver.step();
+                for i in 0..game.infosets() {
+                    let grown = solver.pace_grown[i];
+                    assert!(grown >= 1.0 && grown <= max * (1.0 + 1e-12), "{} {}: {}", spec, i, grown);
+                    if max == 2.0 {
+                        assert!(grown == 1.0 || grown == 2.0, "{} {}: {}", spec, i, grown);
+                    }
+                }
+            }
+            assert!(solver.paced_grown > 0 && solver.restarts > 0, "{}", spec);
+        }
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..300 {
+                solver.step();
+            }
+            (solver.regrets.clone(), solver.paced_grown)
+        };
+        let (plain, _) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo{}", t));
+        // 64 flips in a row: no infoset in this run flips every pass for 64 passes after a growth-free start
+        let (never, grown) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacegrow:64:64:1.5{}", t));
+        if grown == 0 {
+            assert!(plain.iter().zip(&never).all(|(a, b)| a.to_bits() == b.to_bits()));
+        }
+    }
+
+    /// FREE from history (topic 14): the label reads back, it needs a cap; a T no k reaches is
+    /// the cap alone and a T every k (or, with `:g`, every crawling g) stays below is the
+    /// uncapped pace, to the last bit; in between it frees some shrinks the cap would hold
+    #[test]
+    fn pace_free_from_history() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let text = format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/pacefreeh:0.001:20{}", t);
+        let rule = Rule::parse(&text).unwrap();
+        assert_eq!(rule.pace_free_history, Some((0.001, 20, false)));
+        assert_eq!(rule.label(), text);
+        assert!(full(&text).check().is_ok());
+        let on_g = Rule::parse(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/pacefreeh:0.001:20:g{}", t)).unwrap();
+        assert_eq!(on_g.pace_free_history, Some((0.001, 20, true)));
+        assert_eq!(Rule::parse(&on_g.label()).unwrap(), on_g);
+        assert!(full(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacefreeh:0.001:20{}", t)).check().is_err());
+        for spec in ["0:20", "-1:20", "0.001:0", "0.001", "0.001:20:k", "0.001:20:g:g", "x:20"] {
+            assert!(Rule::parse(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/pacefreeh:{}{}", spec, t)).is_err(), "{}", spec);
+        }
+        let game = tree_of("leduc");
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..300 {
+                solver.step();
+            }
+            (solver.regrets.clone(), solver.pace_factor.clone())
+        };
+        let (cap, cap_factors) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4{}", t));
+        let (open, _) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo{}", t));
+        let same = |a: &[f64], b: &[f64]| a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits());
+        assert!(!same(&cap, &open));
+        assert!(same(&cap, &run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/pacefreeh:1e-300:1{}", t)).0));
+        assert!(same(&open, &run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/pacefreeh:1e300:1{}", t)).0));
+        assert!(same(&open, &run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/pacefreeh:0.4:1:g{}", t)).0));
+        assert!(cap_factors.iter().all(|&f| f * 4.0 >= 1.0 - 1e-12));
+    }
+
+    /// The hand exemption (topic 14): the label reads back, it needs a cap; a band no g is in
+    /// is the cap alone, to the last bit; a band holding every g exempts the infosets the
+    /// pass after STEP reaches, and their products may fall below 1/CAP while the others'
+    /// may not
+    #[test]
+    fn pace_exempted() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let text = format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4:0.001/paceexempt:7000:0.1:0.2{}", t);
+        let rule = Rule::parse(&text).unwrap();
+        assert_eq!(rule.pace_exempt, Some((7000, 0.1, 0.2)));
+        assert_eq!(rule.label(), text);
+        assert!(full(&text).check().is_ok());
+        assert!(full(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/paceexempt:7000:0.1:0.2{}", t)).check().is_err());
+        for spec in ["7000:0.2:0.1", "7000:0.1", "x:0.1:0.2", "-1:0.1:0.2"] {
+            assert!(Rule::parse(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/paceexempt:{}{}", spec, t)).is_err(), "{}", spec);
+        }
+        let game = tree_of("leduc");
+        let run = |text: &str| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            let mut below = [0usize; 2];
+            for _ in 0..300 {
+                solver.step();
+                for i in 0..game.infosets() {
+                    if solver.pace_factor[i] * 4.0 < 1.0 - 1e-12 {
+                        let exempt = !solver.pace_exempt_state.is_empty() && solver.pace_exempt_state[i] == 1;
+                        below[exempt as usize] += 1;
+                    }
+                }
+            }
+            (solver.regrets.clone(), solver.pace_exempt_state.clone(), below)
+        };
+        let (cap, _, _) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4{}", t));
+        let (none, state, _) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/paceexempt:50:-2:-1{}", t));
+        assert!(cap.iter().zip(&none).all(|(a, b)| a.to_bits() == b.to_bits()));
+        assert!(state.iter().all(|&s| s == 2));
+        let (_, state, below) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4/paceexempt:50:0:1e300{}", t));
+        assert!(state.iter().any(|&s| s == 1) && state.iter().all(|&s| s != 0));
+        assert_eq!(below[0], 0);
+        assert!(below[1] > 0, "{:?}", below);
     }
 
     /// A capped pace: the label reads back, it needs a pace, and over a run with restarts no

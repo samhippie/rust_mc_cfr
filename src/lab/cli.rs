@@ -102,7 +102,15 @@ lab run options:
                    (only where g is FREE or more, with FREE), and
                    /pacehold:F[:MIN] takes the pace back and holds it once restarts stop
                    (read as /switch reads it) until the next. /pacewait:N shrinks an
-                   infoset only once its g has been below LO for N passes in a row. With restarts
+                   infoset only once its g has been below LO for N passes in a row.
+                   Topic 14: /pacesym makes the shrinks the cap holds provisional, made
+                   only on passes whose regret increment keeps its direction and taken
+                   back at the next pass where it flips; /pacegrow:M:W:F[:MAX] grows an
+                   infoset's regrets by F (at most MAX, 100, since the last restart) once
+                   its increment flipped on M of its last W passes, where g >= LO;
+                   /pacefreeh:T:N[:g] frees a shrink from the cap where k (or g) has been
+                   below T for N passes; /paceexempt:STEP:GLO:GHI exempts from the cap
+                   the infosets with g in [GLO, GHI] after STEP iterations. With restarts
                    too, /switch:SCALE:F[:MIN] switches the guess's
                    scale between the rule's and SCALE whenever F times the
                    iterations of the last restart (at least MIN, 100) pass without

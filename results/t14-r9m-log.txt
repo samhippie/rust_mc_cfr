@@ -1,0 +1,8 @@
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacesym/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/pacesym/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/pacesym/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/pacefreeh:0.001:20/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/pacegrow:8:10:1.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/pacefreeh:0.001:20:g/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+  leduc:ranks=9+mistake:10:0.5 pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/paceexempt:7000:0.1:0.2/restart-avg:0.5:1.5/extrapolate:10:10/sparse: done
+done

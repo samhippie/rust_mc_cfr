@@ -61,3 +61,7 @@
 /results/t09-*.csv
 /results/t09-*-parts/
 /results/t09-*-log.txt
+/results/t14-*.csv
+/results/t14-*-parts/
+/results/t14-*-log.txt
+/results/t14-cache/
