@@ -86,3 +86,6 @@
 /results/audit-shrinks-*.csv
 /results/audit-diverge-*.csv
 /results/rep-*.csv
+/target-pinned-*
+/results/rep2-*.csv
+/results/stab-copies-*.csv
