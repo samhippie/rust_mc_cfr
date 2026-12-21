@@ -1,0 +1,8 @@
+  r9m-1000: 638 moving infosets, 29 s
+  r9m-4000: 589 moving infosets, 43 s
+  r9m-s-1000: 412 moving infosets, 19 s
+  r9m-s-4000: 395 moving infosets, 35 s
+  r9m-t-1000: 693 moving infosets, 32 s
+  r9m-t-4000: 596 moving infosets, 44 s
+r9m-1000 against E19's record: 50 passes in common, max |diff| {'sigma': 0.0, 'instant': 0.0, 'regret': 0.0}
+done

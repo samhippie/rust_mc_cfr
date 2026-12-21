@@ -1,0 +1,9 @@
+  unscaled: 48 of 192
+  unscaled: 96 of 192
+  unscaled: 144 of 192
+  unscaled: 192 of 192
+  +scale:1.0000000001: 48 of 192
+  +scale:1.0000000001: 96 of 192
+  +scale:1.0000000001: 144 of 192
+  +scale:1.0000000001: 192 of 192
+done

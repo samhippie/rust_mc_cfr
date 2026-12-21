@@ -1,0 +1,14 @@
+        window                              first                             second  common_passes    max_dsigma  max_dregret  identical  first_differing_step
+0    bets-1500                E19 100-pass record  topic 07 400-pass (old lab cycle)            100  0.000000e+00     0.000000       True                   NaN
+1    bets-1500                E19 100-pass record                    fixed lab cycle            100  0.000000e+00     0.000000       True                   NaN
+2    bets-1500  topic 07 400-pass (old lab cycle)                    fixed lab cycle            100  0.000000e+00     0.000000       True                   NaN
+3    bets-3000                E19 100-pass record  topic 07 400-pass (old lab cycle)            100  0.000000e+00     0.000000       True                   NaN
+4    bets-3000                E19 100-pass record                    fixed lab cycle            100  0.000000e+00     0.000000       True                   NaN
+5    bets-3000  topic 07 400-pass (old lab cycle)                    fixed lab cycle            100  0.000000e+00     0.000000       True                   NaN
+6   bets-10000                E19 100-pass record  topic 07 400-pass (old lab cycle)            100  0.000000e+00     0.000000       True                   NaN
+7   bets-10000                E19 100-pass record                    fixed lab cycle            100  0.000000e+00     0.000000       True                   NaN
+8   bets-10000  topic 07 400-pass (old lab cycle)                    fixed lab cycle            100  0.000000e+00     0.000000       True                   NaN
+9     d24-3000                E19 100-pass record                    fixed lab cycle            100  1.595068e-02     0.052887      False                3001.0
+10   d24-12000                E19 100-pass record                    fixed lab cycle            100  5.969361e-08    31.808318      False               12001.0
+11   d24-20000                E19 100-pass record                    fixed lab cycle            100  1.137656e-08    31.808259      False               20001.0
+done

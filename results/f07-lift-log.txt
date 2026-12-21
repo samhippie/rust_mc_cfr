@@ -1,0 +1,2 @@
+scores: 1701 s wall on 8 threads
+done
