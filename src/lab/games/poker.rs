@@ -9,6 +9,12 @@
 //! card matching more public cards is stronger, then a higher rank; with a seeded table
 //! every (private rank, public ranks) gets a random strength. P1 acts first every round.
 //! Infosets see ranks only, so suits only change the deal's odds.
+//!
+//! Hints (topic 05's precision dial): with `hint2=A`, right after the deal a chance node
+//! gives P2 a noisy signal of P1's rank, the true rank with probability A and each other
+//! rank with probability (1 - A) / (ranks - 1), seen by P2 only; `hint1=A` gives P1 one of
+//! P2's rank the same way, dealt after P2's. A = 1 / ranks says nothing (the same game with
+//! P2's infosets split), A = 1 shows the rank. Outcomes of probability 0 are left out.
 
 use std::fmt::{Display, Formatter};
 use std::sync::Arc;
@@ -47,19 +53,22 @@ pub struct Rules {
     pub independent: bool,
     /// Showdowns by a seeded random strength table instead of pairs and ranks
     pub table: Option<u64>,
+    /// The accuracy of the hint each player gets of the other's rank (`hint1`, `hint2`), if any
+    pub hints: [Option<f64>; 2],
 }
 
 impl Rules {
     pub fn kuhn(ranks: u8) -> Rules {
-        Rules { ranks, suits: 1, rounds: 1, bets: vec![1], cap: 1, ante: 1, independent: false, table: None }
+        Rules { ranks, suits: 1, rounds: 1, bets: vec![1], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }
     }
 
     pub fn leduc() -> Rules {
-        Rules { ranks: 3, suits: 2, rounds: 2, bets: vec![2, 4], cap: 2, ante: 1, independent: false, table: None }
+        Rules { ranks: 3, suits: 2, rounds: 2, bets: vec![2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }
     }
 
     /// Changes the rules by `key=value` parameters: ranks, suits, rounds, bets (sizes
-    /// joined by `-`; the last repeats), cap, ante, independent (0 or 1), table (a seed)
+    /// joined by `-`; the last repeats), cap, ante, independent (0 or 1), table (a seed),
+    /// hint1 and hint2 (accuracies in [0, 1])
     pub fn with(mut self, params: &Params) -> Result<Rules, String> {
         self.ranks = params.number("ranks", self.ranks)?;
         self.suits = params.number("suits", self.suits)?;
@@ -72,6 +81,15 @@ impl Rules {
         self.independent = params.number("independent", self.independent as u8)? == 1;
         if params.text("table").is_some() {
             self.table = Some(params.number("table", 0)?);
+        }
+        for (i, key) in ["hint1", "hint2"].into_iter().enumerate() {
+            if params.text(key).is_some() {
+                let a: f64 = params.number(key, 0.0)?;
+                if !(0.0..=1.0).contains(&a) {
+                    return Err(format!("{}: the accuracy must be in [0, 1]", key));
+                }
+                self.hints[i] = Some(a);
+            }
         }
         self.check()?;
         Ok(self)
@@ -106,6 +124,8 @@ pub struct Poker {
     rules: Arc<Rules>,
     /// None until the deal
     cards: Option<(u8, u8)>,
+    /// The hint each player got (of the other's rank), once dealt
+    hint: [Option<u8>; 2],
     public: Vec<u8>,
     round: u8,
     histories: Vec<Vec<Action>>,
@@ -124,6 +144,7 @@ impl Poker {
         Poker {
             rules: Arc::new(rules),
             cards: None,
+            hint: [None, None],
             public: vec![],
             round: 0,
             histories: vec![vec![]; rounds],
@@ -141,6 +162,12 @@ impl Poker {
 
     fn round_over(&self) -> bool {
         (self.raises == 0 && self.calls == 2) || (self.raises > 0 && self.calls == 1)
+    }
+
+    /// The player whose hint is due (P2's first), if the rules give one not yet dealt
+    fn hint_due(&self) -> Option<usize> {
+        self.cards?;
+        [1, 0].into_iter().find(|&i| self.rules.hints[i].is_some() && self.hint[i].is_none())
     }
 
     fn needs_public_card(&self) -> bool {
@@ -186,7 +213,7 @@ impl Game for Poker {
     }
 
     fn take_turn(&mut self, player: Player, action: &Action) {
-        assert!(self.cards.is_some() && !self.needs_public_card(), "Tried to move at a chance node");
+        assert!(self.cards.is_some() && self.hint_due().is_none() && !self.needs_public_card(), "Tried to move at a chance node");
         assert_eq!(player, self.current, "Tried to take turn with wrong player");
         assert!(!self.is_over(), "Tried to move in a finished game");
         self.histories[self.round as usize].push(*action);
@@ -235,7 +262,11 @@ impl Game for Poker {
     fn get_infoset(&self, player: Player) -> Infoset {
         let cards = self.cards.expect("No infoset before the deal");
         let public: Vec<u8> = self.public.iter().map(|&c| self.rules.rank(c)).collect();
-        Infoset::new((self.rules.rank(*player.lens(&cards)), public, &self.histories))
+        if self.rules.hints == [None, None] {
+            return Infoset::new((self.rules.rank(*player.lens(&cards)), public, &self.histories));
+        }
+        let hint = self.hint[if player == Player::P1 { 0 } else { 1 }];
+        Infoset::new((self.rules.rank(*player.lens(&cards)), hint, public, &self.histories))
     }
 
     fn chance_outcomes(&self) -> Option<Vec<(Self, f64)>> {
@@ -252,6 +283,21 @@ impl Game for Poker {
             let p = 1.0 / outcomes.len() as f64;
             outcomes.iter_mut().for_each(|o| o.1 = p);
             Some(outcomes)
+        } else if let Some(i) = self.hint_due() {
+            // player i gets a noisy signal of the other's rank
+            let (c1, c2) = self.cards.unwrap();
+            let truth = self.rules.rank(if i == 1 { c1 } else { c2 });
+            let ranks = self.rules.ranks;
+            let accuracy = self.rules.hints[i].unwrap();
+            let other = if ranks > 1 { (1.0 - accuracy) / (ranks - 1) as f64 } else { 0.0 };
+            Some((0..ranks).filter_map(|s| {
+                let p = if ranks == 1 { 1.0 } else if s == truth { accuracy } else { other };
+                (p > 0.0).then(|| {
+                    let mut game = self.clone();
+                    game.hint[i] = Some(s);
+                    (game, p)
+                })
+            }).collect())
         } else if let Some((c1, c2)) = self.cards.filter(|_| self.needs_public_card()) {
             let free: Vec<u8> = (0..n).filter(|c| self.rules.independent || (*c != c1 && *c != c2 && !self.public.contains(c))).collect();
             let p = 1.0 / free.len() as f64;
@@ -269,6 +315,9 @@ impl Game for Poker {
 impl Display for Poker {
     fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
         write!(f, "cards {:?}, public {:?}, ", self.cards, self.public)?;
+        if self.hint != [None, None] {
+            write!(f, "hints {:?}, ", self.hint)?;
+        }
         for round in &self.histories {
             for a in round {
                 write!(f, "{}", a)?;
@@ -295,6 +344,7 @@ pub fn generate(params: &Params) -> Result<Rules, String> {
         ante: 1,
         independent: draw(5, 4) == 0,
         table: if draw(6, 3) < 2 { Some(mix(&[seed, 7])) } else { None },
+        hints: [None, None],
     };
     let mut rules = rules;
     // two rounds need a public card: a 2-card deck dealt without replacement can't
@@ -323,6 +373,53 @@ mod tests {
             assert_eq!((ours.nodes.len(), ours.infosets(), ours.num_actions()), (theirs.nodes.len(), theirs.infosets(), theirs.num_actions()), "{}", ours.name);
             assert!((nash_conv(&ours) - scale * nash_conv(&theirs)).abs() < 1e-9, "{}", ours.name);
         }
+    }
+
+    /// A hint that says nothing splits the receiver's infosets and changes no best response
+    /// to uniform play; a sure hint is worth what `refine` showing the deal is worth; the
+    /// receiver's best response to uniform play rises with the accuracy
+    #[test]
+    fn hints_are_signals_of_the_other_rank() {
+        use crate::lab::games::build;
+        let count = |t: &GameTree, p: u8| t.info_player.iter().filter(|&&q| q == p).count();
+        let br = |t: &GameTree, p: u8| Evaluator::new(t).best_response(p, &t.uniform());
+        for base in ["leduc:", "kuhn:", "signal:seed=12", "leduc:bets=2-2"] {
+            let plain = build(base, 1).unwrap();
+            let ranks = match base { "kuhn:" => 3.0, "signal:seed=12" => generate(&Params::parse("seed=12").unwrap()).unwrap().ranks as f64, _ => 3.0 };
+            let with = |key: &str| build(&format!("{}{}{}", base, if base.ends_with(':') { "" } else { ":" }, key), 1).unwrap();
+            for (key, receiver) in [("hint2", 1u8), ("hint1", 0u8)] {
+                let none = with(&format!("{}={}", key, 1.0 / ranks));
+                assert_eq!(count(&none, receiver), ranks as usize * count(&plain, receiver), "{} {}", base, key);
+                assert_eq!(count(&none, 1 - receiver), count(&plain, 1 - receiver), "{} {}", base, key);
+                for p in [0, 1] {
+                    assert!((br(&none, p) - br(&plain, p)).abs() < 1e-9, "{} {} P{}", base, key, p + 1);
+                }
+                // a sure hint: as good as seeing the other's card (refine shows the whole deal)
+                let sure = with(&format!("{}=1", key));
+                let shown = build(&format!("{}+refine:{}:0:c1", base, receiver + 1), 1).unwrap();
+                assert!((br(&sure, receiver) - br(&shown, receiver)).abs() < 1e-9, "{} {}", base, key);
+                assert!((br(&sure, 1 - receiver) - br(&plain, 1 - receiver)).abs() < 1e-9, "{} {}", base, key);
+                let mut last = br(&none, receiver);
+                for a in [0.5, 0.7, 0.9, 1.0] {
+                    let t = with(&format!("{}={}", key, a));
+                    let now = br(&t, receiver);
+                    assert!(now >= last - 1e-9, "{} {}={}", base, key, a);
+                    last = now;
+                }
+                // (in Kuhn, P1's best reply to uniform play is the same whatever P2 holds)
+                if base != "kuhn:" || receiver == 1 {
+                    assert!(last > br(&none, receiver) + 1e-6, "{} {}", base, key);
+                }
+            }
+            // both hints at once, both sure: each sees the other's rank
+            let both = with("hint1=1:hint2=1");
+            let open = build(&format!("{}+refine:1:0:c1+refine:2:0:c1", base), 1).unwrap();
+            for p in [0, 1] {
+                assert!((br(&both, p) - br(&open, p)).abs() < 1e-9, "{} both P{}", base, p + 1);
+            }
+        }
+        assert!(build("leduc:hint2=1.5", 1).is_err());
+        assert!(build("leduc:hint2=x", 1).is_err());
     }
 
     #[test]

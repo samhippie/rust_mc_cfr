@@ -18,6 +18,17 @@
 //! | `drop[:Q[:SEED]]` | At a share Q of infosets with two or more actions, removes the last one |
 //! | `mix:P:SCALE:GAME` | A first chance node plays this game with probability P, else GAME (no transforms) with payoffs times SCALE |
 //! | `refine:PLAYER:WHEN[:WHAT]` | Player PLAYER (1 or 2) also sees the hidden state WHAT at its decisions WHEN and after |
+//! | `blind:K` | A first chance node with K equally likely outcomes that no one sees: the same game |
+//!
+//! ## `blind`
+//!
+//! `blind:K` puts a chance node with K equally likely outcomes above the root, each leading
+//! to the same copy of the game, with every infoset shared between the copies: no one sees
+//! the outcome, so it is the same game (full passes differ only in rounding). Followed by
+//! `refine:PLAYER:WHEN:c1`, it is a payoff-irrelevant split: PLAYER's infosets at WHEN and
+//! after are split K ways by an outcome that changes nothing, as a control for refinements
+//! that split infosets by information that matters. A second `blind` goes above the first,
+//! which becomes chance node 2 (`c2`).
 //!
 //! ## `refine`
 //!
@@ -82,6 +93,7 @@ pub const TRANSFORMS: &[(&str, &str)] = &[
     ("mix:P:SCALE:GAME", "Play this game with probability P, else GAME scaled by SCALE"),
     ("refine:PL:WHEN[:WHAT]", "Player PL (1|2) sees hidden state WHAT (all|chance|past|cJ.K) at its decisions WHEN"),
     ("", "  and after: WHEN is D (after D own decisions; 0 = from the start) or eH (its last H)"),
+    ("blind:K", "A first chance node of K equal outcomes no one sees (the same game; refine:P:W:c1 shows it)"),
 ];
 
 /// What `refine` shows
@@ -452,6 +464,21 @@ pub fn apply(tree: &GameTree, spec: &str, base: &dyn Fn(&str) -> Result<GameTree
             let (player, when, shown) = parse_refine(spec, &args)?;
             Ok(refine(tree, player, when, &shown, &label))
         }
+        "blind" => {
+            let k = arg(0, None)?;
+            if !(1.0..=64.0).contains(&k) || k.fract() != 0.0 {
+                return Err(format!("{}: K is a whole number from 1 to 64", spec));
+            }
+            let k = k as usize;
+            // one copier, so every copy's infosets get the same keys: the copies share them
+            let copier = Copier::plain(tree, &old);
+            let root = b.chance(&vec![1.0 / k as f64; k])?;
+            for i in 0..k {
+                let child = copier.copy(&mut b, 0, 0)?;
+                b.link(root, i, child);
+            }
+            Ok(b.finish(&label))
+        }
         _ => Err(format!("Unknown transform: {}", spec)),
     }
 }
@@ -683,6 +710,54 @@ mod tests {
         assert_eq!(refines(&partition(&e1, 0), &partition(&second, 0)), (true, true));
         assert_eq!(refines(&partition(&second, 0), &partition(&g, 0)), (true, false));
         for bad in ["refine:3:0", "refine:1", "refine:1:x", "refine:1:e0", "refine:1:0:bogus", "refine:1:0:c0"] {
+            assert!(build(&format!("kuhn+{}", bad), 1).is_err(), "{}", bad);
+        }
+    }
+
+    /// `blind:K` is the same game (same infosets and actions, values and best responses
+    /// against any strategy); `refine:P:W:c1` after it splits only P's infosets, K ways
+    /// where shown, and leaves every best response and the value as they were
+    #[test]
+    fn blind_is_the_same_game_and_its_split_is_irrelevant() {
+        for game in ["kuhn", "leduc", "goofspiel:3:info=winners", "duel:seed=3", "signal:seed=12"] {
+            let original = build(game, 1).unwrap();
+            let sigma = lopsided(&original);
+            let mut ev = Evaluator::new(&original);
+            let br = [ev.best_response(0, &sigma), ev.best_response(1, &sigma)];
+            let v = ev.profile_value(&sigma);
+            let blind = build(&format!("{}+blind:3", game), 1).unwrap();
+            assert_eq!((blind.infosets(), blind.num_actions()), (original.infosets(), original.num_actions()), "{}", game);
+            assert_eq!(blind.nodes.len(), 1 + 3 * original.nodes.len());
+            // the same keys in the same order, so a strategy carries over slot for slot
+            let mut ev = Evaluator::new(&blind);
+            assert!((ev.best_response(0, &sigma) - br[0]).abs() < 1e-9 && (ev.best_response(1, &sigma) - br[1]).abs() < 1e-9, "{}", game);
+            assert!((ev.profile_value(&sigma) - v).abs() < 1e-9, "{}", game);
+            let count = |t: &GameTree, p: u8| t.info_player.iter().filter(|&&q| q == p).count();
+            for player in [1u8, 2] {
+                let p = player - 1;
+                for when in ["0", "1", "e1"] {
+                    let name = format!("{}+blind:3+refine:{}:{}:c1", game, player, when);
+                    let split = build(&name, 1).unwrap();
+                    assert_eq!(count(&split, 1 - p), count(&original, 1 - p), "{}", name);
+                    if when == "0" {
+                        assert_eq!(count(&split, p), 3 * count(&original, p), "{}", name);
+                    } else {
+                        assert!(count(&split, p) >= count(&original, p), "{}", name);
+                    }
+                    // the split player gains nothing from the outcome: carry sigma through the nodes
+                    let carried = carry(&blind, &split, &sigma);
+                    let mut ev = Evaluator::new(&split);
+                    assert!((ev.best_response(p, &carried) - br[p as usize]).abs() < 1e-9, "{}", name);
+                    assert!((ev.best_response(1 - p, &carried) - br[1 - p as usize]).abs() < 1e-9, "{}", name);
+                    assert!((ev.profile_value(&carried) - v).abs() < 1e-9, "{}", name);
+                }
+            }
+        }
+        // two blind nodes, one shown to each player: P1's split is c2 (it was c1 before the second)
+        let both = build("kuhn+blind:2+refine:1:0:c1+blind:3+refine:2:0:c1", 1).unwrap();
+        let p1 = both.info_player.iter().filter(|&&q| q == 0).count();
+        assert_eq!((p1, both.infosets() - p1), (2 * 6, 3 * 6));
+        for bad in ["blind", "blind:0", "blind:2.5", "blind:65"] {
             assert!(build(&format!("kuhn+{}", bad), 1).is_err(), "{}", bad);
         }
     }
