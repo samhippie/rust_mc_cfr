@@ -117,7 +117,7 @@ fn main() {
                 let (low, high) = base.payoff_range();
                 let rule = if rule.needs_horizon() { rule.clone().with_horizon(steps) } else { rule.clone() };
                 let algo = Algo::new(rule, Estimator::Full, 1);
-                let (sigma, which, _, _) = runner::final_profile(&base, &algo, steps, false);
+                let (sigma, which, _, _) = runner::final_profile(&base, &algo, steps, false, runner::Scoring::Plain);
                 let mut out = String::new();
                 let mut shifts: Vec<(String, f64, bool)> = SHIFTS.iter().enumerate().map(|(k, &s)| (k.to_string(), s * (high - low), k == 0)).collect();
                 shifts.extend(EXACT.iter().filter(|&&c| exact_shift(&base, c)).map(|&c| (format!("x{}", c), c, true)));

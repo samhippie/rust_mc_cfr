@@ -75,6 +75,8 @@ fn main() {
                     points_per_decade: 1.0,
                     extra: vec![],
                     stop: None,
+                    // as recorded in results/audit-*.csv (af0b492 and before)
+                    scoring: runner::Scoring::Plain,
                 };
                 let curve = runner::run(&tree, &spec).unwrap();
                 let p = curve.last().unwrap();
@@ -92,7 +94,7 @@ fn main() {
                 let (low, high) = base.payoff_range();
                 let rule = if rule.needs_horizon() { rule.clone().with_horizon(steps) } else { rule.clone() };
                 let algo = Algo::new(rule, Estimator::Full, 1);
-                let (sigma, which, _, _) = runner::final_profile(&base, &algo, steps, false);
+                let (sigma, which, _, _) = runner::final_profile(&base, &algo, steps, false, runner::Scoring::Plain);
                 let ncs: Vec<f64> = SHIFTS.iter().map(|&c| {
                     let t = shifted(&base, c * (high - low));
                     Evaluator::new(&t).exploitability(&sigma).nash_conv()
@@ -186,7 +188,7 @@ fn main() {
                 let (low, high) = base.payoff_range();
                 let rule = if rule.needs_horizon() { rule.clone().with_horizon(steps) } else { rule.clone() };
                 let algo = Algo::new(rule, Estimator::Full, 1);
-                let (sigma, _, _, _) = runner::final_profile(&base, &algo, steps, false);
+                let (sigma, _, _, _) = runner::final_profile(&base, &algo, steps, false, runner::Scoring::Plain);
                 let all: Vec<Vec<runner::Punish>> = SHIFTS[..5].iter().map(|&c| {
                     let t = if c == 0.0 { shifted(&base, 0.0) } else { shifted(&base, c * (high - low)) };
                     runner::punishability(&t, &sigma, 1e-4, 1e-9, 1)

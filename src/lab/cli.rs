@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use super::games;
-use super::runner::{self, Budget, Engine, RunSpec};
+use super::runner::{self, Budget, Engine, Layout, RunSpec, Scoring};
 use super::solver::{Algo, Baseline, Estimator, Rule, Solver};
 use super::tree::{Evaluator, GameTree, Kind};
 
@@ -150,24 +150,36 @@ lab run options:
   --at A,B         Topic 15: extra checkpoints, in the budget's unit
   --stop X[:AFTER] Topic 15: end a full-width run at the first checkpoint at or after
                    AFTER (default 0; added as a checkpoint) where the better of its two
-                   NashConvs is below X
+                   NashConvs, as --nc scores them, is below X. A NashConv within rounding
+                   of X can stop a run a checkpoint earlier or later under precise
+                   scoring than under plain.
   --engine E       lab (default), or reference: the crate's Game-walking sampler on one
                    thread, for checking the lab against it (--steps only)
   --jobs N         Runs at a time, one thread each (default 4); also the threads that
                    build the trees. Results don't depend on it (see src/fp_mode.rs).
-  --nc plain|precise
-                   How checkpoints are scored: plain (default) sums two f64 best
-                   responses; precise evaluates in double-double (error about 1e-30 x
-                   range in place of 4e-17 x range, never negative beyond that). Changes
-                   no rule's decisions (the rule modifier /precise is for restart checks)
+  --nc precise|plain
+                   How checkpoints are scored: nash_conv, nash_conv_last, and which of
+                   the average and the last restart point answers. precise (the default)
+                   evaluates both best responses and their sum in double-double: error
+                   about 1e-31 x the payoff range, never negative beyond that. plain sums
+                   two f64 best responses (error about 1e-15 x range) and reproduces
+                   results from before precise became the default; af0b492 is the last
+                   commit whose default was plain. Scoring only: no rule's decisions
+                   change, since restart checks use the rule's own evaluator (plain
+                   unless the rule has the modifier /precise). A precise run's run_id
+                   differs from the plain run's, which keeps the id it always had, and
+                   the CSV's last column, nc_mode, says how each row was scored.
   --events FILE    Also log every restart check of runs with /restart-avg to this CSV
                    (see RestartEvent in src/lab/solver.rs)
   --support FILE   Also log, for runs with /restart-avg, the iterations after which the
                    last iterate's support (sequences with realisation probability above
                    1e-6) changed, as runs of consecutive iterations: first, last, and
                    how many sequences changed status
-  --out FILE       Append the curves to this CSV file and skip runs it already holds;
-                   without it they are printed
+  --out FILE       Append the curves to this CSV file and skip runs it already holds
+                   (with the same scoring: see --nc); without it they are printed. A file
+                   from before the nc_mode column holds plain scores: it takes only runs
+                   with --nc plain given explicitly, appended in its old layout, and
+                   anything else into it is refused (use a new file).
   --pace-signal FILE  Topic 11: the static signal /pacepun reads, as tab-separated lines
                    GAME, INFOSET (the tree's number), VALUE; lines that don't parse
                    (a header) are skipped
@@ -179,29 +191,37 @@ lab probe [run's options] --warm N --samples M [--out FILE]
                    between a mean and the exact value in standard errors; with a
                    baseline (zero for none), the variance of the game's value as one
                    traversal estimates it
-lab trace --games A,B [--algos A,B] [--steps N] [--points N] [--jobs N] [--out FILE]
+lab trace --games A,B [--algos A,B] [--steps N] [--points N] [--nc S] [--jobs N] [--out FILE]
                    Full-pass runs (default pdcfr+, 1000 iterations) as CSV: each
                    checkpoint's NashConv and the largest gap between a sequence's
                    probability there and in the run's final strategy (the better of its
                    average and last iterate), for the average and the last iterate.
                    NashConv over that gap estimates the equilibrium's sharpness.
-lab punish --games A,B --algos RULE --steps N [--eps E] [--reach R] [--profile P] [--jobs N] --out FILE
+                   --out overwrites the file.
+lab punish --games A,B --algos RULE --steps N [--eps E] [--reach R] [--profile P] [--nc S] [--jobs N] --out FILE
                    Topic 11: runs RULE (full passes) for N iterations, takes the better of
                    its answer and its last iterate (--profile last: the last iterate),
                    and writes per infoset (two actions
                    or more, own reach above R, default 1e-9) topic 02's one-pass
                    punishability there (eps E, default 1e-4), over the payoff range per
                    unit L-infinity sequence move; the run follows `lab run`'s
-                   trajectory exactly, and the passes run on N threads
+                   trajectory exactly, and the passes run on N threads. The NashConvs,
+                   and so which profile is taken, are scored as --nc says; the
+                   punishability rates are differences of plain best responses either
+                   way. --out appends, under lab run's rule for older files.
 lab info GAME...
 lab export GAME FILE
-lab features GAME... [--solve N] [--probe N] [--jobs N] [--out FILE]
+lab features GAME... [--solve N] [--probe N] [--nc S] [--jobs N] [--out FILE]
                    The tree's features, a solved game's (N iterations of full-width
                    PDCFR+, default 2000) and a probe's (N of plain CFR, default 1000), as
-                   CSV; --out appends and skips games the file holds. See src/lab/features.rs.
+                   CSV; --out appends and skips games the file holds with the same
+                   scoring, under lab run's rule for older files. See src/lab/features.rs.
 
 Every run reports NashConv (the sum of both best-response gains) of the average strategy
 and of the last iterate. Exploitability, as the trainer prints it, is NashConv / 2.
+run, trace, punish, features and cycle score NashConv precisely unless given --nc plain
+(see lab run --nc); the CSVs of run, trace, punish and features carry the scoring in a
+last column, nc_mode. lab info's uniform_nash_conv, to 6 decimals, is plain.
 ";
 
 pub fn main() {
@@ -267,6 +287,8 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
     let mut engine = Engine::Lab;
     let mut jobs = 4usize;
     let mut out = None;
+    let mut scoring: Option<Scoring> = None;
+    let mut logs: Vec<(std::path::PathBuf, &str, &std::sync::Mutex<Option<std::fs::File>>)> = vec![];
 
     let mut args = args.iter();
     while let Some(flag) = args.next() {
@@ -294,34 +316,10 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
             }
             "--jobs" => jobs = number(flag, value)?,
             "--out" => out = Some(std::path::PathBuf::from(value)),
-            "--nc" => {
-                let precise = match value.as_str() {
-                    "plain" => false,
-                    "precise" => true,
-                    _ => return Err(String::from("--nc takes plain or precise")),
-                };
-                runner::PRECISE_SCORES.store(precise, std::sync::atomic::Ordering::Relaxed);
-            }
-            "--events" => {
-                use std::io::Write;
-                let path = std::path::PathBuf::from(value);
-                let new = !path.exists();
-                let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(|e| format!("Couldn't open {}: {}", path.display(), e))?;
-                if new {
-                    writeln!(file, "{}", runner::EVENTS_HEADER).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?;
-                }
-                *runner::EVENTS.lock().unwrap() = Some(file);
-            }
-            "--support" => {
-                use std::io::Write;
-                let path = std::path::PathBuf::from(value);
-                let new = !path.exists();
-                let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(|e| format!("Couldn't open {}: {}", path.display(), e))?;
-                if new {
-                    writeln!(file, "{}", runner::SUPPORT_HEADER).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?;
-                }
-                *runner::SUPPORT.lock().unwrap() = Some(file);
-            }
+            "--nc" => scoring = Some(Scoring::parse(value)?),
+            // opened once the options are checked
+            "--events" => logs.push((std::path::PathBuf::from(value), runner::EVENTS_HEADER, &runner::EVENTS)),
+            "--support" => logs.push((std::path::PathBuf::from(value), runner::SUPPORT_HEADER, &runner::SUPPORT)),
             "--pace-signal" => {
                 let text = std::fs::read_to_string(value).map_err(|e| format!("Couldn't read {}: {}", value, e))?;
                 let mut map: HashMap<String, Vec<(usize, f64)>> = HashMap::new();
@@ -345,6 +343,22 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
     }
     if engine == Engine::Reference && (!matches!(budget, Budget::Steps(_)) || estimators.iter().any(|e| e.0 == Estimator::Full)) {
         return Err(String::from("--engine reference needs --steps and a sampling estimator"));
+    }
+    // a file from before the scoring column takes only --nc plain, given explicitly: check
+    // before building anything
+    let plain_asked = scoring == Some(Scoring::Plain);
+    let scoring = scoring.unwrap_or_default();
+    if let (Some(path), false) = (&out, probing) {
+        runner::results_layout(path, runner::CSV_HEADER, runner::OLD_CSV_HEADER, scoring, plain_asked)?;
+    }
+    for (path, header, slot) in logs {
+        use std::io::Write;
+        let new = !path.exists();
+        let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&path).map_err(|e| format!("Couldn't open {}: {}", path.display(), e))?;
+        if new {
+            writeln!(file, "{}", header).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?;
+        }
+        *slot.lock().unwrap() = Some(file);
     }
 
     lower_priority();
@@ -397,6 +411,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
                             points_per_decade: points,
                             extra: extra.clone(),
                             stop: stop_at,
+                            scoring,
                         });
                     }
                 }
@@ -427,7 +442,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
         }
         return Ok(());
     }
-    runner::run_all(&specs, &trees, jobs, out.as_deref());
+    runner::run_all(&specs, &trees, jobs, out.as_deref(), plain_asked)?;
     Ok(())
 }
 
@@ -452,7 +467,8 @@ fn info(args: &[String]) -> Result<(), String> {
 fn features(args: &[String]) -> Result<(), String> {
     use super::features::{self as f, Options};
     let mut names = vec![];
-    let mut options = Options { solve: 2000, probe: 1000 };
+    let mut options = Options { solve: 2000, probe: 1000, scoring: Scoring::default() };
+    let mut scoring: Option<Scoring> = None;
     let mut jobs = 4usize;
     let mut out: Option<std::path::PathBuf> = None;
     let mut args = args.iter();
@@ -466,6 +482,7 @@ fn features(args: &[String]) -> Result<(), String> {
             "--solve" => options.solve = number(arg, value)?,
             "--probe" => options.probe = number(arg, value)?,
             "--jobs" => jobs = number(arg, value)?,
+            "--nc" => scoring = Some(Scoring::parse(value)?),
             "--out" => out = Some(std::path::PathBuf::from(value)),
             _ => return Err(format!("Unknown option: {}", arg)),
         }
@@ -473,25 +490,26 @@ fn features(args: &[String]) -> Result<(), String> {
     if names.is_empty() {
         return Err(String::from("lab features needs a game"));
     }
+    let plain_asked = scoring == Some(Scoring::Plain);
+    options.scoring = scoring.unwrap_or_default();
+    // the features, then the scoring (after af0b492; a file from before has no such column)
+    let old = f::HEADER.join(",");
+    let header = format!("{},nc_mode", old);
+    let layout = match &out {
+        Some(path) => runner::results_layout(path, &header, &old, options.scoring, plain_asked)?,
+        None => Layout::Marked,
+    };
     if let Some(path) = &out {
-        // skip the games the file already holds
+        // skip the games the file already holds, scored the same way
         if let Ok(text) = std::fs::read_to_string(path) {
-            let done: std::collections::HashSet<&str> = text.lines().skip(1).filter_map(|l| l.split(',').next()).collect();
+            let done = features_done(&text, layout, options.scoring);
             names.retain(|n| !done.contains(n.as_str()));
         }
     }
     lower_priority();
-    let header = f::HEADER.join(",");
+    let mark = layout.mark(options.scoring);
     let mut file = match &out {
-        Some(path) => {
-            let new = !path.exists();
-            let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path).map_err(|e| format!("Couldn't open {}: {}", path.display(), e))?;
-            if new {
-                use std::io::Write;
-                writeln!(file, "{}", header).map_err(|e| e.to_string())?;
-            }
-            Some(std::sync::Mutex::new(file))
-        }
+        Some(path) => Some(std::sync::Mutex::new(runner::open_results(path, &header)?)),
         None => {
             println!("{}", header);
             None
@@ -499,7 +517,7 @@ fn features(args: &[String]) -> Result<(), String> {
     };
     let results = runner::parallel(&names, jobs, |name| -> Result<(), String> {
         let tree = games::build(name, 1)?;
-        let line = f::features(name, &tree, &options).join(",");
+        let line = f::features(name, &tree, &options).join(",") + &mark;
         match &file {
             Some(file) => {
                 use std::io::Write;
@@ -520,10 +538,24 @@ fn features(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
+/// The games a `lab features` file (`text`) already holds scored as `scoring`: every game in
+/// a file without the scoring column (only ever extended with plain scores: see
+/// `runner::results_layout`), else those whose row ends in that scoring
+fn features_done(text: &str, layout: Layout, scoring: Scoring) -> std::collections::HashSet<String> {
+    text.lines().skip(1)
+        .map(|l| l.trim_end_matches('\r'))
+        .filter(|l| layout == Layout::Unmarked || l.rsplit(',').next() == Some(scoring.label()))
+        .filter_map(|l| l.split(',').next())
+        .filter(|g| !g.is_empty())
+        .map(String::from)
+        .collect()
+}
+
 fn trace(args: &[String]) -> Result<(), String> {
     let mut game_names = vec![];
     let mut rules = vec![Rule::predictive_discounted_plus()];
     let (mut steps, mut points, mut jobs) = (1000u64, 4.0, 4usize);
+    let mut scoring = Scoring::default();
     let mut out: Option<std::path::PathBuf> = None;
     let mut args = args.iter();
     while let Some(flag) = args.next() {
@@ -534,6 +566,7 @@ fn trace(args: &[String]) -> Result<(), String> {
             "--steps" => steps = number(flag, value)?,
             "--points" => points = number(flag, value)?,
             "--jobs" => jobs = number(flag, value)?,
+            "--nc" => scoring = Scoring::parse(value)?,
             "--out" => out = Some(std::path::PathBuf::from(value)),
             _ => return Err(format!("Unknown option: {}", flag)),
         }
@@ -554,15 +587,16 @@ fn trace(args: &[String]) -> Result<(), String> {
     let results = runner::parallel(&runs, jobs, |(name, algo)| -> Result<String, String> {
         let tree = games::build(name, 1)?;
         let (low, high) = tree.payoff_range();
-        let (curve, reference) = runner::trace(&tree, algo, steps, points);
+        let (curve, reference) = runner::trace(&tree, algo, steps, points, scoring);
         let mut rows = String::new();
         for p in curve {
-            rows += &format!("{},{},{},{:e},{:e},{:e},{:e},{:e},{}\n", name, algo.rule.label(), p.steps,
-                p.nash_conv, p.nash_conv_last, p.distance, p.distance_last, reference, high - low);
+            rows += &format!("{},{},{},{:e},{:e},{:e},{:e},{:e},{},{}\n", name, algo.rule.label(), p.steps,
+                p.nash_conv, p.nash_conv_last, p.distance, p.distance_last, reference, high - low, scoring.label());
         }
         Ok(rows)
     });
-    let mut text = String::from("game,rule,steps,nash_conv,nash_conv_last,distance,distance_last,reference_nash_conv,payoff_range\n");
+    // the file is written whole, so it never mixes scorings; nc_mode came after af0b492
+    let mut text = String::from("game,rule,steps,nash_conv,nash_conv_last,distance,distance_last,reference_nash_conv,payoff_range,nc_mode\n");
     for r in results {
         text += &r?;
     }
@@ -573,7 +607,12 @@ fn trace(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// `lab punish --games G --algos R --steps T [--eps E] [--reach R] [--jobs N] --out FILE`
+/// `lab punish`'s columns: the scoring last (after af0b492), as in `runner::CSV_HEADER`
+const PUNISH_HEADER: &str = "game,rule,steps,profile,nash_conv,nash_conv_answer,nash_conv_last,range,player,infoset,actions,own_reach,punish,argmin,free,negative,seconds,nc_mode";
+/// ... and up to af0b492, all scored plain
+const OLD_PUNISH_HEADER: &str = "game,rule,steps,profile,nash_conv,nash_conv_answer,nash_conv_last,range,player,infoset,actions,own_reach,punish,argmin,free,negative,seconds";
+
+/// `lab punish --games G --algos R --steps T [--eps E] [--reach R] [--nc S] [--jobs N] --out FILE`
 /// (topic 11): see `runner::final_profile` and `runner::punishability`
 fn punish(args: &[String]) -> Result<(), String> {
     use std::io::Write;
@@ -581,6 +620,7 @@ fn punish(args: &[String]) -> Result<(), String> {
     let mut rule = None;
     let (mut steps, mut jobs, mut eps, mut reach) = (1000u64, 4usize, 1e-4f64, 1e-9f64);
     let mut force_last = false;
+    let mut scoring: Option<Scoring> = None;
     let mut out: Option<std::path::PathBuf> = None;
     let mut args = args.iter();
     while let Some(flag) = args.next() {
@@ -597,6 +637,7 @@ fn punish(args: &[String]) -> Result<(), String> {
                 _ => return Err(String::from("--profile must be better or last")),
             },
             "--jobs" => jobs = number(flag, value)?,
+            "--nc" => scoring = Some(Scoring::parse(value)?),
             "--out" => out = Some(std::path::PathBuf::from(value)),
             _ => return Err(format!("Unknown option: {}", flag)),
         }
@@ -609,28 +650,27 @@ fn punish(args: &[String]) -> Result<(), String> {
     if !(eps > 0.0 && eps < 1.0) {
         return Err(String::from("--eps must be in (0, 1)"));
     }
+    let plain_asked = scoring == Some(Scoring::Plain);
+    let scoring = scoring.unwrap_or_default();
+    let layout = runner::results_layout(&out, PUNISH_HEADER, OLD_PUNISH_HEADER, scoring, plain_asked)?;
+    let mark = layout.mark(scoring);
     lower_priority();
-    let new = !out.exists();
-    let mut file = std::fs::OpenOptions::new().create(true).append(true).open(&out).map_err(|e| format!("Couldn't open {}: {}", out.display(), e))?;
-    if new {
-        writeln!(file, "game,rule,steps,profile,nash_conv,nash_conv_answer,nash_conv_last,range,player,infoset,actions,own_reach,punish,argmin,free,negative,seconds")
-            .map_err(|e| format!("Couldn't write {}: {}", out.display(), e))?;
-    }
+    let mut file = runner::open_results(&out, PUNISH_HEADER)?;
     for name in &game_names {
         let tree = games::build(name, 1)?;
         let rule = if rule.needs_horizon() { rule.clone().with_horizon(steps) } else { rule.clone() };
         let algo = Algo::new(rule, Estimator::Full, 1);
         algo.check()?;
         let start = std::time::Instant::now();
-        let (sigma, which, answer, last) = runner::final_profile(&tree, &algo, steps, force_last);
+        let (sigma, which, answer, last) = runner::final_profile(&tree, &algo, steps, force_last, scoring);
         let rows = runner::punishability(&tree, &sigma, eps, reach, jobs);
         let seconds = start.elapsed().as_secs_f64();
         let (low, high) = tree.payoff_range();
         let mut text = String::new();
         for r in &rows {
-            text += &format!("{},{},{},{},{:e},{:e},{:e},{},{},{},{},{:e},{:e},{},{},{:e},{:.1}\n",
+            text += &format!("{},{},{},{},{:e},{:e},{:e},{},{},{},{},{:e},{:e},{},{},{:e},{:.1}{}\n",
                 name, algo.rule.label(), steps, which, answer.min(last), answer, last, high - low, r.player + 1, r.infoset, r.actions,
-                r.own_reach, r.punish, r.argmin.map_or(-1, |a| a as i64), r.free, r.negative, seconds);
+                r.own_reach, r.punish, r.argmin.map_or(-1, |a| a as i64), r.free, r.negative, seconds, mark);
         }
         file.write_all(text.as_bytes()).and_then(|_| file.flush()).map_err(|e| format!("Couldn't write {}: {}", out.display(), e))?;
         println!("{}: {} infosets, NashConv {:e} ({}), {:.1}s", name, rows.len(), answer.min(last), which, seconds);
@@ -648,6 +688,7 @@ fn cycle(args: &[String]) -> Result<(), String> {
     let mut game_names = vec![];
     let mut rules = vec![Rule::predictive_discounted_plus()];
     let (mut steps, mut window, mut jobs) = (1000u64, 40u64, 4usize);
+    let mut scoring = Scoring::default();
     let mut out: Option<std::path::PathBuf> = None;
     let mut args = args.iter();
     while let Some(flag) = args.next() {
@@ -658,6 +699,7 @@ fn cycle(args: &[String]) -> Result<(), String> {
             "--steps" => steps = number(flag, value)?,
             "--window" => window = number(flag, value)?,
             "--jobs" => jobs = number(flag, value)?,
+            "--nc" => scoring = Scoring::parse(value)?,
             "--out" => out = Some(std::path::PathBuf::from(value)),
             _ => return Err(format!("Unknown option: {}", flag)),
         }
@@ -680,13 +722,13 @@ fn cycle(args: &[String]) -> Result<(), String> {
         let tree = games::build(name, 1)?;
         let (low, high) = tree.payoff_range();
         let mut solver = Solver::new(&tree, algo.clone(), 1);
-        let mut eval = Evaluator::new(&tree);
+        let mut eval = scoring.evaluator(&tree);
         let mut sigma = vec![];
         for _ in 0..steps {
             solver.step();
         }
         solver.current_strategy(&mut sigma);
-        let before = eval.exploitability(&sigma).nash_conv() / (high - low);
+        let before = eval.nash_conv(&sigma) / (high - low);
         let label = algo.rule.label();
         let (mut actions, mut infosets) = (String::new(), String::new());
         for step in steps + 1..=steps + window {
@@ -702,7 +744,7 @@ fn cycle(args: &[String]) -> Result<(), String> {
             }
         }
         solver.current_strategy(&mut sigma);
-        let after = eval.exploitability(&sigma).nash_conv() / (high - low);
+        let after = eval.nash_conv(&sigma) / (high - low);
         // with a pace, how many times it shrank and lifted an infoset's regrets over the run
         let pace = if algo.rule.pace.is_some() { format!("; pace: {} shrinks, {} lifts", solver.paced_down, solver.paced_up) } else { String::new() };
         println!("{} {}: last iterate's NashConv {:.3e} at {} and {:.3e} at {}{}", name, label, before, steps, after, steps + window, pace);
@@ -759,5 +801,94 @@ mod tests {
         assert_eq!(seeds("1-4").unwrap(), vec![1, 2, 3, 4]);
         assert_eq!(seeds("1,2,5-7").unwrap(), vec![1, 2, 5, 6, 7]);
         assert!(seeds("a").is_err());
+    }
+
+    fn temp(name: &str) -> std::path::PathBuf {
+        let path = std::env::temp_dir().join(format!("rust_mc_cfr-lab-cli-{}-{}.csv", name, std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        path
+    }
+
+    fn strings(words: &[&str], path: &std::path::Path, extra: &[&str]) -> Vec<String> {
+        words.iter().map(|w| w.to_string()).chain([path.display().to_string()]).chain(extra.iter().map(|w| w.to_string())).collect()
+    }
+
+    /// Each data row's fields
+    fn rows(path: &std::path::Path) -> (String, Vec<Vec<String>>) {
+        let text = std::fs::read_to_string(path).unwrap();
+        let mut lines = text.lines();
+        let header = lines.next().unwrap().to_string();
+        (header, lines.map(|l| l.split(',').map(String::from).collect()).collect())
+    }
+
+    /// `lab run` without --nc scores precisely: the rows `--nc precise` writes, but for the
+    /// solving time, marked precise; `--nc plain` writes the plain run, under its own id
+    #[test]
+    fn run_scores_precisely_by_default_and_marks_its_rows() {
+        let words = ["--games", "duel:seed=56", "--algos", "pdcfr+", "--est", "full", "--steps", "300", "--jobs", "1", "--out"];
+        let (default, precise, plain) = (temp("default"), temp("precise"), temp("plain"));
+        run(&strings(&words, &default, &[]), false).unwrap();
+        run(&strings(&words, &precise, &["--nc", "precise"]), false).unwrap();
+        run(&strings(&words, &plain, &["--nc", "plain"]), false).unwrap();
+        let (seconds, last) = (9, runner::CSV_HEADER.split(',').count() - 1);
+        let without_seconds = |r: &Vec<String>| r.iter().enumerate().filter(|(i, _)| *i != seconds).map(|(_, f)| f.clone()).collect::<Vec<_>>();
+        let (hd, d) = rows(&default);
+        let (hp, p) = rows(&precise);
+        let (hq, q) = rows(&plain);
+        assert_eq!((hd.as_str(), hp.as_str(), hq.as_str()), (runner::CSV_HEADER, runner::CSV_HEADER, runner::CSV_HEADER));
+        assert!(!d.is_empty() && d.len() == p.len() && d.len() == q.len());
+        for ((d, p), q) in d.iter().zip(&p).zip(&q) {
+            assert_eq!(without_seconds(d), without_seconds(p));
+            assert_eq!((d[last].as_str(), q[last].as_str()), ("precise", "plain"));
+            assert_ne!(d[0], q[0]);
+            // the same checkpoints, nodes and value
+            assert_eq!((&d[7], &d[8], &d[12]), (&q[7], &q[8], &q[12]));
+        }
+        for path in [default, precise, plain] {
+            let _ = std::fs::remove_file(path);
+        }
+    }
+
+    /// `lab punish` follows `lab run`'s rule for files from before the scoring column, and
+    /// marks new ones; `lab trace` marks its file
+    #[test]
+    fn punish_and_trace_mark_their_scoring() {
+        let path = temp("punish");
+        let words = ["--games", "kuhn", "--algos", "pdcfr+", "--steps", "50", "--jobs", "1", "--out"];
+        std::fs::write(&path, format!("{}\n", OLD_PUNISH_HEADER)).unwrap();
+        assert!(punish(&strings(&words, &path, &[])).unwrap_err().contains("--nc plain"));
+        assert!(punish(&strings(&words, &path, &["--nc", "precise"])).is_err());
+        punish(&strings(&words, &path, &["--nc", "plain"])).unwrap();
+        let (header, old) = rows(&path);
+        assert_eq!(header, OLD_PUNISH_HEADER);
+        assert!(!old.is_empty() && old.iter().all(|r| r.len() == OLD_PUNISH_HEADER.split(',').count()));
+        std::fs::remove_file(&path).unwrap();
+        punish(&strings(&words, &path, &[])).unwrap();
+        let (header, new) = rows(&path);
+        assert_eq!(header, PUNISH_HEADER);
+        assert_eq!(new.len(), old.len());
+        assert!(new.iter().all(|r| r.len() == PUNISH_HEADER.split(',').count() && r.last().unwrap() == "precise"));
+        std::fs::remove_file(&path).unwrap();
+
+        let words = ["--games", "kuhn", "--steps", "30", "--jobs", "1", "--out"];
+        trace(&strings(&words, &path, &["--nc", "plain"])).unwrap();
+        let (header, plain) = rows(&path);
+        assert!(header.ends_with(",payoff_range,nc_mode"));
+        trace(&strings(&words, &path, &[])).unwrap();
+        let (_, precise) = rows(&path);
+        assert!(plain.iter().all(|r| r.last().unwrap() == "plain") && precise.iter().all(|r| r.last().unwrap() == "precise"));
+        assert_eq!(plain.len(), precise.len());
+        std::fs::remove_file(&path).unwrap();
+    }
+
+    /// `lab features` skips a game only if the file holds it scored the same way
+    #[test]
+    fn features_skip_only_the_same_scoring() {
+        let set = |games: &[&str]| games.iter().map(|g| g.to_string()).collect::<std::collections::HashSet<String>>();
+        let marked = "game,nodes,nc_mode\nkuhn,55,plain\nleduc,10,precise\r\n";
+        assert_eq!(features_done(marked, Layout::Marked, Scoring::Plain), set(&["kuhn"]));
+        assert_eq!(features_done(marked, Layout::Marked, Scoring::Precise), set(&["leduc"]));
+        let old = "game,nodes\nkuhn,55\nleduc,10\n";
+        assert_eq!(features_done(old, Layout::Unmarked, Scoring::Plain), set(&["kuhn", "leduc"]));
     }
 }

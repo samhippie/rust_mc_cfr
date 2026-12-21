@@ -310,3 +310,96 @@ Tests: `cargo test --release -- --test-threads=2`, 196 pass (187 before, plus 9)
 Compute: about 4.2 core-hours. That is 3.30 solve-hours for the trial, about 0.3 for the
 noise runs, and about 0.15 lost when I restructured the trial mid-run (3 runs killed), plus
 builds, tests and the small checks.
+
+## Default switched (lab, 2026-12-20)
+
+On top of af0b492. Following §2's recommendation, precise scoring is now the default.
+af0b492 is the last commit whose default was plain; its binary, built before any edit, is
+target-alt3/lab-af0b492.exe.
+
+**What changed.** NashConv is scored with `Evaluator::precise` unless `--nc plain` is given,
+everywhere the lab reports one as a score:
+- `lab run`, both engines: `nash_conv`, `nash_conv_last`, which of the average and the
+  restart point answers (and so `value`), and where `--stop` ends a run;
+- `lab trace`: its NashConvs, and so which strategy is the distance reference;
+- `lab punish` (`final_profile`): its three NashConvs, and so which profile is measured;
+- `lab features`: every NashConv feature, and so which of the solve's average and last
+  iterate the solved-game features come from;
+- `lab cycle`: the printed NashConvs.
+
+Each of these commands takes `--nc precise|plain`. Rule decisions are unchanged: restart
+checks use the rule's evaluator (plain unless the rule has `/precise`), and so do the
+`--events` values. Also unchanged: punishability rates (differences of plain best responses,
+which `/pacepun` reads as its signal), `lab info`'s `uniform_nash_conv` (6 decimals), and
+examples/audit_shift.rs and examples/stab_shift.rs, which keep plain scoring as recorded.
+In code, `runner::PRECISE_SCORES` (a global flag) is replaced by `runner::Scoring`, carried
+in `RunSpec::scoring` and passed to `trace`, `final_profile` and `features::Options`.
+
+**The column.** The CSVs that carry scored NashConvs end in a new last column, `nc_mode`
+(`plain` or `precise`): the run CSV (`runner::CSV_HEADER`), `lab punish`'s, `lab features`'
+and `lab trace`'s. No reader in experiments/ or analysis/ breaks. They read these files by
+column name, or by position only for the first columns (rep_shift.py reads field 1).
+analysis/e16_oracle.py and t15_sensitive.py turn up in a search for `header=None` and
+`names=`, but only through a crosstab's `rownames=` and a markdown table helper; they read
+lab CSVs by column name. Old and new files concatenated with pandas get NaN for the old
+rows' `nc_mode`.
+
+**The file guard** (`runner::results_layout`). `--out` appends:
+- to a new or empty file, or one with the new header, normally (marked rows of either
+  scoring can share it);
+- to a file with the old header (all plain scores), only with `--nc plain` given
+  explicitly, and then in the old layout, without the column, so an old experiment resumes
+  and reproduces exactly; without it, or with `--nc precise`, the command refuses before
+  running anything and says to pass `--nc plain` or use a new file;
+- to a file with any other header, never.
+
+The same rule holds for `lab punish` and `lab features`. `lab features` now skips a game only
+if the file holds it with the same scoring. `lab trace` overwrites its file, so it needs no
+guard.
+
+**run_id.** A plain run's id is unchanged: the hashed text is the same as before. A precise
+run's id appends `|nc=precise` to it. So a file's plain rows never satisfy a precise request
+or the other way round. The `--events` and `--support` logs use the same id as the run.
+
+**Reproducing old tables.** Pass `--nc plain`, or run lab-af0b492.exe. Into an old file,
+rows go in its old layout. Into a new file they're the same rows plus `nc_mode` = `plain`.
+The old-vs-new checks of experiments/stab_compare.py, audit_compare.py and det_compare.py
+would now report differences, from the column and the scoring, if rerun as they are.
+experiments/stab_default.py is this change's version of them.
+
+**Evidence** (`experiments/stab_default.py`, results/stab-default-*.csv). Same set as
+stab_compare: 12 games × UCF, PDCFR+ and CFR+, 1,000 full iterations, `--points 4`.
+
+| Check | Rows | Result |
+|---|---|---|
+| new `--nc plain` against af0b492 | 468 | identical in every column but `seconds` and `nc_mode`, `run_id` included |
+| new default (precise) against new `--nc plain`: steps, touches, value | 468 | identical; every `run_id` differs |
+| … `nash_conv` | 468 | 447 differ; largest difference 4.4e-15, 2.2e-16 × range; plain negative 1, precise 0 |
+| … `nash_conv_last` | 468 | 438 differ; largest difference 2.2e-15, 1.1e-16 × range |
+| … score log10(max(min(nc, nc_last), 1e-15)) | 468 | 2 move by more than 0.01 (largest 0.015), none by more than 0.1 |
+
+`--stop` moved no run's stop at 1e-12 (topic 15's threshold) or at any of 41 thresholds from
+1e-15 to 1e-11. It can move one: a threshold placed on purpose between a checkpoint's plain
+and precise scores, 2.96e-12, ends kuhn's UCF run at 316 in place of 178, the next
+checkpoint. That matches the prediction from the full curves.
+
+Overhead, UCF with full passes at the default checkpoint density (`--points 4`), the two
+scorings side by side, means of 2 runs each (results/stab-default-overhead.csv):
+
+| Game | Iterations | Checkpoints | Wall, plain → precise | Precise scoring's cost (wall less solving, difference) |
+|---|---|---|---|---|
+| leduc | 100,000 | 21 | 16.0 → 15.9 s (−0.8%) | +0.01 s (+0.05%) |
+| goofspiel:5:order=fixed | 10,000 | 17 | 55.2 → 55.6 s (+0.7%) | +0.07 s (+0.12%) |
+| goofspiel:6:order=fixed (2.7M nodes) | 1,000 | 13 | 209.0 → 210.6 s (+0.8%) | +2.2 s (+1.0%) |
+
+The cost is the evaluations' share of a run. At 4 checkpoints a decade that share shrinks
+as runs get longer. On goofspiel:6 the evaluations (run time less solving time) take 4.1 s
+plain and 6.2 s precise. The wall-time changes, within ±0.8%, are no larger than the spread
+between repeats.
+
+Tests: `cargo test --release -- --test-threads=2`, 204 pass (196 before, plus 8). Existing
+tests keep plain scoring explicitly. New: the default is precise and changes only the
+scores; plain ids are pinned to af0b492's and precise ids differ; rows carry `nc_mode`; the
+old-header guard; skips don't cross scorings; `lab run`'s default end to end; `lab punish`
+and `lab trace` marking; `lab features`' skip by scoring. Compute: about 0.6 core-hours,
+half of it the overhead runs.

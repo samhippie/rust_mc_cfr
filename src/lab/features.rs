@@ -12,8 +12,9 @@
 //!
 //! Payoffs, values and NashConv are divided by the payoff range, so games compare.
 
+use super::runner::Scoring;
 use super::solver::{Algo, Estimator, Rule, Solver};
-use super::tree::{Evaluator, GameTree, Kind};
+use super::tree::{GameTree, Kind};
 
 /// Below this reach a node counts as off the equilibrium's path
 const ON_PATH: f64 = 1e-9;
@@ -25,6 +26,9 @@ pub struct Options {
     pub solve: u64,
     /// Plain CFR iterations for the probe
     pub probe: u64,
+    /// How the NashConvs (and so which of the solve's average and last iterate is taken)
+    /// are scored (`lab features --nc`)
+    pub scoring: Scoring,
 }
 
 pub const HEADER: &[&str] = &[
@@ -112,8 +116,8 @@ pub fn features(name: &str, tree: &GameTree, options: &Options) -> Vec<String> {
     let es = (external_cost(tree, 0) + external_cost(tree, 1)) / 2.0;
     put(es);
     put(es / n as f64);
-    let mut evaluator = Evaluator::new(tree);
-    put(evaluator.exploitability(&uniform).nash_conv() / range);
+    let mut evaluator = options.scoring.evaluator(tree);
+    put(evaluator.nash_conv(&uniform) / range);
 
     // ------------------------------------------------------------------ the solved game
     let mut solver = Solver::new(tree, Algo::new(Rule::predictive_discounted_plus(), Estimator::Full, 1), 0);
@@ -123,14 +127,14 @@ pub fn features(name: &str, tree: &GameTree, options: &Options) -> Vec<String> {
         solver.step();
         if t == 100 {
             solver.average_strategy(&mut sigma);
-            pdcfr_100 = evaluator.exploitability(&sigma).nash_conv() / range;
+            pdcfr_100 = evaluator.nash_conv(&sigma) / range;
         }
     }
     let mut average = vec![];
     solver.average_strategy(&mut average);
-    let average_nc = evaluator.exploitability(&average).nash_conv() / range;
+    let average_nc = evaluator.nash_conv(&average) / range;
     solver.current_strategy(&mut sigma);
-    let last_nc = evaluator.exploitability(&sigma).nash_conv() / range;
+    let last_nc = evaluator.nash_conv(&sigma) / range;
     let (star, star_nc) = if last_nc < average_nc { (sigma.clone(), last_nc) } else { (average, average_nc) };
     put(star_nc);
     put(evaluator.profile_value(&star) / range);
@@ -145,16 +149,16 @@ pub fn features(name: &str, tree: &GameTree, options: &Options) -> Vec<String> {
         cfr.step();
         if t == 10 || t == 100 {
             cfr.average_strategy(&mut sigma);
-            let nc = evaluator.exploitability(&sigma).nash_conv() / range;
+            let nc = evaluator.nash_conv(&sigma) / range;
             if t == 10 { at_10 = nc } else { at_100 = nc }
         }
     }
     cfr.average_strategy(&mut sigma);
     put(at_10);
     put(at_100);
-    put(evaluator.exploitability(&sigma).nash_conv() / range);
+    put(evaluator.nash_conv(&sigma) / range);
     cfr.current_strategy(&mut sigma);
-    put(evaluator.exploitability(&sigma).nash_conv() / range);
+    put(evaluator.nash_conv(&sigma) / range);
     put(pdcfr_100);
     put(last_nc);
     row
@@ -354,7 +358,7 @@ mod tests {
     #[test]
     fn kuhn_features() {
         let tree = GameTree::from_game("kuhn", &KuhnPoker::new(), 1);
-        let row = features("kuhn", &tree, &Options { solve: 2000, probe: 100 });
+        let row = features("kuhn", &tree, &Options { solve: 2000, probe: 100, scoring: Scoring::Plain });
         assert_eq!(row.len(), HEADER.len());
         let get = |name: &str| -> f64 { row[HEADER.iter().position(|h| *h == name).unwrap()].parse().unwrap() };
         assert_eq!(get("nodes"), 55.0);

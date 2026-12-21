@@ -30,11 +30,51 @@ pub static SUPPORT: Mutex<Option<std::fs::File>> = Mutex::new(None);
 
 pub const SUPPORT_HEADER: &str = "run_id,game,rule,first,last,flips";
 
-/// Whether `lab run` scores checkpoints (`nash_conv`, `nash_conv_last`, and which of the
-/// average and the restart point answers) with `Evaluator::precise` (`--nc precise`). Off by
-/// default; it changes no rule's decisions (restart checks use the rule's own evaluator,
-/// `/precise`), only the reported values and, with `--stop`, where a run stops.
-pub static PRECISE_SCORES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// How the lab scores a NashConv it reports (`--nc`): a run's checkpoints (`nash_conv`,
+/// `nash_conv_last`, and which of the average and the restart point answers), `lab trace`,
+/// `lab punish`'s profile and NashConvs, `lab features` and `lab cycle`.
+///
+/// Scoring only: no rule's decisions see it (restart checks use the rule's own evaluator,
+/// plain unless the rule has `/precise`). It moves reported values below about 1e-14 x the
+/// payoff range, which of two answers within rounding of each other is taken, and with
+/// `--stop` where a run stops if its NashConv is within rounding of the threshold
+/// (results/stab-report.md).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Scoring {
+    /// Two f64 best responses summed (`Evaluator::new`): the default up to commit af0b492,
+    /// for reproducing results from before the switch. Error about 1e-15 x range.
+    Plain,
+    /// Both best responses and their sum in double-double (`Evaluator::precise`): error about
+    /// 1e-31 x range, never negative beyond that. The default after af0b492.
+    #[default]
+    Precise,
+}
+
+impl Scoring {
+    /// The name `--nc` takes and the `nc_mode` column holds
+    pub fn label(self) -> &'static str {
+        match self {
+            Scoring::Plain => "plain",
+            Scoring::Precise => "precise",
+        }
+    }
+
+    pub fn parse(text: &str) -> Result<Scoring, String> {
+        match text {
+            "plain" => Ok(Scoring::Plain),
+            "precise" => Ok(Scoring::Precise),
+            _ => Err(String::from("--nc takes precise or plain")),
+        }
+    }
+
+    /// An evaluator whose `nash_conv` scores this way
+    pub fn evaluator(self, game: &GameTree) -> Evaluator<'_> {
+        match self {
+            Scoring::Plain => Evaluator::new(game),
+            Scoring::Precise => Evaluator::precise(game),
+        }
+    }
+}
 
 /// Topic 11: per game, the static pace signal of `/pacepun` (`lab run --pace-signal`), as
 /// (infoset, value) pairs; infosets not given have none
@@ -88,6 +128,8 @@ pub struct RunSpec {
     /// Topic 15 (`--stop X:AFTER`): end the run at the first checkpoint at or after AFTER
     /// whose NashConv (the better of the average and the last iterate) is below X
     pub stop: Option<(f64, u64)>,
+    /// How its checkpoints are scored (`--nc`)
+    pub scoring: Scoring,
 }
 
 impl RunSpec {
@@ -103,6 +145,11 @@ impl RunSpec {
         }
         if let Some((below, after)) = self.stop {
             text += &format!("|stop{}:{}", below, after);
+        }
+        // so does precise scoring: a plain run keeps the id it had up to af0b492, and a
+        // file's plain rows never stand in for a precise run or the other way round
+        if self.scoring != Scoring::Plain {
+            text += &format!("|nc={}", self.scoring.label());
         }
         format!("{:016x}", Infoset::new(text.as_str()).hash)
     }
@@ -183,8 +230,7 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     if tracing {
         solver.support_log = Some(vec![]);
     }
-    let mut evaluator = Evaluator::new(game);
-    evaluator.precise = PRECISE_SCORES.load(std::sync::atomic::Ordering::Relaxed);
+    let mut evaluator = spec.scoring.evaluator(game);
     let (budget, by_touches) = match spec.budget {
         Budget::Steps(n) => (n, false),
         Budget::Touches(n) => (n, true),
@@ -297,10 +343,11 @@ pub struct TracePoint {
 /// A full-pass run's checkpoints with how far its strategies are from where it ends:
 /// the reference is the better of the final average and last iterate, whose NashConv is
 /// returned with the points. NashConv over distance along the way estimates how sharp
-/// the equilibrium is (analysis/sharpness.py measures that exactly, by LP).
-pub fn trace(game: &GameTree, algo: &Algo, steps: u64, per_decade: f64) -> (Vec<TracePoint>, f64) {
+/// the equilibrium is (analysis/sharpness.py measures that exactly, by LP). NashConvs, and
+/// so which strategy is the reference, are scored as `scoring` says.
+pub fn trace(game: &GameTree, algo: &Algo, steps: u64, per_decade: f64, scoring: Scoring) -> (Vec<TracePoint>, f64) {
     let mut solver = Solver::new(game, algo.clone(), 0);
-    let mut evaluator = Evaluator::new(game);
+    let mut evaluator = scoring.evaluator(game);
     let mut sigma = vec![];
     let mut kept = vec![];
     let mut points = vec![];
@@ -309,9 +356,9 @@ pub fn trace(game: &GameTree, algo: &Algo, steps: u64, per_decade: f64) -> (Vec<
             solver.step();
         }
         solver.average_strategy(&mut sigma);
-        let mut nash_conv = evaluator.exploitability(&sigma).nash_conv();
+        let mut nash_conv = evaluator.nash_conv(&sigma);
         if let Some(point) = solver.restart_point() {
-            let restarted = evaluator.exploitability(point).nash_conv();
+            let restarted = evaluator.nash_conv(point);
             if restarted < nash_conv {
                 nash_conv = restarted;
                 sigma.copy_from_slice(point);
@@ -319,7 +366,7 @@ pub fn trace(game: &GameTree, algo: &Algo, steps: u64, per_decade: f64) -> (Vec<
         }
         let average = game.plans(&sigma);
         solver.current_strategy(&mut sigma);
-        let nash_conv_last = evaluator.best_response(0, &sigma) + evaluator.best_response(1, &sigma);
+        let nash_conv_last = evaluator.nash_conv(&sigma);
         kept.push((average, game.plans(&sigma)));
         points.push(TracePoint { steps: solver.steps + solver.checks, nash_conv, nash_conv_last, distance_last: 0.0, distance: 0.0 });
     }
@@ -353,7 +400,7 @@ pub fn reference_curve<G: Game + Clone>(make: fn() -> G, tree: &GameTree, spec: 
     cfr.set_sampling(sampling);
     cfr.set_seed(spec.seed);
 
-    let mut evaluator = Evaluator::new(tree);
+    let mut evaluator = spec.scoring.evaluator(tree);
     let mut curve = vec![];
     let mut solving = Duration::ZERO;
     let mut sigma = vec![0.0; tree.num_actions()];
@@ -376,14 +423,13 @@ pub fn reference_curve<G: Game + Clone>(make: fn() -> G, tree: &GameTree, spec: 
                 *s = p as f64;
             }
         }
-        let average = evaluator.exploitability(&sigma);
         curve.push(Point {
             steps: done,
             touches: 0,
             seconds: solving.as_secs_f64(),
-            nash_conv: average.nash_conv(),
+            nash_conv: evaluator.nash_conv(&sigma),
             nash_conv_last: f64::NAN,
-            value: average.profile_value,
+            value: evaluator.profile_value(&sigma),
         });
     }
     curve
@@ -468,25 +514,93 @@ pub fn parallel<T: Sync, R: Send>(items: &[T], jobs: usize, f: impl Fn(&T) -> R 
     results.into_iter().map(|r| r.1).collect()
 }
 
-pub const CSV_HEADER: &str = "run_id,game,engine,rule,estimator,batch,seed,steps,touches,seconds,nash_conv,nash_conv_last,value";
+/// The run CSV's columns. The last, `nc_mode`, is the scoring (`Scoring::label`); it came
+/// after af0b492 and goes last so readers by position still find the others.
+pub const CSV_HEADER: &str = "run_id,game,engine,rule,estimator,batch,seed,steps,touches,seconds,nash_conv,nash_conv_last,value,nc_mode";
 
-/// A run's curve as CSV lines (each ending in a newline)
-pub fn csv_rows(spec: &RunSpec, curve: &[Point]) -> String {
+/// The run CSV's columns up to af0b492, all scored plain: `CSV_HEADER` without `nc_mode`
+pub const OLD_CSV_HEADER: &str = "run_id,game,engine,rule,estimator,batch,seed,steps,touches,seconds,nash_conv,nash_conv_last,value";
+
+/// How rows are laid out in a results file whose header ends in `nc_mode`
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Layout {
+    /// With the scoring as the last column (every new file)
+    Marked,
+    /// Without it, as before the column, for extending a file from before it with plain
+    /// scores (`results_layout`)
+    Unmarked,
+}
+
+impl Layout {
+    /// The scoring column's field, with its comma, or nothing
+    pub fn mark(self, scoring: Scoring) -> String {
+        match self {
+            Layout::Marked => format!(",{}", scoring.label()),
+            Layout::Unmarked => String::new(),
+        }
+    }
+}
+
+/// How rows scored by `scoring` may be appended to the results file at `path`, whose current
+/// header is `header` (ending in `,nc_mode`) and whose header before that column was `old`:
+///
+/// - a file that doesn't exist yet or is empty, or has `header`: `Layout::Marked`;
+/// - a file with `old` holds plain scores without the column, so it takes only plain ones,
+///   in its own layout, and only when plain scoring was asked for explicitly (`explicit`,
+///   i.e. `--nc plain` given), so no file mixes scorings without saying so and an old
+///   experiment resumes and reproduces exactly; otherwise an error;
+/// - any other header: an error.
+pub fn results_layout(path: &std::path::Path, header: &str, old: &str, scoring: Scoring, explicit: bool) -> Result<Layout, String> {
+    use std::io::BufRead;
+    let Ok(file) = std::fs::File::open(path) else { return Ok(Layout::Marked) };
+    let mut first = String::new();
+    std::io::BufReader::new(file).read_line(&mut first).map_err(|e| format!("Couldn't read {}: {}", path.display(), e))?;
+    let first = first.trim_end_matches(['\r', '\n']);
+    if first.is_empty() || first == header {
+        Ok(Layout::Marked)
+    } else if first == old {
+        if scoring == Scoring::Plain && explicit {
+            Ok(Layout::Unmarked)
+        } else {
+            Err(format!("{} is from before the nc_mode column (af0b492 or earlier): its NashConvs are scored plain, and \
+                NashConv is now scored precise unless --nc plain is given. To resume or extend it, pass --nc plain \
+                (rows then keep its old layout); for {} scores, write to a new file.", path.display(), scoring.label()))
+        }
+    } else {
+        Err(format!("{} has an unexpected header for this output (want {}): write to a new file", path.display(), header))
+    }
+}
+
+/// Opens `path` to append rows, writing `header` first if the file is new or empty
+pub fn open_results(path: &std::path::Path, header: &str) -> Result<std::fs::File, String> {
+    let new = std::fs::metadata(path).map_or(true, |m| m.len() == 0);
+    let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path)
+        .map_err(|e| format!("Couldn't open {}: {}", path.display(), e))?;
+    if new {
+        writeln!(file, "{}", header).map_err(|e| format!("Couldn't write {}: {}", path.display(), e))?;
+    }
+    Ok(file)
+}
+
+/// A run's curve as CSV lines (each ending in a newline), with or without the scoring column
+pub fn csv_rows(spec: &RunSpec, curve: &[Point], layout: Layout) -> String {
     let id = spec.id();
     let engine = match spec.engine {
         Engine::Lab => "lab",
         Engine::Reference => "reference",
     };
+    let mark = layout.mark(spec.scoring);
     let mut rows = String::new();
     for p in curve {
-        rows += &format!("{},{},{},{},{},{},{},{},{},{:.4},{:e},{:e},{:.9}\n",
+        rows += &format!("{},{},{},{},{},{},{},{},{},{:.4},{:e},{:e},{:.9}{}\n",
             id, spec.game, engine, spec.algo.rule.label(), spec.algo.estimator_label(), spec.algo.clock_label(), spec.seed,
-            p.steps, p.touches, p.seconds, p.nash_conv, p.nash_conv_last, p.value);
+            p.steps, p.touches, p.seconds, p.nash_conv, p.nash_conv_last, p.value, mark);
     }
     rows
 }
 
-/// The ids of the runs a results file already holds
+/// The ids of the runs a results file already holds. A run's id includes its scoring
+/// unless that is plain (`RunSpec::id`), so rows of one scoring never count for the other.
 fn finished_runs(path: &std::path::Path) -> HashSet<String> {
     let Ok(text) = std::fs::read_to_string(path) else { return HashSet::new() };
     text.lines().skip(1).filter_map(|line| line.split(',').next()).map(String::from).collect()
@@ -498,21 +612,27 @@ const STACK: usize = 64 << 20;
 /// Runs every spec on `jobs` threads (with `fp_mode::solving`'s precision). With `out`, curves are appended to that CSV file and
 /// specs it already holds are skipped; without, they're printed. Returns the runs done now,
 /// in the order given.
-pub fn run_all(specs: &[RunSpec], trees: &HashMap<String, GameTree>, jobs: usize, out: Option<&std::path::Path>) -> Vec<(RunSpec, Vec<Point>)> {
+///
+/// A file from before the scoring column takes only plain runs, in its old layout, and only
+/// with `plain_asked` (`--nc plain` given): see `results_layout`. Otherwise that is an error,
+/// before anything runs.
+pub fn run_all(specs: &[RunSpec], trees: &HashMap<String, GameTree>, jobs: usize, out: Option<&std::path::Path>, plain_asked: bool)
+    -> Result<Vec<(RunSpec, Vec<Point>)>, String>
+{
+    let scoring = if specs.iter().all(|s| s.scoring == Scoring::Plain) { Scoring::Plain } else { Scoring::Precise };
+    let layout = match out {
+        Some(path) => results_layout(path, CSV_HEADER, OLD_CSV_HEADER, scoring, plain_asked)?,
+        None => Layout::Marked,
+    };
     let finished = out.map(finished_runs).unwrap_or_default();
     let todo: Vec<&RunSpec> = specs.iter().filter(|s| !finished.contains(&s.id())).collect();
     if todo.len() < specs.len() {
         println!("({} of {} runs are already in the results file)", specs.len() - todo.len(), specs.len());
     }
-    let file = out.map(|path| {
-        let new = !path.exists();
-        let mut file = std::fs::OpenOptions::new().create(true).append(true).open(path)
-            .unwrap_or_else(|e| panic!("Couldn't open {}: {}", path.display(), e));
-        if new {
-            writeln!(file, "{}", CSV_HEADER).expect("Couldn't write the results file");
-        }
-        Mutex::new(file)
-    });
+    let file = match out {
+        Some(path) => Some(Mutex::new(open_results(path, CSV_HEADER)?)),
+        None => None,
+    };
     if file.is_none() {
         println!("{}", CSV_HEADER);
     }
@@ -531,7 +651,7 @@ pub fn run_all(specs: &[RunSpec], trees: &HashMap<String, GameTree>, jobs: usize
                         continue;
                     }
                 };
-                let rows = csv_rows(spec, &curve);
+                let rows = csv_rows(spec, &curve, layout);
                 match &file {
                     Some(file) => {
                         let mut file = file.lock().unwrap();
@@ -551,7 +671,7 @@ pub fn run_all(specs: &[RunSpec], trees: &HashMap<String, GameTree>, jobs: usize
     if file.is_some() {
         println!("{} runs in {:.1} s", results.len(), started.elapsed().as_secs_f64());
     }
-    results.into_iter().map(|(index, curve)| (todo[index].clone(), curve)).collect()
+    Ok(results.into_iter().map(|(index, curve)| (todo[index].clone(), curve)).collect())
 }
 
 /// Topic 11: an infoset's punishability at a profile (topic 02's one-pass version)
@@ -579,22 +699,23 @@ pub const FREE_RATE: f64 = 1e-9;
 /// last iterate (or the last iterate, with `force_last`), with both NashConvs
 ///
 /// Solves with `fp_mode::solving`'s precision, as `lab run`'s job threads do, so on the
-/// main thread too it follows the run's trajectory.
-pub fn final_profile(game: &GameTree, algo: &Algo, steps: u64, force_last: bool) -> (Vec<f64>, &'static str, f64, f64) {
-    fp_mode::solving(|| final_profile_here(game, algo, steps, force_last))
+/// main thread too it follows the run's trajectory. The NashConvs, and so which profile is
+/// taken, are scored as `scoring` says (as `lab run --nc` scores the same run).
+pub fn final_profile(game: &GameTree, algo: &Algo, steps: u64, force_last: bool, scoring: Scoring) -> (Vec<f64>, &'static str, f64, f64) {
+    fp_mode::solving(|| final_profile_here(game, algo, steps, force_last, scoring))
 }
 
-fn final_profile_here(game: &GameTree, algo: &Algo, steps: u64, force_last: bool) -> (Vec<f64>, &'static str, f64, f64) {
+fn final_profile_here(game: &GameTree, algo: &Algo, steps: u64, force_last: bool, scoring: Scoring) -> (Vec<f64>, &'static str, f64, f64) {
     let mut solver = Solver::new(game, algo.clone(), 0);
     while solver.steps + solver.checks < steps {
         solver.step();
     }
-    let mut evaluator = Evaluator::new(game);
+    let mut evaluator = scoring.evaluator(game);
     let mut average = vec![];
     solver.average_strategy(&mut average);
-    let mut answer = evaluator.exploitability(&average).nash_conv();
+    let mut answer = evaluator.nash_conv(&average);
     if let Some(point) = solver.restart_point() {
-        let restarted = evaluator.exploitability(point).nash_conv();
+        let restarted = evaluator.nash_conv(point);
         if restarted < answer {
             answer = restarted;
             average = point.to_vec();
@@ -602,7 +723,7 @@ fn final_profile_here(game: &GameTree, algo: &Algo, steps: u64, force_last: bool
     }
     let mut last = vec![];
     solver.current_strategy(&mut last);
-    let last_nc = evaluator.best_response(0, &last) + evaluator.best_response(1, &last);
+    let last_nc = evaluator.nash_conv(&last);
     if force_last || last_nc < answer { (last, "last", answer, last_nc) } else { (average, "average", answer, last_nc) }
 }
 
@@ -613,7 +734,9 @@ fn final_profile_here(game: &GameTree, algo: &Algo, steps: u64, force_last: bool
 /// over the payoff range, and the rate is the loss over the sequence-space move,
 /// eps x own reach x max |e_a - sigma_I|. Infosets are shared among `jobs` threads, in
 /// fixed chunks, so the rows don't depend on `jobs`; all of it with `fp_mode::solving`'s
-/// precision.
+/// precision. The losses are differences of plain best responses whatever `--nc` says: a
+/// rate isn't a NashConv, the plain rounding (about 1e-16 x range, over eps) is far below
+/// `FREE_RATE`, and `/pacepun` reads these rates as its signal, so they stay as recorded.
 pub fn punishability(game: &GameTree, sigma: &[f64], eps: f64, reach: f64, jobs: usize) -> Vec<Punish> {
     fp_mode::solving(|| punishability_here(game, sigma, eps, reach, jobs))
 }
@@ -694,6 +817,8 @@ mod tests {
             points_per_decade: 1.0,
             extra: vec![],
             stop: None,
+            // the tests written before precise scoring keep the scoring they were written with
+            scoring: Scoring::Plain,
         }
     }
 
@@ -749,8 +874,8 @@ mod tests {
         let mut trees = HashMap::new();
         trees.insert(String::from("kuhn"), games::build("kuhn", 1).unwrap());
         let specs: Vec<RunSpec> = (1..=3).map(|seed| spec("kuhn", Engine::Lab, Rule::vanilla(), 1, seed, 2000)).collect();
-        assert_eq!(run_all(&specs[..2], &trees, 2, Some(&path)).len(), 2);
-        let again = run_all(&specs, &trees, 2, Some(&path));
+        assert_eq!(run_all(&specs[..2], &trees, 2, Some(&path), false).unwrap().len(), 2);
+        let again = run_all(&specs, &trees, 2, Some(&path), false).unwrap();
         assert_eq!(again.len(), 1);
         assert_eq!(again[0].0.seed, 3);
         let text = std::fs::read_to_string(&path).unwrap();
@@ -818,7 +943,7 @@ mod tests {
             let rule = Rule::parse("pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse/pacecap:100:0.001").unwrap();
             let one = RunSpec { algo: Algo::new(rule.with_horizon(200), Estimator::Full, 1), first: 1, points_per_decade: 4.0, ..spec(game, Engine::Lab, Rule::vanilla(), 1, 0, 200) };
             for jobs in [1, 3] {
-                let done = run_all(&[one.clone(), one.clone()], &trees, jobs, None);
+                let done = run_all(&[one.clone(), one.clone()], &trees, jobs, None, false).unwrap();
                 for (_, curve) in done {
                     let bits: Vec<(u64, u64, u64)> = curve.iter().map(|p| (p.steps, p.nash_conv.to_bits(), p.nash_conv_last.to_bits())).collect();
                     assert_eq!(bits, reference, "{} through run_all with {} jobs", game, jobs);
@@ -830,7 +955,7 @@ mod tests {
     /// `lab punish`'s solve (`final_profile`) follows `lab run`'s trajectory: the same
     /// answer and last iterate, bit for bit, also when called from the main thread (as
     /// `lab punish` does). Before the fix it solved at the main thread's precision, where
-    /// PDCFR+'s `powf` discounts differ.
+    /// PDCFR+'s `powf` discounts differ. Under either scoring, scored as `lab run` scores.
     #[test]
     fn punish_solves_as_run_does() {
         for (game, rule) in [("leduc", "pdcfr+"), ("duel:seed=56", "pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse/pacecap:100:0.001")] {
@@ -839,15 +964,167 @@ mod tests {
             let rule = Rule::parse(rule).unwrap();
             let rule = if rule.needs_horizon() { rule.with_horizon(steps) } else { rule };
             let algo = Algo::new(rule, Estimator::Full, 1);
-            let spec = RunSpec { algo: algo.clone(), first: steps, ..spec(game, Engine::Lab, Rule::vanilla(), 1, 0, steps) };
-            let last = *run(&tree, &spec).unwrap().last().unwrap();
-            assert_eq!(last.steps, steps);
-            for caller in ["main", "worker"] {
-                let solve = || final_profile(&tree, &algo, steps, false);
-                let (_, _, answer, last_nc) = if caller == "main" { fp_mode::as_main_thread(solve) } else { fp_mode::as_worker_thread(solve) };
-                assert_eq!((answer.to_bits(), last_nc.to_bits()), (last.nash_conv.to_bits(), last.nash_conv_last.to_bits()),
-                    "{}: punish from a {} thread vs run", game, caller);
+            for scoring in [Scoring::Plain, Scoring::Precise] {
+                let spec = RunSpec { algo: algo.clone(), first: steps, scoring, ..spec(game, Engine::Lab, Rule::vanilla(), 1, 0, steps) };
+                let last = *run(&tree, &spec).unwrap().last().unwrap();
+                assert_eq!(last.steps, steps);
+                for caller in ["main", "worker"] {
+                    let solve = || final_profile(&tree, &algo, steps, false, scoring);
+                    let (_, _, answer, last_nc) = if caller == "main" { fp_mode::as_main_thread(solve) } else { fp_mode::as_worker_thread(solve) };
+                    assert_eq!((answer.to_bits(), last_nc.to_bits()), (last.nash_conv.to_bits(), last.nash_conv_last.to_bits()),
+                        "{}: punish from a {} thread vs run, {} scoring", game, caller, scoring.label());
+                }
             }
         }
+    }
+
+    /// Scoring defaults to precise, and a run scored precisely changes only its NashConvs:
+    /// the same checkpoints and values as the plain run, NashConvs within rounding of it
+    #[test]
+    fn scoring_defaults_to_precise_and_changes_only_the_scores() {
+        assert_eq!(Scoring::default(), Scoring::Precise);
+        assert_eq!((Scoring::parse("plain"), Scoring::parse("precise")), (Ok(Scoring::Plain), Ok(Scoring::Precise)));
+        assert!(Scoring::parse("exact").is_err());
+        assert!(Scoring::default().evaluator(&games::build("kuhn", 1).unwrap()).precise);
+        let game = "duel:seed=56";
+        let tree = games::build(game, 1).unwrap();
+        let (low, high) = tree.payoff_range();
+        let rule = Rule::parse("pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse/pacecap:100:0.001").unwrap();
+        let base = RunSpec { algo: Algo::new(rule.with_horizon(300), Estimator::Full, 1), first: 1, points_per_decade: 4.0, ..spec(game, Engine::Lab, Rule::vanilla(), 1, 0, 300) };
+        let plain = run(&tree, &base).unwrap();
+        let precise = run(&tree, &RunSpec { scoring: Scoring::Precise, ..base.clone() }).unwrap();
+        assert_eq!(plain.len(), precise.len());
+        for (p, q) in plain.iter().zip(&precise) {
+            assert_eq!((p.steps, p.touches, p.value.to_bits()), (q.steps, q.touches, q.value.to_bits()));
+            assert!((p.nash_conv - q.nash_conv).abs() <= 1e-13 * (high - low) && (p.nash_conv_last - q.nash_conv_last).abs() <= 1e-13 * (high - low));
+        }
+    }
+
+    /// A plain run keeps the id it had up to af0b492 (these three are af0b492's
+    /// ids for `lab run --games kuhn --est full --steps 10`, `--games leduc --algos
+    /// pdcfr+/restart-avg:0.5:1.5 --est full --steps 300 --at 7,50 --stop 1e-3:20` and
+    /// `--games kuhn --algos dcfr --est es --steps 2000 --seeds 3`); a precise one gets its own
+    #[test]
+    fn plain_ids_stay_and_precise_ids_differ() {
+        let full = |game: &str, rule: &str, steps| RunSpec {
+            algo: Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1),
+            first: 1, points_per_decade: 4.0,
+            ..spec(game, Engine::Lab, Rule::vanilla(), 1, 0, steps)
+        };
+        let specs = [
+            (full("kuhn", "cfr", 10), "2a95ad9b27e2ad5d"),
+            (RunSpec { extra: vec![7, 50], stop: Some((1e-3, 20)), ..full("leduc", "pdcfr+/restart-avg:0.5:1.5", 300) }, "7f587eadead6b5bf"),
+            (RunSpec { algo: Algo::new(Rule::parse("dcfr").unwrap(), Estimator::External, 1), first: 1000, points_per_decade: 4.0,
+                ..spec("kuhn", Engine::Lab, Rule::vanilla(), 1, 3, 2000) }, "b9ea00b5c6305756"),
+        ];
+        let mut seen = HashSet::new();
+        for (plain, id) in specs {
+            assert_eq!(plain.scoring, Scoring::Plain);
+            assert_eq!(plain.id(), id);
+            let precise = RunSpec { scoring: Scoring::Precise, ..plain.clone() };
+            assert_ne!(precise.id(), plain.id());
+            assert!(seen.insert(plain.id()) && seen.insert(precise.id()));
+        }
+    }
+
+    /// Rows carry the scoring as their last field; without it they're af0b492's rows
+    #[test]
+    fn rows_mark_their_scoring() {
+        let tree = games::build("kuhn", 1).unwrap();
+        assert_eq!(CSV_HEADER, format!("{},nc_mode", OLD_CSV_HEADER));
+        for scoring in [Scoring::Plain, Scoring::Precise] {
+            let spec = RunSpec { algo: Algo::new(Rule::vanilla(), Estimator::Full, 1), first: 1, scoring, ..spec("kuhn", Engine::Lab, Rule::vanilla(), 1, 0, 30) };
+            let curve = run(&tree, &spec).unwrap();
+            let (marked, unmarked) = (csv_rows(&spec, &curve, Layout::Marked), csv_rows(&spec, &curve, Layout::Unmarked));
+            assert_eq!(marked.lines().count(), curve.len());
+            for (m, u) in marked.lines().zip(unmarked.lines()) {
+                assert_eq!(m.split(',').count(), CSV_HEADER.split(',').count());
+                assert_eq!(u.split(',').count(), OLD_CSV_HEADER.split(',').count());
+                assert_eq!(m, format!("{},{}", u, scoring.label()));
+                assert!(m.starts_with(&spec.id()));
+            }
+        }
+    }
+
+    fn temp(name: &str) -> std::path::PathBuf {
+        let path = std::env::temp_dir().join(format!("rust_mc_cfr-lab-{}-{}.csv", name, std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        path
+    }
+
+    /// A file from before the scoring column takes plain runs in its own layout, and only
+    /// when plain scoring was asked for; anything else into it, or into a file with another
+    /// header, is refused before anything runs. New and empty files get the new header.
+    #[test]
+    fn old_files_take_only_explicit_plain_runs() {
+        let path = temp("old-header");
+        let layout = |scoring, explicit| results_layout(&path, CSV_HEADER, OLD_CSV_HEADER, scoring, explicit);
+        // new, empty, or with the current header: marked rows, whatever the scoring
+        for (contents, made) in [(None, false), (Some(String::new()), true), (Some(format!("{}\n", CSV_HEADER)), true)] {
+            if let Some(text) = contents {
+                std::fs::write(&path, text).unwrap();
+            }
+            for scoring in [Scoring::Plain, Scoring::Precise] {
+                for explicit in [false, true] {
+                    assert_eq!(layout(scoring, explicit), Ok(Layout::Marked), "made {}", made);
+                }
+            }
+        }
+        // the old header: only explicit plain, in the old layout
+        let mut trees = HashMap::new();
+        trees.insert(String::from("kuhn"), games::build("kuhn", 1).unwrap());
+        let plain: Vec<RunSpec> = (1..=2).map(|seed| spec("kuhn", Engine::Lab, Rule::vanilla(), 1, seed, 2000)).collect();
+        let first = csv_rows(&plain[0], &run(&trees["kuhn"], &plain[0]).unwrap(), Layout::Unmarked);
+        std::fs::write(&path, format!("{}\n{}", OLD_CSV_HEADER, first)).unwrap();
+        assert_eq!(layout(Scoring::Plain, true), Ok(Layout::Unmarked));
+        for (scoring, explicit) in [(Scoring::Plain, false), (Scoring::Precise, false), (Scoring::Precise, true)] {
+            let message = layout(scoring, explicit).unwrap_err();
+            assert!(message.contains("--nc plain") && message.contains("new file"), "{}", message);
+        }
+        let precise: Vec<RunSpec> = plain.iter().map(|s| RunSpec { scoring: Scoring::Precise, ..s.clone() }).collect();
+        let before = std::fs::read_to_string(&path).unwrap();
+        assert!(run_all(&plain, &trees, 2, Some(&path), false).is_err());
+        assert!(run_all(&precise, &trees, 2, Some(&path), true).is_err());
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), before);
+        // with --nc plain: the run the file holds is skipped, the other appended unmarked
+        let done = run_all(&plain, &trees, 2, Some(&path), true).unwrap();
+        assert_eq!(done.len(), 1);
+        assert_eq!(done[0].0.seed, 2);
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.starts_with(&format!("{}\n", OLD_CSV_HEADER)));
+        assert_eq!(text.lines().count(), 1 + 2 * first.lines().count());
+        assert!(text.lines().skip(1).all(|l| l.split(',').count() == OLD_CSV_HEADER.split(',').count()));
+        assert_eq!(run_all(&plain, &trees, 2, Some(&path), true).unwrap().len(), 0);
+        // any other header is refused, whatever the scoring
+        std::fs::write(&path, "game,rule,steps\n").unwrap();
+        for scoring in [Scoring::Plain, Scoring::Precise] {
+            assert!(layout(scoring, true).unwrap_err().contains("unexpected header"));
+        }
+        assert!(run_all(&plain, &trees, 2, Some(&path), true).is_err());
+        let _ = std::fs::remove_file(&path);
+    }
+
+    /// In a marked file, a run of one scoring never counts as done for the other
+    #[test]
+    fn skipping_doesnt_cross_scorings() {
+        let path = temp("modes");
+        let mut trees = HashMap::new();
+        trees.insert(String::from("kuhn"), games::build("kuhn", 1).unwrap());
+        let plain: Vec<RunSpec> = (1..=2).map(|seed| spec("kuhn", Engine::Lab, Rule::vanilla(), 1, seed, 2000)).collect();
+        let precise: Vec<RunSpec> = plain.iter().map(|s| RunSpec { scoring: Scoring::Precise, ..s.clone() }).collect();
+        assert_eq!(run_all(&plain, &trees, 2, Some(&path), true).unwrap().len(), 2);
+        assert_eq!(run_all(&precise, &trees, 2, Some(&path), false).unwrap().len(), 2);
+        assert_eq!(run_all(&plain, &trees, 2, Some(&path), false).unwrap().len(), 0);
+        assert_eq!(run_all(&precise, &trees, 2, Some(&path), false).unwrap().len(), 0);
+        let text = std::fs::read_to_string(&path).unwrap();
+        assert!(text.starts_with(&format!("{}\n", CSV_HEADER)));
+        let rows: Vec<Vec<&str>> = text.lines().skip(1).map(|l| l.split(',').collect()).collect();
+        for (specs, scoring) in [(&plain, Scoring::Plain), (&precise, Scoring::Precise)] {
+            for s in specs {
+                let mine: Vec<&Vec<&str>> = rows.iter().filter(|r| r[0] == s.id()).collect();
+                assert!(!mine.is_empty() && mine.iter().all(|r| *r.last().unwrap() == scoring.label()));
+            }
+        }
+        let _ = std::fs::remove_file(&path);
     }
 }

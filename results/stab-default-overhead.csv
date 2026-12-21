@@ -1,0 +1,13 @@
+game,steps,mode,rep,wall,runs_seconds,solving,checkpoints,nc_mode
+leduc,100000,plain,0,15.542321400018409,15.5,15.5225,21,plain
+leduc,100000,precise,0,15.467452400014736,15.5,15.4392,21,precise
+leduc,100000,precise,1,16.23334179999074,16.2,16.2015,21,precise
+leduc,100000,plain,1,16.420703599986155,16.4,16.3973,21,plain
+goofspiel:5:order=fixed,10000,plain,0,55.26365059998352,55.2,55.139,17,plain
+goofspiel:5:order=fixed,10000,precise,0,55.76632779999636,55.7,55.5804,17,precise
+goofspiel:5:order=fixed,10000,precise,1,55.45115060004173,55.4,55.2493,17,precise
+goofspiel:5:order=fixed,10000,plain,1,55.18293210002594,55.2,55.0542,17,plain
+goofspiel:6:order=fixed,1000,plain,0,209.8103702000226,209.0,204.9899,13,plain
+goofspiel:6:order=fixed,1000,precise,0,211.04636029998073,210.2,203.9728,13,precise
+goofspiel:6:order=fixed,1000,precise,1,210.18108080001548,209.3,203.1022,13,precise
+goofspiel:6:order=fixed,1000,plain,1,208.16950860002544,207.3,203.1895,13,plain
