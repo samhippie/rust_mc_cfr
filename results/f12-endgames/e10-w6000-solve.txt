@@ -1,0 +1,32 @@
+args: e10 --full-width --iterations 6000 --eval-every 10 --eval-growth 1.4 --threads 2 --algorithm pdcfr+ --restarts --gainp 10:0.6 --pace 0.1:undo --save-strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-w6000.strategy
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+full-width CFR, algorithm pdcfr+, restarts RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+prediction held to 0.6/g - 1/2 by the cycle model's gain over 10 iterations, k projected
+pace: an infoset's regrets shrunk where g < 0.1 (by at least 0.5 a pass), g its gain in the cycle model
+pace undone at restarts: a restart divides an infoset's regrets by the product of the factors its pace applied since the last one
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 13.94 s; 465 MB working set, 909 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+10, 4, 1, 5.49, 21.67, NaN, NaN, 1.604e-1, -0.199896, 2.23, 770, 920, 0
+14, 6, 1, 7.51, 25.93, NaN, NaN, 1.543e-1, -0.166832, 2.25, 770, 920, 0
+22, 10, 2, 11.26, 32.13, NaN, NaN, 3.175e-2, -0.143694, 2.44, 770, 921, 0
+28, 13, 2, 14.18, 37.26, NaN, NaN, 1.336e-2, -0.140549, 2.21, 770, 921, 0
+40, 20, 3, 19.54, 45.02, NaN, NaN, 9.773e-3, -0.138551, 2.41, 770, 922, 0
+56, 29, 4, 26.93, 54.60, NaN, NaN, 4.056e-3, -0.139611, 2.18, 770, 922, 0
+80, 41, 6, 38.63, 68.65, NaN, NaN, 6.704e-4, -0.139537, 2.36, 798, 951, 0
+112, 59, 8, 53.50, 85.83, NaN, NaN, 1.080e-4, -0.139413, 2.30, 770, 921, 0
+156, 95, 8, 67.88, 102.62, NaN, NaN, 4.078e-5, -0.139413, 2.41, 830, 982, 0
+219, 152, 8, 84.23, 121.63, NaN, NaN, 2.172e-5, -0.139407, 2.66, 890, 1043, 0
+307, 238, 8, 104.51, 144.46, NaN, NaN, 1.565e-5, -0.139408, 2.55, 912, 1065, 0
+430, 341, 10, 142.29, 184.64, NaN, NaN, 1.370e-5, -0.139409, 2.41, 863, 1016, 0
+602, 507, 10, 179.06, 223.56, NaN, NaN, 1.325e-5, -0.139409, 2.15, 914, 1068, 0
+845, 746, 10, 231.58, 278.41, NaN, NaN, 1.154e-5, -0.139409, 2.32, 915, 1068, 0
+1181, 1080, 10, 297.78, 347.10, NaN, NaN, 1.046e-5, -0.139408, 2.50, 914, 1068, 0
+1654, 1551, 10, 394.88, 446.57, NaN, NaN, 9.385e-6, -0.139408, 2.36, 914, 1068, 0
+2316, 2189, 11, 545.60, 599.65, NaN, NaN, 7.032e-6, -0.139407, 2.36, 916, 1069, 0
+3243, 3110, 11, 742.50, 798.85, NaN, NaN, 4.029e-6, -0.139406, 2.30, 915, 1068, 0
+4541, 4313, 22, 1068.23, 1126.94, NaN, NaN, 3.231e-10, -0.139405, 2.36, 917, 1070, 0
+6000, 5728, 24, 1422.42, 1483.74, NaN, NaN, 5.885e-11, -0.139405, 2.61, 917, 1070, 0
+pace: 87175 shrinks, 0 lifts
+peak memory: 1296 MB working set, 1450 MB private
+saved the best strategy (NashConv 5.885e-11, value -0.139405) to F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-w6000.strategy: 991951 infosets, 0 of the table's not in the solver's tree, 0 of the solver's not in the table

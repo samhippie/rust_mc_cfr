@@ -1,0 +1,11 @@
+  load 7%: 1 processes
+  e2 solve old: 597s
+  e10 reload old: 69s
+  e2 solve new: 639s
+  e10 reload new: 68s
+e10-reload-*-reveal.csv: identical (seconds column aside)
+e10-reload-*-reveal.infosets.csv: identical (seconds column aside)
+e2-solve-*-reveal.csv: identical (seconds column aside)
+e2-solve-*-reveal.infosets.csv: identical (seconds column aside)
+e2 saved strategies: identical
+e2 report lines (timings aside): identical (18 lines)

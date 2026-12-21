@@ -94,3 +94,6 @@
 /results/f08-*.csv
 /results/f04-*.csv
 /results/f05-*.csv
+/results/f12-*.csv
+/results/f12-endgames/*.csv
+/results/f12-endgames/check/*.csv

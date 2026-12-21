@@ -1,0 +1,31 @@
+args: e8 --full-width --iterations 3000 --eval-every 10 --eval-growth 1.4 --threads 2 --algorithm pdcfr+ --restarts --gainp 10:0.6 --pace 0.1:undo --pace-cap 100:0.001 --save-strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e8-ucf.strategy
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+6 team pairs, hidden
+full-width CFR, algorithm pdcfr+, restarts RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+prediction held to 0.6/g - 1/2 by the cycle model's gain over 10 iterations, k projected
+pace: an infoset's regrets shrunk where g < 0.1 (by at least 0.5 a pass), g its gain in the cycle model
+pace undone at restarts: a restart divides an infoset's regrets by the product of the factors its pace applied since the last one
+pace capped: the factors an infoset's pace applied since the last restart multiply to 1/100 or more, but shrinks where g < 0.001 are free of the cap (and still count towards it)
+tree of 19119734 nodes and 1489078 infosets, 1829860 actions, built in 37.81 s; 1031 MB working set, 1644 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+10, 4, 1, 8.93, 50.44, NaN, NaN, 1.675e-1, -0.211267, 3.69, 1639, 1661, 0
+15, 6, 2, 13.02, 58.29, NaN, NaN, 6.767e-2, -0.168700, 3.76, 1639, 1660, 0
+20, 8, 3, 17.25, 66.24, NaN, NaN, 2.073e-2, -0.160946, 3.72, 1640, 1662, 0
+28, 12, 3, 23.67, 76.43, NaN, NaN, 1.433e-2, -0.159552, 3.77, 1680, 1704, 0
+40, 19, 4, 32.74, 89.35, NaN, NaN, 8.811e-3, -0.159211, 3.86, 1640, 1661, 0
+56, 30, 4, 43.85, 104.22, NaN, NaN, 5.243e-3, -0.158783, 3.75, 1703, 1727, 0
+79, 45, 5, 60.31, 124.40, NaN, NaN, 1.540e-3, -0.157738, 3.72, 1706, 1733, 0
+112, 68, 6, 83.28, 151.12, NaN, NaN, 3.975e-4, -0.157526, 3.75, 1709, 1733, 0
+156, 102, 7, 111.53, 183.15, NaN, NaN, 8.288e-5, -0.157507, 3.78, 1710, 1734, 0
+219, 158, 7, 147.36, 222.91, NaN, NaN, 3.848e-5, -0.157509, 3.94, 1730, 1751, 0
+307, 242, 7, 193.47, 272.96, NaN, NaN, 2.672e-5, -0.157510, 3.93, 1856, 1881, 0
+430, 351, 8, 263.20, 346.54, NaN, NaN, 2.157e-5, -0.157509, 3.85, 1755, 1779, 0
+602, 515, 8, 353.71, 440.99, NaN, NaN, 2.406e-5, -0.157509, 3.95, 1858, 1882, 0
+843, 754, 8, 473.92, 564.91, NaN, NaN, 8.408e-6, -0.157509, 3.71, 1858, 1882, 0
+1181, 1088, 8, 626.28, 721.23, NaN, NaN, 5.324e-6, -0.157509, 3.96, 1858, 1883, 0
+1654, 1559, 8, 861.78, 960.57, NaN, NaN, 3.610e-6, -0.157509, 3.84, 1858, 1883, 0
+2316, 2219, 8, 1187.94, 1290.42, NaN, NaN, 4.278e-6, -0.157509, 3.69, 1858, 1883, 0
+3000, 2901, 8, 1467.15, 1573.49, NaN, NaN, 3.291e-6, -0.157509, 3.86, 1858, 1883, 0
+pace: 251270 shrinks, 0 lifts
+peak memory: 2683 MB working set, 2709 MB private
+saved the best strategy (NashConv 3.291e-6, value -0.157509) to F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e8-ucf.strategy: 1489078 infosets, 0 of the table's not in the solver's tree, 0 of the solver's not in the table

@@ -1,0 +1,15 @@
+  load 4%: 3 processes
+  e8 t12 reveal: 0s
+  e8 R25 reveal: 0s
+  e8 R reveal: 0s
+  e8 ucf reveal: 191s
+  e8 w6000 reveal: 192s
+  e10 t12 reveal: 0s
+  e10 R reveal: 0s
+  e10 R25 reveal: 0s
+  e8 plain reveal: 193s
+  e10 w6000 reveal: 63s
+  e10 plain reveal: 82s
+  e10 e16 reveal: 81s
+  e10 mean reveal: 85s
+  e8 mean reveal: 187s

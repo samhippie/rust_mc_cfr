@@ -1,0 +1,7 @@
+  load 17%: 1 processes
+  e8 t12 reveal: 212s
+  e8 R reveal: 213s
+  e8 R25 reveal: 208s
+  e10 t12 reveal: 66s
+  e10 R reveal: 100s
+  e10 R25 reveal: 99s

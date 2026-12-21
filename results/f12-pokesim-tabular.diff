@@ -1,0 +1,193 @@
+--- a/crates/mccfr/src/fullwidth.rs
++++ b/crates/mccfr/src/fullwidth.rs
+@@ -148,30 +148,64 @@
+ pub struct Extra<'a> {
+     pub reveal: Option<std::path::PathBuf>,
+     pub load_strategy: Option<std::path::PathBuf>,
++    /// `--mix F1,F2,...` (topic 12's follow-ups, the tabular lab's f12): more saved
++    /// strategies, mixed with the loaded one in sequence form (as realisation plans, so the
++    /// mixture of equilibria of a zero-sum game is one), with `--mix-weights W0,W1,...` (the
++    /// loaded strategy's first; equal weights if not given). Needs `--load-strategy`.
++    pub mix: Vec<std::path::PathBuf>,
++    pub mix_weights: Option<Vec<f64>>,
+     pub table: &'a dyn Fn() -> InfosetTable,
+ }
+ 
+-/// A strategy file's probabilities, by (player 0 or 1, infoset key), in the order the game
+-/// lists the actions (`InfosetTable::load_strategy`, through `table`'s infosets)
+-fn load_strategy(path: &std::path::Path, table: &dyn Fn() -> InfosetTable) -> HashMap<(u8, u64), Vec<f64>> {
++/// Each strategy file's probabilities, by (player 0 or 1, infoset key), in the order the game
++/// lists the actions (`InfosetTable::load_strategy`, through `table`'s infosets, built once)
++fn load_strategies(paths: &[&std::path::Path], table: &dyn Fn() -> InfosetTable) -> Vec<HashMap<(u8, u64), Vec<f64>>> {
+     let t = table();
+-    let (probs, missing) = t.load_strategy(path).unwrap_or_else(|e| panic!("reading {}: {}", path.display(), e));
+-    let width = probs.len() / t.len();
+-    let mut by_key = HashMap::new();
+-    t.probs_from(|p, key, legal| {
+-        let i = t.index_of(p, key).expect("the table's own infoset");
+-        by_key.insert((p, key), legal.iter().map(|c| probs[i * width + c.index()] as f64).collect::<Vec<f64>>());
+-        vec![0.0; legal.len()]
+-    });
+-    println!("loaded the strategy in {}: {} infosets, {} of the table's not in the file (uniform)", path.display(), by_key.len(), missing);
+-    by_key
++    paths.iter().map(|path| {
++        let (probs, missing) = t.load_strategy(path).unwrap_or_else(|e| panic!("reading {}: {}", path.display(), e));
++        let width = probs.len() / t.len();
++        let mut by_key = HashMap::new();
++        t.probs_from(|p, key, legal| {
++            let i = t.index_of(p, key).expect("the table's own infoset");
++            by_key.insert((p, key), legal.iter().map(|c| probs[i * width + c.index()] as f64).collect::<Vec<f64>>());
++            vec![0.0; legal.len()]
++        });
++        println!("loaded the strategy in {}: {} infosets, {} of the table's not in the file (uniform)", path.display(), by_key.len(), missing);
++        by_key
++    }).collect()
++}
++
++/// The sequence-form mixture of `parts` (each laid out as the solver's strategies) with
++/// `weights` (summing to 1): at infoset I, action a gets sum_k w_k r_k(I) s_k(I, a) over
++/// sum_k w_k r_k(I), r_k(I) being I's player's own reach under part k; where no part reaches
++/// I, the plain mean of the parts
++fn mix_plans(solver: &FullWidth, parts: &[Vec<f64>], weights: &[f64]) -> Vec<f64> {
++    let reaches: Vec<Vec<[f64; 2]>> = parts.iter().map(|s| solver.reach_of(s)).collect();
++    let mut out = vec![0.0; parts[0].len()];
++    for (i, e) in solver.infoset_entries().iter().enumerate() {
++        let own: Vec<f64> = (0..parts.len()).map(|k| weights[k] * reaches[k][i][1]).collect();
++        let total: f64 = own.iter().sum();
++        for a in e.actions.clone() {
++            out[a] = if total > 0.0 {
++                (0..parts.len()).map(|k| own[k] * parts[k][a]).sum::<f64>() / total
++            } else {
++                (0..parts.len()).map(|k| weights[k] * parts[k][a]).sum::<f64>()
++            };
++        }
++    }
++    out
+ }
+ 
+ /// Solves `make()`'s game. With `save`, writes the best strategy (`FullWidth::best_strategy`)
+ /// over `table()`'s infosets, after the solver is dropped.
+ pub fn run<G: Game + Clone + Send>(s: &Settings, make: fn() -> G, threads: usize, save: Option<(&std::path::Path, &dyn Fn() -> InfosetTable)>, extra: &Extra) {
+     // (read before the solver is built, so the table and the tree don't take memory at once)
+-    let loaded = extra.load_strategy.as_deref().map(|p| load_strategy(p, extra.table));
++    assert!(extra.mix.is_empty() || extra.load_strategy.is_some(), "--mix mixes with the loaded strategy: give --load-strategy");
++    let loaded = extra.load_strategy.as_deref().map(|p| {
++        let mut paths = vec![p];
++        paths.extend(extra.mix.iter().map(|m| m.as_path()));
++        load_strategies(&paths, extra.table)
++    });
+     let (config, predict) = match s.algorithm.as_str() {
+         "pcfr+" => (RegretConfig::predictive_plus(), true),
+         "pdcfr+" => (RegretConfig::predictive_discounted_plus(), true),
+@@ -254,6 +288,16 @@
+     let (ws, private) = memory().unwrap_or((0, 0));
+     println!("tree of {} nodes and {} infosets, {} actions, built in {:.2} s; {:.0} MB working set, {:.0} MB private",
+         solver.nodes(), solver.infosets(), solver.current_strategy().len(), wall.elapsed().as_secs_f64(), mb(ws), mb(private));
++    // (the tabular lab's f12: `POKESIM_KEYS=path` writes each infoset's dense id, as the
++    // drift check and the reveal report number them, with its player, key and action count)
++    if let Ok(path) = std::env::var("POKESIM_KEYS") {
++        let mut out = String::from("infoset,player,key,actions\n");
++        for (i, e) in solver.infoset_entries().iter().enumerate() {
++            out += &format!("{i},{},{:#018x},{}\n", if e.player == Player::P1 { 1 } else { 2 }, e.key, e.actions.len());
++        }
++        std::fs::write(&path, out).unwrap_or_else(|err| panic!("writing {}: {}", path, err));
++        println!("wrote the infosets' ids and keys to {}", path);
++    }
+     check_memory(s.max_memory, "the build");
+     println!("work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches");
+     let mut training = 0.0;
+@@ -317,22 +361,41 @@
+         return;
+     }
+     let (best, result) = match &loaded {
+-        Some(by_key) => {
+-            let mut strategy = vec![0.0; solver.current_strategy().len()];
+-            let mut missing = 0;
+-            for e in solver.infoset_entries() {
+-                let player = if e.player == Player::P1 { 0 } else { 1 };
+-                match by_key.get(&(player, e.key)) {
+-                    Some(p) => strategy[e.actions.clone()].copy_from_slice(p),
+-                    None => {
+-                        missing += 1;
+-                        strategy[e.actions.clone()].fill(1.0 / e.actions.len() as f64);
++        Some(files) => {
++            let entries = solver.infoset_entries();
++            let mut parts = vec![];
++            for by_key in files {
++                let mut strategy = vec![0.0; solver.current_strategy().len()];
++                let mut missing = 0;
++                for e in &entries {
++                    let player = if e.player == Player::P1 { 0 } else { 1 };
++                    match by_key.get(&(player, e.key)) {
++                        Some(p) => strategy[e.actions.clone()].copy_from_slice(p),
++                        None => {
++                            missing += 1;
++                            strategy[e.actions.clone()].fill(1.0 / e.actions.len() as f64);
++                        }
+                     }
+                 }
++                let result = solver.exploitability_of(&strategy);
++                println!("the loaded strategy: NashConv {:.3e}, value {:+.6}; {} of the solver's infosets not in it (uniform)", result.nash_conv(), result.profile_value, missing);
++                parts.push(strategy);
++            }
++            if parts.len() == 1 {
++                let strategy = parts.pop().unwrap();
++                let result = solver.exploitability_of(&strategy);
++                (strategy, result)
++            } else {
++                let mut weights = extra.mix_weights.clone().unwrap_or_else(|| vec![1.0; parts.len()]);
++                assert_eq!(weights.len(), parts.len(), "--mix-weights needs one weight for the loaded strategy and one per --mix file");
++                assert!(weights.iter().all(|&w| w >= 0.0) && weights.iter().sum::<f64>() > 0.0, "--mix-weights must be non-negative, not all zero");
++                let total: f64 = weights.iter().sum();
++                weights.iter_mut().for_each(|w| *w /= total);
++                let strategy = mix_plans(&solver, &parts, &weights);
++                let result = solver.exploitability_of(&strategy);
++                println!("the mixture (sequence form, weights {:?}): NashConv {:.3e}, value {:+.6}", weights, result.nash_conv(), result.profile_value);
++                (strategy, result)
+             }
+-            let result = solver.exploitability_of(&strategy);
+-            println!("the loaded strategy: NashConv {:.3e}, value {:+.6}; {} of the solver's infosets not in it (uniform)", result.nash_conv(), result.profile_value, missing);
+-            (strategy, result)
+         }
+         None => solver.best_strategy(),
+     };
+--- a/crates/mccfr/src/main.rs
++++ b/crates/mccfr/src/main.rs
+@@ -24,7 +24,9 @@
+ //! `--reveal FILE` (full width) measures, at the best strategy, what revealing hidden
+ //! information would be worth to each player (see `fullwidth::reveal_report`);
+ //! `--load-strategy FILE` takes a saved strategy instead of the solver's (with
+-//! `--iterations 0`, nothing is trained).
++//! `--iterations 0`, nothing is trained); `--mix F1,F2,... [--mix-weights W0,W1,...]` mixes
++//! more saved strategies with it in sequence form (the tabular lab's f12), and the
++//! environment variable `POKESIM_KEYS=path` writes each infoset's dense id and key.
+ //!
+ //! Every other option goes to rust_mc_cfr (`--iterations`, `--algorithm`, `--threads`,
+ //! `--eval-every`, `--eval-growth`, `--max-seconds`, `--full-width`, ...). With
+@@ -82,6 +84,10 @@
+     // full width only: topic 12's best responses with revealed information (see fullwidth.rs)
+     let reveal = take_value(&mut args, "--reveal").map(std::path::PathBuf::from);
+     let load_strategy = take_value(&mut args, "--load-strategy").map(std::path::PathBuf::from);
++    // (the tabular lab's f12) more saved strategies to mix with the loaded one, in sequence
++    // form, and the weights (see fullwidth::Extra)
++    let mix: Vec<std::path::PathBuf> = take_value(&mut args, "--mix").map(|v| v.split(',').map(std::path::PathBuf::from).collect()).unwrap_or_default();
++    let mix_weights: Option<Vec<f64>> = take_value(&mut args, "--mix-weights").map(|v| v.split(',').map(|x| x.parse().expect("--mix-weights W0,W1,...")).collect());
+     // (left in args for rust_mc_cfr; the table walk uses as many threads)
+     let threads: usize = args.iter().position(|a| a == "--threads").and_then(|i| args.get(i + 1)).map_or(16, |t| t.parse().expect("--threads N"));
+     let force_exact = take_flag(&mut args, "--exact");
+@@ -130,12 +136,12 @@
+         let settings = fullwidth::Settings::from_args(&args, max_memory, target);
+         let name = args[0].clone();
+         let table = move || build_table(&name, threads);
+-        let extra = fullwidth::Extra { reveal, load_strategy, table: &table };
++        let extra = fullwidth::Extra { reveal, load_strategy, mix, mix_weights, table: &table };
+         fullwidth::run(&settings, make, threads, save_strategy.as_deref().map(|p| (p, &table as &dyn Fn() -> InfosetTable)), &extra);
+         return;
+     }
+-    if reveal.is_some() || load_strategy.is_some() {
+-        eprintln!("--reveal and --load-strategy need --full-width");
++    if reveal.is_some() || load_strategy.is_some() || !mix.is_empty() {
++        eprintln!("--reveal, --load-strategy and --mix need --full-width");
+         std::process::exit(2);
+     }
+     if save_strategy.is_some() {

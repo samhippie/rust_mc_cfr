@@ -1,0 +1,22 @@
+args: e10 --full-width --iterations 0 --threads 2 --load-strategy D:\claud-ssd-scratch\pokesim-strategy\t12\e10.strategy --mix D:\claud-ssd-scratch\pokesim-strategy\fullwidth\runs\e10-R.strategy,D:\claud-ssd-scratch\pokesim-strategy\fullwidth\runs\e10-R25.strategy,F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-w6000.strategy,F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-plain.strategy,F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-e16.strategy --mix-weights 1,1,1,1,1,1 --save-strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-mean.strategy
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+loaded the strategy in D:\claud-ssd-scratch\pokesim-strategy\t12\e10.strategy: 991951 infosets, 0 of the table's not in the file (uniform)
+loaded the strategy in D:\claud-ssd-scratch\pokesim-strategy\fullwidth\runs\e10-R.strategy: 991951 infosets, 0 of the table's not in the file (uniform)
+loaded the strategy in D:\claud-ssd-scratch\pokesim-strategy\fullwidth\runs\e10-R25.strategy: 991951 infosets, 0 of the table's not in the file (uniform)
+loaded the strategy in F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-w6000.strategy: 991951 infosets, 0 of the table's not in the file (uniform)
+loaded the strategy in F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-plain.strategy: 991951 infosets, 0 of the table's not in the file (uniform)
+loaded the strategy in F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-e16.strategy: 991951 infosets, 0 of the table's not in the file (uniform)
+full-width CFR, algorithm cfr RegretConfig { alpha: None, beta: None, gamma: 0.0, floor: false, is_strategy: false }, tree walked on 2 threads
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 12.20 s; 1285 MB working set, 1687 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+0, 0, 0, 0.00, 13.32, 7.630e-1, 7.630e-1, 7.630e-1, -0.041212, 1.13, 1298, 1690, 0
+the loaded strategy: NashConv 3.521e-6, value -0.139406; 0 of the solver's infosets not in it (uniform)
+the loaded strategy: NashConv 1.250e-5, value -0.139409; 0 of the solver's infosets not in it (uniform)
+the loaded strategy: NashConv 1.200e-5, value -0.139409; 0 of the solver's infosets not in it (uniform)
+the loaded strategy: NashConv 1.293e-9, value -0.139405; 0 of the solver's infosets not in it (uniform)
+the loaded strategy: NashConv 9.720e-6, value -0.139408; 0 of the solver's infosets not in it (uniform)
+the loaded strategy: NashConv 1.185e-5, value -0.139409; 0 of the solver's infosets not in it (uniform)
+the mixture (sequence form, weights [0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666, 0.16666666666666666]): NashConv 8.255e-6, value -0.139407
+peak memory: 5086 MB working set, 6473 MB private
+saved the best strategy (NashConv 8.255e-6, value -0.139407) to F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-mean.strategy: 991951 infosets, 0 of the table's not in the solver's tree, 0 of the solver's not in the table

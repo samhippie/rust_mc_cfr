@@ -1,0 +1,7 @@
+  load 4%: 3 processes
+  e8 plain: 1401s
+  e8 ucf: 1620s
+  e10 ucf: 760s
+  e10 w6000: 1505s
+  e8 w6000: 2942s
+  e10 plain: 591s

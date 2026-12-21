@@ -1,0 +1,26 @@
+args: e10 --full-width --iterations 3000 --eval-every 10 --eval-growth 1.4 --threads 2 --algorithm pdcfr+ --save-strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-plain.strategy
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+full-width CFR, algorithm pdcfr+ RegretConfig { alpha: Some(2.3), beta: None, gamma: 5.0, floor: true, is_strategy: false }, tree walked on 2 threads
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 13.58 s; 454 MB working set, 846 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+10, 10, 0, 1.82, 17.15, 1.005e-1, 1.167e-1, 1.005e-1, -0.154257, 1.75, 696, 847, 0
+14, 14, 0, 2.56, 19.65, 3.620e-2, 4.785e-2, 3.620e-2, -0.144494, 1.77, 697, 847, 0
+20, 20, 0, 3.62, 22.45, 2.468e-2, 2.031e-2, 2.031e-2, -0.142430, 1.73, 697, 847, 0
+28, 28, 0, 5.01, 25.50, 4.721e-2, 9.101e-3, 9.101e-3, -0.139428, 1.67, 697, 848, 0
+40, 40, 0, 7.26, 29.45, 8.188e-3, 3.846e-3, 3.846e-3, -0.139621, 1.70, 697, 847, 0
+56, 56, 0, 10.25, 34.24, 7.089e-3, 1.220e-3, 1.220e-3, -0.139475, 1.79, 697, 848, 0
+79, 79, 0, 14.52, 39.93, 6.876e-3, 4.433e-4, 4.433e-4, -0.139443, 1.43, 697, 849, 0
+111, 111, 0, 19.90, 47.01, 4.187e-3, 2.259e-4, 2.259e-4, -0.139435, 1.69, 697, 849, 0
+156, 156, 0, 28.04, 56.82, 1.339e-3, 1.593e-4, 1.593e-4, -0.139431, 1.67, 698, 848, 0
+219, 219, 0, 38.52, 68.89, 1.668e-3, 1.243e-4, 1.243e-4, -0.139420, 1.59, 697, 848, 0
+307, 307, 0, 54.49, 86.59, 7.892e-4, 4.728e-5, 4.728e-5, -0.139411, 1.72, 698, 850, 0
+430, 430, 0, 76.12, 109.95, 5.364e-4, 1.865e-5, 1.865e-5, -0.139409, 1.74, 698, 848, 0
+602, 602, 0, 105.84, 141.23, 3.912e-4, 1.586e-5, 1.586e-5, -0.139409, 1.57, 698, 849, 0
+843, 843, 0, 148.56, 185.68, 6.262e-5, 1.346e-5, 1.346e-5, -0.139409, 1.72, 698, 850, 0
+1181, 1181, 0, 207.83, 246.35, 3.523e-5, 1.226e-5, 1.226e-5, -0.139409, 1.40, 698, 848, 0
+1654, 1654, 0, 292.34, 332.67, 4.425e-5, 1.152e-5, 1.152e-5, -0.139409, 1.81, 699, 851, 0
+2316, 2316, 0, 426.19, 468.44, 3.474e-5, 1.059e-5, 1.059e-5, -0.139408, 1.92, 699, 850, 0
+3000, 3000, 0, 527.93, 571.18, 2.537e-5, 9.710e-6, 9.710e-6, -0.139408, 1.01, 699, 850, 0
+peak memory: 1097 MB working set, 1255 MB private
+saved the best strategy (NashConv 9.710e-6, value -0.139408) to F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-plain.strategy: 991951 infosets, 0 of the table's not in the solver's tree, 0 of the solver's not in the table

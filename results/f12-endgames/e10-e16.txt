@@ -1,0 +1,86 @@
+args: e10 --full-width --iterations 0 --threads 2 --load-strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-e16.strategy --reveal F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\reveal\e10-e16-reveal.csv
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+loaded the strategy in F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-e16.strategy: 991951 infosets, 0 of the table's not in the file (uniform)
+full-width CFR, algorithm cfr RegretConfig { alpha: None, beta: None, gamma: 0.0, floor: false, is_strategy: false }, tree walked on 2 threads
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 13.67 s; 661 MB working set, 1072 MB private
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+0, 0, 0, 0.00, 15.12, 7.630e-1, 7.630e-1, 7.630e-1, -0.041212, 1.45, 680, 1074, 0
+the loaded strategy: NashConv 1.185e-5, value -0.139409; 0 of the solver's infosets not in it (uniform)
+reveal: at a strategy of NashConv 1.185e-5 (value -0.139409 for P1), payoffs in [-1, 1]
+  P1: 3 decisions on the longest path; plain best response -0.139397077555 (through the revealed pass -0.139397077555)
+  P1 team at 0: G 1.4623e-1 (7.3113e-2 of the range), 0.4 s
+  P1 team at 1: G 1.7797e-2 (8.8987e-3 of the range), 0.3 s
+  P1 team at 2: G 1.7795e-2 (8.8977e-3 of the range), 0.5 s
+  P1 team at 3: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P1 team at e1: G 1.7795e-2 (8.8977e-3 of the range), 0.5 s
+  P1 team at e2: G 1.7797e-2 (8.8987e-3 of the range), 0.5 s
+  P1 chance at 0: G 1.4623e-1 (7.3113e-2 of the range), 0.4 s
+  P1 chance at 1: G 1.7797e-2 (8.8987e-3 of the range), 0.5 s
+  P1 chance at 2: G 1.7795e-2 (8.8977e-3 of the range), 0.4 s
+  P1 chance at 3: G 0.0000e0 (0.0000e0 of the range), 0.4 s
+  P1 chance at e1: G 1.7795e-2 (8.8977e-3 of the range), 0.5 s
+  P1 chance at e2: G 1.7797e-2 (8.8987e-3 of the range), 0.4 s
+  P1 current at 0: G 2.4052e-1 (1.2026e-1 of the range), 0.5 s
+  P1 current at 1: G 1.5633e-1 (7.8167e-2 of the range), 0.5 s
+  P1 current at 2: G 3.6699e-2 (1.8350e-2 of the range), 0.5 s
+  P1 current at 3: G 0.0000e0 (0.0000e0 of the range), 0.3 s
+  P1 current at e1: G 3.6699e-2 (1.8350e-2 of the range), 0.5 s
+  P1 current at e2: G 1.5633e-1 (7.8167e-2 of the range), 0.5 s
+  P1 team+current at 0: G 2.4053e-1 (1.2026e-1 of the range), 0.6 s
+  P1 team+current at 1: G 1.5633e-1 (7.8167e-2 of the range), 0.6 s
+  P1 team+current at 2: G 5.5326e-2 (2.7663e-2 of the range), 0.6 s
+  P1 team+current at 3: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P1 team+current at e1: G 5.5326e-2 (2.7663e-2 of the range), 0.6 s
+  P1 team+current at e2: G 1.5633e-1 (7.8167e-2 of the range), 0.6 s
+  P1 chance+past at 0: G 1.4623e-1 (7.3113e-2 of the range), 0.5 s
+  P1 chance+past at 1: G 1.7797e-2 (8.8987e-3 of the range), 0.5 s
+  P1 chance+past at 2: G 1.7795e-2 (8.8977e-3 of the range), 0.5 s
+  P1 chance+past at 3: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P1 chance+past at e1: G 1.7795e-2 (8.8977e-3 of the range), 0.5 s
+  P1 chance+past at e2: G 1.7797e-2 (8.8987e-3 of the range), 0.5 s
+  P1 all at 0: G 2.4053e-1 (1.2026e-1 of the range), 0.6 s
+  P1 all at 1: G 1.5633e-1 (7.8167e-2 of the range), 0.6 s
+  P1 all at 2: G 5.5326e-2 (2.7663e-2 of the range), 0.6 s
+  P1 all at 3: G 0.0000e0 (0.0000e0 of the range), 0.4 s
+  P1 all at e1: G 5.5326e-2 (2.7663e-2 of the range), 0.6 s
+  P1 all at e2: G 1.5633e-1 (7.8167e-2 of the range), 0.5 s
+  P2: 3 decisions on the longest path; plain best response 0.139408924802 (through the revealed pass 0.139408924802)
+  P2 team at 0: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P2 team at 1: G 0.0000e0 (0.0000e0 of the range), 0.6 s
+  P2 team at 2: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P2 team at 3: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P2 team at e1: G 0.0000e0 (0.0000e0 of the range), 0.6 s
+  P2 team at e2: G 0.0000e0 (0.0000e0 of the range), 0.6 s
+  P2 chance at 0: G 0.0000e0 (0.0000e0 of the range), 0.6 s
+  P2 chance at 1: G 0.0000e0 (0.0000e0 of the range), 0.6 s
+  P2 chance at 2: G 0.0000e0 (0.0000e0 of the range), 0.6 s
+  P2 chance at 3: G 0.0000e0 (0.0000e0 of the range), 0.6 s
+  P2 chance at e1: G 0.0000e0 (0.0000e0 of the range), 0.6 s
+  P2 chance at e2: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P2 current at 0: G 2.8966e-1 (1.4483e-1 of the range), 0.7 s
+  P2 current at 1: G 1.3981e-1 (6.9906e-2 of the range), 0.7 s
+  P2 current at 2: G 4.7328e-2 (2.3664e-2 of the range), 0.7 s
+  P2 current at 3: G 0.0000e0 (0.0000e0 of the range), 0.6 s
+  P2 current at e1: G 4.7328e-2 (2.3664e-2 of the range), 0.7 s
+  P2 current at e2: G 1.3981e-1 (6.9906e-2 of the range), 0.7 s
+  P2 team+current at 0: G 2.8966e-1 (1.4483e-1 of the range), 0.6 s
+  P2 team+current at 1: G 1.3981e-1 (6.9906e-2 of the range), 0.6 s
+  P2 team+current at 2: G 4.7328e-2 (2.3664e-2 of the range), 0.6 s
+  P2 team+current at 3: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P2 team+current at e1: G 4.7328e-2 (2.3664e-2 of the range), 0.7 s
+  P2 team+current at e2: G 1.3981e-1 (6.9906e-2 of the range), 0.7 s
+  P2 chance+past at 0: G 2.8966e-1 (1.4483e-1 of the range), 0.7 s
+  P2 chance+past at 1: G 1.3981e-1 (6.9906e-2 of the range), 0.6 s
+  P2 chance+past at 2: G 4.7328e-2 (2.3664e-2 of the range), 0.7 s
+  P2 chance+past at 3: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P2 chance+past at e1: G 4.7328e-2 (2.3664e-2 of the range), 0.7 s
+  P2 chance+past at e2: G 1.3981e-1 (6.9906e-2 of the range), 0.7 s
+  P2 all at 0: G 2.8966e-1 (1.4483e-1 of the range), 0.7 s
+  P2 all at 1: G 1.3981e-1 (6.9906e-2 of the range), 0.6 s
+  P2 all at 2: G 4.7328e-2 (2.3664e-2 of the range), 0.6 s
+  P2 all at 3: G 0.0000e0 (0.0000e0 of the range), 0.5 s
+  P2 all at e1: G 4.7328e-2 (2.3664e-2 of the range), 0.7 s
+  P2 all at e2: G 1.3981e-1 (6.9906e-2 of the range), 0.7 s
+reveal: wrote F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\reveal\e10-e16-reveal.csv and F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\reveal\e10-e16-reveal.infosets.csv (991951 of 991951 infosets reached by both, 4.6 s for the per-infoset pass)
+peak memory: 5139 MB working set, 6474 MB private

@@ -1,0 +1,12 @@
+e10: 8454509 nodes, 991951 infosets, 1227657 action slots -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10.tree (18.0s)
+strategy D:\claud-ssd-scratch\pokesim-strategy\t12\e10.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10-t12.sigma 
+e10: 8454509 nodes, 991951 infosets, 1227657 action slots -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10.tree (18.1s)
+strategy D:\claud-ssd-scratch\pokesim-strategy\fullwidth\runs\e10-R.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10-R.sigma 
+e10: 8454509 nodes, 991951 infosets, 1227657 action slots -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10.tree (15.8s)
+strategy D:\claud-ssd-scratch\pokesim-strategy\fullwidth\runs\e10-R25.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10-R25.sigma 
+e10: 8454509 nodes, 991951 infosets, 1227657 action slots -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10.tree (15.6s)
+strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-w6000.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10-w6000.sigma 
+e10: 8454509 nodes, 991951 infosets, 1227657 action slots -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10.tree (15.9s)
+strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-plain.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10-plain.sigma 
+e10: 8454509 nodes, 991951 infosets, 1227657 action slots -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10.tree (17.5s)
+strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-e16.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10-e16.sigma 

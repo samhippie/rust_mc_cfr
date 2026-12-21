@@ -1,0 +1,9 @@
+args: e10 --full-width --iterations 0 --threads 2
+rules Rules { damage_rolls: Buckets(3), crits: true, accuracy: true, secondaries: true, abilities: true, items: true, turn_limit: 100, turn_limit_score: HpShare, hp_precision: Percent, sleep_clause: true }
+3 team pairs, hidden
+full-width CFR, algorithm cfr RegretConfig { alpha: None, beta: None, gamma: 0.0, floor: false, is_strategy: false }, tree walked on 2 threads
+tree of 8454509 nodes and 991951 infosets, 1227657 actions, built in 13.08 s; 454 MB working set, 836 MB private
+wrote the infosets' ids and keys to F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\keys\e10-plain.csv
+work, iterations, restarts, train_seconds, wall_seconds, nash_conv_last, nash_conv_average, nash_conv_best, profile_value_p1, eval_seconds, working_set_mb, private_mb, switches
+0, 0, 0, 0.00, 15.39, 7.630e-1, 7.630e-1, 7.630e-1, -0.041212, 1.67, 474, 838, 0
+peak memory: 872 MB working set, 1238 MB private

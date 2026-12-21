@@ -1,0 +1,2 @@
+e10: 8454509 nodes, 991951 infosets, 1227657 action slots -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10.tree (16.8s)
+strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\strategies\e10-mean.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\f12\export\e10-mean.sigma 

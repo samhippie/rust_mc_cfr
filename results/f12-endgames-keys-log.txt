@@ -1,0 +1,5 @@
+  keys plain: 15s
+  keys labelled: 70s
+  numbering e16: 66s
+  numbering f12: 68s
+drift records of E16's binary and this one: identical (875 infosets)
