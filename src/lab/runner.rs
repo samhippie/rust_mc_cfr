@@ -30,6 +30,12 @@ pub static SUPPORT: Mutex<Option<std::fs::File>> = Mutex::new(None);
 
 pub const SUPPORT_HEADER: &str = "run_id,game,rule,first,last,flips";
 
+/// Where `lab run --sums` logs the sizes of the regret sums at each restart, in runs with
+/// restarts and exact checks, if set (`Solver::sums_log`)
+pub static SUMS: Mutex<Option<std::fs::File>> = Mutex::new(None);
+
+pub const SUMS_HEADER: &str = "run_id,game,rule,step,kind,infosets,mass_mean,mass_cf_median,held_median,held_gmean,held_n";
+
 /// How the lab scores a NashConv it reports (`--nc`): a run's checkpoints (`nash_conv`,
 /// `nash_conv_last`, and which of the average and the restart point answers), `lab trace`,
 /// `lab punish`'s profile and NashConvs, `lab features` and `lab cycle`.
@@ -230,6 +236,10 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     if tracing {
         solver.support_log = Some(vec![]);
     }
+    let sizing = spec.algo.rule.average_restart.is_some() && SUMS.lock().unwrap().is_some();
+    if sizing {
+        solver.sums_log = Some(vec![]);
+    }
     let mut evaluator = spec.scoring.evaluator(game);
     let (budget, by_touches) = match spec.budget {
         Budget::Steps(n) => (n, false),
@@ -322,6 +332,17 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
         }
         if let Some(file) = SUPPORT.lock().unwrap().as_mut() {
             file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the support file");
+        }
+    }
+    if sizing {
+        let id = spec.id();
+        let mut rows = String::new();
+        for r in solver.sums_log.as_deref().unwrap_or_default() {
+            rows += &format!("{},{},{},{},{},{},{:e},{:e},{:e},{:e},{}\n", id, spec.game, spec.algo.rule.label(), r.step, r.kind.label(), r.infosets,
+                r.mass_mean, r.mass_cf_median, r.held_median, r.held_gmean, r.held_n);
+        }
+        if let Some(file) = SUMS.lock().unwrap().as_mut() {
+            file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the sums file");
         }
     }
     curve

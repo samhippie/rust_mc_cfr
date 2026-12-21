@@ -1,0 +1,11 @@
+Topic 09 follow-ups: defaults unchanged (experiments/f09_defaults.py)
+before: F:\claude-hdd-scratch\rust_mc_cfr-lab\f09\bin\lab-4af6d97-before.exe
+after: F:\claude-hdd-scratch\rust_mc_cfr-lab\f09\bin\lab-f09.exe
+rules: ['pdcfr+', 'pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30', 'pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/stable:30:once', 'pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/warmup:100', 'pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse/unit:3', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/restart-avg:0.5:1.5/sparse/trigger:step', 'pdcfr+/restart-avg:0.5:1.5/sparse/trigger:bound']
+games: ['duel:seed=51', 'leduc:bets=2-2', 'signal:seed=5', 'liars-dice:sides=5:dice=1-1:wild=1', 'kuhn', 'leduc+scale:1.0000000001']
+
+lab run: 960 rows (60 runs: 6 games x 10 rules, 5,000 iterations); identical apart from seconds: True
+events: 4687 lines; identical: True
+support: 2598 lines; identical: True
+cycle actions: 82321 lines; identical: True
+cycle infosets: 27441 lines; identical: True

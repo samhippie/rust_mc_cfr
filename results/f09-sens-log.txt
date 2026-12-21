@@ -1,0 +1,12 @@
+  sens-run-1: 8 games x 4 rules in 113 s
+  sens-run-1.0000000001: 8 games x 4 rules in 112 s
+  sens-run-0.9999999999: 8 games x 4 rules in 115 s
+  sens-run-1.0000000002: 8 games x 4 rules in 115 s
+  sens-run-0.9999999998: 8 games x 4 rules in 116 s
+  unit-run-1: 2 games x 4 rules in 42 s
+  unit-run-1.0000000001: 2 games x 4 rules in 41 s
+  unit-run-0.9999999999: 2 games x 4 rules in 42 s
+  unit-run-1.0000000002: 2 games x 4 rules in 44 s
+  unit-run-0.9999999998: 2 games x 4 rules in 42 s
+  undo6-run-all: 5 games x 1 rules in 601 s
+done

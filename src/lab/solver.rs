@@ -129,6 +129,14 @@ pub struct Rule {
     /// realisation probability above 1e-6) has gone K iterations without changing; with
     /// ONCE, only until the first restart
     pub stable: Option<(u64, bool)>,
+    /// With `stable` (topic 09's follow-up 2): a share S in (0, 1). A check waits only until
+    /// fewer than S of all sequences changed support status within the last K iterations
+    /// (and K iterations have passed), in place of none changing
+    pub stable_share: Option<f64>,
+    /// With `stable`: the realisation probability above which the gate counts a sequence as
+    /// played, in place of 1e-6 (`SUPPORT_LEVEL`); a support log (`lab run --support`) then
+    /// logs at this level too
+    pub stable_level: Option<f64>,
     /// With full passes and restarts (topic 09, after Cai et al. 2025, who rescale the regret
     /// vector to unit size at a restart): a restart sets each infoset's regret sum to K times
     /// the size (L1) of the regrets its last pass added, in place of the sum as it stood,
@@ -539,6 +547,8 @@ impl Rule {
             warmup: None,
             trigger: Trigger::Exact,
             stable: None,
+            stable_share: None,
+            stable_level: None,
             unit_mass: None,
             adapt: None,
             gain: None,
@@ -780,6 +790,12 @@ impl Rule {
                     };
                     rule.stable = Some((k.parse().ok().filter(|&k| k >= 1).ok_or_else(bad)?, once));
                 }
+                Some(("stableshare", s)) => {
+                    rule.stable_share = Some(number(s).ok().filter(|&s| s > 0.0 && s < 1.0).ok_or_else(|| format!("{}: the support gate's share is a fraction of the sequences, in (0, 1)", text))?)
+                }
+                Some(("stablelevel", l)) => {
+                    rule.stable_level = Some(number(l).ok().filter(|&l| l > 0.0 && l < 1.0).ok_or_else(|| format!("{}: the support gate's level is a realisation probability, in (0, 1)", text))?)
+                }
                 Some(("unit", k)) => {
                     let (k, abs) = match k.strip_suffix(":abs") {
                         Some(k) => (k, true),
@@ -973,7 +989,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_sig: None, pace_pun: None, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, unit_abs: false, restart_current: false, margin: None, precise: false, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_sig: None, pace_pun: None, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, unit_abs: false, restart_current: false, margin: None, precise: false, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1173,6 +1189,12 @@ impl Rule {
             Some((k, true)) => label += &format!("/stable:{}:once", k),
             None => {}
         }
+        if let Some(s) = self.stable_share {
+            label += &format!("/stableshare:{}", s);
+        }
+        if let Some(l) = self.stable_level {
+            label += &format!("/stablelevel:{}", l);
+        }
         if let Some(k) = self.unit_mass {
             label += &format!("/unit:{}{}", k, if self.unit_abs { ":abs" } else { "" });
         }
@@ -1221,6 +1243,8 @@ impl Rule {
             && self.warmup.is_none()
             && self.trigger == Trigger::Exact
             && self.stable.is_none()
+            && self.stable_share.is_none()
+            && self.stable_level.is_none()
             && self.unit_mass.is_none()
             && self.adapt.is_none()
             && self.flip.is_none()
@@ -1578,6 +1602,9 @@ impl Algo {
         if rule.stable.is_some() && rule.trigger != Trigger::Exact {
             return Err(format!("{}: the support-stability trigger holds back exact checks", rule.label()));
         }
+        if (rule.stable_share.is_some() || rule.stable_level.is_some()) && rule.stable.is_none() {
+            return Err(format!("{}: /stableshare and /stablelevel change what /stable waits for", rule.label()));
+        }
         if rule.unit_mass.is_some() && (rule.rescale || rule.restart_mass.is_some() || rule.observe) {
             return Err(format!("{}: a unit mass sets the regret sum a restart leaves, which /rescale and /mass scale and observing never sets", rule.label()));
         }
@@ -1774,10 +1801,17 @@ pub struct Solver<'g> {
     support_order: Vec<(u32, u32)>,
     support_buffers: (Vec<f64>, Vec<f64>),
     support_changed: u64,
+    /// With `stable_share`: per sequence, the last iteration at which its status changed, and
+    /// how many sequences changed within the last K iterations (K the gate's)
+    support_flipped_at: Vec<u64>,
+    support_recent: u64,
     /// With restarts, when set to `Some`: the iterations after which the last iterate's
     /// support changed, as runs of consecutive iterations (first, last, sequences that
     /// changed status, all told). Changes nothing else.
     pub support_log: Option<Vec<(u64, u64, u64)>>,
+    /// With exact restart checks, when set to `Some`: at each restart, before it moves the
+    /// regrets, the sizes of the regret sums it keeps (`SumsRow`). Changes nothing else.
+    pub sums_log: Option<Vec<SumsRow>>,
     /// With `pace_pun`: per infoset, the static signal v (punishability times the payoff
     /// range) the pace reads as k, NaN where there is none; set before the first step
     pub pace_signal: Vec<f64>,
@@ -1905,7 +1939,10 @@ impl<'g> Solver<'g> {
             support_order: vec![],
             support_buffers: (vec![], vec![]),
             support_changed: 0,
+            support_flipped_at: vec![],
+            support_recent: 0,
             support_log: None,
+            sums_log: None,
             pace_signal: vec![],
             baseline: vec![0.0; edges],
             visits: vec![0; if algo.baseline == Baseline::Mean { edges } else { 0 }],
@@ -2818,7 +2855,8 @@ impl<'g> Solver<'g> {
     }
 
     /// Compares the last iterate's support (the sequences it plays with realisation
-    /// probability above `SUPPORT_LEVEL`) with the last iteration's, and notes when it changed
+    /// probability above `SUPPORT_LEVEL`, or the gate's `stable_level`) with the last
+    /// iteration's, and notes when it changed (with `stable_share`, per sequence)
     fn track_support(&mut self) {
         let g = self.game;
         if self.support_order.is_empty() {
@@ -2842,6 +2880,14 @@ impl<'g> Solver<'g> {
             }
             self.support = vec![false; g.num_actions()];
         }
+        let level = self.algo.rule.stable_level.unwrap_or(SUPPORT_LEVEL);
+        let window = match (self.algo.rule.stable, self.algo.rule.stable_share) {
+            (Some((k, _)), Some(_)) => Some(k),
+            _ => None,
+        };
+        if window.is_some() && self.support_flipped_at.is_empty() {
+            self.support_flipped_at = vec![0; g.num_actions()];
+        }
         let (mut sigma, mut plans) = std::mem::take(&mut self.support_buffers);
         self.current_strategy(&mut sigma);
         plans.resize(sigma.len(), 0.0);
@@ -2850,14 +2896,22 @@ impl<'g> Solver<'g> {
             let reach = if parent == u32::MAX { 1.0 } else { plans[parent as usize] };
             for a in g.actions(infoset as usize) {
                 plans[a] = reach * sigma[a];
-                let played = plans[a] > SUPPORT_LEVEL;
+                let played = plans[a] > level;
                 if played != self.support[a] {
                     self.support[a] = played;
                     flips += 1;
+                    if window.is_some() {
+                        self.support_flipped_at[a] = self.steps;
+                    }
                 }
             }
         }
         self.support_buffers = (sigma, plans);
+        if let Some(k) = window {
+            // sequences whose status changed within the last K iterations, this one included
+            let steps = self.steps;
+            self.support_recent = self.support_flipped_at.iter().filter(|&&t| t > 0 && steps - t < k).count() as u64;
+        }
         if flips > 0 {
             self.support_changed = self.steps;
             if let Some(log) = self.support_log.as_mut() {
@@ -2884,9 +2938,13 @@ impl<'g> Solver<'g> {
         // conservative way: no check, no restart, the earlier candidate, the iterate kept
         let margin = rule.margin.unwrap_or(0.0);
         // with the support-stability trigger, checks wait for the support to hold still
-        let allowed = match rule.stable {
-            Some((k, once)) => (once && self.restarts > self.resets) || self.steps - self.support_changed >= k,
-            None => true,
+        // (with /stableshare, only for fewer than the share of sequences to change)
+        let allowed = match (rule.stable, rule.stable_share) {
+            (Some((k, once)), None) => (once && self.restarts > self.resets) || self.steps - self.support_changed >= k,
+            (Some((k, once)), Some(s)) => {
+                (once && self.restarts > self.resets) || (self.steps >= k && (self.support_recent as f64) < s * g.num_actions() as f64)
+            }
+            (None, _) => true,
         };
         let mut state = self.renewal.take().expect("restarts are on");
         let mut sigma = std::mem::take(&mut state.sigma);
@@ -3007,6 +3065,10 @@ impl<'g> Solver<'g> {
                     self.resets += 1;
                 } else {
                     kind = [EventKind::Average, EventKind::Extrapolated, EventKind::Trend][index];
+                    if self.sums_log.is_some() {
+                        let row = self.sums_row(kind);
+                        self.sums_log.as_mut().unwrap().push(row);
+                    }
                     if !observe {
                         if rollback.is_some() {
                             state.saved = Some((self.regrets.clone(), self.instant.clone()));
@@ -3945,6 +4007,47 @@ impl<'g> Solver<'g> {
     /// `[cf reach, own reach, k, scale]`, the reach of chance and the other player summed
     /// over its histories and its player's own reach in its player's last pass, the gain's
     /// running k (NaN without `/gain`), and what the guess is multiplied by now
+    /// The sizes of the regret sums as they stand (for `sums_log`): per infoset its mass,
+    /// the sum of its regrets' positive parts; its counterfactual reach (summed over its
+    /// histories, from the last pass); and what its last pass added, the L1 size of `instant`
+    fn sums_row(&self, kind: EventKind) -> SumsRow {
+        let g = self.game;
+        let (mut total, mut per_cf, mut held) = (0.0, vec![], vec![]);
+        for i in 0..g.infosets() {
+            let range = g.actions(i);
+            let mass: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
+            total += mass;
+            let p = g.info_player[i] as usize;
+            let cf: f64 = g.histories(i).iter().map(|&n| self.reach_cf[p][n as usize]).sum();
+            if cf > 0.0 {
+                per_cf.push(mass / cf);
+            }
+            let added: f64 = if self.instant.is_empty() { 0.0 } else { self.instant[range].iter().map(|r| r.abs()).sum() };
+            if added > 0.0 && mass > 0.0 {
+                held.push(mass / added);
+            }
+        }
+        let median = |v: &mut Vec<f64>| -> f64 {
+            if v.is_empty() {
+                return f64::NAN;
+            }
+            v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+            let n = v.len();
+            if n % 2 == 1 { v[n / 2] } else { 0.5 * (v[n / 2 - 1] + v[n / 2]) }
+        };
+        let gmean = if held.is_empty() { f64::NAN } else { (held.iter().map(|h| h.ln()).sum::<f64>() / held.len() as f64).exp() };
+        SumsRow {
+            step: self.steps,
+            kind,
+            infosets: g.infosets() as u64,
+            mass_mean: total / g.infosets().max(1) as f64,
+            mass_cf_median: median(&mut per_cf),
+            held_median: median(&mut held.clone()),
+            held_gmean: gmean,
+            held_n: held.len() as u64,
+        }
+    }
+
     pub fn diagnostics(&self) -> (&[f64], &[f64], &[f64], Vec<[f64; 5]>) {
         let g = self.game;
         let infosets = (0..g.infosets())
@@ -4045,6 +4148,23 @@ pub struct RestartEvent {
     pub flips: u64,
     /// The trend candidate's NashConv (NaN without one)
     pub trend: f64,
+}
+
+/// `Solver::sums_log`'s row: at a restart, before it moves the regrets
+#[derive(Clone, Copy, Debug)]
+pub struct SumsRow {
+    pub step: u64,
+    pub kind: EventKind,
+    pub infosets: u64,
+    /// The mean over infosets of the regret sum's mass (its positive parts' sum)
+    pub mass_mean: f64,
+    /// The median over infosets with reach of mass / counterfactual reach
+    pub mass_cf_median: f64,
+    /// Over infosets whose last pass added regret: the median and geometric mean of mass /
+    /// the L1 size of what the pass added (passes' worth held), and how many there were
+    pub held_median: f64,
+    pub held_gmean: f64,
+    pub held_n: u64,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -4459,6 +4579,85 @@ mod tests {
             solver.step();
         }
         assert_eq!((solver.checks, solver.restarts), (1, 0));
+    }
+
+    /// Topic 09's follow-up 2: /stableshare:S lets a check through once fewer than S of the
+    /// sequences changed status within the last K iterations (counted here from the plans),
+    /// /stablelevel:L moves the level the gate reads; both parse back and need /stable. The
+    /// sums log changes nothing about the run, and logs one row per restart.
+    #[test]
+    fn share_gate_level_and_sums_log() {
+        let base = "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        for text in [format!("{}/stable:30/stableshare:0.01", base), format!("{}/stable:30/stablelevel:0.001", base),
+                     format!("{}/stable:30:once/stableshare:0.05/stablelevel:0.001", base)] {
+            let rule = Rule::parse(&text).unwrap();
+            assert_eq!(rule.label(), text);
+            assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+        }
+        assert!(Rule::parse(&format!("{}/stable:30/stableshare:0", base)).is_err());
+        assert!(Rule::parse(&format!("{}/stable:30/stableshare:1", base)).is_err());
+        assert!(Rule::parse(&format!("{}/stable:30/stablelevel:0", base)).is_err());
+        let algo = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        assert!(algo(&format!("{}/stableshare:0.01", base)).check().is_err());
+        assert!(algo(&format!("{}/stablelevel:0.001", base)).check().is_err());
+        assert!(algo(&format!("{}/stable:30/stableshare:0.01", base)).check().is_ok());
+        let game = crate::lab::games::build("duel:seed=11", 1).unwrap();
+        let n = game.num_actions();
+        for (k, share, level) in [(10u64, 0.2, 1e-6), (20, 0.05, 1e-6), (10, 0.2, 1e-3)] {
+            let text = format!("{}/stable:{}/stableshare:{}{}", base, k, share,
+                               if level == 1e-6 { String::new() } else { format!("/stablelevel:{}", level) });
+            let mut solver = Solver::new(&game, algo(&text), 0);
+            let mut last_flip = vec![0u64; n];
+            let mut before = vec![false; n];
+            let (mut checks, mut seen) = (0, 0);
+            let mut sigma = vec![];
+            for t in 1..=600u64 {
+                // the gate as the iteration's renewal sees it: flips up to and including t
+                solver.step();
+                solver.current_strategy(&mut sigma);
+                // (the gate reads the support before the check moves the iterate, so recount
+                // from what track_support saw: its own record)
+                let now = solver.support.clone();
+                for a in 0..n {
+                    if now[a] != before[a] {
+                        last_flip[a] = t;
+                    }
+                }
+                before = now;
+                let recent = last_flip.iter().filter(|&&f| f > 0 && t - f < k).count();
+                assert_eq!(recent as u64, solver.support_recent, "{} at {}", text, t);
+                if solver.checks > checks && t > 1 {
+                    assert!(t >= k && (recent as f64) < share * n as f64, "{}: checked at {} with {} of {} changed", text, t, recent, n);
+                    seen += 1;
+                }
+                checks = solver.checks;
+            }
+            assert!(seen > 0 && solver.restarts > 0, "{}", text);
+        }
+        // the level: at 1e-3 the gate's support is the plans above 1e-3
+        let mut solver = Solver::new(&game, algo(&format!("{}/stable:10/stablelevel:0.001", base)), 0);
+        for _ in 0..200 {
+            solver.step();
+        }
+        let plans = game.plans(&solver.support_buffers.0);
+        let want: Vec<bool> = plans.iter().map(|&x| x > 1e-3).collect();
+        assert_eq!(solver.support, want);
+        // the sums log
+        let mut logged = Solver::new(&game, algo(base), 0);
+        logged.sums_log = Some(vec![]);
+        logged.events = Some(vec![]);
+        let mut plain = Solver::new(&game, algo(base), 0);
+        for _ in 0..800 {
+            logged.step();
+            plain.step();
+        }
+        assert_eq!(logged.regrets, plain.regrets);
+        assert_eq!((logged.restarts, logged.checks), (plain.restarts, plain.checks));
+        let rows = logged.sums_log.as_ref().unwrap();
+        let restarts: Vec<u64> = logged.events.as_ref().unwrap().iter()
+            .filter(|e| matches!(e.kind, EventKind::Average | EventKind::Extrapolated | EventKind::Trend)).map(|e| e.step).collect();
+        assert_eq!(rows.iter().map(|r| r.step).collect::<Vec<_>>(), restarts);
+        assert!(!rows.is_empty() && rows.iter().all(|r| r.mass_mean > 0.0 && r.held_n > 0 && r.held_gmean > 0.0));
     }
 
     /// A unit mass sets each restarted infoset's regret sum to K times what its last pass

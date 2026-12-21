@@ -1,0 +1,7 @@
+  duel:seed=9: 0 s
+  duel:seed=64: 0 s
+  duel:seed=56: 0 s
+  duel:seed=10: 2 s
+  duel:seed=932+reveal:0.7: 10 s
+  duel:seed=55: 11 s
+  duel:seed=68: 18 s

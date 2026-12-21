@@ -1,0 +1,152 @@
+  leduc:ranks=9+mistake:10:0.5+scale:0.9999999998 3500: 41 s
+  leduc:ranks=9+mistake:10:0.5+scale:1.0000000002 4300: 50 s
+  duel:seed=51 49998: 78 s
+  duel:seed=51+scale:1.0000000001 49998: 88 s
+  duel:seed=51+scale:0.9999999999 49998: 115 s
+  duel:seed=51+scale:1.0000000002 49998: 125 s
+  leduc:bets=2-2 49998: 134 s
+  leduc:bets=2-2+scale:1.0000000001 49998: 143 s
+  duel:seed=51+scale:0.9999999998 49998: 151 s
+  leduc:bets=2-2+scale:0.9999999999 49998: 152 s
+  leduc:bets=2-2+scale:1.0000000002 49998: 160 s
+  duel:seed=24 49998: 160 s
+  duel:seed=24+scale:1.0000000001 49998: 160 s
+  duel:seed=24+scale:0.9999999999 49998: 160 s
+  duel:seed=24+scale:1.0000000002 49998: 160 s
+  duel:seed=24+scale:0.9999999998 49998: 160 s
+  leduc:bets=2-2+scale:0.9999999998 49998: 161 s
+  duel:seed=24+scale:0.9999999998 45800: 161 s
+  duel:seed=24+scale:0.9999999998 43000: 161 s
+  duel:seed=24+scale:0.9999999998 41100: 161 s
+  duel:seed=24 39700: 161 s
+  leduc:ranks=9+mistake:10:0.5+scale:1.0000000002 2400: 189 s
+  duel:seed=51+scale:0.9999999999 37900: 191 s
+  duel:seed=51 37700: 218 s
+  duel:seed=51+scale:1.0000000001 37700: 220 s
+  duel:seed=51+scale:1.0000000002 37700: 248 s
+  duel:seed=51+scale:0.9999999998 37700: 249 s
+  duel:seed=24+scale:0.9999999999 34300: 249 s
+  duel:seed=24 33800: 249 s
+  duel:seed=24+scale:1.0000000001 33200: 249 s
+  duel:seed=24+scale:1.0000000002 32100: 249 s
+  leduc:bets=2-2 30200: 255 s
+  leduc:bets=2-2+scale:1.0000000001 30200: 261 s
+  leduc:bets=2-2+scale:0.9999999999 30200: 267 s
+  leduc:ranks=9+mistake:10:0.5+scale:0.9999999998 1800: 270 s
+  leduc:bets=2-2+scale:1.0000000002 30200: 273 s
+  duel:seed=24 29800: 273 s
+  duel:seed=24+scale:0.9999999998 29100: 273 s
+  leduc:bets=2-2+scale:0.9999999998 30200: 277 s
+  duel:seed=51+scale:0.9999999999 29000: 296 s
+  duel:seed=51+scale:1.0000000001 28700: 299 s
+  duel:seed=51 28600: 318 s
+  duel:seed=51+scale:1.0000000002 28600: 323 s
+  duel:seed=51+scale:0.9999999998 28600: 342 s
+  duel:seed=24+scale:0.9999999999 22800: 342 s
+  duel:seed=51+scale:0.9999999999 23000: 342 s
+  duel:seed=51 22500: 361 s
+  duel:seed=51+scale:1.0000000001 22700: 361 s
+  duel:seed=51+scale:1.0000000002 22500: 379 s
+  duel:seed=51+scale:0.9999999998 22500: 380 s
+  duel:seed=24+scale:1.0000000001 20900: 380 s
+  duel:seed=24+scale:0.9999999998 20900: 380 s
+  duel:seed=24 20600: 380 s
+  duel:seed=24+scale:1.0000000002 18900: 380 s
+  leduc:ranks=9+mistake:10:0.5+scale:0.9999999998 800: 396 s
+  leduc:ranks=9+mistake:10:0.5+scale:1.0000000002 1100: 397 s
+  leduc:bets=2-2+scale:0.9999999999 15600: 399 s
+  leduc:bets=2-2+scale:1.0000000002 15600: 400 s
+  leduc:bets=2-2+scale:0.9999999998 15600: 402 s
+  leduc:bets=2-2 15500: 403 s
+  duel:seed=24+scale:0.9999999998 15400: 403 s
+  duel:seed=24 15100: 403 s
+  duel:seed=24+scale:0.9999999999 15100: 404 s
+  leduc:bets=2-2+scale:1.0000000001 15500: 405 s
+  duel:seed=24+scale:1.0000000001 12700: 405 s
+  duel:seed=51+scale:0.9999999999 12700: 414 s
+  duel:seed=51+scale:1.0000000001 12400: 416 s
+  duel:seed=51+scale:1.0000000002 12200: 425 s
+  duel:seed=51+scale:0.9999999998 12200: 427 s
+  duel:seed=24 11400: 427 s
+  duel:seed=24+scale:0.9999999998 11100: 427 s
+  duel:seed=24+scale:1.0000000002 10100: 427 s
+  duel:seed=24+scale:0.9999999998 10100: 427 s
+  duel:seed=24+scale:0.9999999998 9300: 427 s
+  duel:seed=24+scale:0.9999999999 8600: 427 s
+  duel:seed=24 8100: 427 s
+  duel:seed=24+scale:0.9999999999 7900: 427 s
+  duel:seed=24+scale:0.9999999999 7400: 427 s
+  duel:seed=51+scale:0.9999999999 7300: 434 s
+  duel:seed=24 7100: 434 s
+  duel:seed=51 11700: 435 s
+  duel:seed=24+scale:0.9999999998 6800: 435 s
+  duel:seed=51+scale:1.0000000001 6900: 440 s
+  duel:seed=51+scale:1.0000000002 6700: 442 s
+  duel:seed=24 6300: 442 s
+  duel:seed=51+scale:0.9999999998 6700: 447 s
+  duel:seed=51 5900: 448 s
+  leduc:bets=2-2+scale:0.9999999998 5900: 448 s
+  leduc:bets=2-2+scale:0.9999999999 5800: 449 s
+  leduc:bets=2-2+scale:1.0000000002 5800: 450 s
+  leduc:bets=2-2 5700: 450 s
+  duel:seed=24+scale:0.9999999998 5200: 450 s
+  duel:seed=24+scale:0.9999999999 5000: 450 s
+  duel:seed=24+scale:0.9999999999 4300: 450 s
+  duel:seed=24+scale:0.9999999998 4100: 450 s
+  duel:seed=24+scale:0.9999999999 3800: 450 s
+  leduc:bets=2-2+scale:1.0000000001 5700: 451 s
+  duel:seed=51+scale:0.9999999999 3600: 455 s
+  duel:seed=51+scale:1.0000000001 3300: 455 s
+  duel:seed=51+scale:1.0000000002 3100: 459 s
+  duel:seed=24+scale:1.0000000002 3100: 459 s
+  duel:seed=24+scale:1.0000000002 2400: 459 s
+  duel:seed=24+scale:1.0000000001 2300: 459 s
+  duel:seed=51+scale:0.9999999998 3100: 460 s
+  duel:seed=24+scale:1.0000000002 2000: 460 s
+  duel:seed=24+scale:0.9999999999 1700: 460 s
+  duel:seed=24+scale:0.9999999998 1600: 460 s
+  duel:seed=24+scale:1.0000000001 1200: 460 s
+  duel:seed=24+scale:0.9999999999 900: 460 s
+  duel:seed=24+scale:0.9999999998 800: 460 s
+  duel:seed=24+scale:1.0000000001 500: 460 s
+  duel:seed=24+scale:0.9999999999 400: 460 s
+  duel:seed=24+scale:0.9999999998 400: 460 s
+  duel:seed=51 2100: 462 s
+  leduc:ranks=9+mistake:10:0.5+scale:1.0000000002 49998: 464 s
+  leduc:ranks=9+mistake:10:0.5+scale:0.9999999998 49998: 473 s
+  duel:seed=24: matched
+  duel:seed=24+scale:0.9999999998: matched
+  duel:seed=24+scale:0.9999999999: matched
+  duel:seed=24+scale:1.0000000001: matched
+  duel:seed=24+scale:1.0000000002: matched
+  duel:seed=51: matched
+  duel:seed=51+scale:0.9999999998: matched
+  duel:seed=51+scale:0.9999999999: matched
+  duel:seed=51+scale:1.0000000001: matched
+  duel:seed=51+scale:1.0000000002: matched
+  leduc:bets=2-2: matched
+  leduc:bets=2-2+scale:0.9999999998: matched
+  leduc:bets=2-2+scale:0.9999999999: matched
+  leduc:bets=2-2+scale:1.0000000001: matched
+  leduc:bets=2-2+scale:1.0000000002: matched
+  leduc:ranks=9+mistake:10:0.5+scale:0.9999999998: matched
+  leduc:ranks=9+mistake:10:0.5+scale:1.0000000002: matched
+                   run_match  before_match  after_match
+tag  copy                                              
+bets 0.9999999998          6             0            0
+     0.9999999999          6             0            0
+     1                     6             0            0
+     1.0000000001          6             0            0
+     1.0000000002          6             0            0
+d24  0.9999999998         30             0            0
+     0.9999999999         24             2            2
+     1                    18             2            4
+     1.0000000001         12             3            4
+     1.0000000002         12             0            0
+d51  0.9999999998          6             0            0
+     0.9999999999          6             0            0
+     1                     6             0            0
+     1.0000000001          6             0            0
+     1.0000000002          6             0            0
+r9m  0.9999999998          6             0            0
+     1.0000000002          6             0            0

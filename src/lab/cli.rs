@@ -175,6 +175,9 @@ lab run options:
                    last iterate's support (sequences with realisation probability above
                    1e-6) changed, as runs of consecutive iterations: first, last, and
                    how many sequences changed status
+  --sums FILE      Also log, for runs with /restart-avg and exact checks, the sizes of
+                   the regret sums at each restart, before it moves them (see SumsRow in
+                   src/lab/solver.rs)
   --out FILE       Append the curves to this CSV file and skip runs it already holds
                    (with the same scoring: see --nc); without it they are printed. A file
                    from before the nc_mode column holds plain scores: it takes only runs
@@ -320,6 +323,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
             // opened once the options are checked
             "--events" => logs.push((std::path::PathBuf::from(value), runner::EVENTS_HEADER, &runner::EVENTS)),
             "--support" => logs.push((std::path::PathBuf::from(value), runner::SUPPORT_HEADER, &runner::SUPPORT)),
+            "--sums" => logs.push((std::path::PathBuf::from(value), runner::SUMS_HEADER, &runner::SUMS)),
             "--pace-signal" => {
                 let text = std::fs::read_to_string(value).map_err(|e| format!("Couldn't read {}: {}", value, e))?;
                 let mut map: HashMap<String, Vec<(usize, f64)>> = HashMap::new();

@@ -1,0 +1,15 @@
+  gatebig-run-1-liars-dice_sides-6_wild-0-share: 1 games x 1 rules in 650 s
+  gatebig-run-1-liars-dice_sides-6_wild-0-coarse: 1 games x 1 rules in 662 s
+  gatebig-run-1-goofspiel_6_info-winners-coarse: 1 games x 1 rules in 551 s
+  gatebig-run-1-goofspiel_6_info-winners-share: 1 games x 1 rules in 576 s
+  gatebig-run-1-leduc_ranks-9_bets-3-3-share: 1 games x 1 rules in 343 s
+  gatebig-run-1-leduc_ranks-9_bets-3-3-coarse: 1 games x 1 rules in 345 s
+  gatebig-run-1-leduc_ranks-12-share: 1 games x 1 rules in 351 s
+  gatebig-run-1-leduc_ranks-12-coarse: 1 games x 1 rules in 340 s
+  gatebig-run-1-goofspiel_6_order-fixed-share: 1 games x 1 rules in 2070 s
+  gatebig-run-1-goofspiel_6_order-fixed-coarse: 1 games x 1 rules in 2094 s
+  gatebig-run-1-leduc_ranks-6_suits-4-share: 1 games x 1 rules in 333 s
+  gatebig-run-1-leduc_ranks-6_suits-4-coarse: 1 games x 1 rules in 339 s
+  gatebig-run-1-leduc_ranks-11_skew_1-share: 1 games x 1 rules in 270 s
+  gatebig-run-1-leduc_ranks-11_skew_1-coarse: 1 games x 1 rules in 269 s
+done

@@ -1,0 +1,3 @@
+  gateB-run-1: 98 games x 5 rules in 400 s
+  gateB-run-1.0000000001: 98 games x 5 rules in 394 s
+done

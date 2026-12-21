@@ -1,0 +1,4 @@
+  p1rerun-run-0.9999999999: 58 games x 1 rules in 348 s
+  p1rerun-run-1.0000000002: 58 games x 1 rules in 359 s
+  p1rerun-run-0.9999999998: 58 games x 1 rules in 348 s
+done
