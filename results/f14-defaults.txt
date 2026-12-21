@@ -1,0 +1,11 @@
+Topic 14 follow-ups: defaults unchanged (experiments/f14_defaults.py)
+before: F:\claude-hdd-scratch\rust_mc_cfr-lab\f14\bin\lab-f0e3a1a-before.exe
+after: F:\claude-hdd-scratch\rust_mc_cfr-lab\f14\bin\lab-f14.exe
+rules: ['pdcfr+', 'pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/pacegrow:8:10:1.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/pacesym/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/pacefreeh:0.001:20:g/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6:mass/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pcfr+/apc:5', 'wpcfr+/apc:9', 'pdcfr+/apc:9/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pcfr+/mi', 'pcfr+/mi:local', 'pcfr+/mi:10000', 'pcfr+/ir', 'pcfr+/guess:cur:1:0.3333333333']
+games: ['duel:seed=51', 'leduc:bets=2-2', 'signal:seed=5', 'liars-dice:sides=5:dice=1-1:wild=1', 'kuhn', 'leduc+scale:1.0000000001']
+
+lab run: 1632 rows (102 runs: 6 games x 17 rules, 5,000 iterations); identical apart from seconds: True
+events: 8471 lines; identical: True
+support: 6645 lines; identical: True
+cycle actions: 82321 lines; identical: True
+cycle infosets: 27441 lines; identical: True

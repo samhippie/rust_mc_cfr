@@ -121,7 +121,15 @@ lab run options:
                    its increment flipped on M of its last W passes, where g >= LO;
                    /pacefreeh:T:N[:g] frees a shrink from the cap where k (or g) has been
                    below T for N passes; /paceexempt:STEP:GLO:GHI exempts from the cap
-                   the infosets with g in [GLO, GHI] after STEP iterations. Topic 10:
+                   the infosets with g in [GLO, GHI] after STEP iterations. Topic 14's
+                   follow-ups: /pacefreeflip:FRAC:W frees a shrink from the cap where the
+                   increment flipped on more than FRAC x W of the infoset's last W passes
+                   (a two-cycle); /pacegrowoff grows (with /pacegrow) only where the
+                   infoset's guess is off (scale 0); /gainp:M:C:noguess leaves the guess
+                   alone (only the pace reads g; with /apc, alpha then sets the guess,
+                   and alpha's dR is taken before the pace rescales); /mi:...:rel puts
+                   MI's floor in units of the infoset's last pass (count / ETA times the
+                   L1 size of the regrets it added). Topic 10:
                    /pacesig:Z shrinks only where the fit's upper bound (k + Z SE) / S
                    is below LO (SE from each pass's fitted k), and to that bound.
                    Topic 11: /pacepun:C reads g = C v / S in place of k / S, v the
