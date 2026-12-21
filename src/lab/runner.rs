@@ -8,7 +8,7 @@
 use std::collections::{HashMap, HashSet};
 use std::io::Write;
 use std::sync::Mutex;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use super::games;
@@ -35,6 +35,20 @@ pub const SUPPORT_HEADER: &str = "run_id,game,rule,first,last,flips";
 pub static SUMS: Mutex<Option<std::fs::File>> = Mutex::new(None);
 
 pub const SUMS_HEADER: &str = "run_id,game,rule,step,kind,infosets,mass_mean,mass_cf_median,held_median,held_gmean,held_n";
+
+/// Topic 15's follow-up 5: where `lab run --diag` logs each infoset's state every
+/// `DIAG_EVERY` iterations of a full-pass run, if set. Reading the state changes nothing.
+pub static DIAG: Mutex<Option<std::fs::File>> = Mutex::new(None);
+
+/// How many iterations apart `--diag` logs (`--diag-every`)
+pub static DIAG_EVERY: AtomicU64 = AtomicU64::new(100);
+
+/// `step` counts iterations, `work` iterations and restart checks (the checkpoints' unit);
+/// per infoset: its counterfactual reach, the gain's running k, the guess's scale, the product
+/// of its pace's factors (reset at each restart under `:undo`; `Solver::diagnostics`), the sum
+/// of its positive regrets and g = k / sum (0 without a positive regret); then per action,
+/// separated by `;`, its regret and the strategy the next iteration plays
+pub const DIAG_HEADER: &str = "run_id,game,rule,step,work,restarts,infoset,player,reach_cf,k,scale,pace,sum,g,regrets,sigma";
 
 /// How the lab scores a NashConv it reports (`--nc`): a run's checkpoints (`nash_conv`,
 /// `nash_conv_last`, and which of the average and the restart point answers), `lab trace`,
@@ -240,6 +254,11 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     if sizing {
         solver.sums_log = Some(vec![]);
     }
+    let diagnosing = spec.algo.estimator == Estimator::Full && DIAG.lock().unwrap().is_some();
+    let every = DIAG_EVERY.load(Ordering::Relaxed).max(1);
+    let diag_prefix = if diagnosing { format!("{},{},{}", spec.id(), spec.game, spec.algo.rule.label()) } else { String::new() };
+    let mut diag_rows = String::new();
+    let mut diag_sigma = vec![];
     let mut evaluator = spec.scoring.evaluator(game);
     let (budget, by_touches) = match spec.budget {
         Budget::Steps(n) => (n, false),
@@ -262,6 +281,9 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
         // a restart's checks count as iterations
         while (if by_touches { solver.touches } else { solver.steps + solver.checks }) < target {
             solver.step();
+            if diagnosing && solver.steps % every == 0 {
+                diag_record(game, &solver, &diag_prefix, &mut diag_sigma, &mut diag_rows);
+            }
         }
         solving += start.elapsed();
         solver.average_strategy(&mut sigma);
@@ -345,7 +367,27 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
             file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the sums file");
         }
     }
+    if diagnosing && let Some(file) = DIAG.lock().unwrap().as_mut() {
+        file.write_all(diag_rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the diag file");
+    }
     curve
+}
+
+/// `--diag`: one row per infoset of the solver's state after its latest iteration (and any
+/// restart check that followed it), as `DIAG_HEADER` lays it out. Reads only.
+fn diag_record(game: &GameTree, solver: &Solver, prefix: &str, sigma: &mut Vec<f64>, rows: &mut String) {
+    use std::fmt::Write as _;
+    let (_, _, regrets, per) = solver.diagnostics();
+    solver.current_strategy(sigma);
+    for i in 0..game.infosets() {
+        let [cf, _own, k, scale, pace] = per[i];
+        let range = game.actions(i);
+        let sum: f64 = regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
+        let g = if sum > 0.0 && k.is_finite() { k / sum } else { 0.0 };
+        let join = |v: &[f64]| v.iter().map(|x| format!("{:e}", x)).collect::<Vec<_>>().join(";");
+        let _ = writeln!(rows, "{},{},{},{},{},{},{:e},{:e},{:e},{:e},{:e},{:e},{},{}", prefix, solver.steps, solver.steps + solver.checks,
+            solver.restarts, i, game.info_player[i], cf, k, scale, pace, sum, g, join(&regrets[range.clone()]), join(&sigma[range]));
+    }
 }
 
 /// A checkpoint of a traced run
@@ -886,6 +928,41 @@ mod tests {
             assert_eq!((p.steps, p.nash_conv.to_bits()), (q.steps, q.nash_conv.to_bits()));
         }
         assert_ne!(base.id(), RunSpec { stop: Some((below, 100)), ..base.clone() }.id());
+    }
+
+    /// Topic 15's follow-up 5: `--diag` reads each infoset's state every N iterations and
+    /// leaves the curve alone, bit for bit
+    #[test]
+    fn diag_logging_leaves_the_curve_alone() {
+        let tree = games::build("kuhn", 1).unwrap();
+        let rule = Rule::parse("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse").unwrap();
+        let base = RunSpec { algo: Algo::new(rule, Estimator::Full, 1), first: 1, points_per_decade: 10.0, ..spec("kuhn", Engine::Lab, Rule::vanilla(), 1, 0, 2000) };
+        let plain = run(&tree, &base).unwrap();
+        let path = std::env::temp_dir().join(format!("rust_mc_cfr-lab-diag-{}.csv", std::process::id()));
+        *DIAG.lock().unwrap() = Some(std::fs::File::create(&path).unwrap());
+        DIAG_EVERY.store(7, Ordering::Relaxed);
+        let logged = run(&tree, &base).unwrap();
+        *DIAG.lock().unwrap() = None;
+        DIAG_EVERY.store(100, Ordering::Relaxed);
+        assert_eq!(plain.len(), logged.len());
+        for (p, q) in plain.iter().zip(&logged) {
+            assert_eq!((p.steps, p.nash_conv.to_bits(), p.nash_conv_last.to_bits()), (q.steps, q.nash_conv.to_bits(), q.nash_conv_last.to_bits()));
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        std::fs::remove_file(&path).ok();
+        let id = base.id();
+        let rows: Vec<Vec<&str>> = text.lines().filter(|l| l.starts_with(id.as_str())).map(|l| l.split(',').collect()).collect();
+        assert!(rows.len() >= 200 && rows.len() % tree.infosets() == 0, "{} rows", rows.len());
+        for (j, r) in rows.iter().enumerate() {
+            assert_eq!(r.len(), DIAG_HEADER.split(',').count());
+            let step: u64 = r[3].parse().unwrap();
+            assert_eq!(step, 7 * (j / tree.infosets() + 1) as u64);
+            assert!(r[4].parse::<u64>().unwrap() >= step);
+            let pace: f64 = r[11].parse().unwrap();
+            assert!(pace > 0.0 && pace <= 1.0 + 1e-12, "{}", pace);
+            let total: f64 = r[15].split(';').map(|x| x.parse::<f64>().unwrap()).sum();
+            assert!((total - 1.0).abs() < 1e-9, "{}", total);
+        }
     }
 
     #[test]

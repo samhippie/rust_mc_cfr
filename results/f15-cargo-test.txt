@@ -1,0 +1,239 @@
+   Compiling rust_mc_cfr v0.1.0 (C:\Users\Sam\repos\rust_mc_cfr-lab)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 10s
+     Running unittests src\lib.rs (target-alt2\release\build\rust_mc_cfr/8989ab4f452873ac\out\rust_mc_cfr-8989ab4f452873ac.exe)
+
+running 212 tests
+test best_response::tests::kuhn_nash_equilibrium ... ok
+test best_response::tests::kuhn_uniform ... ok
+test best_response::tests::leduc_uniform ... ok
+test best_response::tests::details_add_up_to_the_best_response_gains ... ok
+test best_response::tests::rock_paper_scissors ... ok
+test cfr::tests::batching_groups_traversals_into_iterations ... ok
+test best_response::tests::matches_reference_implementation ... ok
+test best_response::tests::lists_kuhn_infosets ... ok
+test extrapolation::tests::extrapolation_finds_a_linear_iteration_s_fixed_point ... ok
+test fp_mode::tests::each_phase_gets_one_answer_on_any_thread ... ok
+test full_width::reveal::tests::all_is_perfect_information_moving_second ... ok
+test full_width::reveal::tests::current_move_in_matrix_games ... ok
+test full_width::reveal::tests::information_is_ordered ... ok
+test full_width::reveal::tests::matches_the_labs_refine ... ok
+test full_width::reveal::tests::refinements_keep_perfect_recall_and_order ... ok
+test full_width::tests::gain_lift_needs_a_gain - should panic ... ok
+test full_width::tests::kuhn_converges_to_the_game_value ... ok
+test full_width::tests::layout_and_best_strategy ... ok
+test cfr::tests::both_samplings_converge_on_kuhn ... ok
+test full_width::tests::pace_cap_free_is_above_zero - should panic ... ok
+test full_width::tests::pace_cap_free_is_finite - should panic ... ok
+test full_width::tests::pace_cap_free_needs_a_cap - should panic ... ok
+test full_width::tests::pace_cap_is_at_least_one - should panic ... ok
+test full_width::tests::pace_cap_needs_a_pace - should panic ... ok
+test full_width::tests::pace_capped ... ok
+test full_width::tests::leduc_converges_with_each_scheme ... ok
+test full_width::tests::pace_undone_at_restarts ... ok
+test full_width::tests::pace_undone_needs_a_pace - should panic ... ok
+test full_width::tests::pace_undone_needs_restarts - should panic ... ok
+test full_width::tests::pooled_gain_needs_a_gain - should panic ... ok
+test full_width::tests::prediction_and_restarts_converge ... ok
+test full_width::tests::scaling_an_infoset_keeps_its_strategy ... ok
+test game::double_matrix_game::test::transpose_test ... ok
+test game::game::tests::infoset_hashes_keep_small_histories_apart ... ok
+test game::kuhn::tests::deal_is_a_chance_node ... ok
+test game::kuhn::tests::payoffs ... ok
+test game::leduc::tests::check_check_goes_to_chance ... ok
+test game::leduc::tests::fold_payoff ... ok
+test game::leduc::tests::legal_actions ... ok
+test game::leduc::tests::showdown_after_raises ... ok
+test game::leduc::tests::tie_splits ... ok
+test game::liars_dice::tests::false_bid_loses ... ok
+test game::liars_dice::tests::legal_actions ... ok
+test game::liars_dice::tests::wild_sixes_count ... ok
+test game::matrix_game::tests::rps_p1_wins ... ok
+test game::matrix_game::tests::rps_p2_wins ... ok
+test game::matrix_game::tests::rps_tie ... ok
+test game::ocp::deal_tests::sampled_deal_matches_chance_outcomes ... ok
+test game::ocp::tests::early_p2_fold ... ok
+test game::ocp::tests::early_showdown ... ok
+test game::ocp::tests::late_p1_fold ... ok
+test game::ocp::tests::late_p2_fold ... ok
+test game::ocp::tests::late_showdown ... ok
+test game::skulls::tests::extended_bidding ... ok
+test game::skulls::tests::reward_flipping_p1 ... ok
+test game::skulls::tests::reward_flipping_p2 ... ok
+test game::skulls::tests::reward_self_elimination_p1 ... ok
+test game::skulls::tests::reward_self_elimination_p2 ... ok
+test game::tictactoe::tests::has_col ... ok
+test game::tictactoe::tests::has_diagonals ... ok
+test game::tictactoe::tests::has_no_col ... ok
+test game::tictactoe::tests::has_no_diagonals ... ok
+test game::tictactoe::tests::has_no_row ... ok
+test game::tictactoe::tests::has_row ... ok
+test game::tictactoe::tests::plays_game ... ok
+test game::tictactoe::tests::plays_game_tie ... ok
+test lab::cli::tests::features_skip_only_the_same_scoring ... ok
+test lab::cli::tests::punish_and_trace_mark_their_scoring ... ok
+test lab::cli::tests::run_scores_precisely_by_default_and_marks_its_rows ... ok
+test lab::cli::tests::seed_lists ... ok
+test lab::features::tests::kuhn_features ... ok
+test lab::features::tests::m_constant_is_the_same_every_time ... ok
+test lab::games::duel::tests::knobs ... ok
+test lab::games::goofspiel::tests::sizes ... ok
+test cfr::tests::disk_strategy_store_matches_memory ... ok
+test lab::games::liars_dice::tests::four_sides_has_its_known_size ... ok
+test lab::games::liars_dice::tests::more_dice ... ok
+test lab::games::liars_dice::tests::separate_rolls_are_the_same_game ... ok
+test full_width::tests::pace_capped_free ... ok
+test lab::games::matrix::tests::shapes_and_rank ... ok
+test lab::games::poker::tests::default_rules_are_the_crates_games ... ok
+test lab::games::liars_dice::tests::six_sides_is_the_crates_game ... ok
+test lab::games::poker::tests::knobs_change_the_game ... ok
+test lab::games::poker::tests::hints_are_signals_of_the_other_rank ... ok
+test lab::games::tests::names_parse ... ok
+test lab::games::tests::separate_dice_can_be_shown_one_at_a_time ... ok
+test lab::runner::tests::a_rerun_skips_what_the_file_holds ... ok
+test lab::runner::tests::checkpoints_are_geometric_and_end_at_the_budget ... ok
+test lab::runner::tests::diag_logging_leaves_the_curve_alone ... ok
+test lab::runner::tests::extra_checkpoints_and_stopping_leave_the_curve_alone ... ok
+test lab::games::tests::a_hundred_games_from_each_generator ... ok
+test lab::runner::tests::old_files_take_only_explicit_plain_runs ... ok
+test lab::runner::tests::plain_ids_stay_and_precise_ids_differ ... ok
+test lab::runner::tests::punish_solves_as_run_does ... ok
+test lab::runner::tests::rows_mark_their_scoring ... ok
+test lab::runner::tests::runs_dont_depend_on_the_thread_count_or_thread ... ok
+test lab::runner::tests::scoring_defaults_to_precise_and_changes_only_the_scores ... ok
+test lab::runner::tests::skipping_doesnt_cross_scorings ... ok
+test lab::runner::tests::trees_dont_depend_on_the_threads_that_build_them ... ok
+test lab::solver::tests::a_zero_baseline_changes_nothing ... ok
+test lab::solver::tests::adapt_and_switch ... ok
+test lab::solver::tests::an_initial_discount_scales_the_first_iteration ... ok
+test lab::solver::tests::apc_follows_its_sums ... ok
+test lab::solver::tests::apdcfr_weights ... ok
+test lab::solver::tests::chopping_at_zero_changes_nothing ... ok
+test lab::solver::tests::chopping_projects_onto_the_chopped_orthant ... ok
+test lab::solver::tests::current_restarts_and_absolute_levels ... ok
+test lab::solver::tests::discount_clocks ... ok
+test lab::solver::tests::every_rule_converges ... ok
+test lab::solver::tests::fitted_scales_stay_in_range ... ok
+test lab::solver::tests::floors_hold ... ok
+test lab::solver::tests::full_passes_match_full_width ... ok
+test lab::games::goofspiel::tests::symmetric_games_are_worth_nothing ... ok
+test lab::runner::tests::lab_sampling_agrees_with_the_reference_engine ... ok
+test lab::solver::tests::gain_pooled ... ok
+test lab::solver::tests::gain_without_guess ... ok
+test lab::solver::tests::ir_keeps_the_norm ... ok
+test lab::solver::tests::labels_parse_back ... ok
+test lab::solver::tests::local_clocks_match_the_global_one_with_full_passes ... ok
+test lab::solver::tests::margin ... ok
+test lab::solver::tests::mi_relative_floor ... ok
+test lab::solver::tests::mmd_finds_the_regularised_equilibrium_of_a_matrix_game ... ok
+test lab::solver::tests::pace ... ok
+test lab::solver::tests::pace_capped ... ok
+test lab::solver::tests::pace_capped_free ... ok
+test lab::solver::tests::pace_exempted ... ok
+test lab::solver::tests::pace_free_from_flips ... ok
+test lab::solver::tests::pace_free_from_history ... ok
+test lab::solver::tests::pace_grown ... ok
+test lab::solver::tests::pace_grown_where_off ... ok
+test lab::solver::tests::gain ... ok
+test lab::solver::tests::pace_held ... ok
+test lab::solver::tests::pace_product_stays_above_its_floor ... ok
+test lab::solver::tests::pace_refund ... ok
+test lab::solver::tests::pace_punishability ... ok
+test lab::solver::tests::pace_symmetric ... ok
+test lab::solver::tests::pace_significant ... ok
+test lab::solver::tests::pace_undone_at_restarts ... ok
+test lab::solver::tests::phase_7_modifiers_parse_back ... ok
+test lab::solver::tests::pace_waited ... ok
+test lab::solver::tests::precise_restart_checks ... ok
+test lab::solver::tests::restarts_from_the_average_converge ... ok
+test lab::solver::tests::rules_match_their_definitions_on_a_matrix_game ... ok
+test lab::solver::tests::phase_7_rules_converge_on_kuhn ... ok
+test lab::solver::tests::sampled_restarts ... ok
+test lab::solver::tests::full_width_s_prediction_and_restarts_match ... ok
+test lab::solver::tests::sampled_mmd_follows_the_full_one ... ok
+test lab::solver::tests::sampled_schemes_converge_on_leduc ... ok
+test lab::solver::tests::sampled_rules_with_baselines_converge_on_kuhn ... ok
+test lab::solver::tests::share_gate_level_and_sums_log ... ok
+test lab::solver::tests::sampling_converges_on_kuhn_and_repeats_with_its_seed ... ok
+test lab::solver::tests::simultaneous_updates_use_the_same_strategies ... ok
+test lab::solver::tests::shrunk_scales_fall_with_the_noise_weight ... ok
+test lab::solver::tests::support_tracking_and_the_stability_trigger ... ok
+test lab::solver::tests::stabilised_and_greedy_rules_converge_on_kuhn ... ok
+test lab::solver::tests::the_new_modifiers_reduce_to_the_old_rules ... ok
+test lab::solver::tests::the_regret_bound_bounds_the_average ... ok
+test lab::solver::tests::topic_09_labels ... ok
+test lab::solver::tests::topic_16_labels ... ok
+test lab::solver::tests::sampled_updates_are_unbiased ... ok
+test lab::solver::tests::trend ... ok
+test lab::solver::tests::unit_mass_and_the_step_trigger ... ok
+test lab::solver::tests::warmup ... ok
+test lab::transform::tests::a_file_takes_transforms ... ok
+test lab::transform::tests::blind_is_the_same_game_and_its_split_is_irrelevant ... ok
+test lab::transform::tests::payoff_transforms_do_what_they_say ... ok
+test lab::transform::tests::refine_for_both_players_at_the_root_matches_reveal ... ok
+test lab::solver::tests::the_predictive_baseline_reaches_zero_variance ... ok
+test lab::transform::tests::refine_modes_differ_where_actions_are_hidden ... ok
+test lab::transform::tests::structural_transforms_keep_the_game_sound ... ok
+test lab::tree::tests::a_saved_tree_loads_back_the_same ... ok
+test lab::tree::tests::double_double_keeps_what_f64_rounds ... ok
+test lab::tree::tests::evaluation_matches_the_game_walking_best_response ... ok
+test lab::tree::tests::precise_evaluation_is_shift_invariant ... ok
+test lab::transform::tests::refine_splits_only_the_players_infosets ... ok
+test lab::tree::tests::precise_nash_conv_is_not_negative ... ok
+test lab::tree::tests::standard_games_have_their_known_sizes ... ok
+test lab::tree::tests::uniform_policy_matches_the_reference_values ... ok
+test regret::compact::tests::entries_fill_chunks_without_spanning_them ... ok
+test regret::compact::tests::matches_the_shared_store ... ok
+test regret::discount::tests::every_exponent_keeps_its_own_table ... ok
+test regret::discount::tests::linear_is_the_ratio ... ok
+test lab::tree::tests::precise_evaluation_matches_the_plain_one ... ok
+test regret::discount::tests::products_come_from_the_table ... ok
+test regret::discount::tests::products_match_multiplying_the_factors ... ok
+test lab::solver::tests::topic_16_rules_converge ... ok
+test regret::hash_regret_provider::tests::gets_regret ... ok
+test regret::hash_regret_provider::tests::handles_delta_request_existing ... ok
+test regret::hash_regret_provider::tests::handles_delta_request_new ... ok
+test regret::hash_regret_provider::tests::sends_delta_existing ... ok
+test regret::hash_regret_provider::tests::sends_delta_new ... ok
+test regret::regret_provider::tests::discounts_catch_up_over_long_gaps ... ok
+test regret::regret_provider::tests::linear_discount_catches_up ... ok
+test regret::regret_provider::tests::plus_floors ... ok
+test regret::regret_provider::tests::pow_matches_powf ... ok
+test regret::regret_provider::tests::strategy_weighting ... ok
+test regret::regret_provider::tests::vanilla_just_adds ... ok
+test regret::shared_regret_provider::tests::accumulates_across_handlers ... ok
+test rng::tests::below_covers_the_range ... ok
+test rng::tests::floats_stay_in_range ... ok
+test rng::tests::never_picks_a_zero_weight ... ok
+test rng::tests::new_generators_differ ... ok
+test rng::tests::samples_in_proportion ... ok
+test tests::gain_takes_mass_and_pooled ... ok
+test tests::pace_cap_free ... ok
+test tests::pace_cap_needs_a_pace ... ok
+test tests::pace_needs_a_gain ... ok
+test tests::pace_undo_needs_restarts ... ok
+test tests::predict_scale_needs_a_predictive_algorithm ... ok
+test tests::switch_and_warmup_need_restarts ... ok
+test regret::discount::tests::products_past_the_table_match_too ... ok
+test regret::disk_strategy::tests::matches_a_store_in_memory ... ok
+
+test result: ok. 212 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.67s
+
+     Running unittests src\bin\lab.rs (target-alt2\release\build\rust_mc_cfr/f4a17ace657fda51\out\lab-f4a17ace657fda51.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src\main.rs (target-alt2\release\build\rust_mc_cfr/342d82ddb8794ad4\out\rust_mc_cfr-342d82ddb8794ad4.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rust_mc_cfr
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

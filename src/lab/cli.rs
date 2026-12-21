@@ -186,6 +186,11 @@ lab run options:
   --sums FILE      Also log, for runs with /restart-avg and exact checks, the sizes of
                    the regret sums at each restart, before it moves them (see SumsRow in
                    src/lab/solver.rs)
+  --diag FILE      Topic 15: also log, for full-pass runs, every infoset's state every N
+                   iterations (--diag-every N, default 100): the gain's k, the guess's
+                   scale, the pace's product of factors, the sum of positive regrets, g,
+                   and per action its regret and next strategy (see DIAG_HEADER in
+                   src/lab/runner.rs). Reading the state changes no run.
   --out FILE       Append the curves to this CSV file and skip runs it already holds
                    (with the same scoring: see --nc); without it they are printed. A file
                    from before the nc_mode column holds plain scores: it takes only runs
@@ -332,6 +337,14 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
             "--events" => logs.push((std::path::PathBuf::from(value), runner::EVENTS_HEADER, &runner::EVENTS)),
             "--support" => logs.push((std::path::PathBuf::from(value), runner::SUPPORT_HEADER, &runner::SUPPORT)),
             "--sums" => logs.push((std::path::PathBuf::from(value), runner::SUMS_HEADER, &runner::SUMS)),
+            "--diag" => logs.push((std::path::PathBuf::from(value), runner::DIAG_HEADER, &runner::DIAG)),
+            "--diag-every" => {
+                let n: u64 = number(flag, value)?;
+                if n == 0 {
+                    return Err(String::from("--diag-every takes a number above 0"));
+                }
+                runner::DIAG_EVERY.store(n, std::sync::atomic::Ordering::Relaxed);
+            }
             "--pace-signal" => {
                 let text = std::fs::read_to_string(value).map_err(|e| format!("Couldn't read {}: {}", value, e))?;
                 let mut map: HashMap<String, Vec<(usize, f64)>> = HashMap::new();
