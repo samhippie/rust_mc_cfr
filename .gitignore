@@ -89,3 +89,4 @@
 /target-pinned-*
 /results/rep2-*.csv
 /results/stab-copies-*.csv
+/results/f01-*.csv
