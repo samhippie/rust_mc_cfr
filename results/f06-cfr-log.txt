@@ -1,0 +1,16 @@
+  load 5% (others 5%): 8 processes
+cfr copy 1: 276 games x 1 rules, --jobs 8
+  done in 33s wall
+  load 5% (others 5%): 8 processes
+cfr copy 1.0000000001: 276 games x 1 rules, --jobs 8
+  done in 34s wall
+  load 5% (others 5%): 8 processes
+cfr copy 0.9999999999: 276 games x 1 rules, --jobs 8
+  done in 34s wall
+  load 5% (others 5%): 8 processes
+cfr copy 1.0000000003: 276 games x 1 rules, --jobs 8
+  done in 34s wall
+  load 5% (others 5%): 8 processes
+cfr copy 0.9999999997: 276 games x 1 rules, --jobs 8
+  done in 34s wall
+all done in 201s wall

@@ -1,0 +1,25 @@
+  load 4% (others 4%): 8 processes
+fu1 copy 1: 192 games x 4 rules, --jobs 8
+  done in 177s wall
+  load 5% (others 5%): 8 processes
+fu1 copy 1: 192 games x 1 rules, --jobs 8
+  done in 54s wall
+  load 4% (others 4%): 8 processes
+fu1 copy 1.0000000001: 192 games x 4 rules, --jobs 8
+  done in 177s wall
+  load 5% (others 5%): 8 processes
+fu1 copy 1.0000000001: 192 games x 1 rules, --jobs 8
+  done in 55s wall
+  load 4% (others 4%): 8 processes
+fu1 copy 0.9999999999: 192 games x 4 rules, --jobs 8
+  done in 178s wall
+  load 4% (others 4%): 8 processes
+fu1 copy 0.9999999999: 192 games x 1 rules, --jobs 8
+  done in 54s wall
+  load 5% (others 5%): 8 processes
+gridB copy 1.0000000001: 96 games x 36 rules, --jobs 8
+  done in 647s wall
+  load 5% (others 5%): 8 processes
+gridB copy 0.9999999999: 96 games x 36 rules, --jobs 8
+  done in 649s wall
+all done in 2041s wall

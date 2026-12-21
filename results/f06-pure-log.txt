@@ -1,0 +1,7 @@
+liars-dice:sides=2:dice=1-1:wild=0: isolated False, free 21/16, ties 16 (live 7), min gap 0.00e+00, min live gap 0.00e+00, cfr last nc 5.10e-02
+signal:seed=27: isolated False, free 40/40, ties 26 (live 12), min gap 0.00e+00, min live gap 0.00e+00, cfr last nc 1.64e-02
+signal:seed=12: isolated False, free 14/136, ties 53 (live 9), min gap 0.00e+00, min live gap 0.00e+00, cfr last nc 1.07e-04
+liars-dice:sides=2:dice=1-2:wild=0: isolated False, free 19/157, ties 74 (live 12), min gap 0.00e+00, min live gap 0.00e+00, cfr last nc 3.13e-02
+signal:seed=45: isolated False, free 42/42, ties 26 (live 10), min gap 0.00e+00, min live gap 0.00e+00, cfr last nc 0.00e+00
+signal:seed=38: isolated False, free 33/107, ties 42 (live 9), min gap 0.00e+00, min live gap 0.00e+00, cfr last nc 3.11e-05
+wrote results/f06-pure.csv and f06-pure-seqs.csv
