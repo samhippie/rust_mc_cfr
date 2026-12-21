@@ -1,0 +1,43 @@
+  signal 1/10: signal:seed=1702 (4801 nodes)
+  signal 2/10: signal:seed=98039 (18271 nodes)
+  signal 3/10: signal:seed=61145 (9241 nodes)
+  signal 4/10: signal:seed=77967 (811 nodes)
+  signal 5/10: signal:seed=72166 (253 nodes)
+  signal 6/10: signal:seed=74131 (3151 nodes)
+  signal 7/10: signal:seed=5024 (6157 nodes)
+  signal 8/10: signal:seed=96408 (1177 nodes)
+  signal 9/10: signal:seed=20111 (16741 nodes)
+  signal 10/10: signal:seed=24896 (18271 nodes)
+  duel 1/6: duel:seed=43055 (161 nodes)
+  duel 2/6: duel:seed=14412 (11053 nodes)
+  duel 3/6: duel:seed=69329 (361 nodes)
+  duel 4/6: duel:seed=48229 (9109 nodes)
+  duel 5/6: duel:seed=30484 (1013 nodes)
+  duel 6/6: duel:seed=33341 (280 nodes)
+  transformed 1/10: signal:seed=49181+depth:6 (505 nodes)
+  transformed 2/10: kuhn+dup:1:0.5:16306 (86 nodes)
+  transformed 3/10: liars-dice:4+noise:0.03:99220+noise:0.3:46535 (8177 nodes)
+  transformed 4/10: duel:seed=11830+noise:0.03:37217 (1964 nodes)
+  transformed 5/10: kuhn+drop:0.25:45266+noise:0.1:53408 (46 nodes)
+  transformed 6/10: goofspiel:4:order=random+depth:6 (2581 nodes)
+  transformed 7/10: leduc+depth:4+mistake:15:1:24135 (781 nodes)
+  transformed 8/10: liars-dice:4+drop:0.25:8993 (7705 nodes)
+  transformed 9/10: duel:seed=30810+mistake:15:0.25:40638 (10066 nodes)
+  transformed 10/10: duel:seed=96408+noise:0.3:52825 (361 nodes)
+  matrix 1/4: matrix:seed=53396 (43 nodes)
+  matrix 2/4: matrix:seed=73649 (26 nodes)
+  matrix 3/4: matrix:seed=92635 (37 nodes)
+  matrix 4/4: matrix:seed=34509 (25 nodes)
+# Topic 16 follow-up 3: the held-out games
+
+Written by `experiments/f16_heldout.py` before any rule ran on these games. 1. Collects every game string the lab has used: the `game` column of every results/**/*.csv(.gz) (the .csv where both exist; this follow-up's own f16-* files left out), plus every game-like token in results/**/*.md and *.txt and in claude-scratch/research_topics/*.md (topic files). From them, the seeds used by each seeded generator (signal, duel, matrix: `seed=N`) and by each seeded transform (mistake, noise, skew, dup, drop: the last parameter). 2. Draws candidates with E4's generators and transforms (experiments/e4.py candidates(): the same parameter menus) but with seeds from 1,000-99,999, from random.Random(zlib.crc32(b"topic16-heldout")), in a fixed order of families with quotas in proportion to the 192's seeded families (signal 56, duel 35, transformed 56, matrix 19 of 166 -> 10, 6, 10, 4 of 30). Families with fixed game lists (classic poker, liars-dice, goofspiel; 26 of the 192) have no unused instances, so none are drawn; transformed games keep E4's bases (kuhn, leduc, kuhn:6, liars-dice:4, two goofspiel:4 variants, or a fresh signal/duel seed). 3. Keeps a candidate when its string, its generator seed and every transform seed are unused, it builds, it has 20 to 20,000 nodes (E4 allowed 100,000; the cap keeps 480 runs at 50,000 inside the budget, and is fixed here before any run), and it is not degenerate as the 192/84 split defines it (analysis/e4.py: plain CFR's last iterate at 5,000 full-pass iterations has NashConv below 1e-12 times the payoff range). 4. Shuffles the 30 with the same generator: the first 10 are the screen games, the other 20 the report games. Writes results/f16-heldout-games.csv (game, family, base_family, nodes, range, role, cfr's last iterate at 5,000) and results/f16-heldout.md (what was collected and every rejected candidate with its reason), and results/f16-ranges.csv (the 30 games' payoff ranges, for the analyses).
+
+Collected 2006 distinct game strings from the `game` columns of 3191 result CSVs and 1111 game-like tokens from 492 text files (results/**/*.md, *.txt and the topic files).
+
+Seeds already used: signal 85 (largest 948), duel 79 (largest 976), matrix 20 (largest 38), mistake 20 (largest 971), noise 10 (largest 953), skew 17 (largest 998), dup 7 (largest 930), drop 12 (largest 997).
+
+Drawn: 66 candidates; kept 30; rejected 36.
+
+| game | family | base family | nodes | payoff range | role | cfr's last iterate at 5,000 |
+|---|---|---|---|---|---|---|
+exit 0

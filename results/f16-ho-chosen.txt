@@ -1,0 +1,3 @@
+fraction=pcfr+/restart-avg:0.5
+theta=pdcfr+/guess:cur:1:0.6666666667
+alpha_max=pcfr+/apc:5

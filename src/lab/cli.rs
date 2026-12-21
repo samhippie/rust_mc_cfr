@@ -129,7 +129,16 @@ lab run options:
                    alone (only the pace reads g; with /apc, alpha then sets the guess,
                    and alpha's dR is taken before the pace rescales); /mi:...:rel puts
                    MI's floor in units of the infoset's last pass (count / ETA times the
-                   L1 size of the regrets it added). Topic 10:
+                   L1 size of the regrets it added). Topic 16's follow-ups:
+                   /chop:K:reach and /mi:...:reach put the floor in units of the
+                   payoff range times the infoset's counterfactual reach (chance's and
+                   the other player's) in its latest pass; /fresh (with /restart-avg,
+                   undiscounted rules) restarts a fresh run from its own average: the
+                   regrets keep a 1e-12 trace spread as the candidate plays, guesses
+                   go, and the average's sums and clock start again; /wlit:LAMBDA (base
+                   wpcfr+) is APDCFR+ as printed, the weight LAMBDA t^1.5/(500 + t^1.5)
+                   on R in the prediction step as well as on each iteration's regrets.
+                   Topic 10:
                    /pacesig:Z shrinks only where the fit's upper bound (k + Z SE) / S
                    is below LO (SE from each pass's fitted k), and to that bound.
                    Topic 11: /pacepun:C reads g = C v / S in place of k / S, v the
