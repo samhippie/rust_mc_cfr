@@ -1,0 +1,8 @@
+duel:seed=9: max |sigma_f64 - sigma_dd| after 1/10/100/300 iterations 0.0e+00 / 5.3e-15 / 1.2e-06 / 3.0e-02; NashConv f64 8.387e-04, dd 3.328e-04; ~0.99 ms an iteration (f64+dd)
+duel:seed=68: max |sigma_f64 - sigma_dd| after 1/10/100/300 iterations 0.0e+00 / 2.1e-14 / 1.4e-14 / 3.9e-14; NashConv f64 2.771e-05, dd 2.771e-05; ~2.39 ms an iteration (f64+dd)
+kuhn: max |sigma_f64 - sigma_dd| after 1/10/100/300 iterations 0.0e+00 / 6.7e-16 / 1.1e-15 / 3.9e-15; NashConv f64 3.469e-17, dd 7.478e-24; ~1.19 ms an iteration (f64+dd)
+leduc:cap=1: max |sigma_f64 - sigma_dd| after 1/10/100/300 iterations 0.0e+00 / 4.9e-15 / 7.4e-14 / 3.1e-14; NashConv f64 4.896e-03, dd 4.896e-03; ~1.85 ms an iteration (f64+dd)
+duel:seed=9 after 20: max |dd - decimal(60 digits)| 6.4e-32; max |f64 - decimal| 1.1e-14
+duel:seed=9 after 50: max |dd - decimal(60 digits)| 1.0e-31; max |f64 - decimal| 2.5e-14
+duel:seed=9 after 100: max |dd - decimal(60 digits)| 8.8e-23; max |f64 - decimal| 1.2e-06
+duel:seed=9 after 400: max |dd - decimal(60 digits)| 3.5e-02; max |f64 - decimal| 4.0e-02

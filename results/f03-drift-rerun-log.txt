@@ -1,0 +1,6 @@
+duel:seed=9 f64: 98 checkpoints, last nc 3.604e-13 (dd eval 3.604e-13) [92s]
+duel:seed=68 f64: 98 checkpoints, last nc 3.278e-11 (dd eval 3.278e-11) [218s]
+duel:seed=9 full:1000000: 186 checkpoints, last nc 3.847e-13 (dd eval 3.846e-13) [1285s]
+duel:seed=9 dd: 10 checkpoints, last nc 3.604e-13 (dd eval 3.604e-13) [130s]
+duel:seed=68 dd: 10 checkpoints, last nc 3.278e-11 (dd eval 3.278e-11) [262s]
+duel:seed=68 full:1000000: 186 checkpoints, last nc 3.278e-11 (dd eval 3.278e-11) [2564s]

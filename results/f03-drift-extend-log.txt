@@ -1,0 +1,2 @@
+duel:seed=9 extend: floor first at 1090000, last nc 2.227e-14 at 1,190,000 [28s]
+duel:seed=68 extend: floor first at 1730000, last nc 6.355e-14 at 1,830,000 [203s]

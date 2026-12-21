@@ -1,0 +1,437 @@
+started Mon Dec 21 05:52:17 CST 2026
+406 runs to start
+  load 4% (others 4%): 6 processes
+  load 23% (others 4%): 6 processes
+duel:seed=932+reveal:0.7 pdcfr+ 1: conv None end 1000000 settle 21310 settled True [217s]
+duel:seed=932+reveal:0.7 pdcfr+ 1.0000000001: conv None end 1000000 settle 21310 settled True [216s]
+  load 24% (others 5%): 6 processes
+  load 24% (others 5%): 6 processes
+  load 29% (others 10%): 6 processes
+restarted Mon Dec 21 06:09:04 CST 2026: lab pdcfr+ only on the dose games and the four started
+302 runs to start
+  load 11% (others 11%): 4 processes
+  load 29% (others 16%): 4 processes
+signal:seed=5 pdcfr+ 1: conv 100000 end 150000 settle 69349 settled True [208s]
+signal:seed=5 pdcfr+ 1.0000000001: conv 100000 end 150000 settle 70250 settled True [207s]
+  load 30% (others 18%): 4 processes
+duel:seed=51 pdcfr+ 1.0000000001: conv 177828 end 266742 settle 173203 settled True [332s]
+duel:seed=51 pdcfr+ 1: conv 177828 end 266742 settle 173203 settled True [334s]
+  load 29% (others 17%): 4 processes
+leduc:cap=1 pdcfr+ 1: conv 749894 end 1000000 settle 515131 settled True [80s]
+leduc:cap=1 pdcfr+ 1.0000000001: conv 749894 end 1000000 settle 515131 settled True [79s]
+duel:seed=51 ucf 1: end beyond 30,000; again to 300,000
+duel:seed=51 ucf 1.0000000001: end beyond 30,000; again to 300,000
+  load 29% (others 17%): 4 processes
+signal:seed=34 pdcfr+ 1: conv 273842 end 410763 settle 165853 settled True [369s]
+signal:seed=34 pdcfr+ 1.0000000001: conv 273842 end 410763 settle 165849 settled True [369s]
+duel:seed=51 ucf 0.9999999999: end beyond 30,000; again to 300,000
+duel:seed=51 ucf 1.0000000002: end beyond 30,000; again to 300,000
+  load 30% (others 18%): 4 processes
+duel:seed=51 ucf 1: conv 20364 end 30546 settle 16838 settled True [270s]
+duel:seed=51 ucf 1.0000000001: conv 20339 end 30508 settle 16336 settled True [270s]
+duel:seed=32 ucf 1: conv 523 end 2523 settle 90 settled True [21s]
+duel:seed=51 ucf 0.9999999998: end beyond 30,000; again to 300,000
+  load 29% (others 16%): 4 processes
+duel:seed=32 ucf 1.0000000001: conv 523 end 2523 settle 90 settled True [21s]
+duel:seed=32 ucf 0.9999999999: conv 523 end 2523 settle 90 settled True [21s]
+duel:seed=32 ucf 1.0000000002: conv 523 end 2523 settle 90 settled True [21s]
+duel:seed=32 ucf 0.9999999998: conv 523 end 2523 settle 90 settled True [20s]
+signal:seed=49 ucf 1: conv 1711 end 3711 settle 509 settled True [15s]
+signal:seed=49 ucf 1.0000000001: conv 1993 end 3993 settle 542 settled True [15s]
+signal:seed=49 ucf 0.9999999999: conv 1719 end 3719 settle 522 settled True [15s]
+duel:seed=51 ucf 1.0000000002: conv 20361 end 30541 settle 17528 settled True [267s]
+duel:seed=51 ucf 0.9999999999: conv 20354 end 30531 settle 16991 settled True [267s]
+  load 30% (others 17%): 4 processes
+signal:seed=49 ucf 1.0000000002: conv 1994 end 3994 settle 609 settled True [15s]
+signal:seed=49 ucf 0.9999999998: conv 1986 end 3986 settle 518 settled True [15s]
+signal:seed=554+mistake:30:1:257 ucf 1: conv None end 29610 settle 7592 settled True [38s]
+signal:seed=554+mistake:30:1:257 ucf 1.0000000001: conv None end 29747 settle 26102 settled False [38s]
+signal:seed=554+mistake:30:1:257 ucf 0.9999999999: conv None end 29650 settle 25037 settled False [39s]
+signal:seed=554+mistake:30:1:257 ucf 1.0000000002: conv 8128 end 12192 settle 1564 settled True [38s]
+signal:seed=9 ucf 1: conv None end 29722 settle 29719 settled False [30s]
+signal:seed=554+mistake:30:1:257 ucf 0.9999999998: end beyond 30,000; again to 300,000
+signal:seed=9 ucf 1.0000000001: conv None end 29773 settle 29758 settled False [29s]
+signal:seed=9 ucf 0.9999999999: conv None end 29740 settle 29734 settled False [29s]
+  load 29% (others 17%): 4 processes
+duel:seed=51 ucf 0.9999999998: conv 20369 end 30553 settle 15539 settled True [271s]
+signal:seed=9 ucf 1.0000000002: conv None end 29774 settle 29772 settled False [29s]
+signal:seed=9 ucf 0.9999999998: conv None end 29739 settle 29450 settled False [30s]
+signal:seed=5 ucf 1: conv 6094 end 9141 settle 3900 settled True [30s]
+signal:seed=5 ucf 1.0000000001: conv 6092 end 9138 settle 3664 settled True [30s]
+signal:seed=5 ucf 0.9999999999: conv 7061 end 10591 settle 4586 settled True [30s]
+duel:seed=932+reveal:0.7 ucf 1: end beyond 30,000; again to 300,000
+signal:seed=5 ucf 1.0000000002: conv 5184 end 7776 settle 3692 settled True [29s]
+signal:seed=5 ucf 0.9999999998: conv 2385 end 4385 settle 1300 settled True [30s]
+duel:seed=932+reveal:0.7 ucf 1.0000000001: conv None end 29500 settle 1533 settled True [7s]
+duel:seed=932+reveal:0.7 ucf 0.9999999999: conv None end 29436 settle 842 settled True [7s]
+duel:seed=932+reveal:0.7 ucf 1.0000000002: conv None end 29436 settle 842 settled True [7s]
+duel:seed=932+reveal:0.7 ucf 0.9999999998: end beyond 30,000; again to 300,000
+duel:seed=68 ucf 1: conv 9544 end 14316 settle 12 settled True [17s]
+duel:seed=68 ucf 1.0000000001: conv 11096 end 16644 settle 12 settled True [17s]
+  load 36% (others 24%): 4 processes
+duel:seed=932+reveal:0.7 ucf 1: conv 31055 end 46582 settle 1536 settled True [71s]
+duel:seed=68 ucf 0.9999999999: conv 9580 end 14370 settle 12 settled True [17s]
+duel:seed=68 ucf 1.0000000002: conv 9524 end 14286 settle 12 settled True [17s]
+duel:seed=68 ucf 0.9999999998: conv 9558 end 14337 settle 12 settled True [17s]
+duel:seed=932+reveal:0.7 ucf 0.9999999998: conv 31037 end 46555 settle 1533 settled True [72s]
+leduc:ranks=5 ucf 1: conv 1976 end 3976 settle 720 settled True [31s]
+leduc:ranks=5 ucf 1.0000000001: conv 1980 end 3980 settle 758 settled True [30s]
+leduc:ranks=5 ucf 0.9999999999: conv 1975 end 3975 settle 712 settled True [30s]
+leduc:ranks=5 ucf 1.0000000002: conv 7195 end 10792 settle 2373 settled True [31s]
+leduc:ranks=5 ucf 0.9999999998: conv 6086 end 9129 settle 2048 settled True [30s]
+signal:seed=890+skew:1:891 ucf 1: conv 5130 end 7695 settle 1273 settled True [31s]
+signal:seed=890+skew:1:891 ucf 1.0000000001: conv 5976 end 8964 settle 1446 settled True [31s]
+  load 26% (others 14%): 4 processes
+signal:seed=890+skew:1:891 ucf 0.9999999999: conv 6975 end 10462 settle 1369 settled True [31s]
+signal:seed=890+skew:1:891 ucf 1.0000000002: conv 5142 end 7713 settle 1155 settled True [31s]
+signal:seed=19 ucf 1: end beyond 30,000; again to 300,000
+signal:seed=19 ucf 1.0000000001: end beyond 30,000; again to 300,000
+signal:seed=890+skew:1:891 ucf 0.9999999998: conv None end 29636 settle 29628 settled False [30s]
+signal:seed=19 ucf 0.9999999999: end beyond 30,000; again to 300,000
+signal:seed=554+mistake:30:1:257 ucf 0.9999999998: conv 23098 end 34647 settle 6166 settled True [373s]
+signal:seed=19 ucf 1.0000000002: conv None end 29750 settle 29520 settled False [8s]
+signal:seed=19 ucf 1.0000000001: conv 31121 end 46681 settle 26471 settled True [80s]
+signal:seed=19 ucf 1: conv 26988 end 40482 settle 21415 settled True [81s]
+signal:seed=19 ucf 0.9999999998: end beyond 30,000; again to 300,000
+duel:seed=27 ucf 1: conv None end 29704 settle 17512 settled True [15s]
+duel:seed=27 ucf 1.0000000001: conv None end 29713 settle 23909 settled False [15s]
+signal:seed=19 ucf 0.9999999999: conv 26981 end 40471 settle 21841 settled True [82s]
+  load 28% (others 15%): 4 processes
+duel:seed=27 ucf 0.9999999999: conv None end 29683 settle 19583 settled True [15s]
+duel:seed=27 ucf 1.0000000002: conv None end 29670 settle 17945 settled True [15s]
+duel:seed=27 ucf 0.9999999998: conv None end 29707 settle 19919 settled False [15s]
+goofspiel:4:info=winners+mistake:100:1:166 ucf 1: conv 824 end 2824 settle 276 settled True [9s]
+goofspiel:4:info=winners+mistake:100:1:166 ucf 1.0000000001: conv 824 end 2824 settle 276 settled True [9s]
+goofspiel:4:info=winners+mistake:100:1:166 ucf 0.9999999999: conv 824 end 2824 settle 276 settled True [9s]
+goofspiel:4:info=winners+mistake:100:1:166 ucf 1.0000000002: conv 824 end 2824 settle 276 settled True [8s]
+goofspiel:4:info=winners+mistake:100:1:166 ucf 0.9999999998: conv 824 end 2824 settle 276 settled True [9s]
+leduc+skew:2:883+drop:0.25:838 pdcfr+ 1: conv 64938 end 97407 settle 55799 settled True [12s]
+signal:seed=63 ucf 1: conv 17332 end 25998 settle 10894 settled True [8s]
+leduc+skew:2:883+drop:0.25:838 pdcfr+ 1.0000000001: conv 64938 end 97407 settle 55990 settled True [12s]
+signal:seed=63 ucf 1.0000000001: conv 17341 end 26011 settle 13862 settled True [8s]
+signal:seed=63 ucf 0.9999999999: conv 7011 end 10516 settle 3095 settled True [8s]
+signal:seed=63 ucf 1.0000000002: conv 14873 end 22309 settle 7007 settled True [8s]
+signal:seed=63 ucf 0.9999999998: conv 17298 end 25947 settle 10272 settled True [8s]
+signal:seed=19 ucf 0.9999999998: conv 23314 end 34971 settle 20306 settled True [82s]
+signal:seed=13 ucf 1: conv 889 end 2889 settle 251 settled True [12s]
+signal:seed=13 ucf 1.0000000001: conv 879 end 2879 settle 274 settled True [12s]
+signal:seed=13 ucf 0.9999999999: conv 880 end 2880 settle 276 settled True [12s]
+signal:seed=13 ucf 1.0000000002: conv 880 end 2880 settle 304 settled True [12s]
+signal:seed=13 ucf 0.9999999998: conv 869 end 2869 settle 258 settled True [13s]
+signal:seed=6 ucf 1: conv 6048 end 9072 settle 3263 settled True [38s]
+signal:seed=6 ucf 1.0000000001: conv 6041 end 9061 settle 3135 settled True [37s]
+signal:seed=6 ucf 0.9999999999: conv 5203 end 7804 settle 2516 settled True [37s]
+signal:seed=6 ucf 1.0000000002: conv 5209 end 7813 settle 2528 settled True [38s]
+  load 31% (others 19%): 4 processes
+signal:seed=6 ucf 0.9999999998: conv 6019 end 9028 settle 2840 settled True [36s]
+signal:seed=29 ucf 1: conv 1066 end 3066 settle 495 settled True [37s]
+signal:seed=29 ucf 1.0000000001: conv 1106 end 3106 settle 527 settled True [36s]
+signal:seed=29 ucf 0.9999999999: conv 1291 end 3291 settle 630 settled True [37s]
+leduc:ranks=4 ucf 1: conv 2380 end 4380 settle 920 settled True [16s]
+leduc:ranks=4 ucf 1.0000000001: conv 3244 end 5244 settle 1151 settled True [15s]
+signal:seed=29 ucf 1.0000000002: conv 1074 end 3074 settle 482 settled True [35s]
+signal:seed=29 ucf 0.9999999998: conv 2076 end 4076 settle 1369 settled True [36s]
+leduc:ranks=4 ucf 0.9999999999: conv 2842 end 4842 settle 1165 settled True [15s]
+leduc:ranks=4 ucf 1.0000000002: conv 2763 end 4763 settle 1099 settled True [15s]
+leduc:ranks=4 ucf 0.9999999998: conv 2810 end 4810 settle 1119 settled True [15s]
+signal:seed=22 ucf 1: conv 1439 end 3439 settle 270 settled True [15s]
+signal:seed=22 ucf 1.0000000001: conv 1695 end 3695 settle 277 settled True [16s]
+signal:seed=22 ucf 0.9999999999: conv 1439 end 3439 settle 291 settled True [15s]
+signal:seed=280+mistake:30:0.5:335+noise:0.03:555 ucf 1: conv 4532 end 6798 settle 3954 settled True [5s]
+signal:seed=280+mistake:30:0.5:335+noise:0.03:555 ucf 1.0000000001: conv 2079 end 4079 settle 1745 settled True [5s]
+signal:seed=22 ucf 1.0000000002: conv 1433 end 3433 settle 265 settled True [15s]
+signal:seed=22 ucf 0.9999999998: conv 1437 end 3437 settle 273 settled True [15s]
+signal:seed=280+mistake:30:0.5:335+noise:0.03:555 ucf 0.9999999999: conv 2091 end 4091 settle 1526 settled True [5s]
+signal:seed=280+mistake:30:0.5:335+noise:0.03:555 ucf 1.0000000002: conv 9681 end 14521 settle 8684 settled True [5s]
+signal:seed=280+mistake:30:0.5:335+noise:0.03:555 ucf 0.9999999998: conv 1557 end 3557 settle 1041 settled True [5s]
+goofspiel:4:info=winners+drop:0.25:997 ucf 1: conv 742 end 2742 settle 92 settled True [6s]
+goofspiel:4:info=winners+drop:0.25:997 ucf 1.0000000001: conv 730 end 2730 settle 92 settled True [6s]
+goofspiel:4:info=winners+drop:0.25:997 ucf 0.9999999999: conv 727 end 2727 settle 92 settled True [6s]
+goofspiel:4:info=winners+drop:0.25:997 ucf 1.0000000002: conv 727 end 2727 settle 92 settled True [6s]
+goofspiel:4:info=winners+drop:0.25:997 ucf 0.9999999998: conv 731 end 2731 settle 92 settled True [6s]
+leduc:suits=3 ucf 1: conv 3813 end 5813 settle 735 settled True [18s]
+leduc:suits=3 ucf 1.0000000001: conv 4403 end 6604 settle 735 settled True [19s]
+leduc:suits=3 ucf 0.9999999999: conv 4363 end 6544 settle 860 settled True [19s]
+leduc:suits=3 ucf 1.0000000002: conv 4373 end 6559 settle 828 settled True [19s]
+leduc:bets=2-2 ucf 1: conv 14889 end 22333 settle 12408 settled True [7s]
+leduc:bets=2-2 ucf 1.0000000001: conv 14961 end 22441 settle 12673 settled True [7s]
+leduc:bets=2-2 ucf 0.9999999999: conv 12897 end 19345 settle 10681 settled True [7s]
+leduc:bets=2-2 ucf 1.0000000002: conv 14959 end 22438 settle 12835 settled True [7s]
+  load 22% (others 13%): 4 processes
+leduc:suits=3 ucf 0.9999999998: conv 4349 end 6523 settle 889 settled True [18s]
+leduc:bets=2-2 ucf 0.9999999998: conv 17303 end 25954 settle 14610 settled True [6s]
+leduc ucf 1: conv 4406 end 6609 settle 2372 settled True [7s]
+leduc ucf 1.0000000001: conv 4422 end 6633 settle 1647 settled True [6s]
+leduc ucf 0.9999999999: conv 6070 end 9105 settle 4173 settled True [7s]
+leduc ucf 1.0000000002: conv 3793 end 5793 settle 2044 settled True [7s]
+leduc ucf 0.9999999998: conv 4427 end 6640 settle 2757 settled True [7s]
+signal:seed=48 ucf 1: conv 3282 end 5282 settle 1503 settled True [7s]
+signal:seed=48 ucf 1.0000000001: conv 1701 end 3701 settle 311 settled True [6s]
+signal:seed=48 ucf 0.9999999999: conv 1667 end 3667 settle 355 settled True [7s]
+signal:seed=48 ucf 1.0000000002: conv 1686 end 3686 settle 456 settled True [6s]
+signal:seed=48 ucf 0.9999999998: conv 1673 end 3673 settle 308 settled True [6s]
+leduc+noise:0.1:953+skew:2:122 ucf 1: conv None end 29764 settle 29761 settled False [6s]
+leduc+noise:0.1:953+skew:2:122 ucf 1.0000000001: conv None end 29763 settle 29760 settled False [6s]
+leduc+noise:0.1:953+skew:2:122 ucf 0.9999999999: conv None end 29755 settle 29753 settled False [7s]
+leduc+noise:0.1:953+skew:2:122 ucf 1.0000000002: conv None end 29735 settle 29733 settled False [6s]
+leduc+noise:0.1:953+skew:2:122 ucf 0.9999999998: conv None end 29735 settle 29732 settled False [7s]
+signal:seed=20 ucf 1: conv 1466 end 3466 settle 672 settled True [26s]
+signal:seed=20 ucf 1.0000000001: conv 1461 end 3461 settle 683 settled True [26s]
+signal:seed=20 ucf 0.9999999999: conv 1246 end 3246 settle 512 settled True [27s]
+signal:seed=20 ucf 1.0000000002: conv 1700 end 3700 settle 794 settled True [26s]
+signal:seed=34 ucf 1: conv 6047 end 9070 settle 3533 settled True [19s]
+signal:seed=34 ucf 1.0000000001: conv 4402 end 6603 settle 2096 settled True [19s]
+signal:seed=20 ucf 0.9999999998: conv 1470 end 3470 settle 661 settled True [26s]
+signal:seed=34 ucf 0.9999999999: conv 6021 end 9031 settle 3680 settled True [19s]
+signal:seed=34 ucf 1.0000000002: conv 8205 end 12307 settle 5505 settled True [19s]
+signal:seed=34 ucf 0.9999999998: conv 6014 end 9021 settle 3748 settled True [19s]
+signal:seed=54 ucf 1: conv 3214 end 5214 settle 436 settled True [19s]
+signal:seed=54 ucf 1.0000000001: conv 3215 end 5215 settle 507 settled True [19s]
+signal:seed=54 ucf 0.9999999999: conv 3214 end 5214 settle 595 settled True [19s]
+signal:seed=54 ucf 1.0000000002: conv 3181 end 5181 settle 490 settled True [19s]
+  load 24% (others 15%): 4 processes
+signal:seed=54 ucf 0.9999999998: conv 3205 end 5205 settle 532 settled True [19s]
+signal:seed=37 ucf 1: conv 1708 end 3708 settle 294 settled True [36s]
+signal:seed=37 ucf 1.0000000001: conv 1971 end 3971 settle 290 settled True [34s]
+duel:seed=65 ucf 1: conv 5210 end 7815 settle 779 settled True [9s]
+signal:seed=37 ucf 0.9999999999: conv 1694 end 3694 settle 271 settled True [37s]
+signal:seed=37 ucf 1.0000000002: conv 1714 end 3714 settle 254 settled True [35s]
+duel:seed=65 ucf 1.0000000001: conv 5159 end 7738 settle 895 settled True [10s]
+duel:seed=65 ucf 0.9999999999: conv 4512 end 6768 settle 859 settled True [10s]
+signal:seed=37 ucf 0.9999999998: conv 2018 end 4018 settle 242 settled True [35s]
+duel:seed=53 pdcfr+ 1: conv 749894 end 1000000 settle 706563 settled False [3s]
+duel:seed=65 ucf 1.0000000002: conv 6994 end 10491 settle 905 settled True [15s]
+duel:seed=53 pdcfr+ 1.0000000001: conv 749894 end 1000000 settle 706563 settled False [3s]
+duel:seed=65 ucf 0.9999999998: conv 6071 end 9106 settle 846 settled True [13s]
+duel:seed=55 ucf 1: end beyond 30,000; again to 300,000
+duel:seed=55 ucf 1.0000000001: conv 17344 end 26016 settle 2535 settled True [8s]
+duel:seed=55 ucf 0.9999999999: end beyond 30,000; again to 300,000
+duel:seed=55 ucf 1.0000000002: end beyond 30,000; again to 300,000
+duel:seed=55 ucf 0.9999999998: conv 17356 end 26034 settle 1880 settled True [8s]
+signal:seed=30 ucf 1: conv None end 29706 settle 21217 settled False [8s]
+signal:seed=30 ucf 1.0000000001: end beyond 30,000; again to 300,000
+  load 31% (others 18%): 4 processes
+duel:seed=55 ucf 1: conv 23169 end 34753 settle 1887 settled True [80s]
+duel:seed=55 ucf 0.9999999999: conv 23157 end 34735 settle 2762 settled True [80s]
+duel:seed=55 ucf 1.0000000002: conv 23197 end 34795 settle 2556 settled True [80s]
+signal:seed=30 ucf 0.9999999999: conv None end 29701 settle 22815 settled False [8s]
+signal:seed=30 ucf 1.0000000002: conv 17323 end 25984 settle 9305 settled True [8s]
+signal:seed=30 ucf 0.9999999998: conv None end 29744 settle 12701 settled True [8s]
+signal:seed=14 ucf 1: conv 1233 end 3233 settle 387 settled True [8s]
+signal:seed=14 ucf 1.0000000001: conv 1406 end 3406 settle 355 settled True [8s]
+signal:seed=14 ucf 0.9999999999: conv 1441 end 3441 settle 431 settled True [7s]
+signal:seed=14 ucf 1.0000000002: conv 1234 end 3234 settle 426 settled True [8s]
+signal:seed=30 ucf 1.0000000001: conv 26821 end 40231 settle 18935 settled True [78s]
+signal:seed=14 ucf 0.9999999998: conv 1224 end 3224 settle 395 settled True [8s]
+signal:seed=533+noise:0.3:898 ucf 1: conv 1708 end 3708 settle 418 settled True [6s]
+signal:seed=533+noise:0.3:898 ucf 1.0000000001: conv 1976 end 3976 settle 507 settled True [6s]
+signal:seed=533+noise:0.3:898 ucf 0.9999999999: conv 1690 end 3690 settle 378 settled True [6s]
+signal:seed=533+noise:0.3:898 ucf 1.0000000002: conv 1996 end 3996 settle 379 settled True [6s]
+signal:seed=533+noise:0.3:898 ucf 0.9999999998: conv 1967 end 3967 settle 379 settled True [6s]
+signal:seed=7 ucf 1: conv 359 end 2359 settle 184 settled True [18s]
+signal:seed=7 ucf 1.0000000001: conv 377 end 2377 settle 225 settled True [17s]
+signal:seed=7 ucf 0.9999999999: conv 293 end 2293 settle 107 settled True [17s]
+signal:seed=7 ucf 1.0000000002: conv 345 end 2345 settle 149 settled True [18s]
+duel:seed=38 ucf 1: conv 2387 end 4387 settle 1227 settled True [2s]
+duel:seed=38 ucf 1.0000000001: conv 3797 end 5797 settle 1940 settled True [2s]
+duel:seed=38 ucf 0.9999999999: conv 2772 end 4772 settle 1347 settled True [2s]
+duel:seed=38 ucf 1.0000000002: conv 3772 end 5772 settle 1997 settled True [2s]
+duel:seed=38 ucf 0.9999999998: conv 3212 end 5212 settle 1808 settled True [2s]
+leduc+skew:2:883+drop:0.25:838 ucf 1: conv 9723 end 14584 settle 8944 settled True [3s]
+leduc+skew:2:883+drop:0.25:838 ucf 1.0000000001: conv 7202 end 10803 settle 6404 settled True [3s]
+leduc+skew:2:883+drop:0.25:838 ucf 0.9999999999: conv 8398 end 12597 settle 7192 settled True [3s]
+signal:seed=7 ucf 0.9999999998: conv 348 end 2348 settle 160 settled True [17s]
+leduc+skew:2:883+drop:0.25:838 ucf 1.0000000002: conv 9697 end 14545 settle 7032 settled True [3s]
+leduc+skew:2:883+drop:0.25:838 ucf 0.9999999998: conv 7245 end 10867 settle 6873 settled True [3s]
+signal:seed=1 ucf 1: conv 1727 end 3727 settle 510 settled True [4s]
+signal:seed=1 ucf 1.0000000001: conv 1963 end 3963 settle 569 settled True [4s]
+signal:seed=1 ucf 0.9999999999: conv 1990 end 3990 settle 587 settled True [4s]
+signal:seed=1 ucf 1.0000000002: conv 2014 end 4014 settle 685 settled True [4s]
+signal:seed=1 ucf 0.9999999998: conv 2017 end 4017 settle 750 settled True [4s]
+signal:seed=43 ucf 1: conv 886 end 2886 settle 376 settled True [3s]
+signal:seed=43 ucf 1.0000000001: conv 1049 end 3049 settle 466 settled True [2s]
+signal:seed=43 ucf 0.9999999999: conv 901 end 2901 settle 391 settled True [3s]
+signal:seed=43 ucf 1.0000000002: conv 882 end 2882 settle 354 settled True [2s]
+signal:seed=43 ucf 0.9999999998: conv 763 end 2763 settle 313 settled True [3s]
+leduc:cap=1 ucf 1: conv 3278 end 5278 settle 2398 settled True [3s]
+leduc:cap=1 ucf 1.0000000001: conv 3808 end 5808 settle 2423 settled True [3s]
+leduc:cap=1 ucf 0.9999999999: conv 3838 end 5838 settle 2548 settled True [2s]
+signal:seed=44 ucf 1: conv 1445 end 3445 settle 498 settled True [1s]
+signal:seed=44 ucf 1.0000000001: conv 1440 end 3440 settle 194 settled True [1s]
+leduc:cap=1 ucf 1.0000000002: conv 3269 end 5269 settle 2413 settled True [3s]
+leduc:cap=1 ucf 0.9999999998: conv 3277 end 5277 settle 2156 settled True [3s]
+signal:seed=44 ucf 0.9999999999: conv 1696 end 3696 settle 601 settled True [1s]
+signal:seed=44 ucf 1.0000000002: conv 1450 end 3450 settle 194 settled True [1s]
+signal:seed=44 ucf 0.9999999998: conv 1696 end 3696 settle 701 settled True [1s]
+duel:seed=57 ucf 1: conv 976 end 2976 settle 689 settled True [1s]
+duel:seed=57 ucf 1.0000000001: conv 968 end 2968 settle 682 settled True [1s]
+duel:seed=57 ucf 0.9999999999: conv 970 end 2970 settle 694 settled True [1s]
+duel:seed=57 ucf 1.0000000002: conv 1108 end 3108 settle 766 settled True [1s]
+duel:seed=57 ucf 0.9999999998: conv 1140 end 3140 settle 795 settled True [1s]
+duel:seed=10 ucf 1: conv 9458 end 14187 settle 824 settled True [1s]
+duel:seed=10 ucf 1.0000000001: conv 8164 end 12246 settle 830 settled True [1s]
+duel:seed=10 ucf 0.9999999999: conv 9464 end 14196 settle 497 settled True [1s]
+duel:seed=10 ucf 1.0000000002: conv 9504 end 14256 settle 506 settled True [2s]
+duel:seed=10 ucf 0.9999999998: conv 8190 end 12285 settle 1027 settled True [1s]
+duel:seed=4 ucf 1: conv 876 end 2876 settle 52 settled True [1s]
+duel:seed=4 ucf 1.0000000001: conv 893 end 2893 settle 52 settled True [1s]
+duel:seed=4 ucf 0.9999999999: conv 892 end 2892 settle 52 settled True [1s]
+duel:seed=4 ucf 1.0000000002: conv 880 end 2880 settle 52 settled True [1s]
+duel:seed=4 ucf 0.9999999998: conv 897 end 2897 settle 52 settled True [1s]
+signal:seed=31 ucf 1: conv 443 end 2443 settle 76 settled True [2s]
+signal:seed=31 ucf 1.0000000001: conv 443 end 2443 settle 76 settled True [2s]
+signal:seed=31 ucf 0.9999999999: conv 443 end 2443 settle 76 settled True [2s]
+signal:seed=31 ucf 1.0000000002: conv 443 end 2443 settle 76 settled True [2s]
+kuhn:6+mistake:15:1:308 ucf 1: conv 560 end 2560 settle 103 settled True [0s]
+kuhn:6+mistake:15:1:308 ucf 1.0000000001: conv 560 end 2560 settle 103 settled True [0s]
+kuhn:6+mistake:15:1:308 ucf 0.9999999999: conv 560 end 2560 settle 103 settled True [0s]
+signal:seed=31 ucf 0.9999999998: conv 443 end 2443 settle 76 settled True [2s]
+kuhn:6+mistake:15:1:308 ucf 1.0000000002: conv 560 end 2560 settle 103 settled True [0s]
+kuhn:6+mistake:15:1:308 ucf 0.9999999998: conv 560 end 2560 settle 103 settled True [0s]
+duel:seed=62 ucf 1: conv 423 end 2423 settle 41 settled True [1s]
+duel:seed=62 ucf 1.0000000001: conv 480 end 2480 settle 41 settled True [1s]
+duel:seed=62 ucf 0.9999999999: conv 480 end 2480 settle 41 settled True [1s]
+duel:seed=62 ucf 1.0000000002: conv 420 end 2420 settle 41 settled True [1s]
+duel:seed=62 ucf 0.9999999998: conv 481 end 2481 settle 41 settled True [0s]
+  load 16% (others 16%): 4 processes
+duel:seed=31 ucf 1: conv 765 end 2765 settle 75 settled True [1s]
+duel:seed=31 ucf 1.0000000001: conv 756 end 2756 settle 75 settled True [0s]
+duel:seed=31 ucf 0.9999999999: conv 471 end 2471 settle 75 settled True [0s]
+duel:seed=31 ucf 1.0000000002: conv 910 end 2910 settle 75 settled True [1s]
+duel:seed=31 ucf 0.9999999998: conv 774 end 2774 settle 75 settled True [1s]
+duel:seed=64 ucf 1: conv 8345 end 12517 settle 8 settled True [0s]
+duel:seed=64 ucf 1.0000000001: conv 9643 end 14464 settle 8 settled True [0s]
+duel:seed=64 ucf 0.9999999999: conv 9669 end 14503 settle 8 settled True [0s]
+duel:seed=64 ucf 1.0000000002: conv 9688 end 14532 settle 8 settled True [0s]
+duel:seed=64 ucf 0.9999999998: conv 8348 end 12522 settle 8 settled True [0s]
+duel:seed=35 ucf 1: conv 3937 end 5937 settle 5 settled True [0s]
+duel:seed=35 ucf 1.0000000001: conv 3936 end 5936 settle 5 settled True [0s]
+duel:seed=35 ucf 0.9999999999: conv 4559 end 6838 settle 5 settled True [0s]
+duel:seed=35 ucf 1.0000000002: conv 3881 end 5881 settle 5 settled True [0s]
+duel:seed=35 ucf 0.9999999998: conv 3924 end 5924 settle 5 settled True [0s]
+duel:seed=56 ucf 1: conv 17326 end 25989 settle 800 settled True [0s]
+duel:seed=56 ucf 1.0000000001: conv 17307 end 25960 settle 808 settled True [0s]
+duel:seed=56 ucf 0.9999999999: conv 12926 end 19389 settle 853 settled True [0s]
+duel:seed=56 ucf 1.0000000002: conv 15014 end 22521 settle 881 settled True [0s]
+duel:seed=56 ucf 0.9999999998: conv 12982 end 19473 settle 831 settled True [0s]
+duel:seed=53 ucf 1: conv None end 29917 settle 25821 settled False [0s]
+duel:seed=53 ucf 1.0000000001: conv None end 29917 settle 29911 settled False [0s]
+duel:seed=53 ucf 0.9999999999: conv None end 29917 settle 18912 settled True [0s]
+duel:seed=53 ucf 1.0000000002: conv None end 29917 settle 18558 settled True [0s]
+duel:seed=53 ucf 0.9999999998: conv None end 29917 settle 19011 settled True [0s]
+duel:seed=11 ucf 1: conv 826 end 2826 settle 103 settled True [0s]
+duel:seed=11 ucf 1.0000000001: conv 813 end 2813 settle 103 settled True [0s]
+duel:seed=11 ucf 0.9999999999: conv 613 end 2613 settle 103 settled True [0s]
+duel:seed=11 ucf 1.0000000002: conv 594 end 2594 settle 103 settled True [0s]
+duel:seed=11 ucf 0.9999999998: conv 703 end 2703 settle 103 settled True [0s]
+duel:seed=9 ucf 1: conv 5349 end 8023 settle 203 settled True [0s]
+duel:seed=9 ucf 1.0000000001: conv 7164 end 10746 settle 219 settled True [0s]
+duel:seed=9 ucf 0.9999999999: conv 3450 end 5450 settle 254 settled True [0s]
+duel:seed=9 ucf 1.0000000002: conv 5276 end 7914 settle 179 settled True [0s]
+duel:seed=9 ucf 0.9999999998: conv 4619 end 6928 settle 227 settled True [0s]
+duel:seed=24 ucf 1: conv 7139 end 10708 settle 2246 settled True [0s]
+duel:seed=24 ucf 1.0000000001: conv None end 29685 settle 4383 settled True [0s]
+duel:seed=24 ucf 0.9999999999: conv None end 29570 settle 3214 settled True [0s]
+duel:seed=24 ucf 1.0000000002: conv None end 29801 settle 22016 settled False [0s]
+duel:seed=24 ucf 0.9999999998: conv None end 29676 settle 9633 settled True [0s]
+matrix:seed=27 ucf 1: conv 620 end 2620 settle 53 settled True [0s]
+matrix:seed=27 ucf 1.0000000001: conv 525 end 2525 settle 53 settled True [0s]
+matrix:seed=27 ucf 0.9999999999: conv 894 end 2894 settle 53 settled True [0s]
+matrix:seed=27 ucf 1.0000000002: conv 620 end 2620 settle 53 settled True [0s]
+matrix:seed=27 ucf 0.9999999998: conv 620 end 2620 settle 53 settled True [0s]
+duel:seed=383+depth:5 ucf 1: conv 968 end 2968 settle 95 settled True [0s]
+duel:seed=383+depth:5 ucf 1.0000000001: conv 713 end 2713 settle 95 settled True [0s]
+duel:seed=383+depth:5 ucf 0.9999999999: conv 1126 end 3126 settle 95 settled True [0s]
+duel:seed=383+depth:5 ucf 1.0000000002: conv 701 end 2701 settle 95 settled True [0s]
+duel:seed=383+depth:5 ucf 0.9999999998: conv 955 end 2955 settle 95 settled True [0s]
+f03-ucf-runs.csv: 347 runs
+second pass Mon Dec 21 06:45:06 CST 2026: unconverged runs at their first rung go to the next
+duel:seed=53 ucf 1: unconverged at 30,000; again
+duel:seed=53 ucf 1.0000000001: unconverged at 30,000; again
+duel:seed=53 ucf 0.9999999999: unconverged at 30,000; again
+duel:seed=53 ucf 1.0000000002: unconverged at 30,000; again
+duel:seed=53 ucf 0.9999999998: unconverged at 30,000; again
+duel:seed=24 ucf 1.0000000001: unconverged at 30,000; again
+duel:seed=24 ucf 0.9999999999: unconverged at 30,000; again
+duel:seed=24 ucf 1.0000000002: unconverged at 30,000; again
+duel:seed=24 ucf 0.9999999998: unconverged at 30,000; again
+signal:seed=30 ucf 1: unconverged at 30,000; again
+signal:seed=30 ucf 0.9999999999: unconverged at 30,000; again
+signal:seed=30 ucf 0.9999999998: unconverged at 30,000; again
+leduc+noise:0.1:953+skew:2:122 ucf 1: unconverged at 30,000; again
+leduc+noise:0.1:953+skew:2:122 ucf 1.0000000001: unconverged at 30,000; again
+leduc+noise:0.1:953+skew:2:122 ucf 0.9999999999: unconverged at 30,000; again
+leduc+noise:0.1:953+skew:2:122 ucf 1.0000000002: unconverged at 30,000; again
+leduc+noise:0.1:953+skew:2:122 ucf 0.9999999998: unconverged at 30,000; again
+duel:seed=27 ucf 1: unconverged at 30,000; again
+duel:seed=27 ucf 1.0000000001: unconverged at 30,000; again
+duel:seed=27 ucf 0.9999999999: unconverged at 30,000; again
+duel:seed=27 ucf 1.0000000002: unconverged at 30,000; again
+duel:seed=27 ucf 0.9999999998: unconverged at 30,000; again
+signal:seed=19 ucf 1.0000000002: unconverged at 30,000; again
+signal:seed=890+skew:1:891 ucf 0.9999999998: unconverged at 30,000; again
+duel:seed=932+reveal:0.7 ucf 1.0000000001: unconverged at 30,000; again
+duel:seed=932+reveal:0.7 ucf 0.9999999999: unconverged at 30,000; again
+duel:seed=932+reveal:0.7 ucf 1.0000000002: unconverged at 30,000; again
+signal:seed=9 ucf 1: unconverged at 30,000; again
+signal:seed=9 ucf 1.0000000001: unconverged at 30,000; again
+signal:seed=9 ucf 0.9999999999: unconverged at 30,000; again
+signal:seed=9 ucf 1.0000000002: unconverged at 30,000; again
+signal:seed=9 ucf 0.9999999998: unconverged at 30,000; again
+signal:seed=554+mistake:30:1:257 ucf 1: unconverged at 30,000; again
+signal:seed=554+mistake:30:1:257 ucf 1.0000000001: unconverged at 30,000; again
+signal:seed=554+mistake:30:1:257 ucf 0.9999999999: unconverged at 30,000; again
+35 runs to start
+  load 17% (others 17%): 4 processes
+  load 31% (others 18%): 4 processes
+  load 27% (others 15%): 4 processes
+signal:seed=9 ucf 1: conv None end 299710 settle 299707 settled False [301s]
+  load 24% (others 12%): 4 processes
+signal:seed=554+mistake:30:1:257 ucf 1: conv 153550 end 230325 settle 7592 settled True [375s]
+signal:seed=554+mistake:30:1:257 ucf 1.0000000001: conv None end 299659 settle 299657 settled False [382s]
+signal:seed=554+mistake:30:1:257 ucf 0.9999999999: conv 86046 end 129069 settle 25037 settled True [392s]
+  load 24% (others 11%): 4 processes
+signal:seed=9 ucf 1.0000000001: conv None end 299761 settle 299759 settled False [292s]
+  load 24% (others 11%): 4 processes
+duel:seed=932+reveal:0.7 ucf 1.0000000001: conv 35895 end 53842 settle 1533 settled True [71s]
+signal:seed=9 ucf 1.0000000002: conv None end 299762 settle 299759 settled False [290s]
+signal:seed=9 ucf 0.9999999999: conv 236477 end 299340 settle 220316 settled False [293s]
+signal:seed=9 ucf 0.9999999998: conv None end 299727 settle 299707 settled False [289s]
+duel:seed=932+reveal:0.7 ucf 0.9999999999: conv 35813 end 53719 settle 842 settled True [70s]
+duel:seed=932+reveal:0.7 ucf 1.0000000002: conv 35813 end 53719 settle 842 settled True [70s]
+  load 22% (others 10%): 4 processes
+signal:seed=19 ucf 1.0000000002: conv 36058 end 54087 settle 29520 settled True [81s]
+  load 24% (others 12%): 4 processes
+duel:seed=27 ucf 1: conv None end 299690 settle 17512 settled True [147s]
+duel:seed=27 ucf 1.0000000001: conv 55581 end 83371 settle 33867 settled True [148s]
+duel:seed=27 ucf 0.9999999999: conv None end 299669 settle 19583 settled True [146s]
+signal:seed=890+skew:1:891 ucf 0.9999999998: conv 99557 end 149335 settle 71602 settled True [287s]
+leduc+noise:0.1:953+skew:2:122 ucf 1: conv None end 299750 settle 299746 settled False [64s]
+  load 20% (others 8%): 4 processes
+leduc+noise:0.1:953+skew:2:122 ucf 1.0000000001: conv None end 299737 settle 299735 settled False [63s]
+duel:seed=27 ucf 1.0000000002: conv None end 299656 settle 17945 settled True [146s]
+duel:seed=27 ucf 0.9999999998: conv None end 299695 settle 19919 settled True [145s]
+leduc+noise:0.1:953+skew:2:122 ucf 0.9999999999: conv None end 299699 settle 299697 settled False [61s]
+leduc+noise:0.1:953+skew:2:122 ucf 1.0000000002: conv None end 299675 settle 299673 settled False [62s]
+leduc+noise:0.1:953+skew:2:122 ucf 0.9999999998: conv None end 299721 settle 299719 settled False [63s]
+duel:seed=53 ucf 1: conv 99911 end 149866 settle 82817 settled True [1s]
+duel:seed=53 ucf 1.0000000001: conv 99869 end 149803 settle 94776 settled True [1s]
+duel:seed=53 ucf 0.9999999999: conv 99911 end 149866 settle 92097 settled True [1s]
+duel:seed=53 ucf 1.0000000002: conv 177737 end 266605 settle 154420 settled True [1s]
+duel:seed=53 ucf 0.9999999998: conv 133263 end 199894 settle 127573 settled True [1s]
+duel:seed=24 ucf 1.0000000001: end beyond 300,000; again to 1,000,000
+duel:seed=24 ucf 1.0000000001: conv None end 999541 settle 4383 settled True [2s]
+signal:seed=30 ucf 1: conv 31257 end 46885 settle 21217 settled True [75s]
+duel:seed=24 ucf 0.9999999999: conv 99478 end 149217 settle 3214 settled True [1s]
+signal:seed=30 ucf 0.9999999999: conv 36057 end 54085 settle 22815 settled True [74s]
+duel:seed=24 ucf 1.0000000002: end beyond 300,000; again to 1,000,000
+duel:seed=24 ucf 0.9999999998: end beyond 300,000; again to 1,000,000
+duel:seed=24 ucf 0.9999999998: conv None end 999554 settle 9633 settled True [3s]
+duel:seed=24 ucf 1.0000000002: conv None end 999587 settle 22016 settled True [3s]
+  load 12% (others 9%): 4 processes
+signal:seed=30 ucf 0.9999999998: conv None end 299730 settle 12701 settled True [73s]
+f03-ucf-runs.csv: 368 runs
+third pass Mon Dec 21 07:06:32 CST 2026: check only
+0 runs to start
+  load 8% (others 8%): 4 processes
+f03-ucf-runs.csv: 368 runs
