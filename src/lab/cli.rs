@@ -138,6 +138,12 @@ lab run options:
                    go, and the average's sums and clock start again; /wlit:LAMBDA (base
                    wpcfr+) is APDCFR+ as printed, the weight LAMBDA t^1.5/(500 + t^1.5)
                    on R in the prediction step as well as on each iteration's regrets.
+                   Topic 10's follow-ups: /pacegrowtest:W:Q:B[:pooled][:double] (with
+                   /pacegrow) tests each growth by F: k fitted afresh over the next W
+                   moving passes, the growth kept only if g then over g before is at
+                   most Q/F, else undone and the infoset's growth blocked for B x W
+                   iterations (:double: twice as long after each undo); :pooled fits
+                   both as pooled ratios rather than means of clipped per-pass fits.
                    Topic 10:
                    /pacesig:Z shrinks only where the fit's upper bound (k + Z SE) / S
                    is below LO (SE from each pass's fitted k), and to that bound.
@@ -718,12 +724,16 @@ fn punish(args: &[String]) -> Result<(), String> {
 /// running k, the guess's scale and the product of its pace's factors (`Solver::diagnostics`);
 /// with each run's NashConv of the last iterate at T and T + W, and with `/pace` how many times
 /// it shrank and lifted an infoset's regrets. For E16's look at which cycles `/gain` misses.
+/// `--kick I:STEP[:F]` (topic 10's follow-up 5) multiplies infoset I's regrets by F (0.5
+/// unless given) once iteration STEP ends, an intervention on its sum alone (its strategy,
+/// the pace's product and everything else are left as they are).
 fn cycle(args: &[String]) -> Result<(), String> {
     let mut game_names = vec![];
     let mut rules = vec![Rule::predictive_discounted_plus()];
     let (mut steps, mut window, mut jobs) = (1000u64, 40u64, 4usize);
     let mut scoring = Scoring::default();
     let mut out: Option<std::path::PathBuf> = None;
+    let mut kick: Option<(usize, u64, f64)> = None;
     let mut args = args.iter();
     while let Some(flag) = args.next() {
         let value = args.next().ok_or(format!("{} needs a value", flag))?;
@@ -735,6 +745,20 @@ fn cycle(args: &[String]) -> Result<(), String> {
             "--jobs" => jobs = number(flag, value)?,
             "--nc" => scoring = Scoring::parse(value)?,
             "--out" => out = Some(std::path::PathBuf::from(value)),
+            "--kick" => {
+                let bad = || format!("--kick takes I:STEP[:F], F above 0 (not {})", value);
+                let parts: Vec<&str> = value.split(':').collect();
+                if parts.len() < 2 || parts.len() > 3 {
+                    return Err(bad());
+                }
+                let infoset = parts[0].parse::<usize>().map_err(|_| bad())?;
+                let step = parts[1].parse::<u64>().map_err(|_| bad())?;
+                let factor = match parts.get(2) {
+                    Some(f) => f.parse::<f64>().ok().filter(|&f| f > 0.0 && f.is_finite()).ok_or_else(bad)?,
+                    None => 0.5,
+                };
+                kick = Some((infoset, step, factor));
+            }
             _ => return Err(format!("Unknown option: {}", flag)),
         }
     }
@@ -758,8 +782,21 @@ fn cycle(args: &[String]) -> Result<(), String> {
         let mut solver = Solver::new(&tree, algo.clone(), 1);
         let mut eval = scoring.evaluator(&tree);
         let mut sigma = vec![];
+        if let Some((infoset, _, _)) = kick
+            && infoset >= tree.infosets()
+        {
+            return Err(format!("--kick: {} has {} infosets", name, tree.infosets()));
+        }
+        let kicked = |solver: &mut Solver| {
+            if let Some((infoset, step, factor)) = kick
+                && solver.steps == step
+            {
+                solver.scale_regrets(infoset, factor);
+            }
+        };
         for _ in 0..steps {
             solver.step();
+            kicked(&mut solver);
         }
         solver.current_strategy(&mut sigma);
         let before = eval.nash_conv(&sigma) / (high - low);
@@ -767,6 +804,7 @@ fn cycle(args: &[String]) -> Result<(), String> {
         let (mut actions, mut infosets) = (String::new(), String::new());
         for step in steps + 1..=steps + window {
             solver.step();
+            kicked(&mut solver);
             let (played, instant, regrets, per) = solver.diagnostics();
             for i in 0..tree.infosets() {
                 let [cf, own, k, scale, pace] = per[i];
@@ -780,7 +818,13 @@ fn cycle(args: &[String]) -> Result<(), String> {
         solver.current_strategy(&mut sigma);
         let after = eval.nash_conv(&sigma) / (high - low);
         // with a pace, how many times it shrank and lifted an infoset's regrets over the run
-        let pace = if algo.rule.pace.is_some() { format!("; pace: {} shrinks, {} lifts", solver.paced_down, solver.paced_up) } else { String::new() };
+        let mut pace = if algo.rule.pace.is_some() { format!("; pace: {} shrinks, {} lifts", solver.paced_down, solver.paced_up) } else { String::new() };
+        if algo.rule.pace_grow_test.is_some() {
+            pace += &format!("; growth: {} grown, {} kept, {} undone", solver.paced_grown, solver.grow_kept, solver.grow_undone);
+        }
+        if let Some((infoset, step, factor)) = kick {
+            pace += &format!("; kick: infoset {} by {} after {}", infoset, factor, step);
+        }
         println!("{} {}: last iterate's NashConv {:.3e} at {} and {:.3e} at {}{}", name, label, before, steps, after, steps + window, pace);
         Ok((actions, infosets))
     });

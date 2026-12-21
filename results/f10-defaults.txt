@@ -1,0 +1,12 @@
+Topic 10 follow-ups: defaults unchanged (experiments/f10_defaults.py)
+before: F:\claude-hdd-scratch\rust_mc_cfr-lab\f10\bin\lab-8f277c3.exe
+after: F:\claude-hdd-scratch\rust_mc_cfr-lab\f10\bin\lab-8f277c3+f10.exe
+both with --nc precise
+rules: ['pdcfr+', 'pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/pacegrow:8:10:1.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6:mass/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pcfr+/apc:5', 'wpcfr+/apc:9', 'wpcfr+', 'pdcfr+/apc:9/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pcfr+/mi', 'pcfr+/mi:local', 'pcfr+/mi:10000', 'pcfr+/mi:local:rel', 'pcfr+/ir', 'pcfr+/guess:cur:1:0.3333333333', 'pcfr+/restart-avg:0.5', 'pcfr+/restart-avg:0.3679', 'pdcfr+/restart-avg:0.5', 'pdcfr+/guess:cur:1:0.5/restart-avg:0.5/extrapolate:10:10', 'pcfr+/chop:0.1', 'pcfr+/chop:0.001:abs', 'pcfr+/restart:0.1:abs', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/pacegrow:8:10:1.5/pacegrowoff/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6:mass:pooled/pace:0.1:undo/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6:pooled/pace:0.1:undo/pacegrow:2:4:2/restart-avg:0.5:1.5/extrapolate:10:10/sparse', 'pdcfr+/gainp:10:0.6/pace:0.1:undo/pacesym/pacegrow:8:10:3/restart-avg:0.5:1.5/extrapolate:10:10/sparse']
+games: ['duel:seed=51', 'leduc:bets=2-2', 'signal:seed=5', 'liars-dice:sides=5:dice=1-1:wild=1', 'kuhn', 'leduc+scale:1.0000000001']
+
+before against after: lab run: 2688 rows (168 runs: 6 games x 28 rules, 5,000 iterations); identical apart from seconds: True
+  events: 16605 lines; identical: True
+  support: 8330 lines; identical: True
+  cycle actions: 191521 lines; identical: True
+  cycle infosets: 66401 lines; identical: True

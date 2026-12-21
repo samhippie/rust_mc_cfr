@@ -274,6 +274,19 @@ pub struct Rule {
     /// infoset's guess is off, its scale 0 (with the gain's hold, g at least 2C), as the
     /// pass leaves it
     pub pace_grow_off: bool,
+    /// With `pace_grow` (`/pacegrowtest:W:Q:B[:pooled][:double]`, topic 10 follow-up 1): a
+    /// response test for each growth. After a growth by F the infoset's k is fitted afresh
+    /// over its next W passes that move (the first one left out), and the growth is kept
+    /// only if g afterwards over g before is at most Q / F; otherwise it is undone (the
+    /// regrets, the pace's product and the growths' product divided by F) and the infoset
+    /// grows no more for B W iterations (with `:double`, twice as long after each undo
+    /// there). No growth starts while a test is pending, or where g / F would fall below
+    /// LO. g before is the running k over the sum at the growth; afresh, the mean of the
+    /// passes' k (each clipped at 0, as the running k takes them) over the sum as the test
+    /// ends. With `:pooled`, both are pooled fits instead (the sum of -dr.dx over the sum of
+    /// |dx|^2): before, over running means of the last W passes. A test still short of W
+    /// moving passes after 4 W decides on what it has (none: kept); a restart ends it.
+    pub pace_grow_test: Option<(u32, f64, f64, bool, bool)>,
     /// With `pace` (`/pacesig:Z`, topic 10): a shrink gated by the gain fit's standard
     /// error. Each pass's fitted k (clipped at 0, as the running mean takes it) also feeds
     /// a running mean of k squared, so the fit has a variance; its standard error is that
@@ -622,6 +635,7 @@ impl Rule {
             pace_exempt: None,
             pace_free_flip: None,
             pace_grow_off: false,
+            pace_grow_test: None,
             pace_sig: None,
             pace_pun: None,
             flip: None,
@@ -1034,6 +1048,25 @@ impl Rule {
                     rule.pace_free_flip = Some((frac, w));
                 }
                 None if modifier == "pacegrowoff" => rule.pace_grow_off = true,
+                Some(("pacegrowtest", spec)) => {
+                    let bad = || format!("{}: pacegrowtest takes W:Q:B[:pooled][:double], W at least 1, Q above 0 and B at least 0", text);
+                    let parts: Vec<&str> = spec.split(':').collect();
+                    if parts.len() < 3 {
+                        return Err(bad());
+                    }
+                    let w = parts[0].parse::<u32>().ok().filter(|&w| w >= 1).ok_or_else(bad)?;
+                    let q = number(parts[1]).ok().filter(|&q| q > 0.0 && q.is_finite()).ok_or_else(bad)?;
+                    let b = number(parts[2]).ok().filter(|&b| b >= 0.0 && b.is_finite()).ok_or_else(bad)?;
+                    let (mut pooled, mut double) = (false, false);
+                    for flag in &parts[3..] {
+                        match *flag {
+                            "pooled" if !pooled && !double => pooled = true,
+                            "double" if !double => double = true,
+                            _ => return Err(bad()),
+                        }
+                    }
+                    rule.pace_grow_test = Some((w, q, b, pooled, double));
+                }
                 Some(("pacesig", spec)) => {
                     rule.pace_sig = Some(number(spec).ok().filter(|&z| z > 0.0 && z.is_finite())
                         .ok_or_else(|| format!("{}: pacesig takes Z, above 0", text))?);
@@ -1078,7 +1111,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_sig: None, pace_pun: None, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_sig: None, pace_pun: None, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1205,6 +1238,9 @@ impl Rule {
             }
             if self.pace_grow_off {
                 label += "/pacegrowoff";
+            }
+            if let Some((w, q, b, pooled, double)) = self.pace_grow_test {
+                label += &format!("/pacegrowtest:{}:{}:{}{}{}", w, q, b, if pooled { ":pooled" } else { "" }, if double { ":double" } else { "" });
             }
             if let Some(z) = self.pace_sig {
                 label += &format!("/pacesig:{}", z);
@@ -1647,6 +1683,9 @@ impl Algo {
         if rule.pace_grow_off && rule.pace_grow.is_none() {
             return Err(format!("{}: /pacegrowoff limits /pacegrow, so it needs /pacegrow", rule.label()));
         }
+        if rule.pace_grow_test.is_some() && rule.pace_grow.is_none() {
+            return Err(format!("{}: /pacegrowtest tests what /pacegrow grows, so it needs /pacegrow", rule.label()));
+        }
         if rule.gain_noguess && rule.pace.is_none() && !rule.gain.is_some_and(|(_, _, mass)| mass) {
             return Err(format!("{}: a gain that holds no guess is only read by the pace or its mass lift, so noguess needs /pace or :mass", rule.label()));
         }
@@ -1771,6 +1810,32 @@ impl Algo {
     }
 }
 
+/// With `pace_grow_test`: one infoset's response test (see `Rule::pace_grow_test`)
+#[derive(Clone, Copy, Debug, Default)]
+struct GrowTest {
+    /// a growth is being tested
+    pending: bool,
+    /// the growth under test, and g before it
+    factor: f64,
+    g_before: f64,
+    /// the next moving pass is the first after the growth (left out)
+    skip: bool,
+    /// passes since the growth, and the moving ones counted
+    age: u32,
+    moving: u32,
+    /// over those: the passes' k clipped at 0, -dr.dx and |dx|^2
+    sum_k: f64,
+    sum_cross: f64,
+    sum_square: f64,
+    /// with `:pooled`: running means of -dr.dx and |dx|^2 over the last W moving passes
+    run_cross: f64,
+    run_square: f64,
+    run_count: u32,
+    /// no growth before this iteration, and the next block's length in multiples of W
+    blocked_until: u64,
+    block: f64,
+}
+
 pub struct Solver<'g> {
     game: &'g GameTree,
     algo: Algo,
@@ -1861,6 +1926,8 @@ pub struct Solver<'g> {
     /// product of growths since the last restart (with undo) or the start
     pace_flips: Vec<u64>,
     pace_grown: Vec<f64>,
+    /// With `pace_grow_test`: per infoset, its response test
+    grow_test: Vec<GrowTest>,
     /// With `pace_free_history`: per infoset, the passes in a row its k (or g) was below T
     pace_free_streak: Vec<u32>,
     /// With `pace_free_flip`: per infoset, its last W passes' flips (bit 0 the last), kept
@@ -1872,6 +1939,9 @@ pub struct Solver<'g> {
     /// took any back); with `pace_grow`: growths
     pub paced_back: u64,
     pub paced_grown: u64,
+    /// With `pace_grow_test`: growths kept and undone by the test
+    pub grow_kept: u64,
+    pub grow_undone: u64,
     /// With a pace, for tests: per infoset, the sum of its positive regrets just before its
     /// last pass paced it
     #[cfg(test)]
@@ -2045,11 +2115,17 @@ impl<'g> Solver<'g> {
             pace_pending: vec![1.0; if rule.pace_sym { infosets } else { 0 }],
             pace_flips: vec![0; if rule.pace_grow.is_some() { infosets } else { 0 }],
             pace_grown: vec![1.0; if rule.pace_grow.is_some() { infosets } else { 0 }],
+            grow_test: match rule.pace_grow_test {
+                Some((_, _, b, _, _)) => vec![GrowTest { block: b, ..GrowTest::default() }; infosets],
+                None => Vec::new(),
+            },
             pace_free_streak: vec![0; if rule.pace_free_history.is_some() { infosets } else { 0 }],
             pace_free_flips: vec![0; if rule.pace_free_flip.is_some() { infosets } else { 0 }],
             pace_exempt_state: vec![0; if rule.pace_exempt.is_some() { infosets } else { 0 }],
             paced_back: 0,
             paced_grown: 0,
+            grow_kept: 0,
+            grow_undone: 0,
             #[cfg(test)]
             pace_before: vec![f64::NAN; if rule.pace.is_some() { infosets } else { 0 }],
             switched: false,
@@ -2514,6 +2590,9 @@ impl<'g> Solver<'g> {
             self.gain_count[infoset] = 1;
             return;
         }
+        if let Some((w, q, _, pooled, double)) = self.algo.rule.pace_grow_test {
+            self.grow_test_update(infoset, -cross, square, w, q, pooled, double);
+        }
         if self.algo.rule.gain_pooled {
             if std::mem::replace(&mut self.gain_skip[infoset], false) {
                 // the move was the restart's
@@ -2544,6 +2623,79 @@ impl<'g> Solver<'g> {
                 }
                 self.lifts += 1;
             }
+        }
+    }
+
+    /// With `pace_grow_test`, on each pass after the first: this pass's fit terms (-dr.dx
+    /// and |dx|^2, as the gain takes them) into the running pooled means and a pending
+    /// test, and the test's decision once it has W moving passes (or after 4 W)
+    #[allow(clippy::too_many_arguments)]
+    fn grow_test_update(&mut self, infoset: usize, cross: f64, square: f64, w: u32, q: f64, pooled: bool, double: bool) {
+        let moving = square > 1e-18;
+        let test = &mut self.grow_test[infoset];
+        if moving {
+            let n = (test.run_count + 1).min(w) as f64;
+            test.run_count = (test.run_count + 1).min(w);
+            test.run_cross += (cross - test.run_cross) / n;
+            test.run_square += (square - test.run_square) / n;
+        }
+        if !test.pending {
+            return;
+        }
+        test.age += 1;
+        if moving {
+            if test.skip {
+                test.skip = false;
+            } else {
+                test.moving += 1;
+                test.sum_k += (cross / square).max(0.0);
+                test.sum_cross += cross;
+                test.sum_square += square;
+            }
+        }
+        if test.moving < w && test.age <= 4 * w {
+            return;
+        }
+        test.pending = false;
+        let (factor, g_before, count) = (test.factor, test.g_before, test.moving);
+        let k_after = if pooled {
+            if test.sum_square > 0.0 { (test.sum_cross / test.sum_square).max(0.0) } else { 0.0 }
+        } else if count > 0 {
+            test.sum_k / count as f64
+        } else {
+            0.0
+        };
+        let range = self.game.actions(infoset);
+        let total: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
+        let g_after = if total > 0.0 { k_after / total } else { 0.0 };
+        if count > 0 && g_after > q / factor * g_before {
+            // the gain did not fall with the sum: the growth is undone, and the infoset waits
+            let back = 1.0 / factor;
+            for r in self.regrets[range].iter_mut() {
+                *r *= back;
+            }
+            if !self.pace_factor.is_empty() {
+                self.pace_factor[infoset] *= back;
+            }
+            self.pace_grown[infoset] *= back;
+            let test = &mut self.grow_test[infoset];
+            test.blocked_until = self.steps + (test.block * w as f64).ceil() as u64;
+            if double {
+                test.block *= 2.0;
+            }
+            self.grow_undone += 1;
+        } else {
+            self.grow_kept += 1;
+        }
+    }
+
+    /// `lab cycle --kick` (topic 10's follow-up 5): multiply one infoset's regrets by
+    /// `factor`, its sum's intervention alone (its strategy is unchanged; the pace's product
+    /// and every other record are left as they are)
+    pub fn scale_regrets(&mut self, infoset: usize, factor: f64) {
+        let range = self.game.actions(infoset);
+        for r in self.regrets[range].iter_mut() {
+            *r *= factor;
         }
     }
 
@@ -2700,6 +2852,35 @@ impl<'g> Solver<'g> {
                         && (!self.algo.rule.pace_grow_off || self.guess_scale(infoset) <= 0.0) =>
                 {
                     let factor = f.min(max / self.pace_grown[infoset]);
+                    if let Some((_, _, _, pooled, _)) = self.algo.rule.pace_grow_test {
+                        // a growth under test: one at a time, not while blocked, and not so
+                        // large that the pace would shrink it straight back
+                        let test = &self.grow_test[infoset];
+                        if test.pending || self.steps < test.blocked_until || g / factor < low {
+                            return;
+                        }
+                        let g_before = if pooled {
+                            if test.run_square > 0.0 { (test.run_cross / test.run_square).max(0.0) / total } else { 0.0 }
+                        } else {
+                            g
+                        };
+                        if g_before <= 0.0 {
+                            return;
+                        }
+                        let test = &mut self.grow_test[infoset];
+                        *test = GrowTest {
+                            pending: true,
+                            factor,
+                            g_before,
+                            skip: true,
+                            age: 0,
+                            moving: 0,
+                            sum_k: 0.0,
+                            sum_cross: 0.0,
+                            sum_square: 0.0,
+                            ..*test
+                        };
+                    }
                     self.pace_grown[infoset] *= factor;
                     self.pace_flips[infoset] = 0;
                     self.paced_grown += 1;
@@ -3599,6 +3780,10 @@ impl<'g> Solver<'g> {
                     self.pace_grown[infoset] = 1.0;
                     self.pace_flips[infoset] = 0;
                 }
+            }
+            if !self.grow_test.is_empty() {
+                // a test in progress ends with the restart (with undo, so does its growth)
+                self.grow_test[infoset].pending = false;
             }
             let total: f64 = target[range.clone()].iter().sum();
             let mass: f64 = match self.algo.rule.unit_mass {
@@ -5440,6 +5625,65 @@ mod tests {
         let (sym, sym_down, back) = run(&format!("pdcfr+/gainp:10:0.6/pace:0.4:undo/pacecap:4:1/pacesym{}", t));
         assert!(down > 0 && sym_down == down && back == 0);
         assert!(plain.iter().zip(&sym).all(|(a, b)| a.to_bits() == b.to_bits()));
+    }
+
+    /// The response test for growth (topic 10's follow-up 1): the label reads back, bad specs
+    /// are refused, it needs /pacegrow; with Q tiny every test undoes and with Q huge every
+    /// test keeps; and `lab cycle --kick` scales one infoset's regrets and nothing else
+    #[test]
+    fn pace_grow_test() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let base = "pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001/pacegrow:8:10:3";
+        for (spec, want) in [("10:1.5:10", (10, 1.5, 10.0, false, false)), ("20:1.5:10:pooled", (20, 1.5, 10.0, true, false)),
+                             ("20:1.5:10:double", (20, 1.5, 10.0, false, true)), ("20:1.5:0.5:pooled:double", (20, 1.5, 0.5, true, true))] {
+            let text = format!("{}/pacegrowtest:{}{}", base, spec, t);
+            let rule = Rule::parse(&text).unwrap();
+            assert_eq!(rule.pace_grow_test, Some(want), "{}", spec);
+            assert_eq!(rule.label(), text);
+            assert!(full(&text).check().is_ok());
+        }
+        for spec in ["0:1.5:10", "10:0:10", "10:1.5:-1", "10:1.5", "10:1.5:10:x", "10:1.5:10:double:pooled", "10:1.5:10:pooled:pooled", "x:1.5:10"] {
+            assert!(Rule::parse(&format!("{}/pacegrowtest:{}{}", base, spec, t)).is_err(), "{}", spec);
+        }
+        assert!(full(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacegrowtest:10:1.5:10{}", t)).check().is_err());
+        let game = tree_of("leduc");
+        // Q tiny: every test with a moving pass undoes; Q huge: every test keeps
+        for (q, pooled, double) in [(1e-9, false, false), (1e-9, true, true), (1e9, false, false), (1e9, true, false)] {
+            let text = format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacegrow:2:4:2:8/pacegrowtest:3:{}:2{}{}{}",
+                q, if pooled { ":pooled" } else { "" }, if double { ":double" } else { "" }, t);
+            let mut solver = Solver::new(&game, full(&text), 0);
+            for _ in 0..400 {
+                solver.step();
+                for i in 0..game.infosets() {
+                    let grown = solver.pace_grown[i];
+                    assert!([1.0, 2.0, 4.0, 8.0].contains(&grown), "{} {}: {}", text, i, grown);
+                    let test = &solver.grow_test[i];
+                    assert!(!test.pending || test.age <= 12, "{} {}", text, i);
+                }
+            }
+            assert!(solver.paced_grown > 0, "{}", text);
+            if q < 1.0 {
+                assert!(solver.grow_undone > 0, "{}", text);
+            } else {
+                assert!(solver.grow_kept > 0 && solver.grow_undone == 0, "{}", text);
+            }
+            if double {
+                assert!(solver.grow_test.iter().any(|x| x.block > 2.0), "{}", text);
+            }
+        }
+        // the kick of `lab cycle`: the sum alone
+        let mut solver = Solver::new(&game, full(&format!("pdcfr+/gainp:10:0.6/pace:0.1:undo{}", t)), 0);
+        for _ in 0..50 {
+            solver.step();
+        }
+        let i = (0..game.infosets()).find(|&i| game.actions(i).any(|a| solver.regrets[a] > 0.0)).unwrap();
+        let before = solver.regrets.clone();
+        solver.scale_regrets(i, 0.5);
+        for a in 0..before.len() {
+            let want = if game.actions(i).contains(&a) { before[a] * 0.5 } else { before[a] };
+            assert_eq!(solver.regrets[a].to_bits(), want.to_bits());
+        }
     }
 
     /// Kesten-style growth (topic 14): the label reads back, bad specs are refused, it needs
