@@ -1,0 +1,9 @@
+old F:/claude-hdd-scratch/rust_mc_cfr-lab/n10/bin/lab-33aca84+n10.exe
+new F:/claude-hdd-scratch/rust_mc_cfr-lab/t19/bin/lab-b5ac33b+t19.exe
+lab run, 5 games x 10 rules, 2,000 steps: 750 rows, identical
+lab run --est es/predict, 2 games x 3 rules: 42 rows, identical
+lab run --est os, 2 games x 3 rules: 42 rows, identical
+lab cycle, 2 games x 3 rules: identical bytes
+/guessat with 0.5 at every infoset against /guess:cur:1:0.5, 2 games, with and without restarts, 5,000 steps: 64 rows, identical
+/guessat with 0.7 at every infoset against /guess:cur:1:0.7, 2 games, with and without restarts, 5,000 steps: 64 rows, identical
+/guessat with 1 at one infoset and nothing elsewhere against the plain rule: identical

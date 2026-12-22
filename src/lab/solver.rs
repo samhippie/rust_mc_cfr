@@ -46,6 +46,11 @@ pub struct Rule {
     pub initial: Option<f64>,
     /// Under sampling with prediction: where the guess at the next regrets comes from
     pub guess: Guess,
+    /// With full passes and prediction (`/guessat`, topic 19): multiply each infoset's guess by
+    /// the value the per-infoset file gives it (`lab run --pace-signal`, `Solver::pace_signal`),
+    /// by 1 where the file names none. On top of the rule's own scale; a gain then holds the
+    /// product to what it allows. The regrets, the average and the restarts are untouched.
+    pub guess_at: bool,
     /// Discount an infoset's regrets and weigh its strategies by the iterations it has been
     /// visited in, not by the global clock
     pub local: bool,
@@ -616,6 +621,7 @@ impl Rule {
             mmd: None,
             initial: None,
             guess: Guess::default(),
+            guess_at: false,
             local: false,
             soft_floor: None,
             fit: false,
@@ -1075,6 +1081,7 @@ impl Rule {
                 }
                 None if modifier == "pacegrowoff" => rule.pace_grow_off = true,
                 None if modifier == "pacegate" => rule.pace_gate = true,
+                None if modifier == "guessat" => rule.guess_at = true,
                 Some(("pacegrowtest", spec)) => {
                     let bad = || format!("{}: pacegrowtest takes W:Q:B[:pooled][:double], W at least 1, Q above 0 and B at least 0", text);
                     let parts: Vec<&str> = spec.split(':').collect();
@@ -1150,7 +1157,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), guess_at: false, local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1188,6 +1195,9 @@ impl Rule {
         }
         if self.guess != Guess::default() {
             label += &format!("/guess:{}", self.guess.label());
+        }
+        if self.guess_at {
+            label += "/guessat";
         }
         if self.local {
             label += "/local";
@@ -1423,6 +1433,7 @@ impl Rule {
             && self.mmd.is_none()
             && self.initial.is_none()
             && self.guess == Guess::default()
+            && !self.guess_at
             && !self.local
             && self.soft_floor.is_none()
             && !self.fit
@@ -1714,6 +1725,12 @@ impl Algo {
         }
         if rule.guess.source == GuessSource::Baseline && self.baseline == Baseline::None {
             return Err(format!("{}: guessing from the baseline needs one", rule.label()));
+        }
+        if rule.guess_at && (sampled || !rule.predict) {
+            return Err(format!("{}: /guessat scales the guess per infoset, so it needs prediction and --est full", rule.label()));
+        }
+        if rule.guess_at && (rule.pace_pun.is_some() || rule.pace_gate || rule.pace_grow_coin.is_some_and(|(_, _, own)| own)) {
+            return Err(format!("{}: /guessat, /pacepun, /pacegate and /pacegrowcoin:...:own read the same per-infoset values, so only one of them can", rule.label()));
         }
         if (rule.fit || rule.shrink.is_some()) && !(sampled && rule.predict && rule.guess.source == GuessSource::Current) {
             return Err(format!("{}: fitting or shrinking the guess is for sampled prediction from the current iteration", rule.label()));
@@ -2109,7 +2126,8 @@ pub struct Solver<'g> {
     pub sums_log: Option<Vec<SumsRow>>,
     /// With `pace_pun`: per infoset, the static signal v (punishability times the payoff
     /// range) the pace reads as k, NaN where there is none; set before the first step. With
-    /// `pace_gate`, the gate: the pace leaves alone the infosets whose value is 0 or below
+    /// `pace_gate`, the gate: the pace leaves alone the infosets whose value is 0 or below.
+    /// With `guess_at`, what each infoset's guess is multiplied by, NaN for 1
     pub pace_signal: Vec<f64>,
     /// Per edge (`GameTree::children`): the baseline, and for `Baseline::Mean` the samples
     baseline: Vec<f64>,
@@ -3062,6 +3080,12 @@ impl<'g> Solver<'g> {
             Some((other, _, _)) if self.switched => other,
             _ => rule.guess.scale,
         };
+        if rule.guess_at
+            && let Some(&own) = self.pace_signal.get(infoset)
+            && !own.is_nan()
+        {
+            scale *= own;
+        }
         if let Some((_, low)) = rule.adapt {
             scale *= self.adapt_fit[infoset].clamp(low, 1.0);
         }
@@ -5715,6 +5739,64 @@ mod tests {
             }
         }
         assert!(solver.paced_down > 0 && shrunk > 0, "{} {}", solver.paced_down, shrunk);
+    }
+
+    /// The guess's scale per infoset (topic 19): the label reads back, it needs prediction and
+    /// the values to itself; the same value everywhere is `/guess:cur:1:SCALE` to the last bit,
+    /// no value anywhere (or 1) the rule without the modifier; with values at every other infoset
+    /// those get them and the others 1; and a gain holds the product, never raises it
+    #[test]
+    fn guess_scale_per_infoset() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        for text in [format!("pdcfr+/guessat{}", t), format!("pdcfr+/guess:cur:1:0.5/guessat{}", t), String::from("pdcfr+/guessat")] {
+            let rule = Rule::parse(&text).unwrap();
+            assert!(rule.guess_at);
+            assert_eq!(rule.label(), text);
+            assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+            assert!(full(&text).check().is_ok());
+        }
+        assert!(full("dcfr/guessat").check().is_err());
+        assert!(Algo::new(Rule::parse("pdcfr+/guessat").unwrap(), Estimator::External, 1).check().is_err());
+        assert!(full(&format!("pdcfr+/guessat/gainp:10:0.6/pace:0.1:undo/pacegate{}", t)).check().is_err());
+        assert!(Rule::parse("pdcfr+/guessat:0.5").is_err());
+        let game = tree_of("leduc");
+        let n = game.infosets();
+        let run = |text: &str, signal: Vec<f64>| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            solver.pace_signal = signal;
+            for _ in 0..300 {
+                solver.step();
+            }
+            solver
+        };
+        let same = |a: &Solver, b: &Solver| {
+            a.restarts == b.restarts
+                && a.regrets.iter().zip(&b.regrets).all(|(x, y)| x.to_bits() == y.to_bits())
+                && a.strategy_sums.iter().zip(&b.strategy_sums).all(|(x, y)| x.to_bits() == y.to_bits())
+        };
+        for base in ["pdcfr+", "pdcfr+/restart-avg:0.5:1.5/extrapolate:10:10/sparse"] {
+            let (head, tail) = base.split_at("pdcfr+".len());
+            let at = format!("{}/guessat{}", head, tail);
+            let plain = run(base, vec![]);
+            for scale in [0.0, 0.5, 0.7] {
+                let global = run(&format!("{}/guess:cur:1:{}{}", head, scale, tail), vec![]);
+                assert!(same(&run(&at, vec![scale; n]), &global), "{} {}", base, scale);
+                assert!(!same(&global, &plain), "{} {}", base, scale);
+            }
+            for signal in [vec![], vec![f64::NAN; n], vec![1.0; n]] {
+                assert!(same(&run(&at, signal), &plain), "{}", base);
+            }
+            let signal: Vec<f64> = (0..n).map(|i| if i % 2 == 0 { 0.5 } else { f64::NAN }).collect();
+            let some = run(&at, signal);
+            assert!((0..n).all(|i| some.guess_scale(i) == if i % 2 == 0 { 0.5 } else { 1.0 }));
+            assert!(!same(&some, &plain));
+        }
+        // on top of the rule's own scale, and under a gain's hold
+        let half = run("pdcfr+/guess:cur:1:0.5/guessat", vec![0.5; n]);
+        assert!((0..n).all(|i| half.guess_scale(i) == 0.25));
+        let held = run("pdcfr+/guessat/gainp:10:0.6", vec![0.5; n]);
+        assert!((0..n).all(|i| held.guess_scale(i) <= 0.5) && (0..n).any(|i| held.guess_scale(i) < 0.5));
     }
 
     /// The significance gate (topic 10): the label reads back and needs a pace with an

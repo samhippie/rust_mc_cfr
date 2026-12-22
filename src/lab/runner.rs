@@ -129,9 +129,10 @@ pub fn load_signals(path: &str) -> Result<(), String> {
 }
 
 /// Whether a rule reads `Solver::pace_signal`: `/pacepun` as its signal, `/pacegate` as its
-/// gate (topic 11), `/pacegrowcoin:...:own` as its infosets' P (next-rule experiment B)
+/// gate (topic 11), `/pacegrowcoin:...:own` as its infosets' P (next-rule experiment B),
+/// `/guessat` as its infosets' guess scales (topic 19)
 pub fn reads_signal(rule: &Rule) -> bool {
-    rule.pace_pun.is_some() || rule.pace_gate || rule.pace_grow_coin.is_some_and(|(_, _, own)| own)
+    rule.pace_pun.is_some() || rule.pace_gate || rule.guess_at || rule.pace_grow_coin.is_some_and(|(_, _, own)| own)
 }
 
 /// The game's `/pacepun` signal (or `/pacegate` gate) as a per-infoset vector (NaN where
@@ -260,7 +261,7 @@ pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
 fn run_here(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
     spec.algo.check()?;
     if reads_signal(&spec.algo.rule) && pace_signal(game).is_none() {
-        return Err(format!("{} needs the infosets' punishability (or gate) for {}: give it with --pace-signal", spec.algo.rule.label(), spec.game));
+        return Err(format!("{} needs the infosets' punishability (or gate, or guess scales) for {}: give it with --pace-signal", spec.algo.rule.label(), spec.game));
     }
     match spec.engine {
         Engine::Lab => Ok(lab_curve(game, spec)),

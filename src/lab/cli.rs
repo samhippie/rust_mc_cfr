@@ -71,7 +71,9 @@ lab run options:
                    without checks when the regrets' step per iteration (L1, the mean
                    of the last two) falls to F times its value at the last restart.
                    /guess:cur:1:SCALE scales the prediction (the last iteration's
-                   regrets) by SCALE.
+                   regrets) by SCALE. /guessat (topic 19) scales it per infoset, by the
+                   value --pace-signal gives the infoset and by 1 where it names none,
+                   on top of SCALE; the file must name at least one infoset of each game.
                    Topic 16 (published rules): /chop:K:abs and /restart:K:abs take the
                    level K itself, in payoff units (Smooth and Stable PCFR+ as
                    published, K = 1/eta); /apc:AMAX is APCFR+'s asymmetric step, the
@@ -228,7 +230,8 @@ lab run options:
                    with --nc plain given explicitly, appended in its old layout, and
                    anything else into it is refused (use a new file).
   --pace-signal FILE  Topic 11: the static signal /pacepun reads (or the gate /pacegate
-                   reads), as tab-separated lines GAME, INFOSET (the tree's number),
+                   reads, or the guess scales /guessat reads), as tab-separated lines
+                   GAME, INFOSET (the tree's number),
                    VALUE; lines that don't parse (a header) are skipped. lab cycle
                    takes it too.
 
