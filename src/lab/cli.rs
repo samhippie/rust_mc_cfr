@@ -148,7 +148,9 @@ lab run options:
                    /pacesig:Z shrinks only where the fit's upper bound (k + Z SE) / S
                    is below LO (SE from each pass's fitted k), and to that bound.
                    Topic 11: /pacepun:C reads g = C v / S in place of k / S, v the
-                   infoset's punishability times the payoff range (--pace-signal). With restarts
+                   infoset's punishability times the payoff range (--pace-signal);
+                   /pacegate (its follow-up 2) leaves alone, from the pace, the
+                   infosets --pace-signal gives a value of 0 or below. With restarts
                    too, /switch:SCALE:F[:MIN] switches the guess's
                    scale between the rule's and SCALE whenever F times the
                    iterations of the last restart (at least MIN, 100) pass without
@@ -211,9 +213,10 @@ lab run options:
                    from before the nc_mode column holds plain scores: it takes only runs
                    with --nc plain given explicitly, appended in its old layout, and
                    anything else into it is refused (use a new file).
-  --pace-signal FILE  Topic 11: the static signal /pacepun reads, as tab-separated lines
-                   GAME, INFOSET (the tree's number), VALUE; lines that don't parse
-                   (a header) are skipped
+  --pace-signal FILE  Topic 11: the static signal /pacepun reads (or the gate /pacegate
+                   reads), as tab-separated lines GAME, INFOSET (the tree's number),
+                   VALUE; lines that don't parse (a header) are skipped. lab cycle
+                   takes it too.
 
 lab probe [run's options] --warm N --samples M [--out FILE]
                    Runs N steps, then holds the strategy and measures M traversals'
@@ -360,19 +363,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
                 }
                 runner::DIAG_EVERY.store(n, std::sync::atomic::Ordering::Relaxed);
             }
-            "--pace-signal" => {
-                let text = std::fs::read_to_string(value).map_err(|e| format!("Couldn't read {}: {}", value, e))?;
-                let mut map: HashMap<String, Vec<(usize, f64)>> = HashMap::new();
-                for line in text.lines() {
-                    let fields: Vec<&str> = line.trim_end_matches('\r').split('\t').collect();
-                    if let [game, infoset, v] = fields[..]
-                        && let (Ok(i), Ok(v)) = (infoset.parse::<usize>(), v.parse::<f64>())
-                    {
-                        map.entry(game.to_string()).or_default().push((i, v));
-                    }
-                }
-                *runner::SIGNALS.lock().unwrap() = Some(map);
-            }
+            "--pace-signal" => runner::load_signals(value)?,
             "--engine" => engine = match value.as_str() {
                 "lab" => Engine::Lab,
                 "reference" => Engine::Reference,
@@ -726,7 +717,8 @@ fn punish(args: &[String]) -> Result<(), String> {
 /// it shrank and lifted an infoset's regrets. For E16's look at which cycles `/gain` misses.
 /// `--kick I:STEP[:F]` (topic 10's follow-up 5) multiplies infoset I's regrets by F (0.5
 /// unless given) once iteration STEP ends, an intervention on its sum alone (its strategy,
-/// the pace's product and everything else are left as they are).
+/// the pace's product and everything else are left as they are). `--pace-signal FILE` (topic
+/// 11's follow-up 4) gives `/pacepun` and `/pacegate` their values, as `lab run` does.
 fn cycle(args: &[String]) -> Result<(), String> {
     let mut game_names = vec![];
     let mut rules = vec![Rule::predictive_discounted_plus()];
@@ -745,6 +737,7 @@ fn cycle(args: &[String]) -> Result<(), String> {
             "--jobs" => jobs = number(flag, value)?,
             "--nc" => scoring = Scoring::parse(value)?,
             "--out" => out = Some(std::path::PathBuf::from(value)),
+            "--pace-signal" => runner::load_signals(value)?,
             "--kick" => {
                 let bad = || format!("--kick takes I:STEP[:F], F above 0 (not {})", value);
                 let parts: Vec<&str> = value.split(':').collect();
@@ -780,6 +773,10 @@ fn cycle(args: &[String]) -> Result<(), String> {
         let tree = games::build(name, 1)?;
         let (low, high) = tree.payoff_range();
         let mut solver = Solver::new(&tree, algo.clone(), 1);
+        if runner::reads_signal(&algo.rule) {
+            solver.pace_signal = runner::pace_signal(&tree)
+                .ok_or_else(|| format!("{} needs values for {}: give them with --pace-signal", algo.rule.label(), name))?;
+        }
         let mut eval = scoring.evaluator(&tree);
         let mut sigma = vec![];
         if let Some((infoset, _, _)) = kick

@@ -13,7 +13,9 @@
 //!         shifted trees: the spread of NashConv that is rounding alone
 //!
 //! Output is CSV on stdout. Runs on JOBS threads (`runner::parallel`, which solves with
-//! `fp_mode::solving`), so the numbers equal `lab run`'s.
+//! `fp_mode::solving`), so the numbers equal `lab run`'s. An optional sixth argument is a
+//! `--pace-signal` file (topic 11's follow-up 2), for rules with `/pacepun` or `/pacegate`;
+//! a shifted tree keeps its game's name, so its infosets read the same values.
 
 use rust_mc_cfr::lab::games;
 use rust_mc_cfr::lab::runner::{self, Budget, Engine, RunSpec};
@@ -41,9 +43,16 @@ fn score(nc: f64, last: f64) -> f64 {
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let [mode, steps, jobs, rules, games] = &args[..] else {
-        eprintln!("audit_shift chaos|noise STEPS JOBS RULES GAMES");
-        std::process::exit(2);
+    let (mode, steps, jobs, rules, games) = match &args[..] {
+        [mode, steps, jobs, rules, games] => (mode, steps, jobs, rules, games),
+        [mode, steps, jobs, rules, games, signals] => {
+            runner::load_signals(signals).unwrap();
+            (mode, steps, jobs, rules, games)
+        }
+        _ => {
+            eprintln!("audit_shift chaos|noise STEPS JOBS RULES GAMES [SIGNALS]");
+            std::process::exit(2);
+        }
     };
     let steps: u64 = steps.parse().unwrap();
     let jobs: usize = jobs.parse().unwrap();

@@ -100,8 +100,31 @@ impl Scoring {
 /// (infoset, value) pairs; infosets not given have none
 pub static SIGNALS: Mutex<Option<HashMap<String, Vec<(usize, f64)>>>> = Mutex::new(None);
 
-/// The game's `/pacepun` signal as a per-infoset vector (NaN where none is given), if
-/// `--pace-signal` gave any for it
+/// Reads a `--pace-signal` file into `SIGNALS`: tab-separated lines GAME, INFOSET (the
+/// tree's number), VALUE; lines that don't parse (a header) are skipped
+pub fn load_signals(path: &str) -> Result<(), String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("Couldn't read {}: {}", path, e))?;
+    let mut map: HashMap<String, Vec<(usize, f64)>> = HashMap::new();
+    for line in text.lines() {
+        let fields: Vec<&str> = line.trim_end_matches('\r').split('\t').collect();
+        if let [game, infoset, v] = fields[..]
+            && let (Ok(i), Ok(v)) = (infoset.parse::<usize>(), v.parse::<f64>())
+        {
+            map.entry(game.to_string()).or_default().push((i, v));
+        }
+    }
+    *SIGNALS.lock().unwrap() = Some(map);
+    Ok(())
+}
+
+/// Whether a rule reads `Solver::pace_signal`: `/pacepun` as its signal, `/pacegate` as its
+/// gate (topic 11)
+pub fn reads_signal(rule: &Rule) -> bool {
+    rule.pace_pun.is_some() || rule.pace_gate
+}
+
+/// The game's `/pacepun` signal (or `/pacegate` gate) as a per-infoset vector (NaN where
+/// none is given), if `--pace-signal` gave any for it
 pub fn pace_signal(game: &GameTree) -> Option<Vec<f64>> {
     let signals = SIGNALS.lock().unwrap();
     let pairs = signals.as_ref()?.get(&game.name)?;
@@ -225,8 +248,8 @@ pub fn run(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
 
 fn run_here(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
     spec.algo.check()?;
-    if spec.algo.rule.pace_pun.is_some() && pace_signal(game).is_none() {
-        return Err(format!("{} needs the infosets' punishability for {}: give it with --pace-signal", spec.algo.rule.label(), spec.game));
+    if reads_signal(&spec.algo.rule) && pace_signal(game).is_none() {
+        return Err(format!("{} needs the infosets' punishability (or gate) for {}: give it with --pace-signal", spec.algo.rule.label(), spec.game));
     }
     match spec.engine {
         Engine::Lab => Ok(lab_curve(game, spec)),
@@ -239,7 +262,7 @@ fn run_here(game: &GameTree, spec: &RunSpec) -> Result<Vec<Point>, String> {
 
 fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     let mut solver = Solver::new(game, spec.algo.clone(), spec.seed);
-    if spec.algo.rule.pace_pun.is_some() {
+    if reads_signal(&spec.algo.rule) {
         solver.pace_signal = pace_signal(game).unwrap_or_default();
     }
     let logging = (spec.algo.rule.average_restart.is_some() || spec.algo.rule.mi.is_some()) && EVENTS.lock().unwrap().is_some();
