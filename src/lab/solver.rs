@@ -293,6 +293,15 @@ pub struct Rule {
     /// |dx|^2): before, over running means of the last W passes. A test still short of W
     /// moving passes after 4 W decides on what it has (none: kept); a restart ends it.
     pub pace_grow_test: Option<(u32, f64, f64, bool, bool)>,
+    /// With `pace_grow_test` (`/pacegrowcoin:P:SEED[:own]`, next-rule experiment B): a
+    /// control for that test. Everything stays as it is (the growths, when each is decided,
+    /// the undo and its block) except the verdict: a growth is kept with probability P,
+    /// whatever its readings (one decided without a moving pass too, which the test always
+    /// keeps). The draw is a hash of SEED, the infoset and how many of its growths were
+    /// decided before (`grow_coin`), so it depends on no visiting order and takes nothing
+    /// from the run's random stream. With `:own`, P is the infoset's own value in
+    /// `Solver::pace_signal` where it has one, and the P given elsewhere.
+    pub pace_grow_coin: Option<(f64, u64, bool)>,
     /// With `pace` (`/pacesig:Z`, topic 10): a shrink gated by the gain fit's standard
     /// error. Each pass's fitted k (clipped at 0, as the running mean takes it) also feeds
     /// a running mean of k squared, so the fit has a variance; its standard error is that
@@ -650,6 +659,7 @@ impl Rule {
             pace_free_flip: None,
             pace_grow_off: false,
             pace_grow_test: None,
+            pace_grow_coin: None,
             pace_sig: None,
             pace_pun: None,
             pace_gate: false,
@@ -1084,6 +1094,18 @@ impl Rule {
                     }
                     rule.pace_grow_test = Some((w, q, b, pooled, double));
                 }
+                Some(("pacegrowcoin", spec)) => {
+                    let bad = || format!("{}: pacegrowcoin takes P:SEED[:own], P in [0, 1] and SEED a whole number", text);
+                    let parts: Vec<&str> = spec.split(':').collect();
+                    let own = match parts[..] {
+                        [_, _] => false,
+                        [_, _, "own"] => true,
+                        _ => return Err(bad()),
+                    };
+                    let p = number(parts[0]).ok().filter(|p| (0.0..=1.0).contains(p)).ok_or_else(bad)?;
+                    let seed = parts[1].parse::<u64>().map_err(|_| bad())?;
+                    rule.pace_grow_coin = Some((p, seed, own));
+                }
                 Some(("pacesig", spec)) => {
                     rule.pace_sig = Some(number(spec).ok().filter(|&z| z > 0.0 && z.is_finite())
                         .ok_or_else(|| format!("{}: pacesig takes Z, above 0", text))?);
@@ -1128,7 +1150,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1261,6 +1283,9 @@ impl Rule {
             }
             if let Some((w, q, b, pooled, double)) = self.pace_grow_test {
                 label += &format!("/pacegrowtest:{}:{}:{}{}{}", w, q, b, if pooled { ":pooled" } else { "" }, if double { ":double" } else { "" });
+            }
+            if let Some((p, seed, own)) = self.pace_grow_coin {
+                label += &format!("/pacegrowcoin:{}:{}{}", p, seed, if own { ":own" } else { "" });
             }
             if let Some(z) = self.pace_sig {
                 label += &format!("/pacesig:{}", z);
@@ -1714,6 +1739,12 @@ impl Algo {
         if rule.pace_grow_test.is_some() && rule.pace_grow.is_none() {
             return Err(format!("{}: /pacegrowtest tests what /pacegrow grows, so it needs /pacegrow", rule.label()));
         }
+        if rule.pace_grow_coin.is_some() && rule.pace_grow_test.is_none() {
+            return Err(format!("{}: /pacegrowcoin decides in place of /pacegrowtest's test, so it needs /pacegrowtest", rule.label()));
+        }
+        if rule.pace_grow_coin.is_some_and(|(_, _, own)| own) && (rule.pace_pun.is_some() || rule.pace_gate) {
+            return Err(format!("{}: /pacegrowcoin:...:own, /pacepun and /pacegate read the same per-infoset values, so only one of them can", rule.label()));
+        }
         if rule.gain_noguess && rule.pace.is_none() && !rule.gain.is_some_and(|(_, _, mass)| mass) {
             return Err(format!("{}: a gain that holds no guess is only read by the pace or its mass lift, so noguess needs /pace or :mass", rule.label()));
         }
@@ -1868,6 +1899,26 @@ struct GrowTest {
     /// no growth before this iteration, and the next block's length in multiples of W
     blocked_until: u64,
     block: f64,
+    /// over the whole run: the infoset's growths started, kept and undone, those of the kept
+    /// and undone that were decided without a moving pass, and those a restart ended first
+    grown: u32,
+    kept: u32,
+    undone: u32,
+    still: u32,
+    ended: u32,
+}
+
+/// `/pacegrowcoin`'s draw, uniform in [0, 1): the seed, the infoset and the count of growths
+/// decided there before, mixed one after the other with SplitMix64's step
+fn grow_coin(seed: u64, infoset: usize, decided: u32) -> f64 {
+    let mix = |x: u64| {
+        let z = x.wrapping_add(0x9e37_79b9_7f4a_7c15);
+        let z = (z ^ (z >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+        let z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+        z ^ (z >> 31)
+    };
+    let bits = mix(mix(mix(seed) ^ infoset as u64) ^ decided as u64);
+    (bits >> 11) as f64 / (1u64 << 53) as f64
 }
 
 pub struct Solver<'g> {
@@ -2703,7 +2754,22 @@ impl<'g> Solver<'g> {
         let range = self.game.actions(infoset);
         let total: f64 = self.regrets[range.clone()].iter().map(|r| r.max(0.0)).sum();
         let g_after = if total > 0.0 { k_after / total } else { 0.0 };
-        if count > 0 && g_after > q / factor * g_before {
+        let undo = match self.algo.rule.pace_grow_coin {
+            // experiment B's control: the same moment, a coin in place of the readings
+            Some((p, seed, own)) => {
+                let p = match self.pace_signal.get(infoset) {
+                    Some(&v) if own && v.is_finite() => v,
+                    _ => p,
+                };
+                let test = &self.grow_test[infoset];
+                grow_coin(seed, infoset, test.kept + test.undone) >= p
+            }
+            None => count > 0 && g_after > q / factor * g_before,
+        };
+        if count == 0 {
+            self.grow_test[infoset].still += 1;
+        }
+        if undo {
             // the gain did not fall with the sum: the growth is undone, and the infoset waits
             let back = 1.0 / factor;
             for r in self.regrets[range].iter_mut() {
@@ -2718,10 +2784,25 @@ impl<'g> Solver<'g> {
             if double {
                 test.block *= 2.0;
             }
+            test.undone += 1;
             self.grow_undone += 1;
         } else {
+            self.grow_test[infoset].kept += 1;
             self.grow_kept += 1;
         }
+    }
+
+    /// With `pace_grow`, for `lab run --growth`: per infoset, its product of growths now
+    pub fn grown_now(&self) -> &[f64] {
+        &self.pace_grown
+    }
+
+    /// With `pace_grow_test`, for `lab run --growth`: the infoset's growths over the run, as
+    /// [started, kept, undone, decided without a moving pass, ended by a restart], and its
+    /// next block (in multiples of W)
+    pub fn growth_counts(&self, infoset: usize) -> ([u32; 5], f64) {
+        let t = &self.grow_test[infoset];
+        ([t.grown, t.kept, t.undone, t.still, t.ended], t.block)
     }
 
     /// `lab cycle --kick` (topic 10's follow-up 5): multiply one infoset's regrets by
@@ -2917,6 +2998,7 @@ impl<'g> Solver<'g> {
                             sum_k: 0.0,
                             sum_cross: 0.0,
                             sum_square: 0.0,
+                            grown: test.grown + 1,
                             ..*test
                         };
                     }
@@ -3826,7 +3908,9 @@ impl<'g> Solver<'g> {
             }
             if !self.grow_test.is_empty() {
                 // a test in progress ends with the restart (with undo, so does its growth)
-                self.grow_test[infoset].pending = false;
+                let test = &mut self.grow_test[infoset];
+                test.ended += test.pending as u32;
+                test.pending = false;
             }
             let total: f64 = target[range.clone()].iter().sum();
             let mass: f64 = match self.algo.rule.unit_mass {
@@ -5789,6 +5873,74 @@ mod tests {
             let want = if game.actions(i).contains(&a) { before[a] * 0.5 } else { before[a] };
             assert_eq!(solver.regrets[a].to_bits(), want.to_bits());
         }
+    }
+
+    /// Experiment B's coin in place of the response test: the label reads back, bad specs are
+    /// refused, it needs /pacegrowtest; with P = 1 it is the test that always keeps (Q huge),
+    /// to the last bit, and with P = 0 it undoes every growth it decides; the same seed gives
+    /// the same run and another seed another; its keep share is near P, and `:own` takes the
+    /// infosets' own values; the counts per infoset add up
+    #[test]
+    fn pace_grow_coin() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let ucf = "pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001";
+        let gt = "/pacegrow:8:10:4/pacegrowtest:20:1.5:10:pooled:double";
+        for (spec, want) in [("0.7:1", (0.7, 1, false)), ("0.6532:5", (0.6532, 5, false)), ("1:0:own", (1.0, 0, true))] {
+            let text = format!("{}{}/pacegrowcoin:{}{}", ucf, gt, spec, t);
+            let rule = Rule::parse(&text).unwrap();
+            assert_eq!(rule.pace_grow_coin, Some(want), "{}", spec);
+            assert_eq!(rule.label(), text);
+            assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+            assert!(full(&text).check().is_ok());
+        }
+        for spec in ["0.7", "1.1:1", "-0.1:1", "0.7:-1", "0.7:1.5", "0.7:1:x", "0.7:1:own:own", "x:1"] {
+            assert!(Rule::parse(&format!("{}{}/pacegrowcoin:{}{}", ucf, gt, spec, t)).is_err(), "{}", spec);
+        }
+        assert!(full(&format!("{}/pacegrow:8:10:4/pacegrowcoin:0.7:1{}", ucf, t)).check().is_err());
+        assert!(full(&format!("{}{}/pacegrowcoin:0.7:1:own/pacegate{}", ucf, gt, t)).check().is_err());
+        // the coin: in [0, 1), and close to uniform over infosets and counts
+        let draws: Vec<f64> = (0..200).flat_map(|i| (0..50).map(move |n| grow_coin(3, i, n))).collect();
+        assert!(draws.iter().all(|u| (0.0..1.0).contains(u)));
+        for p in [0.1, 0.5, 0.7] {
+            let share = draws.iter().filter(|&&u| u < p).count() as f64 / draws.len() as f64;
+            assert!((share - p).abs() < 0.02, "{} {}", p, share);
+        }
+        let game = tree_of("leduc");
+        let base = format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacegrow:2:4:2:8/pacegrowtest:3:Q:2:pooled{}", t);
+        let run = |text: &str, signal: Vec<f64>| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            solver.pace_signal = signal;
+            for _ in 0..600 {
+                solver.step();
+            }
+            let mut sums = [0u64; 5];
+            for i in 0..game.infosets() {
+                let (n, _) = solver.growth_counts(i);
+                let pending = solver.grow_test[i].pending as u32;
+                assert_eq!(n[0], n[1] + n[2] + n[4] + pending, "{} {}", text, i);
+                assert!(n[3] <= n[1] + n[2]);
+                for (s, x) in sums.iter_mut().zip(n) {
+                    *s += x as u64;
+                }
+            }
+            assert_eq!([sums[0], sums[1], sums[2]], [solver.paced_grown, solver.grow_kept, solver.grow_undone]);
+            (solver.regrets.iter().map(|r| r.to_bits()).collect::<Vec<u64>>(), sums)
+        };
+        let coin = |spec: &str| base.replace(":Q:", ":1.5:").replace("/restart-avg", &format!("/pacegrowcoin:{}/restart-avg", spec));
+        let (keeps, sums) = run(&base.replace(":Q:", ":1e300:"), vec![]);
+        assert!(sums[1] > 0 && sums[2] == 0);
+        assert!(run(&coin("1:7"), vec![]).0 == keeps);
+        assert!(run(&coin("0:7:own"), vec![1.0; game.infosets()]).0 == keeps);
+        let (_, none) = run(&coin("0:7"), vec![]);
+        assert!(none[1] == 0 && none[2] > 0);
+        let (one, sums) = run(&coin("0.6:1"), vec![]);
+        assert!(run(&coin("0.6:1"), vec![]).0 == one);
+        assert!(run(&coin("0.6:2"), vec![]).0 != one);
+        assert!(run(&coin("0.6:1:own"), vec![f64::NAN; game.infosets()]).0 == one);
+        let decided = (sums[1] + sums[2]) as f64;
+        let share = sums[1] as f64 / decided;
+        assert!(decided >= 200.0 && (share - 0.6).abs() < 4.0 * (0.24 / decided).sqrt(), "{} of {}", share, decided);
     }
 
     /// Kesten-style growth (topic 14): the label reads back, bad specs are refused, it needs

@@ -144,6 +144,11 @@ lab run options:
                    most Q/F, else undone and the infoset's growth blocked for B x W
                    iterations (:double: twice as long after each undo); :pooled fits
                    both as pooled ratios rather than means of clipped per-pass fits.
+                   /pacegrowcoin:P:SEED[:own] (with /pacegrowtest, next-rule experiment B's
+                   control) keeps each growth with probability P in place of the test's
+                   verdict, all else the same; the draw is a hash of SEED, the infoset and
+                   its count of decided growths; :own takes P per infoset from
+                   --pace-signal, the P given where it has none.
                    Topic 10:
                    /pacesig:Z shrinks only where the fit's upper bound (k + Z SE) / S
                    is below LO (SE from each pass's fitted k), and to that bound.
@@ -207,6 +212,11 @@ lab run options:
   --sums FILE      Also log, for runs with /restart-avg and exact checks, the sizes of
                    the regret sums at each restart, before it moves them (see SumsRow in
                    src/lab/solver.rs)
+  --growth FILE    Next-rule experiment B: also log, for full-pass runs with
+                   /pacegrowtest, each infoset's growths over the run: started, kept,
+                   undone, decided without a moving pass, ended by a restart, its next
+                   block, and the mean log10 of its product of growths; then one row
+                   `all` with the run's sums. Appends; changes nothing in the run.
   --diag FILE      Topic 15: also log, for full-pass runs, every infoset's state every N
                    iterations (--diag-every N, default 100): the gain's k, the guess's
                    scale, the pace's product of factors, the sum of positive regrets, g,
@@ -360,6 +370,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
             "--support" => logs.push((std::path::PathBuf::from(value), runner::SUPPORT_HEADER, &runner::SUPPORT)),
             "--sums" => logs.push((std::path::PathBuf::from(value), runner::SUMS_HEADER, &runner::SUMS)),
             "--diag" => logs.push((std::path::PathBuf::from(value), runner::DIAG_HEADER, &runner::DIAG)),
+            "--growth" => logs.push((std::path::PathBuf::from(value), runner::GROWTH_HEADER, &runner::GROWTH)),
             "--diag-every" => {
                 let n: u64 = number(flag, value)?;
                 if n == 0 {

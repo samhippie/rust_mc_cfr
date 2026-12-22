@@ -50,6 +50,17 @@ pub static DIAG_EVERY: AtomicU64 = AtomicU64::new(100);
 /// separated by `;`, its regret and the strategy the next iteration plays
 pub const DIAG_HEADER: &str = "run_id,game,rule,step,work,restarts,infoset,player,reach_cf,k,scale,pace,sum,g,regrets,sigma";
 
+/// Next-rule experiment B: where `lab run --growth` logs what became of the growths of a
+/// full-pass run under `/pacegrowtest`, if set. Reading it changes nothing.
+pub static GROWTH: Mutex<Option<std::fs::File>> = Mutex::new(None);
+
+/// At the run's end, per infoset with a growth: growths started, kept and undone, those of the
+/// kept and undone decided without a moving pass, those a restart ended first, its next block
+/// (in multiples of W), and `held`, the mean over the run's iterations of the log10 of its
+/// product of growths (0 when nothing it grew stands). Then one row for the game, infoset
+/// `all`: the sums (block: the infosets with a growth; held: the mean over all its infosets).
+pub const GROWTH_HEADER: &str = "run_id,game,rule,steps,infoset,grown,kept,undone,still,ended,block,held";
+
 /// How the lab scores a NashConv it reports (`--nc`): a run's checkpoints (`nash_conv`,
 /// `nash_conv_last`, and which of the average and the restart point answers), `lab trace`,
 /// `lab punish`'s profile and NashConvs, `lab features` and `lab cycle`.
@@ -118,9 +129,9 @@ pub fn load_signals(path: &str) -> Result<(), String> {
 }
 
 /// Whether a rule reads `Solver::pace_signal`: `/pacepun` as its signal, `/pacegate` as its
-/// gate (topic 11)
+/// gate (topic 11), `/pacegrowcoin:...:own` as its infosets' P (next-rule experiment B)
 pub fn reads_signal(rule: &Rule) -> bool {
-    rule.pace_pun.is_some() || rule.pace_gate
+    rule.pace_pun.is_some() || rule.pace_gate || rule.pace_grow_coin.is_some_and(|(_, _, own)| own)
 }
 
 /// The game's `/pacepun` signal (or `/pacegate` gate) as a per-infoset vector (NaN where
@@ -282,6 +293,8 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
     let diag_prefix = if diagnosing { format!("{},{},{}", spec.id(), spec.game, spec.algo.rule.label()) } else { String::new() };
     let mut diag_rows = String::new();
     let mut diag_sigma = vec![];
+    let growing = spec.algo.estimator == Estimator::Full && spec.algo.rule.pace_grow_test.is_some() && GROWTH.lock().unwrap().is_some();
+    let mut held = vec![0.0f64; if growing { game.infosets() } else { 0 }];
     let mut evaluator = spec.scoring.evaluator(game);
     let (budget, by_touches) = match spec.budget {
         Budget::Steps(n) => (n, false),
@@ -306,6 +319,13 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
             solver.step();
             if diagnosing && solver.steps % every == 0 {
                 diag_record(game, &solver, &diag_prefix, &mut diag_sigma, &mut diag_rows);
+            }
+            if growing {
+                for (sum, &x) in held.iter_mut().zip(solver.grown_now()) {
+                    if x != 1.0 {
+                        *sum += x.log10();
+                    }
+                }
             }
         }
         solving += start.elapsed();
@@ -388,6 +408,27 @@ fn lab_curve(game: &GameTree, spec: &RunSpec) -> Vec<Point> {
         }
         if let Some(file) = SUMS.lock().unwrap().as_mut() {
             file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the sums file");
+        }
+    }
+    if growing {
+        let prefix = format!("{},{},{},{}", spec.id(), spec.game, spec.algo.rule.label(), solver.steps);
+        let mut rows = String::new();
+        let mut all = [0u64; 5];
+        let mut grew = 0;
+        for (i, sum) in held.iter().enumerate() {
+            let (n, block) = solver.growth_counts(i);
+            if n[0] > 0 {
+                rows += &format!("{},{},{},{},{},{},{},{},{:e}\n", prefix, i, n[0], n[1], n[2], n[3], n[4], block, sum / solver.steps.max(1) as f64);
+                grew += 1;
+            }
+            for (a, x) in all.iter_mut().zip(n) {
+                *a += x as u64;
+            }
+        }
+        let mean = held.iter().sum::<f64>() / (solver.steps.max(1) as f64 * held.len().max(1) as f64);
+        rows += &format!("{},all,{},{},{},{},{},{},{:e}\n", prefix, all[0], all[1], all[2], all[3], all[4], grew, mean);
+        if let Some(file) = GROWTH.lock().unwrap().as_mut() {
+            file.write_all(rows.as_bytes()).and_then(|_| file.flush()).expect("Couldn't write the growth file");
         }
     }
     if diagnosing && let Some(file) = DIAG.lock().unwrap().as_mut() {
@@ -986,6 +1027,36 @@ mod tests {
             let total: f64 = r[15].split(';').map(|x| x.parse::<f64>().unwrap()).sum();
             assert!((total - 1.0).abs() < 1e-9, "{}", total);
         }
+    }
+
+    /// Next-rule experiment B: `--growth` leaves the curve alone, bit for bit, and its last row
+    /// per run holds the sums of the infosets' rows
+    #[test]
+    fn growth_logging_leaves_the_curve_alone() {
+        let tree = games::build("kuhn", 1).unwrap();
+        let rule = Rule::parse("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacegrow:1:2:2:8/pacegrowtest:3:1.5:2:pooled/restart-avg:0.5:1.5/extrapolate:10:10/sparse").unwrap();
+        let base = RunSpec { algo: Algo::new(rule, Estimator::Full, 1), first: 1, points_per_decade: 10.0, ..spec("kuhn", Engine::Lab, Rule::vanilla(), 1, 0, 1999) };
+        let plain = run(&tree, &base).unwrap();
+        let path = std::env::temp_dir().join(format!("rust_mc_cfr-lab-growth-{}.csv", std::process::id()));
+        *GROWTH.lock().unwrap() = Some(std::fs::File::create(&path).unwrap());
+        let logged = run(&tree, &base).unwrap();
+        *GROWTH.lock().unwrap() = None;
+        assert_eq!(plain.len(), logged.len());
+        for (p, q) in plain.iter().zip(&logged) {
+            assert_eq!((p.steps, p.nash_conv.to_bits(), p.nash_conv_last.to_bits()), (q.steps, q.nash_conv.to_bits(), q.nash_conv_last.to_bits()));
+        }
+        let text = std::fs::read_to_string(&path).unwrap();
+        std::fs::remove_file(&path).ok();
+        let id = base.id();
+        let rows: Vec<Vec<&str>> = text.lines().filter(|l| l.starts_with(id.as_str())).map(|l| l.split(',').collect()).collect();
+        assert!(rows.len() >= 2 && rows.iter().all(|r| r.len() == GROWTH_HEADER.split(',').count()));
+        let (all, each) = rows.split_last().unwrap();
+        assert_eq!(all[4], "all");
+        assert_eq!(all[10].parse::<usize>().unwrap(), each.len());
+        for c in 5..10 {
+            assert_eq!(all[c].parse::<u64>().unwrap(), each.iter().map(|r| r[c].parse::<u64>().unwrap()).sum::<u64>());
+        }
+        assert!(all[5].parse::<u64>().unwrap() > 0);
     }
 
     #[test]
