@@ -1202,6 +1202,12 @@ equilibrium from the LP.
   next one, and passes 1e-13 of the range within four more (a factor of at most 1.8 in
   iterations). Until then it plays a sequence or two that its final iterate doesn't, or
   misses some.
+  - *Correction (2026-12-21; topic 01's follow-up 4, `results/f01-audit.md`):* rerun in the
+    lab's discount order, the fall starts at that checkpoint or the next one in 4 of 5 runs
+    (on `leduc+skew:2:883+drop:0.25:838` it comes two checkpoints later). On the cycling games
+    the checkpoint is also aliased by the cycle: the plateau checkpoints that already play the
+    final set are mostly of one parity, so which one counts as settled depends partly on where
+    the grid lands. The collapse iterations themselves agree within one checkpoint.
 - **On most of them the plateau is a cycle, on the rest a drift.** After 20,000 iterations
   (`analysis/e12_cycle.py check`), on 10 of the 14 the last iterate cycles with period two:
   its realisation plans move 0.08 to 1 (L1) in one iteration and come back to within 3e-6
@@ -1212,6 +1218,11 @@ equilibrium from the LP.
   falls from 2.06 to 1.51. In E11's lab runs, `pdcfr+`'s last iterate is 100 times or more
   worse than its average at 10,000 iterations on 9 of the 14 hard games, against 6 of the
   38 solved games not yet at the floor.
+  - *Correction (2026-12-21; topic 01's follow-up 4, `results/f01-audit.md`):* read "10 of
+    the 14" as 9 or 10. `signal:seed=30` was in a period-2 cycle at 20,000 in the recorded run
+    only. Rerun in the lab's discount order its plans move 0.033 in one iteration and 0.030 in
+    two, and in a rounding copy (payoffs x (1 + 1e-10)) 0.034 and 0.045: a drift by this test.
+    It seems to switch between cycling and drifting. The other 13 kinds hold in both reruns.
 - **What the cycle is.** On `leduc+skew:2:883+drop:0.25:838` at 30,000 iterations, at one
   infoset of player 2, the equilibrium plays an action 0.31% of the time. After an
   iteration that doesn't play it, the action's regret is 0.0074, about what 0.31% takes
@@ -2125,6 +2136,12 @@ UNDO with `/pacecap:100` (E18).
   shrinks add up: its product is 0.011 at 1,500, 1.3e-6 at 10,000 and 1.1e-11 at 20,000.
   Each one raises g, and with it the swing. The run stays at about 1e-5 from 3,000
   iterations to the end.
+  - *Correction (2026-12-21; topic 10's follow-up 4, `results/f10-dip.md`):* over a 400-pass
+    UNDO window at 10,000, 254's swing peaks at passes 20, 43, 95, 156 and 215, so its main
+    period is about 55 passes (64 on the copy scaled by 1.0000000001). "About 19" was the
+    spacing of the first two peaks in a 100-pass window. The swing damps over the 400 passes.
+    254's regret change comes from three opponent infosets (16, 144 and 1); no one of them
+    explains more than 41% of it.
 - **Waiting before shrinking.** `/pacewait:N` (new, lab only) lets the pace shrink an
   infoset only once its g has been below LO for N passes in a row. The streak counts passes
   the floor stops too, so the floor crawl still shrinks. A wait of 30 fixes
