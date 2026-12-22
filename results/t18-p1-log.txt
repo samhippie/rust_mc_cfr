@@ -1,0 +1,21 @@
+duel:seed=9 x1.0000000001: T 1,000,000 slopes 0.6655 0.6647 map 0.6641 curve 0.6670 h 0.664..3.91e-03 S change 3.4e-08 [55s]
+duel:seed=9 x1: T 1,000,000 slopes 0.6644 0.6631 map 0.6641 curve 0.6668 h 0.664..3.91e-03 S change 3.1e-08 [55s]
+duel:seed=64 x1: T 1,000,000 slopes 0.1354 0.1352 map 0.1357 curve 0.1355 h 0.553..1.77e-03 S change 9.6e-05 [55s]
+duel:seed=56 x1: T 1,000,000 slopes 0.1127 0.1122 map 0.1160 curve 0.2008 h 0.599..1.63e-03 S change 6.9e-03 [56s]
+duel:seed=10 x1: T 1,000,000 slopes 0.3095 0.3085 map 0.3084 curve 0.3057 h 0.633..2.66e-03 S change 4.0e-05 [85s]
+duel:seed=932+reveal:0.7 x1: T 1,000,000 slopes 0.0585 0.0577 map 0.0434 curve 0.0708 h 0.539..1.00e-03 S change 3.4e-03 [110s]
+duel:seed=64 x1.0000000001: T 1,000,000 slopes 0.1354 0.1352 map 0.1357 curve 0.1355 h 0.553..1.77e-03 S change 9.6e-05 [56s]
+duel:seed=55 x1: T 1,100,000 slopes 0.0967 0.0931 map 0.0980 curve 0.1215 h 0.650..1.50e-03 S change 5.3e-03 [114s]
+duel:seed=10 x1.0000000001: T 1,000,000 slopes 0.3095 0.3085 map 0.3084 curve 0.3057 h 0.633..2.66e-03 S change 4.0e-05 [86s]
+duel:seed=68 x1: T 1,000,000 slopes 0.3954 0.3840 map 0.2905 curve 0.3900 h 0.638..2.59e-03 S change 8.7e-06 [159s]
+duel:seed=56 x1.0000000001: T 1,000,000 slopes 0.1127 0.1122 map 0.1160 curve 0.2008 h 0.599..1.63e-03 S change 6.9e-03 [55s]
+duel:seed=932+reveal:0.7 x1.0000000001: T 1,000,000 slopes 0.0585 0.0577 map 0.0434 curve 0.0708 h 0.539..1.00e-03 S change 3.4e-03 [110s]
+duel:seed=55 x1.0000000001: T 1,100,000 slopes 0.0967 0.0931 map 0.0980 curve 0.1215 h 0.650..1.50e-03 S change 5.3e-03 [111s]
+duel:seed=68 x1.0000000001: T 1,000,000 slopes 0.3954 0.3840 map 0.2905 curve 0.3900 h 0.638..2.59e-03 S change 8.7e-06 [156s]
+t18-p1.csv: 14 rows, 0.00 MB gz
+t18-p1-sums.csv: 2648 rows, 0.04 MB gz
+t18-p1-spectrum.csv: 422 rows, 0.01 MB gz
+t18-p1-modes.csv: 42 rows, 0.00 MB gz
+t18-p1-nc.csv: 33700 rows, 0.26 MB gz
+t18-p1-curve.csv: 14000 rows, 0.11 MB gz
+t18-p1-trace.csv: 7 rows, 0.00 MB gz

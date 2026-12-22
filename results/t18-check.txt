@@ -1,0 +1,59 @@
+experiments/t18_map.py check
+binary F:/claude-hdd-scratch/rust_mc_cfr-lab/n10/bin/lab-33aca84+n10.exe
+
+Exported trees, pinned binary against target-alt2/release/lab.exe and the old target/release/lab.exe (2026-12-16):
+  duel:seed=9: alt2 identical, old identical (5081 bytes)
+  duel:seed=68: alt2 identical, old DIFFERS (746394 bytes)
+  duel:seed=10: alt2 identical, old DIFFERS (57626 bytes)
+  duel:seed=64: alt2 identical, old DIFFERS (10563 bytes)
+  duel:seed=932+reveal:0.7: alt2 identical, old DIFFERS (239315 bytes)
+  duel:seed=55: alt2 identical, old DIFFERS (585095 bytes)
+  duel:seed=56: alt2 identical, old DIFFERS (10563 bytes)
+  leduc:cap=1: alt2 identical, old identical (102938 bytes)
+  signal:seed=5: alt2 identical, old identical (1474894 bytes)
+  leduc:bets=2-2: alt2 identical, old identical (276713 bytes)
+
+Engine: t18_map.Run (theta 1) against t03.Run, 3,000 passes from the start (R, m and the strategy):
+  duel:seed=9: bit for bit equal
+  duel:seed=68: bit for bit equal
+  duel:seed=10: bit for bit equal
+  duel:seed=64: bit for bit equal
+  duel:seed=932+reveal:0.7: bit for bit equal
+  duel:seed=55: bit for bit equal
+  duel:seed=56: bit for bit equal
+  leduc:cap=1: bit for bit equal
+
+The derivative on the small duels, at the state after pass T and at the fixed point it circles:
+  duel:seed=9 at 200,000: 6 + 6 supported sequences in 3 + 3 infosets; NashConv 8.10e-08
+    derivative against double-double central differences: largest error 8.9e-16 (largest entry 1.00); support's block fed by other coordinates: 0.0e+00, 0.0e+00
+    distance to the fixed point (plans, largest entry) 5.1e-04; singular values h [0.664042 0.078331 0.00391 ]
+    spectrum of the derivative at the fixed point against the closed form: largest distance 3.8e-14
+    eigenvalues at exactly 1: closed form 6; the game's count 3 + 3 scales + 0 + 0 moves inside the equilibrium set = 6; computed |l - 1| < 1e-9: 6
+    the frozen derivative (used for the cycles and the dip) against it at the fixed point: 1.7e-15
+    slowest mode: 1 - |l| = 1.529103e-05 from the eigenvalues, 1.529103e-05 from the closed form, |l - 1| = 3.91e-03
+    tail discount: 1 - d(200,000) = 6.4e-13 a pass, 4.2e-08 of the slow mode's decay; with d in the map the spectrum moves by 1.9e-12
+    at the raw state instead: |l - 1| of the 8 eigenvalues nearest 1: [6.41e-13 6.42e-13 6.42e-13 7.98e-13 8.06e-13 1.19e-12 3.91e-03 3.91e-03]
+    1,000 real passes against the linear map: mode amplitudes, |real - map| / |start| = 4.2e-04 (|real| / |start| = 0.9862)
+    a random deviation of 1e-6 of the sums, 1,000 passes with against without it: |real - map| / |start| = 8.2e-04 on the modes, 1.7e-04 on the neutral part
+  duel:seed=56 at 200,000: 6 + 6 supported sequences in 3 + 3 infosets; NashConv 1.78e-05
+    derivative against double-double central differences: largest error 2.3e-16 (largest entry 1.00); support's block fed by other coordinates: 0.0e+00, 0.0e+00
+    distance to the fixed point (plans, largest entry) 8.9e-02; singular values h [0.599706 0.052517 0.001637]
+    spectrum of the derivative at the fixed point against the closed form: largest distance 9.5e-14
+    eigenvalues at exactly 1: closed form 6; the game's count 3 + 3 scales + 0 + 0 moves inside the equilibrium set = 6; computed |l - 1| < 1e-9: 6
+    the frozen derivative (used for the cycles and the dip) against it at the fixed point: 3.1e-16
+    slowest mode: 1 - |l| = 2.678412e-06 from the eigenvalues, 2.678412e-06 from the closed form, |l - 1| = 1.64e-03
+    tail discount: 1 - d(200,000) = 6.4e-13 a pass, 2.4e-07 of the slow mode's decay; with d in the map the spectrum moves by 1.5e-12
+    at the raw state instead: |l - 1| of the 8 eigenvalues nearest 1: [6.41e-13 6.41e-13 6.42e-13 9.65e-09 9.83e-09 3.80e-08 1.72e-03 1.72e-03]
+    1,000 real passes against the linear map: mode amplitudes, |real - map| / |start| = 2.6e-02 (|real| / |start| = 0.9955)
+    a random deviation of 1e-6 of the sums, 1,000 passes with against without it: |real - map| / |start| = 1.2e-01 on the modes, 4.3e-02 on the neutral part
+  duel:seed=64 at 200,000: 6 + 6 supported sequences in 3 + 3 infosets; NashConv 2.44e-08
+    derivative against double-double central differences: largest error 1.1e-15 (largest entry 1.00); support's block fed by other coordinates: 0.0e+00, 0.0e+00
+    distance to the fixed point (plans, largest entry) 6.0e-04; singular values h [0.552915 0.049431 0.001768]
+    spectrum of the derivative at the fixed point against the closed form: largest distance 1.1e-13
+    eigenvalues at exactly 1: closed form 6; the game's count 3 + 3 scales + 0 + 0 moves inside the equilibrium set = 6; computed |l - 1| < 1e-9: 6
+    the frozen derivative (used for the cycles and the dip) against it at the fixed point: 1.2e-15
+    slowest mode: 1 - |l| = 3.125117e-06 from the eigenvalues, 3.125117e-06 from the closed form, |l - 1| = 1.77e-03
+    tail discount: 1 - d(200,000) = 6.4e-13 a pass, 2.1e-07 of the slow mode's decay; with d in the map the spectrum moves by 1.1e-12
+    at the raw state instead: |l - 1| of the 8 eigenvalues nearest 1: [6.42e-13 6.43e-13 6.43e-13 1.25e-12 1.29e-12 2.86e-12 1.77e-03 1.77e-03]
+    1,000 real passes against the linear map: mode amplitudes, |real - map| / |start| = 4.1e-04 (|real| / |start| = 0.9960)
+    a random deviation of 1e-6 of the sums, 1,000 passes with against without it: |real - map| / |start| = 1.1e-03 on the modes, 5.8e-04 on the neutral part

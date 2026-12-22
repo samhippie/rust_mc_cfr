@@ -1,0 +1,30 @@
+  load 70% (others 70%): 1 processes
+{'game': 'leduc:cap=1', 'copy': '1', 'point': 'cycle', 'T': 17783, 'flipping': 'P1I103 P1I4 P2I28 P2I54', 'eigenvalues_at_or_below_-1': 2, 'most_negative': np.float64(-3.948151279190799), 'h_max': np.float64(1.1060008110774004)}
+  load 64% (others 61%): 2 processes
+{'game': 'leduc+skew:2:883+drop:0.25:838', 'copy': '1', 'point': 'cycle', 'T': 17783, 'flipping': 'P1I89 P2I34', 'eigenvalues_at_or_below_-1': 2, 'most_negative': np.float64(-3.029096908501056), 'h_max': np.float64(0.9939533778819181)}
+{'game': 'leduc+skew:2:883+drop:0.25:838', 'copy': '1', 'point': 'late', 'T': 42170, 'flipping': 'P2I34', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.361245430920865), 'h_max': np.float64(0.7400819638910027)}
+{'game': 'leduc+skew:2:883+drop:0.25:838', 'copy': '1', 'point': 'after', 'T': 64938, 'flipping': '', 'eigenvalues_at_or_below_-1': 0, 'most_negative': np.float64(-0.9955384539414063), 'h_max': np.float64(0.6656739179716574)}
+{'game': 'signal:seed=34', 'copy': '1', 'point': 'cycle', 'T': 17783, 'flipping': 'P1I35 P2I96', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.6257337991118481), 'h_max': np.float64(0.7876617564337114)}
+{'game': 'leduc:cap=1', 'copy': '1', 'point': 'late', 'T': 421697, 'flipping': 'P2I54', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.049945433320405), 'h_max': np.float64(0.6776091928947988)}
+{'game': 'signal:seed=34', 'copy': '1', 'point': 'late', 'T': 133352, 'flipping': 'P1I35 P2I96', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.0782125231243023), 'h_max': np.float64(0.6836857559448553)}
+  load 52% (others 45%): 7 processes
+{'game': 'leduc:cap=1', 'copy': '1', 'point': 'after', 'T': 618020, 'flipping': '', 'eigenvalues_at_or_below_-1': 0, 'most_negative': np.float64(-0.999289355368675), 'h_max': np.float64(0.6665087128995092)}
+{'game': 'leduc:cap=1', 'copy': '1.0000000001', 'point': 'cycle', 'T': 17783, 'flipping': 'P1I103 P1I4 P2I28 P2I54', 'eigenvalues_at_or_below_-1': 2, 'most_negative': np.float64(-3.948151279190816), 'h_max': np.float64(1.1060008110774036)}
+{'game': 'leduc+skew:2:883+drop:0.25:838', 'copy': '1.0000000001', 'point': 'cycle', 'T': 17783, 'flipping': 'P1I89 P2I34', 'eigenvalues_at_or_below_-1': 2, 'most_negative': np.float64(-3.036713222767734), 'h_max': np.float64(0.9949379314827526)}
+{'game': 'signal:seed=34', 'copy': '1.0000000001', 'point': 'cycle', 'T': 17783, 'flipping': 'P1I35 P2I96', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.6255879811803011), 'h_max': np.float64(0.7876364573122956)}
+{'game': 'signal:seed=5', 'copy': '1', 'point': 'cycle', 'T': 17783, 'flipping': 'P2I258 P2I264', 'eigenvalues_at_or_below_-1': 2, 'most_negative': np.float64(-2.5211908705161), 'h_max': np.float64(0.9258022470506008)}
+{'game': 'leduc+skew:2:883+drop:0.25:838', 'copy': '1.0000000001', 'point': 'late', 'T': 42170, 'flipping': 'P2I34', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.3623217203867442), 'h_max': np.float64(0.7402838740329712)}
+{'game': 'signal:seed=34', 'copy': '1', 'point': 'after', 'T': 199027, 'flipping': '', 'eigenvalues_at_or_below_-1': 0, 'most_negative': np.float64(-0.9918548948834661), 'h_max': np.float64(0.6648523198373718)}
+{'game': 'signal:seed=5', 'copy': '1.0000000001', 'point': 'cycle', 'T': 17783, 'flipping': 'P2I258 P2I264 P2I393', 'eigenvalues_at_or_below_-1': 2, 'most_negative': np.float64(-2.5275186812457844), 'h_max': np.float64(0.9266435937771631)}
+{'game': 'leduc+skew:2:883+drop:0.25:838', 'copy': '1.0000000001', 'point': 'after', 'T': 64938, 'flipping': '', 'eigenvalues_at_or_below_-1': 0, 'most_negative': np.float64(-0.9955369008124301), 'h_max': np.float64(0.6656735719294508)}
+{'game': 'signal:seed=5', 'copy': '1', 'point': 'late', 'T': 56234, 'flipping': 'P2I264', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.1707025651891818), 'h_max': np.float64(0.7029050671456836)}
+{'game': 'signal:seed=5', 'copy': '1.0000000001', 'point': 'late', 'T': 56234, 'flipping': 'P2I264', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.1562809438535333), 'h_max': np.float64(0.6999633251342029)}
+{'game': 'signal:seed=34', 'copy': '1.0000000001', 'point': 'late', 'T': 133352, 'flipping': 'P1I35 P2I96', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.0782147039142376), 'h_max': np.float64(0.6836862203934027)}
+{'game': 'signal:seed=5', 'copy': '1', 'point': 'after', 'T': 84746, 'flipping': '', 'eigenvalues_at_or_below_-1': 0, 'most_negative': np.float64(-0.9976985494968393), 'h_max': np.float64(0.6661548893907123)}
+{'game': 'signal:seed=5', 'copy': '1.0000000001', 'point': 'after', 'T': 84746, 'flipping': '', 'eigenvalues_at_or_below_-1': 0, 'most_negative': np.float64(-0.9976497824576601), 'h_max': np.float64(0.6661440375357257)}
+{'game': 'signal:seed=34', 'copy': '1.0000000001', 'point': 'after', 'T': 199027, 'flipping': '', 'eigenvalues_at_or_below_-1': 0, 'most_negative': np.float64(-0.9918547405859436), 'h_max': np.float64(0.6648522853849264)}
+{'game': 'leduc:cap=1', 'copy': '1.0000000001', 'point': 'late', 'T': 421697, 'flipping': 'P2I54', 'eigenvalues_at_or_below_-1': 1, 'most_negative': np.float64(-1.049945433320447), 'h_max': np.float64(0.6776091928948075)}
+{'game': 'leduc:cap=1', 'copy': '1.0000000001', 'point': 'after', 'T': 618020, 'flipping': '', 'eigenvalues_at_or_below_-1': 0, 'most_negative': np.float64(-0.9992893553686121), 'h_max': np.float64(0.6665087128994949)}
+t18-cycles.csv: 24 rows, 0.00 MB gz
+t18-cycles-eigen.csv: 60 rows, 0.00 MB gz
+t18-cycles-track.csv: 176 rows, 0.01 MB gz
