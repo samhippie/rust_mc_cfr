@@ -1,0 +1,4 @@
+  e9 250: gap in the held game 6.315e-04, NashConv of the held play 1.059e-03 (137s)
+  e9 500: gap in the held game 2.493e-04, NashConv of the held play 6.689e-04 (283s)
+  e9 750: gap in the held game 1.300e-04, NashConv of the held play 5.501e-04 (418s)
+e9: tremble equilibrium after 750 iterations, gap 1.300e-04; tau alone: NashConv 2.889e-03, value +0.064602

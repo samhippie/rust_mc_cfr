@@ -1,0 +1,4 @@
+  e10 250: gap in the held game 1.322e-04, NashConv of the held play 5.573e-04 (97s)
+  e10 500: gap in the held game 3.562e-05, NashConv of the held play 4.653e-04 (194s)
+  e10 750: gap in the held game 2.628e-05, NashConv of the held play 4.596e-04 (303s)
+e10: tremble equilibrium after 800 iterations, gap 2.535e-05; tau alone: NashConv 3.335e-03, value -0.139414

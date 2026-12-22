@@ -1,0 +1,1 @@
+e7: tremble equilibrium after 50 iterations, gap 7.776e-06; tau alone: NashConv 9.404e-10, value +0.315921

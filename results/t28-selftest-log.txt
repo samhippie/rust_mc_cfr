@@ -1,0 +1,7 @@
+kuhn: 12 infosets, 36 swaps by brute force, range 4; largest differences nash_conv 1.7e-16, fault 2.2e-16, group 5.6e-17, reach 5.6e-17, bound_below_fault 2.7e-17: ok
+leduc: 288 infosets, 864 swaps by brute force, range 26; largest differences nash_conv 1.8e-15, fault 2.0e-15, group 2.2e-16, reach 5.6e-17, bound_below_fault 4.4e-16: ok
+signal:seed=30: 208 infosets, 624 swaps by brute force, range 12; largest differences nash_conv 4.4e-16, fault 1.3e-15, group 4.4e-16, reach 1.1e-16, bound_below_fault 5.6e-17: ok
+goofspiel:4: 1474 infosets, 966 swaps by brute force, range 2; largest differences nash_conv 2.2e-16, fault 2.2e-16, group 2.2e-16, reach 2.2e-16, bound_below_fault 2.1e-17: ok
+liars-dice:3: 192 infosets, 288 swaps by brute force, range 2; largest differences nash_conv 0.0e+00, fault 4.4e-16, group 2.2e-16, reach 2.8e-17, bound_below_fault 1.8e-17: ok
+duel:seed=1: 282 infosets, 846 swaps by brute force, range 2; largest differences nash_conv 5.6e-17, fault 1.7e-16, group 1.1e-16, reach 2.2e-16, bound_below_fault 2.8e-17: ok
+selftest: ok

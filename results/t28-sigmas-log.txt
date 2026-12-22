@@ -1,0 +1,31 @@
+e7: legal choices read off the learned files; 0 infosets disagree with the tree's number of actions
+  s205: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 6.792763e-03, value +0.315099
+  s206: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 6.934071e-03, value +0.315683
+  annealed: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 7.779304e-05, value +0.315874
+  t12: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 1.110223e-16, value +0.315921; largest difference from f08_export's e7.sigma: 0.0e+00
+e8: legal choices read off the learned files; 0 infosets disagree with the tree's number of actions
+  s205: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 2.689267e-02, value -0.163416
+  s206: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 3.792100e-02, value -0.163120
+  annealed: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 1.503150e-01, value -0.157603
+  t12: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 2.094101e-06, value -0.157509; largest difference from f08_export's e8.sigma: 4.4e-16
+  R: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 1.362327e-05, value -0.157509
+  R25: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 8.719310e-06, value -0.157509
+  w6000: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 3.026267e-07, value -0.157509
+  plain: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 2.327522e-06, value -0.157509
+  ucf: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 3.290135e-06, value -0.157509
+e9: legal choices read off the learned files; 0 infosets disagree with the tree's number of actions
+  s205: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 1.727020e-02, value +0.062817
+  s206: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 1.706544e-02, value +0.063079
+  annealed: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 8.654446e-02, value +0.064904
+  t12: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 2.691027e-09, value +0.064609; largest difference from f08_export's e9.sigma: 2.2e-16
+e10: legal choices read off the learned files; 0 infosets disagree with the tree's number of actions
+  s205: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 2.519691e-02, value -0.140545
+  s206: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 2.476082e-02, value -0.140333
+  annealed: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 1.469087e-01, value -0.150555
+  t12: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 3.528676e-06, value -0.139406; largest difference from f08_export's e10.sigma: 2.2e-16
+  R: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 1.250358e-05, value -0.139409; largest difference from f08_export's e10-R.sigma: 4.4e-16
+  R25: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 1.200196e-05, value -0.139409; largest difference from f08_export's e10-R25.sigma: 4.4e-16
+  w6000: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 7.084053e-09, value -0.139405; largest difference from f08_export's e10-w6000.sigma: 2.2e-16
+  plain: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 9.717206e-06, value -0.139408; largest difference from f08_export's e10-plain.sigma: 4.4e-16
+  e16: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 1.184365e-05, value -0.139409; largest difference from f08_export's e10-e16.sigma: 4.4e-16
+  mean: 0 infosets missing from the file, 0 all-zero rows, 0 sums off 1 by > 1e-5, probability on illegal choices 0.0e+00, NashConv 8.256594e-06, value -0.139407; largest difference from f08_export's e10-mean.sigma: 4.4e-16

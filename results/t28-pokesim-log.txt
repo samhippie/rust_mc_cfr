@@ -1,0 +1,22 @@
+  e10-annealed-export.txt: 42s, least free memory 6.9 GB, exit 0
+f08_export on e10 annealed: strategy D:\claud-ssd-scratch\pokesim-strategy\learned\e2v2-an-x25-p3-e10.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\t28\check\e10-annealed.sigma
+  its sigma against this reader's: largest difference 0.0e+00; its tree identical to topic 08's
+  e10-s205-reveal.txt: 114s, least free memory 4.2 GB, exit 0
+  the loaded strategy: NashConv 2.520e-2, value -0.140545; 0 of the solver's infosets not in it (uniform)
+    P1: 3 decisions on the longest path; plain best response -0.127856645996 (through the revealed pass -0.127856645996)
+    P1 team at 0: G 1.2902e-1 (6.4508e-2 of the range), 0.7 s
+    P2: 3 decisions on the longest path; plain best response 0.153053554767 (through the revealed pass 0.153053554767)
+  peak memory: 5144 MB working set, 6473 MB private
+f08_export on e10 annealed: strategy D:\claud-ssd-scratch\pokesim-strategy\learned\e2v2-an-x25-p3-e10.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\t28\check\e10-annealed.sigma
+  its sigma against this reader's: largest difference 0.0e+00; its tree identical to topic 08's
+  the loaded strategy: NashConv 2.520e-2, value -0.140545; 0 of the solver's infosets not in it (uniform)
+    P1: 3 decisions on the longest path; plain best response -0.127856645996 (through the revealed pass -0.127856645996)
+    P1 team at 0: G 1.2902e-1 (6.4508e-2 of the range), 0.7 s
+    P2: 3 decisions on the longest path; plain best response 0.153053554767 (through the revealed pass 0.153053554767)
+  peak memory: 5144 MB working set, 6473 MB private
+  e10-annealed-reveal.txt: 119s, least free memory 7.6 GB, exit 0
+  the loaded strategy: NashConv 1.469e-1, value -0.150555; 0 of the solver's infosets not in it (uniform)
+    P1: 3 decisions on the longest path; plain best response -0.088690360388 (through the revealed pass -0.088690360388)
+    P1 team at 0: G 1.4515e-1 (7.2577e-2 of the range), 0.8 s
+    P2: 3 decisions on the longest path; plain best response 0.235599021465 (through the revealed pass 0.235599021465)
+  peak memory: 5113 MB working set, 6472 MB private

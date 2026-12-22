@@ -1,0 +1,3 @@
+args: e10 F:\claude-hdd-scratch\rust_mc_cfr-lab\t28\check\e10.tree --threads 2 --strategy D:\claud-ssd-scratch\pokesim-strategy\learned\e2v2-an-x25-p3-e10.strategy F:\claude-hdd-scratch\rust_mc_cfr-lab\t28\check\e10-annealed.sigma
+e10: 8454509 nodes, 991951 infosets, 1227657 action slots -> F:\claude-hdd-scratch\rust_mc_cfr-lab\t28\check\e10.tree (18.0s)
+strategy D:\claud-ssd-scratch\pokesim-strategy\learned\e2v2-an-x25-p3-e10.strategy: 991951 of the tree's infosets found, 0 uniform (not in the table), 0 renormalised (sum off 1 by > 1e-5); the file lacked 0 of the table's -> F:\claude-hdd-scratch\rust_mc_cfr-lab\t28\check\e10-annealed.sigma
