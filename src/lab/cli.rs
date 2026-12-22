@@ -150,7 +150,11 @@ lab run options:
                    Topic 11: /pacepun:C reads g = C v / S in place of k / S, v the
                    infoset's punishability times the payoff range (--pace-signal);
                    /pacegate (its follow-up 2) leaves alone, from the pace, the
-                   infosets --pace-signal gives a value of 0 or below. With restarts
+                   infosets --pace-signal gives a value of 0 or below. Next-rule
+                   experiment A: /gainp:M:C:times multiplies the guess's scale by the
+                   hold, C/g - 1/2 within [0, 1], in place of capping it there (the
+                   same with a full guess; with guess:cur:1:0.5, 0.5 times the hold
+                   rather than the smaller of 0.5 and the hold). With restarts
                    too, /switch:SCALE:F[:MIN] switches the guess's
                    scale between the rule's and SCALE whenever F times the
                    iterations of the last restart (at least MIN, 100) pass without

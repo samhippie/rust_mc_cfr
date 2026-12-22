@@ -184,6 +184,12 @@ pub struct Rule {
     /// guess's scale; only the pace (and with `mass`, the lift) reads g. With `/apc`, that
     /// puts APCFR+'s alpha in the gain's place on the guess while the pace keeps its signal.
     pub gain_noguess: bool,
+    /// With `gain` (`/gain:M:C:times`, the next-rule experiment A): the hold multiplies the
+    /// guess's scale by C/g - 1/2 (kept within [0, 1]) rather than capping the scale there.
+    /// With a full guess (scale 1) the two are the same; with a scaled one, such as
+    /// `guess:cur:1:0.5`, the hold is a further cut, 0.5 times the hold, in place of the
+    /// smaller of 0.5 and the hold.
+    pub gain_times: bool,
     /// With `gain`: (LO, HI, RATE): a step size per infoset, set from the same gain g = k/S.
     /// Under regret matching+ an infoset's step is about 1/S, and in the cycle model its
     /// error shrinks by |1 - g| a pass: with g far below 1 it crawls (an S built up early in
@@ -629,6 +635,7 @@ impl Rule {
             gain_projected: false,
             gain_pooled: false,
             gain_noguess: false,
+            gain_times: false,
             pace: None,
             pace_undo: false,
             pace_refund: false,
@@ -937,7 +944,7 @@ impl Rule {
                 }
                 Some((key @ ("gain" | "gainp"), spec)) => {
                     let parts: Vec<&str> = spec.split(':').collect();
-                    let bad = || format!("{}: {} takes MEMORY[:C[:mass][:pooled][:noguess]], at least 1 iteration and C in (0, 1]", text, key);
+                    let bad = || format!("{}: {} takes MEMORY[:C[:mass][:pooled][:noguess][:times]], at least 1 iteration and C in (0, 1]", text, key);
                     let m = parts[0].parse::<u32>().ok().filter(|&m| m >= 1).ok_or_else(bad)?;
                     let c = match parts.get(1) {
                         Some(c) => number(c).ok().filter(|&c| c > 0.0 && c <= 1.0).ok_or_else(bad)?,
@@ -949,6 +956,7 @@ impl Rule {
                             "mass" if !mass => mass = true,
                             "pooled" if !rule.gain_pooled => rule.gain_pooled = true,
                             "noguess" if !rule.gain_noguess => rule.gain_noguess = true,
+                            "times" if !rule.gain_times => rule.gain_times = true,
                             _ => return Err(bad()),
                         }
                     }
@@ -1120,7 +1128,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1185,7 +1193,7 @@ impl Rule {
         }
         if let Some((m, c, mass)) = self.gain {
             label += &format!("/{}:{}", if self.gain_projected { "gainp" } else { "gain" }, m);
-            if c != 0.8 || mass || self.gain_pooled || self.gain_noguess {
+            if c != 0.8 || mass || self.gain_pooled || self.gain_noguess || self.gain_times {
                 label += &format!(":{}", c);
             }
             if mass {
@@ -1196,6 +1204,9 @@ impl Rule {
             }
             if self.gain_noguess {
                 label += ":noguess";
+            }
+            if self.gain_times {
+                label += ":times";
             }
         }
         if let Some((low, high, rate)) = self.pace {
@@ -1705,6 +1716,9 @@ impl Algo {
         }
         if rule.gain_noguess && rule.pace.is_none() && !rule.gain.is_some_and(|(_, _, mass)| mass) {
             return Err(format!("{}: a gain that holds no guess is only read by the pace or its mass lift, so noguess needs /pace or :mass", rule.label()));
+        }
+        if rule.gain_times && rule.gain_noguess {
+            return Err(format!("{}: :times says how the gain holds the guess, and :noguess that it holds none", rule.label()));
         }
         if rule.pace_sig.is_some() && (rule.pace.is_none() || rule.gain_pooled) {
             return Err(format!("{}: /pacesig gates the pace's shrinks by the per-pass fit's standard error, so it needs /pace with an unpooled /gain or /gainp", rule.label()));
@@ -2984,7 +2998,11 @@ impl<'g> Solver<'g> {
         {
             let g = self.gain(infoset);
             if g > 0.0 {
-                scale = scale.min((c / g - 0.5).max(0.0));
+                if rule.gain_times {
+                    scale *= (c / g - 0.5).clamp(0.0, 1.0);
+                } else {
+                    scale = scale.min((c / g - 0.5).max(0.0));
+                }
             }
         }
         if rule.fit {
@@ -7698,6 +7716,63 @@ mod tests {
             let alpha = solver.apc_alpha(i, 5.0);
             assert_eq!(solver.guess_scale(i), 1.0 / (1.0 + alpha), "{}", i);
         }
+    }
+
+    /// The gain's hold as a factor (`/gainp:M:C:times`, the next-rule experiment A): labels
+    /// read back and `:noguess` with it is refused; with a full guess the run is the same as
+    /// without, to the last bit; with `guess:cur:1:0.5` each infoset's scale is 0.5 times the
+    /// hold (C/g - 1/2 within [0, 1]), where without `:times` it is the smaller of 0.5 and the
+    /// hold, and the two runs part
+    #[test]
+    fn gain_hold_as_factor() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5/extrapolate:10:10";
+        let text = format!("pdcfr+/guess:cur:1:0.5/gainp:10:0.6:times/pace:0.1:undo{}", t);
+        let rule = Rule::parse(&text).unwrap();
+        assert!(rule.gain_times && !rule.gain_noguess && rule.gain == Some((10, 0.6, false)));
+        assert_eq!(rule.label(), text);
+        assert!(full(&text).check().is_ok());
+        assert!(!Rule::parse("pdcfr+/gainp:10:0.6").unwrap().gain_times);
+        let short = Rule::parse("pdcfr+/gainp:10:0.8:times").unwrap();
+        assert_eq!(short.label(), "pdcfr+/gainp:10:0.8:times");
+        assert_eq!(Rule::parse(&short.label()).unwrap(), short);
+        assert!(Rule::parse("pdcfr+/gainp:10:0.6:times:times").is_err());
+        assert!(full("pdcfr+/gainp:10:0.6:noguess:times/pace:0.1").check().is_err());
+        let game = tree_of("leduc");
+        let same = |a: &[f64], b: &[f64]| a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits());
+        // a full guess: :times changes nothing
+        let ucf = "/pace:0.1:undo/pacecap:100:0.001/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let mut a = Solver::new(&game, full(&format!("pdcfr+/gainp:10:0.6{}", ucf)), 0);
+        let mut b = Solver::new(&game, full(&format!("pdcfr+/gainp:10:0.6:times{}", ucf)), 0);
+        let (mut sa, mut sb) = (vec![], vec![]);
+        for _ in 0..300 {
+            a.step();
+            b.step();
+            a.current_strategy(&mut sa);
+            b.current_strategy(&mut sb);
+            assert!(same(&a.regrets, &b.regrets) && same(&sa, &sb));
+        }
+        assert!(a.paced_down > 0 && a.restarts > 0);
+        // half the guess: 0.5 times the hold with :times, the smaller of the two without
+        let min_text = text.replace(":times", "");
+        let mut times = Solver::new(&game, full(&text), 0);
+        let mut min = Solver::new(&game, full(&min_text), 0);
+        let (mut cut, mut parted) = (0, false);
+        for _ in 0..300 {
+            times.step();
+            min.step();
+            for i in 0..game.infosets() {
+                let g = times.gain(i);
+                let want = if g > 0.0 { 0.5 * (0.6 / g - 0.5).clamp(0.0, 1.0) } else { 0.5 };
+                assert_eq!(times.guess_scale(i), want, "{}", i);
+                cut += (g > 0.0 && 0.6 / g - 0.5 < 1.0) as usize;
+                let g = min.gain(i);
+                let want = if g > 0.0 { 0.5f64.min((0.6 / g - 0.5).max(0.0)) } else { 0.5 };
+                assert_eq!(min.guess_scale(i), want, "{}", i);
+            }
+            parted |= !same(&times.regrets, &min.regrets);
+        }
+        assert!(cut > 0 && parted);
     }
 
     /// MI-SPRM+'s floor in the infoset's own units (topic 14 follow-up 6): labels read back
