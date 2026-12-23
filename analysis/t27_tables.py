@@ -177,24 +177,10 @@ say("### T4: the same at the strategy held after 10^5 traversals, with longer wi
 table(["Game", "Draws", "10^5", "10^6", "10^7"], [[f"`{g}`", f"`{e}`", *(f"{v:.1e}" for v in x.filter(like="error_").median())]
                                                  for (g, e), x in read("lasting.csv").groupby(["game", "estimator"])])
 
-say("### T2: larger batches, half B, 16 seeds", "")
-b = pd.concat([read("batch.csv.gz"), read("each-batch.csv.gz")])
-b["batch"] = b.batch.astype(str)
-rows = []
-for size in ("1", "30", "300"):
-    if size == "1":
-        x = compare(hb, read("full.csv.gz").set_index("game").nash_conv, games)
-    else:
-        y = b[b.batch == size]
-        x = compare(y[y.estimator != "full"], y[y.estimator == "full"].set_index("game").nash_conv, games)
-    x = x[x.d <= .8]
-    for e in DRAWS:
-        y = np.log(x[e] / x.es)
-        err = y - np.log(x.pred)
-        rows.append([size, f"`{e}`", len(x), factor(y), f"{np.exp(y.max()):.2f}", f"{np.exp(err.median()):.2f}", f"{(err.abs() <= np.log(1.2)).mean():.0%}", f"{x.d.median():.2f}"])
-table(["Batch", "Draws", "Games", "Gain (90%)", "Worst ratio", "Median measured over predicted", "Within 1.2x", "Full CFR over `es`, median"], rows)
+say("### T2 is void", "", "`--batch` is only the clock of discounts and average weights, and `cfr` has neither: results/t27-batch.csv.gz and "
+    "t27-each-batch.csv.gz hold the runs of batch 1 again, to the last digit. No run here held the strategy still.", "")
 
-say("### P4c: the lab's sampled rule, `dcfr:2:0.5:1` with `os:0.6/predict`, batches of 1,000, 16 seeds", "")
+say("### P4c: E4's sampled default (not the recommended `dcfr:2:0.5:1/predict`), `dcfr:2:0.5:1` with `os:0.6/predict`, batches of 1,000, 16 seeds", "")
 rows = []
 for label, d in (("Half B", pd.concat([read("own.csv.gz"), read("each-own.csv.gz")])), ("Half A", read("owna.csv.gz"))):
     g = geo(d, "game", "estimator").unstack()

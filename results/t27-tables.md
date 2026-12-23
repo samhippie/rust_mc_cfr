@@ -147,23 +147,16 @@ The paper's liar's dice (1x6), 32 seeds, NashConv (geometric mean):
 | `duel:seed=383+depth:5` | `es+even` | 2.1e-04 | 6.4e-05 | 1.6e-05 |
 | `duel:seed=383+depth:5` | `es+even:each` | 2.7e-07 | 2.4e-08 | 2.5e-09 |
 
-### T2: larger batches, half B, 16 seeds
+### T2 is void
 
-| Batch | Draws | Games | Gain (90%) | Worst ratio | Median measured over predicted | Within 1.2x | Full CFR over `es`, median |
-|---|---|---|---|---|---|---|---|
-| 1 | `es+even` | 80 | 1.49 (1.38 to 1.59) | 3.46 | 1.46 | 15% | 0.00 |
-| 1 | `es+even:each` | 80 | 2.31 (2.17 to 2.47) | 0.93 | 0.99 | 46% | 0.00 |
-| 30 | `es+even` | 79 | 1.48 (1.37 to 1.60) | 3.55 | 1.45 | 18% | 0.06 |
-| 30 | `es+even:each` | 79 | 2.34 (2.19 to 2.50) | 0.93 | 0.97 | 44% | 0.06 |
-| 300 | `es+even` | 65 | 1.46 (1.34 to 1.58) | 3.55 | 1.16 | 25% | 0.35 |
-| 300 | `es+even:each` | 65 | 2.45 (2.28 to 2.63) | 0.87 | 0.81 | 25% | 0.35 |
+`--batch` is only the clock of discounts and average weights, and `cfr` has neither: results/t27-batch.csv.gz and t27-each-batch.csv.gz hold the runs of batch 1 again, to the last digit. No run here held the strategy still.
 
-### P4c: the lab's sampled rule, `dcfr:2:0.5:1` with `os:0.6/predict`, batches of 1,000, 16 seeds
+### P4c: E4's sampled default (not the recommended `dcfr:2:0.5:1/predict`), `dcfr:2:0.5:1` with `os:0.6/predict`, batches of 1,000, 16 seeds
 
 | Games | Draws | Number | Gain (90%) | Median | Worse | Worst ratio | Median gain by family |
 |---|---|---|---|---|---|---|---|
 | Half B | `os:0.6+even/predict` | 80 | 1.42 (1.34 to 1.51) | 1.29 | 5 | 1.36 | dice 0.98, duel 1.10, goofspiel 1.07, poker 1.80, signal 1.36 |
-| Half B | `os:0.6+even:each/predict` | 80 | 1.50 (1.42 to 1.58) | 1.44 | 5 | 1.27 | dice 1.02, duel 1.15, goofspiel 1.11, poker 1.90, signal 1.71 |
-| Half A | `os:0.6+even/predict` | 78 | 1.37 (1.24 to 1.50) | 1.33 | 13 | 16.53 | dice 0.94, duel 1.03, goofspiel 1.07, poker 1.81, signal 1.49 |
+| Half B | `os:0.6+even:each/predict` | 80 | 1.50 (1.42 to 1.59) | 1.44 | 5 | 1.27 | dice 1.02, duel 1.15, goofspiel 1.11, poker 1.90, signal 1.71 |
+| Half A | `os:0.6+even/predict` | 78 | 1.37 (1.24 to 1.49) | 1.33 | 13 | 16.53 | dice 0.94, duel 1.03, goofspiel 1.07, poker 1.81, signal 1.49 |
 | Half A | `os:0.6+even:each/predict` | 78 | 1.51 (1.40 to 1.63) | 1.52 | 12 | 2.11 | dice 0.92, duel 1.09, goofspiel 1.13, poker 1.58, signal 1.72 |
 

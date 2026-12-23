@@ -7,8 +7,8 @@
     python experiments/t27_runs.py full       full CFR on the same games after the same number of iterations
     python experiments/t27_runs.py own        P4c: dcfr:2:0.5:1 with os:0.6/predict, batches of 1,000, 16 seeds
     python experiments/t27_runs.py dice       the paper's liar's dice at three budgets, 32 seeds
-    python experiments/t27_runs.py batch      T2: halfb with batches of 30 and 300, 16 seeds, and full CFR after as
-                                              many iterations
+    python experiments/t27_runs.py batch      T2, void: --batch is only the discount clock, which cfr does not use, so
+                                              these are halfb's runs again
 
 The same with one count per node and traverser, written down after the runs above:
 
