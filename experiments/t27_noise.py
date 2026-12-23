@@ -397,6 +397,8 @@ def by_node(tree, sigma, weight, i):
     part = carried * np.maximum(between, 0.0)
     # above an infoset: which of its histories is reached
     hs = a.inner
+    if len(hs) == 0:                                                       # the player never moves
+        return np.zeros(tree.n), a.others
     row = np.full(tree.n, -1, dtype=np.int64)
     row[hs] = np.arange(len(hs))
     gaps = np.zeros((len(hs), int(tree.nedges[hs].max())))

@@ -1717,10 +1717,20 @@ impl Estimator {
     }
 }
 
-/// How a sampled traversal picks the outcomes of chance nodes
+/// Whose outcome or action a sampled traversal draws
+#[derive(Clone, Copy, Debug, PartialEq, PartialOrd)]
+pub enum DrawOf {
+    Chance,
+    /// The opponent's action (external and outcome sampling)
+    Opponent,
+    /// The updating player's own action (outcome sampling)
+    Own,
+}
+
+/// How a sampled traversal makes its draws
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub enum ChanceDraws {
-    /// Independent draws
+pub enum Draws {
+    /// Independently
     Independent,
     /// Each chance node spreads its outcomes evenly over its visits (Li, Chen & Huang 2026)
     Even,
@@ -1728,17 +1738,63 @@ pub enum ChanceDraws {
     /// below decisions in random order, so of a sequence they share, each sees a random part.
     /// Under chance sampling the order isn't random, and a player's part can stay uneven
     /// however long the run.
-    EvenEach,
+    ///
+    /// Spreads the draws up to `upto` in `DrawOf`'s order: chance's, then also the
+    /// opponent's, then also the player's own. By depth, the sequences belong not to nodes
+    /// but to the first, second, ... such draw on a path: each moves on once a traversal,
+    /// and all of a traversal's branches use the same point of it.
+    Each { upto: DrawOf, by_depth: bool },
+    /// `Each` by depth for chance, with independent points in place of evenly spread ones:
+    /// what sharing them between a traversal's branches does on its own
+    Common,
 }
 
-impl ChanceDraws {
+impl Draws {
+    const ALL: [Draws; 9] = [
+        Draws::Independent,
+        Draws::Even,
+        Draws::Each { upto: DrawOf::Chance, by_depth: false },
+        Draws::Each { upto: DrawOf::Opponent, by_depth: false },
+        Draws::Each { upto: DrawOf::Own, by_depth: false },
+        Draws::Each { upto: DrawOf::Chance, by_depth: true },
+        Draws::Each { upto: DrawOf::Opponent, by_depth: true },
+        Draws::Each { upto: DrawOf::Own, by_depth: true },
+        Draws::Common,
+    ];
+
     /// What follows the estimator in `Algo::estimator_label`
     fn suffix(&self) -> &'static str {
         match self {
-            ChanceDraws::Independent => "",
-            ChanceDraws::Even => "+even",
-            ChanceDraws::EvenEach => "+even:each",
+            Draws::Independent => "",
+            Draws::Even => "+even",
+            Draws::Each { upto: DrawOf::Chance, by_depth: false } => "+even:each",
+            Draws::Each { upto: DrawOf::Opponent, by_depth: false } => "+even:opp",
+            Draws::Each { upto: DrawOf::Own, by_depth: false } => "+even:all",
+            Draws::Each { upto: DrawOf::Chance, by_depth: true } => "+even:each:depth",
+            Draws::Each { upto: DrawOf::Opponent, by_depth: true } => "+even:opp:depth",
+            Draws::Each { upto: DrawOf::Own, by_depth: true } => "+even:all:depth",
+            Draws::Common => "+common",
         }
+    }
+
+    /// Whether these draws take a point from `Points`, not an independent number
+    fn covers(&self, draw: DrawOf) -> bool {
+        match *self {
+            Draws::Independent => false,
+            Draws::Even | Draws::Common => draw == DrawOf::Chance,
+            Draws::Each { upto, .. } => draw <= upto,
+        }
+    }
+
+    /// Whether `estimator` makes the draws this is about
+    fn check(&self, estimator: Estimator) -> Result<(), String> {
+        let problem = match estimator {
+            Estimator::Full if *self != Draws::Independent => "a full pass samples nothing to spread",
+            Estimator::Chance if self.covers(DrawOf::Opponent) => "chance sampling draws no actions to spread",
+            Estimator::External if self.covers(DrawOf::Own) => "external sampling draws no action of the player's own to spread",
+            _ => return Ok(()),
+        };
+        Err(format!("{}{}: {}", estimator.label(), self.suffix(), problem))
     }
 }
 
@@ -1797,8 +1853,13 @@ pub struct Algo {
     pub rule: Rule,
     pub estimator: Estimator,
     /// With sampling: traversals per player in one iteration. The discounts and the
-    /// average's weights advance once per iteration; players alternate every traversal.
+    /// average's weights advance once per iteration; players alternate every `hold`
+    /// traversals.
     pub batch: u64,
+    /// With sampling: this many traversals of a player in a row, whose regrets are summed
+    /// and added together after the last, so the strategies stand still in between. It
+    /// divides `batch`.
+    pub hold: u64,
     pub baseline: Baseline,
     /// With sampling, if not 0: an iteration is this many nodes visited, in place of `batch`
     /// traversals (the discount clock runs on work done)
@@ -1806,13 +1867,13 @@ pub struct Algo {
     /// With sampling, if not 0: the clock stops at this iteration, and with it discounting
     /// and the growth of the average's weights (as Pluribus stopped discounting)
     pub stop: u64,
-    /// With sampling: how chance outcomes are picked
-    pub chance: ChanceDraws,
+    /// With sampling: how the outcomes of chance, and maybe the sampled actions, are drawn
+    pub chance: Draws,
 }
 
 impl Default for Algo {
     fn default() -> Algo {
-        Algo { rule: Rule::vanilla(), estimator: Estimator::External, batch: 1, baseline: Baseline::None, clock_nodes: 0, stop: 0, chance: ChanceDraws::Independent }
+        Algo { rule: Rule::vanilla(), estimator: Estimator::External, batch: 1, hold: 1, baseline: Baseline::None, clock_nodes: 0, stop: 0, chance: Draws::Independent }
     }
 }
 
@@ -1821,8 +1882,8 @@ impl Algo {
         Algo { rule, estimator, batch, ..Algo::default() }
     }
 
-    /// The estimator, `+even` or `+even:each` if chance is spread evenly, and the baseline
-    /// after a slash if there is one: `es`, `es/predict`, `es+even/predict`
+    /// The estimator, then how it draws if not independently (`Draws::suffix`), and the
+    /// baseline after a slash if there is one: `es`, `es/predict`, `es+even:opp/predict`
     pub fn estimator_label(&self) -> String {
         let mut label = self.estimator.label() + self.chance.suffix();
         if self.baseline != Baseline::None {
@@ -1832,49 +1893,65 @@ impl Algo {
     }
 
     /// Reads `estimator_label`'s form into (estimator, chance, baseline)
-    pub fn parse_sampling(text: &str) -> Result<(Estimator, ChanceDraws, Baseline), String> {
+    pub fn parse_sampling(text: &str) -> Result<(Estimator, Draws, Baseline), String> {
         let (scheme, baseline) = match text.split_once('/') {
             Some((scheme, baseline)) => (scheme, Baseline::parse(baseline)?),
             None => (text, Baseline::None),
         };
-        let spread = [ChanceDraws::Even, ChanceDraws::EvenEach].into_iter().find_map(|c| Some((scheme.strip_suffix(c.suffix())?, c)));
-        let (estimator, chance) = spread.unwrap_or((scheme, ChanceDraws::Independent));
-        let estimator = Estimator::parse(estimator)?;
-        if chance != ChanceDraws::Independent && estimator == Estimator::Full {
-            return Err(format!("{}: a full pass samples no chance to spread", text));
-        }
+        // every text ends in the empty suffix of independent draws, so that comes last
+        let mut suffixed = Draws::ALL.into_iter().rev().filter_map(|c| Some((scheme.strip_suffix(c.suffix())?, c)));
+        let (estimator, chance) = suffixed.next().expect("the empty suffix fits");
+        let estimator = Estimator::parse(estimator).map_err(|error| {
+            let draws = "after es, cs or os: +even, +even:each, +even:opp, +even:all, the last three also with :depth, or +common";
+            if scheme.contains('+') { format!("{}; {}", error, draws) } else { error }
+        })?;
+        chance.check(estimator)?;
         Ok((estimator, chance, baseline))
     }
 
-    /// `parse_sampling` for callers that only draw chance independently: `+even` is an error
+    /// `parse_sampling` for callers that only draw independently: `+even` is an error
     pub fn parse_estimator(text: &str) -> Result<(Estimator, Baseline), String> {
         match Algo::parse_sampling(text)? {
-            (estimator, ChanceDraws::Independent, baseline) => Ok((estimator, baseline)),
-            _ => Err(format!("{}: +even isn't there for this", text)),
+            (estimator, Draws::Independent, baseline) => Ok((estimator, baseline)),
+            _ => Err(format!("{}: only independent draws are there for this", text)),
         }
     }
 
-    /// What an iteration is: `BATCH` traversals per player or `nodes:N`, then `/stop:T`
+    /// What an iteration is: `BATCH` traversals per player or `nodes:N`, then `/hold:H` if
+    /// not 1 and `/stop:T`
     pub fn clock_label(&self) -> String {
         let mut label = if self.clock_nodes > 0 { format!("nodes:{}", self.clock_nodes) } else { self.batch.to_string() };
+        if self.hold != 1 {
+            label += &format!("/hold:{}", self.hold);
+        }
         if self.stop > 0 {
             label += &format!("/stop:{}", self.stop);
         }
         label
     }
 
-    /// Reads `clock_label`'s form into (batch, clock_nodes, stop)
-    pub fn parse_clock(text: &str) -> Result<(u64, u64, u64), String> {
-        let bad = || format!("Bad clock: {} (BATCH or nodes:N, then optionally /stop:T)", text);
-        let (clock, stop) = match text.split_once('/') {
-            Some((clock, stop)) => (clock, stop.strip_prefix("stop:").and_then(|t| t.parse::<u64>().ok()).filter(|&t| t > 0).ok_or_else(bad)?),
-            None => (text, 0),
-        };
+    /// Reads `clock_label`'s form into (batch, clock_nodes, stop, hold)
+    pub fn parse_clock(text: &str) -> Result<(u64, u64, u64, u64), String> {
+        let bad = || format!("Bad clock: {} (BATCH or nodes:N, then optionally /hold:H and /stop:T)", text);
+        let mut parts = text.split('/');
+        let clock = parts.next().ok_or_else(bad)?;
+        let (mut stop, mut hold) = (None, None);
+        for part in parts {
+            let (setting, value) = match part.split_once(':') {
+                Some(("stop", value)) => (&mut stop, value),
+                Some(("hold", value)) => (&mut hold, value),
+                _ => return Err(bad()),
+            };
+            let value = value.parse::<u64>().ok().filter(|&v| v > 0).ok_or_else(bad)?;
+            if setting.replace(value).is_some() {
+                return Err(bad());
+            }
+        }
         let (batch, nodes) = match clock.strip_prefix("nodes:") {
             Some(n) => (1, n.parse::<u64>().ok().filter(|&n| n > 0).ok_or_else(bad)?),
             None => (clock.parse::<u64>().ok().filter(|&b| b > 0).ok_or_else(bad)?, 0),
         };
-        Ok((batch, nodes, stop))
+        Ok((batch, nodes, stop.unwrap_or(0), hold.unwrap_or(1)))
     }
 
     /// Whether the solver has this combination
@@ -2085,14 +2162,18 @@ impl Algo {
         if rule.local && rule.schedule.is_some() {
             return Err(format!("{}: local clocks and schedules don't go together", rule.label()));
         }
-        if self.estimator == Estimator::Full && (self.baseline != Baseline::None || self.clock_nodes > 0 || self.stop > 0 || self.batch != 1) {
-            return Err(String::from("A full pass has no baseline, batch or clock"));
+        if self.estimator == Estimator::Full && (self.baseline != Baseline::None || self.clock_nodes > 0 || self.stop > 0 || self.batch != 1 || self.hold != 1) {
+            return Err(String::from("A full pass has no baseline, batch, hold or clock"));
         }
-        if self.chance != ChanceDraws::Independent && !sampled {
-            return Err(String::from("A full pass samples no chance to spread"));
-        }
+        self.chance.check(self.estimator)?;
         if self.batch == 0 {
             return Err(String::from("The batch must be at least 1"));
+        }
+        if self.clock_nodes > 0 && self.hold != 1 || self.batch.checked_rem(self.hold) != Some(0) {
+            return Err(format!("{}: a hold must divide a batch of traversals, so that no discount falls inside it", self.clock_label()));
+        }
+        if self.hold > 1 && (rule.mmd.is_some() || rule.average_restart.is_some() || rule.fit || rule.shrink.is_some() || rule.soft_floor.is_some()) {
+            return Err(format!("{}: MMD, /restart-avg, /fit, /shrink and a floor set by the noise go by each traversal's updates or by whole iterations, so they don't go with a hold", rule.label()));
         }
         if sampled && rule.average_restart.is_some() && self.clock_nodes > 0 {
             return Err(format!("{}: under sampling, restarts need a clock of traversals (a clock of nodes would count the checks)", rule.label()));
@@ -2362,10 +2443,12 @@ pub struct Solver<'g> {
     weight_at: u64,
     weight: f64,
     rng: FastRng,
-    /// With chance spread evenly: per node, the point in [0, 1) that picks a chance node's
-    /// next outcome, times 2^64 (unused at other nodes). With `ChanceDraws::EvenEach`, all
-    /// of P1's traversals' and then all of P2's.
-    chance_points: Vec<u64>,
+    points: Points,
+    /// With a hold: per action, the regrets its traversals have sampled so far, and the
+    /// infosets they are at (as a list, and marked)
+    held: Vec<f64>,
+    held_infosets: Vec<usize>,
+    held_marks: Vec<bool>,
     /// Nodes visited so far: the measure of work that doesn't depend on the machine
     pub touches: u64,
     /// Full-width iterations (a pass per player each, or one for both), or sampled traversals
@@ -2509,7 +2592,10 @@ impl<'g> Solver<'g> {
             weight_at: 1,
             weight: 1.0,
             rng: FastRng::from_seed(seed),
-            chance_points: chance_phases(game, algo.chance, seed),
+            points: Points::new(game, algo.chance, seed),
+            held: vec![0.0; if algo.hold > 1 { actions } else { 0 }],
+            held_infosets: vec![],
+            held_marks: vec![false; if algo.hold > 1 { infosets } else { 0 }],
             touches: 0,
             steps: 0,
             frozen: None,
@@ -2572,8 +2658,12 @@ impl<'g> Solver<'g> {
                     }
                 }
                 self.steps += 1;
+                self.points.finish(player);
                 if let Some(probe) = &mut self.probe {
                     probe.flush(player);
+                }
+                if self.algo.hold > 1 && self.steps % self.algo.hold == 0 {
+                    self.end_hold(t);
                 }
                 if self.renewal.is_some() && self.traversal().1 > t {
                     self.renew_sampled();
@@ -2587,7 +2677,7 @@ impl<'g> Solver<'g> {
         let algo = &self.algo;
         // a clock of 0 nodes means the clock runs on traversals
         let t = self.touches.checked_div(algo.clock_nodes).unwrap_or(self.steps / (2 * algo.batch)) + 1;
-        ((self.steps % 2) as u8, if algo.stop > 0 { t.min(algo.stop) } else { t })
+        ((self.steps / algo.hold % 2) as u8, if algo.stop > 0 { t.min(algo.stop) } else { t })
     }
 
     /// The iteration the next step belongs to
@@ -2801,6 +2891,7 @@ impl<'g> Solver<'g> {
         }
     }
 
+    #[inline(always)]
     fn add_regret(&mut self, slot: usize, regret: f64) {
         let rule = &self.algo.rule;
         let floor = match rule.soft_floor {
@@ -2829,8 +2920,41 @@ impl<'g> Solver<'g> {
                 self.pending[slot] += regret;
             }
         }
+    }
+
+    /// Before a traversal's regrets at an infoset: starts its update, or with a hold notes it
+    /// for the hold's end
+    #[inline(always)]
+    fn start_regrets(&mut self, infoset: usize, t: u64) {
+        if self.held.is_empty() {
+            self.start_instant(infoset, t);
+        } else if !std::mem::replace(&mut self.held_marks[infoset], true) {
+            self.held_infosets.push(infoset);
+        }
+    }
+
+    /// A regret a traversal sampled: added to the action's, or with a hold to the hold's sum
+    #[inline(always)]
+    fn sampled_regret(&mut self, slot: usize, regret: f64) {
+        if self.held.is_empty() {
+            self.add_regret(slot, regret);
+        } else {
+            self.held[slot] += regret;
+        }
         if let Some(probe) = &mut self.probe {
             probe.add(slot, regret);
+        }
+    }
+
+    /// Adds what a hold's traversals sampled, as one update of each infoset they updated
+    fn end_hold(&mut self, t: u64) {
+        while let Some(infoset) = self.held_infosets.pop() {
+            self.held_marks[infoset] = false;
+            self.start_instant(infoset, t);
+            for slot in self.game.actions(infoset) {
+                let regret = std::mem::take(&mut self.held[slot]);
+                self.add_regret(slot, regret);
+            }
         }
     }
 
@@ -3456,7 +3580,9 @@ impl<'g> Solver<'g> {
             }
             let (value, next) = if self.algo.estimator == Estimator::Chance {
                 let (mut value, mut next) = (0.0, 0.0);
+                let depth = self.points.depth;
                 for k in 0..count {
+                    self.points.depth = depth;
                     let s = self.scratch[base + k];
                     let (v, v_next) = self.walk(g.children[first + k] as usize, player, t, w, ratio * s);
                     self.learn(first + k, v, v_next);
@@ -3465,7 +3591,7 @@ impl<'g> Solver<'g> {
                 }
                 (value, next)
             } else {
-                let k = sample(&mut self.rng, &self.scratch[base..base + count]);
+                let k = self.draw_opponent(node, player, base, count);
                 let (v, v_next) = self.walk(g.children[first + k] as usize, player, t, w, ratio);
                 let expected: f64 = (0..count).map(|j| self.scratch[base + j] * self.baseline_at(first + j)).sum();
                 let b = self.baseline_at(first + k);
@@ -3479,11 +3605,7 @@ impl<'g> Solver<'g> {
         // the player's own decision: each action's value, now and after
         let (now, after) = (base + count, base + 2 * count);
         if let Estimator::Outcome { epsilon } = self.algo.estimator {
-            let a = if self.rng.next_f64() < epsilon {
-                self.rng.below(count)
-            } else {
-                sample(&mut self.rng, &self.scratch[base..base + count])
-            };
+            let a = self.draw_own(node, player, epsilon, base, count);
             let q_a = epsilon / count as f64 + (1.0 - epsilon) * self.scratch[base + a];
             let (v, v_next) = self.walk(g.children[first + a] as usize, player, t, w, ratio / q_a);
             for k in 0..count {
@@ -3496,7 +3618,9 @@ impl<'g> Solver<'g> {
             self.scratch[after + a] = b + (v_next - b) / q_a;
             self.learn(first + a, v, v_next);
         } else {
+            let depth = self.points.depth;
             for k in 0..count {
+                self.points.depth = depth;
                 let (v, v_next) = self.walk(g.children[first + k] as usize, player, t, w, ratio);
                 self.scratch[now + k] = v;
                 self.scratch[after + k] = v_next;
@@ -3513,10 +3637,10 @@ impl<'g> Solver<'g> {
             }
             self.reach_sum[infoset] += ratio;
         } else {
-            self.start_instant(infoset, t);
+            self.start_regrets(infoset, t);
             for k in 0..count {
                 let regret = ratio * sign * (self.scratch[now + k] - value);
-                self.add_regret(start + k, regret);
+                self.sampled_regret(start + k, regret);
             }
             if self.algo.rule.guess.source == GuessSource::Baseline && !self.pending.is_empty() {
                 // the regrets the baselines (as they now stand) imply, without the samples
@@ -3526,8 +3650,8 @@ impl<'g> Solver<'g> {
                 }
             }
         }
-        let next = if self.algo.baseline == Baseline::Predictive {
-            // the strategy the update leaves, in place of the one played
+        let next = if self.algo.baseline == Baseline::Predictive && self.held.is_empty() {
+            // the strategy the update leaves, in place of the one played (a hold leaves that)
             let mut scratch = std::mem::take(&mut self.scratch);
             self.strategy_of(infoset, &mut scratch[base..base + count]);
             self.scratch = scratch;
@@ -4708,18 +4832,39 @@ impl<'g> Solver<'g> {
 
     /// The outcome a visit to a chance node on `player`'s traversal samples, as an index
     /// into its edges
+    #[inline(always)]
     fn draw_chance(&mut self, node: usize, player: u8) -> usize {
+        let x = self.draw_number(DrawOf::Chance, node, player);
         let g = self.game;
-        let probs = &g.chance[g.edges(node)];
-        let stream = match self.algo.chance {
-            ChanceDraws::Independent => return sample(&mut self.rng, probs),
-            ChanceDraws::Even => node,
-            ChanceDraws::EvenEach => node + player as usize * g.nodes.len(),
-        };
-        let point = &mut self.chance_points[stream];
-        let x = (*point >> 11) as f64 / (1u64 << 53) as f64;
-        *point = point.wrapping_add(GOLDEN_STEP);
-        pick(x, probs)
+        pick(x, g.chance[g.edges(node)].iter().copied())
+    }
+
+    /// The opponent's action that `player`'s traversal samples at `node`, from the strategy
+    /// on the scratch stack at `base`
+    #[inline(always)]
+    fn draw_opponent(&mut self, node: usize, player: u8, base: usize, count: usize) -> usize {
+        let x = self.draw_number(DrawOf::Opponent, node, player);
+        pick(x, self.scratch[base..base + count].iter().copied())
+    }
+
+    /// The action of its own that `player`'s outcome-sampling traversal takes at `node`: with
+    /// probability `epsilon` any, else from the strategy on the scratch stack at `base`
+    fn draw_own(&mut self, node: usize, player: u8, epsilon: f64, base: usize, count: usize) -> usize {
+        let strategy = &self.scratch[base..base + count];
+        if self.algo.chance.covers(DrawOf::Own) {
+            // one point, on the mixture of the two
+            pick(self.points.next(node, player), strategy.iter().map(|s| epsilon / count as f64 + (1.0 - epsilon) * s))
+        } else if self.rng.next_f64() < epsilon {
+            self.rng.below(count)
+        } else {
+            sample(&mut self.rng, strategy)
+        }
+    }
+
+    /// The number in [0, 1) that makes a draw at `node` on `player`'s traversal
+    #[inline(always)]
+    fn draw_number(&mut self, draw: DrawOf, node: usize, player: u8) -> f64 {
+        if self.algo.chance.covers(draw) { self.points.next(node, player) } else { self.rng.next_f64() }
     }
 
     /// The child a visit to a chance node on `player`'s traversal goes on to
@@ -4757,7 +4902,9 @@ impl<'g> Solver<'g> {
                     self.strategy_to_scratch(infoset, t, base, count);
                     if q == player {
                         self.top = base + 2 * count;
+                        let depth = self.points.depth;
                         for k in 0..count {
+                            self.points.depth = depth;
                             let v = self.external(g.children[first + k], player, t, w);
                             self.scratch[base + count + k] = v;
                         }
@@ -4766,9 +4913,9 @@ impl<'g> Solver<'g> {
                         for k in 0..count {
                             expected += self.scratch[base + k] * self.scratch[base + count + k];
                         }
-                        self.start_instant(infoset, t);
+                        self.start_regrets(infoset, t);
                         for k in 0..count {
-                            self.add_regret(start + k, self.scratch[base + count + k] - expected);
+                            self.sampled_regret(start + k, self.scratch[base + count + k] - expected);
                         }
                         return expected;
                     }
@@ -4783,7 +4930,7 @@ impl<'g> Solver<'g> {
                             self.sums_now[start + k] += self.scratch[base + k];
                         }
                     }
-                    let k = sample(&mut self.rng, &self.scratch[base..base + count]);
+                    let k = self.draw_opponent(node, player, base, count);
                     node = g.children[first + k] as usize;
                 }
             }
@@ -4811,11 +4958,7 @@ impl<'g> Solver<'g> {
                     let base = self.reserve(count);
                     self.strategy_to_scratch(infoset, t, base, count);
                     if q == player {
-                        let a = if self.rng.next_f64() < epsilon {
-                            self.rng.below(count)
-                        } else {
-                            sample(&mut self.rng, &self.scratch[base..base + count])
-                        };
+                        let a = self.draw_own(node, player, epsilon, base, count);
                         let sigma_a = self.scratch[base + a];
                         let sample_a = epsilon / count as f64 + (1.0 - epsilon) * sigma_a;
                         self.top = base + count;
@@ -4824,11 +4967,11 @@ impl<'g> Solver<'g> {
                         // the sampled action's counterfactual value; divided by `reach` so
                         // the expected update is external sampling's
                         let value_a = u * rho / sample_a;
-                        self.start_instant(infoset, t);
+                        self.start_regrets(infoset, t);
                         for k in 0..count {
                             // against the infoset's value, sigma_a * value_a (the other actions' samples are 0)
                             let regret = if k == a { value_a * (1.0 - sigma_a) } else { -sigma_a * value_a };
-                            self.add_regret(start + k, regret / reach);
+                            self.sampled_regret(start + k, regret / reach);
                         }
                         return (u, rho * sigma_a / sample_a);
                     }
@@ -4841,7 +4984,7 @@ impl<'g> Solver<'g> {
                             self.sums_now[start + k] += self.scratch[base + k] / reach;
                         }
                     }
-                    let k = sample(&mut self.rng, &self.scratch[base..base + count]);
+                    let k = self.draw_opponent(node, player, base, count);
                     node = g.children[first + k] as usize;
                 }
             }
@@ -5288,28 +5431,132 @@ fn log_normalise(logits: &mut [f64]) {
 /// taken mod 1, fill [0, 1) about as evenly as any sequence can.
 const GOLDEN_STEP: u64 = 0x9e37_79b9_7f4a_7c15;
 
-/// The first `Solver::chance_points`: uniform, and independent of each other. They have a
-/// generator of their own, so the solver's draws at decisions stay where they are.
-fn chance_phases(game: &GameTree, chance: ChanceDraws, seed: u64) -> Vec<u64> {
-    let streams = match chance {
-        ChanceDraws::Independent => 0,
-        ChanceDraws::Even => 1,
-        ChanceDraws::EvenEach => 2,
+/// The first 64 bits of the fraction of a whole number's square root
+fn sqrt_fraction(n: u64) -> u64 {
+    let whole = n.isqrt();
+    // the largest f with (whole + f / 2^64)^2 <= n, or f^2 <= 2^64 ((n - whole^2) 2^64 - 2 whole f)
+    let fits = |f: u64| {
+        let f = f as u128;
+        let room = (((n - whole * whole) as u128) << 64).checked_sub(2 * whole as u128 * f);
+        room.is_some_and(|room| room >> 64 > 0 || f * f <= room << 64)
     };
-    let mut rng = FastRng::from_seed(seed ^ 0x6576_656e_6472_6177);
-    let nodes = (0..streams).flat_map(|_| &game.nodes);
-    nodes.map(|n| if n.kind == Kind::Chance { rng.next_u64() } else { 0 }).collect()
+    (0..64).rev().fold(0, |f, bit| if fits(f | 1 << bit) { f | 1 << bit } else { f })
+}
+
+/// By depth, how far each sequence moves on per traversal, times 2^64: the golden ratio's
+/// step, then the fractions of the primes' square roots. Whole multiples of these never add
+/// up to a whole number, so the draws of a path fill their cube evenly together. The square
+/// root of 5 would break that, being twice the golden ratio's step plus 2, so it is left out.
+fn depth_steps(count: usize) -> Vec<u64> {
+    let primes = (2u64..).filter(|&n| (2..n).take_while(|d| d * d <= n).all(|d| n % d != 0));
+    std::iter::once(GOLDEN_STEP).chain(primes.filter(|&p| p != 5).map(sqrt_fraction)).take(count).collect()
+}
+
+/// The points in [0, 1) that make the draws `Draws` covers, times 2^64
+struct Points {
+    /// Where each sequence stands. By node, one per node (unused at terminals and where
+    /// nothing is spread); by depth, one per draw on the longest path. `Draws::Each` has
+    /// P1's traversals' and then P2's.
+    at: Vec<u64>,
+    /// From P1's sequences to P2's in `at`: 0 where they share them
+    stride: usize,
+    by_depth: bool,
+    /// By depth: what a sequence moves on by after a traversal; empty for `Draws::Common`,
+    /// whose points are drawn again
+    steps: Vec<u64>,
+    /// By depth: the draws made on the way to where the traversal is
+    depth: usize,
+    /// The first points' generator, apart from the solver's own so that the draws which
+    /// aren't covered stay where they are
+    rng: FastRng,
+}
+
+impl Points {
+    fn new(game: &GameTree, draws: Draws, seed: u64) -> Points {
+        let mut rng = FastRng::from_seed(seed ^ 0x6576_656e_6472_6177);
+        let nodes = game.nodes.len();
+        let depths = || (0..2).map(|player| most_draws(game, draws, 0, player)).max().unwrap_or(0);
+        let (by_depth, stride, players) = match draws {
+            Draws::Independent => (false, 0, 0),
+            Draws::Even => (false, nodes, 1),
+            Draws::Each { by_depth: false, .. } => (false, nodes, 2),
+            Draws::Each { by_depth: true, .. } => (true, depths(), 2),
+            Draws::Common => (true, depths(), 1),
+        };
+        let mut at = vec![0; players * stride];
+        if by_depth {
+            at.fill_with(|| rng.next_u64());
+        } else {
+            // chance's first, so that they don't depend on what else is spread
+            for chance in [true, false] {
+                for (i, point) in at.iter_mut().enumerate() {
+                    if match game.nodes[i % nodes].kind {
+                        Kind::Chance => chance,
+                        Kind::Decision(_) => !chance && draws.covers(DrawOf::Opponent),
+                        Kind::Terminal => false,
+                    } {
+                        *point = rng.next_u64();
+                    }
+                }
+            }
+        }
+        let steps = if draws == Draws::Common || !by_depth { vec![] } else { depth_steps(stride) };
+        Points { at, stride: if players == 2 { stride } else { 0 }, by_depth, steps, depth: 0, rng }
+    }
+
+    /// The point for a draw at `node` on `player`'s traversal
+    fn next(&mut self, node: usize, player: u8) -> f64 {
+        let first = player as usize * self.stride;
+        let point = if self.by_depth {
+            self.depth += 1;
+            self.at[first + self.depth - 1]
+        } else {
+            let at = &mut self.at[first + node];
+            let point = *at;
+            *at = point.wrapping_add(GOLDEN_STEP);
+            point
+        };
+        (point >> 11) as f64 / (1u64 << 53) as f64
+    }
+
+    /// After a traversal of `player`'s: by depth, the points of its next one
+    fn finish(&mut self, player: u8) {
+        if !self.by_depth {
+            return;
+        }
+        self.depth = 0;
+        if self.steps.is_empty() {
+            let rng = &mut self.rng;
+            self.at.fill_with(|| rng.next_u64());
+        } else {
+            for (point, &step) in self.at[player as usize * self.stride..].iter_mut().zip(&self.steps) {
+                *point = point.wrapping_add(step);
+            }
+        }
+    }
+}
+
+/// The most draws that `draws` covers on a path from `node` down, on `player`'s traversals
+fn most_draws(game: &GameTree, draws: Draws, node: usize, player: u8) -> usize {
+    let below = game.edges(node).map(|e| most_draws(game, draws, game.children[e] as usize, player)).max().unwrap_or(0);
+    let here = match game.nodes[node].kind {
+        Kind::Terminal => return 0,
+        Kind::Chance => DrawOf::Chance,
+        Kind::Decision(q) if q != player => DrawOf::Opponent,
+        Kind::Decision(_) => DrawOf::Own,
+    };
+    below + draws.covers(here) as usize
 }
 
 /// An index drawn with the given probabilities (which sum to 1)
 fn sample(rng: &mut FastRng, probs: &[f64]) -> usize {
-    pick(rng.next_f64(), probs)
+    pick(rng.next_f64(), probs.iter().copied())
 }
 
 /// The index whose slice of the cumulative probabilities holds `x`, in [0, 1)
-fn pick(mut x: f64, probs: &[f64]) -> usize {
+fn pick(mut x: f64, probs: impl ExactSizeIterator<Item = f64>) -> usize {
     let mut last = probs.len() - 1;
-    for (i, &p) in probs.iter().enumerate() {
+    for (i, p) in probs.enumerate() {
         if p > 0.0 {
             if x < p {
                 return i;
@@ -7722,6 +7969,11 @@ mod tests {
             }
             (seen, solver.touches)
         };
+        let players = |hold: u64| {
+            let mut solver = Solver::new(&game, Algo { hold, ..Algo::new(Rule::linear(), Estimator::External, 4) }, 1);
+            let order: Vec<(u8, u64)> = (0..10).map(|_| (solver.traversal(), solver.step()).0).collect();
+            order
+        };
         let (batched, _) = iterations(Algo::new(Rule::linear(), Estimator::External, 3), 13);
         assert_eq!(batched, vec![1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3]);
         let (stopped, _) = iterations(Algo { stop: 2, ..Algo::new(Rule::linear(), Estimator::External, 3) }, 13);
@@ -7729,12 +7981,21 @@ mod tests {
         let (by_nodes, touches) = iterations(Algo { clock_nodes: 20, ..Algo::new(Rule::linear(), Estimator::External, 1) }, 200);
         assert_eq!(*by_nodes.last().unwrap(), 1 + (touches - 1) / 20 - (touches - 1) % 20 / 20);
         assert!(by_nodes.windows(2).all(|w| w[1] >= w[0]) && *by_nodes.last().unwrap() > 40);
-        for (text, clock) in [("1000", (1000, 0, 0)), ("nodes:500", (1, 500, 0)), ("7/stop:30", (7, 0, 30)), ("nodes:9/stop:2", (1, 9, 2))] {
+        for (text, clock) in [("1000", (1000, 0, 0, 1)), ("nodes:500", (1, 500, 0, 1)), ("7/stop:30", (7, 0, 30, 1)), ("nodes:9/stop:2", (1, 9, 2, 1)), ("1000/hold:25", (1000, 0, 0, 25)), ("8/hold:4/stop:3", (8, 0, 3, 4))] {
             assert_eq!(Algo::parse_clock(text).unwrap(), clock);
-            let (batch, clock_nodes, stop) = clock;
-            assert_eq!(Algo { batch, clock_nodes, stop, ..Algo::default() }.clock_label(), text);
+            let (batch, clock_nodes, stop, hold) = clock;
+            assert_eq!(Algo { batch, clock_nodes, stop, hold, ..Algo::default() }.clock_label(), text);
         }
-        assert!(Algo::parse_clock("0").is_err() && Algo::parse_clock("5/stop:0").is_err() && Algo::parse_clock("nodes:").is_err());
+        for (hold, order) in [(1, [0, 1, 0, 1, 0, 1, 0, 1, 0, 1]), (2, [0, 0, 1, 1, 0, 0, 1, 1, 0, 0]), (4, [0, 0, 0, 0, 1, 1, 1, 1, 0, 0])] {
+            let clock = [1, 1, 1, 1, 1, 1, 1, 1, 2, 2];
+            assert_eq!(players(hold), order.into_iter().zip(clock).collect::<Vec<_>>());
+        }
+        for text in ["0", "5/stop:0", "nodes:", "hold:5", "5/hold:0", "5/hold:x", "5/hold", "5/hold:1/hold:1", "5/stop:2/stop:2", "5/slow:1"] {
+            assert!(Algo::parse_clock(text).is_err(), "{}", text);
+        }
+        // a hold of 1 is no hold, and the two settings come in either order
+        assert_eq!(Algo::parse_clock("6/hold:1").unwrap(), Algo::parse_clock("6").unwrap());
+        assert_eq!(Algo::parse_clock("6/stop:9/hold:3").unwrap(), Algo::parse_clock("6/hold:3/stop:9").unwrap());
         assert_eq!(Algo::parse_estimator("os:0.6/learned:0.5").unwrap(), (Estimator::Outcome { epsilon: 0.6 }, Baseline::Learned { alpha: 0.5 }));
         assert_eq!(Algo { baseline: Baseline::Predictive, ..Algo::new(Rule::vanilla(), Estimator::Chance, 1) }.estimator_label(), "cs/predict");
     }
@@ -7784,19 +8045,35 @@ mod tests {
     #[test]
     fn even_chance_labels_parse_back() {
         for (scheme, baseline) in [("es", ""), ("es", "/predict"), ("os:0.6", ""), ("os:0.25", "/learned:0.5"), ("cs", ""), ("cs", "/mean")] {
-            for (suffix, chance) in [("", ChanceDraws::Independent), ("+even", ChanceDraws::Even), ("+even:each", ChanceDraws::EvenEach)] {
+            for (suffix, chance) in [("", Draws::Independent), ("+even", Draws::Even), ("+even:each", Draws::Each { upto: DrawOf::Chance, by_depth: false })] {
                 let text = format!("{}{}{}", scheme, suffix, baseline);
                 let algo = sampling("cfr", &text);
                 assert_eq!((algo.estimator_label(), algo.chance), (text, chance));
                 assert!(algo.check().is_ok());
             }
         }
+        for (scheme, upto) in [("es", DrawOf::Opponent), ("os:0.6", DrawOf::Own), ("cs", DrawOf::Chance)] {
+            for chance in Draws::ALL {
+                let text = format!("{}{}/mean", scheme, chance.suffix());
+                if matches!(chance, Draws::Each { upto: draw, .. } if draw > upto) {
+                    assert!(Algo::parse_sampling(&text).is_err(), "{}", text);
+                    assert!(Algo { chance, ..sampling("cfr", scheme) }.check().is_err());
+                } else {
+                    let algo = sampling("cfr", &text);
+                    assert_eq!((algo.estimator_label(), algo.chance), (text, chance));
+                    assert!(algo.check().is_ok());
+                }
+            }
+        }
+        for text in ["cs+even:opp", "cs+even:all", "es+even:all", "es+even:all:depth", "es+even:depth", "es+common:depth", "full+common", "es+even:opp:each"] {
+            assert!(Algo::parse_sampling(text).is_err(), "{}", text);
+        }
         assert!(Algo::parse_sampling("full").is_ok());
         for text in ["full+even", "full+even:each", "es/predict+even", "es+even+even", "es+even:each+even", "+even", "es+odd", "es+even:x", "es+even:", "es+even:each:each", "es:each"] {
             assert!(Algo::parse_sampling(text).is_err(), "{}", text);
         }
-        for chance in [ChanceDraws::Even, ChanceDraws::EvenEach] {
-            assert!(Algo { chance, ..Algo::new(Rule::vanilla(), Estimator::Full, 1) }.check().is_err());
+        for chance in &Draws::ALL[1..] {
+            assert!(Algo { chance: *chance, ..Algo::new(Rule::vanilla(), Estimator::Full, 1) }.check().is_err());
         }
         // where only the estimator and baseline are read, the option isn't dropped silently
         assert!(Algo::parse_estimator("es+even").is_err() && Algo::parse_estimator("es+even:each").is_err());
@@ -7851,15 +8128,15 @@ mod tests {
         let game = tree_of("kuhn");
         let mut solver = Solver::new(&game, sampling("cfr", "es+even"), 1);
         assert!(game.nodes[0].kind == Kind::Chance);
-        solver.chance_points[0] = u64::MAX;
+        solver.points.at[0] = u64::MAX;
         assert_eq!(solver.draw_chance(0, 0), game.edges(0).len() - 1);
-        assert_eq!(solver.chance_points[0], GOLDEN_STEP - 1);
-        solver.chance_points[0] = 0;
+        assert_eq!(solver.points.at[0], GOLDEN_STEP - 1);
+        solver.points.at[0] = 0;
         assert_eq!(solver.draw_chance(0, 0), 0);
         let last = 1.0 - f64::EPSILON / 2.0;
-        assert_eq!(pick(last, &[0.0, 0.5, 0.0, 0.5, 0.0]), 3);
-        assert_eq!(pick(last, &[0.0, 0.3, 0.3, 0.3, 0.0]), 3);
-        assert_eq!(pick(0.0, &[0.0, 0.5, 0.0, 0.5, 0.0]), 1);
+        assert_eq!(pick(last, [0.0, 0.5, 0.0, 0.5, 0.0].into_iter()), 3);
+        assert_eq!(pick(last, [0.0, 0.3, 0.3, 0.3, 0.0].into_iter()), 3);
+        assert_eq!(pick(0.0, [0.0, 0.5, 0.0, 0.5, 0.0].into_iter()), 1);
     }
 
     #[test]
@@ -7877,11 +8154,16 @@ mod tests {
             ("dcfr", "os+even/learned", 0.02), ("pdcfr+", "cs+even/predict", 0.02),
             ("cfr", "es+even:each", 0.01), ("plus", "es+even:each/predict", 0.02), ("dcfr", "os+even:each/learned", 0.02),
             ("pdcfr+", "cs+even:each/predict", 0.02),
+            ("cfr", "es+even:opp", 0.01), ("dcfr", "os+even:all/predict", 0.02), ("plus", "es+even:opp:depth/predict", 0.02),
+            ("dcfr", "os+even:all:depth/learned", 0.02), ("cfr", "es+common", 0.01),
         ] {
             let e = run(rule, estimator, 9).0;
             assert!(e < bound, "{} {}: {}", rule, estimator, e);
         }
-        for (even, other) in [("es+even", "es"), ("es+even:each", "es+even")] {
+        for (even, other) in [
+            ("es+even", "es"), ("es+even:each", "es+even"), ("es+even:opp", "es+even:each"),
+            ("es+even:each:depth", "es+even"), ("es+even:opp:depth", "es+even:opp"), ("es+common", "es"),
+        ] {
             let first = run("cfr", even, 7);
             assert_eq!(first, run("cfr", even, 7));
             assert_ne!(first.1, run("cfr", even, 8).1);
@@ -7889,6 +8171,8 @@ mod tests {
             // the walk that takes baselines draws the same outcomes
             assert_eq!(first, run("cfr", &format!("{}/zero", even), 7));
         }
+        // Kuhn's one chance node is also the first draw of every path
+        assert_eq!(run("cfr", "es+even:each", 7), run("cfr", "es+even:each:depth", 7));
     }
 
     /// With a sequence for each traverser, a traversal moves only its own player's on
@@ -7898,55 +8182,244 @@ mod tests {
         let nodes = game.nodes.len();
         for estimator in ["es+even:each", "os:0.6+even:each", "cs+even:each"] {
             let mut solver = Solver::new(&game, sampling("cfr", estimator), 1);
-            let phases = solver.chance_points.clone();
+            let phases = solver.points.at.clone();
             assert_eq!(phases.len(), 2 * nodes);
             assert_ne!(phases[0], phases[nodes]);
             // P1 has the odd traversals, and every traversal passes the root once
             for step in 1..=101u64 {
                 solver.step();
-                assert_eq!(solver.chance_points[0], phases[0].wrapping_add(GOLDEN_STEP.wrapping_mul(step.div_ceil(2))));
-                assert_eq!(solver.chance_points[nodes], phases[nodes].wrapping_add(GOLDEN_STEP.wrapping_mul(step / 2)));
+                assert_eq!(solver.points.at[0], phases[0].wrapping_add(GOLDEN_STEP.wrapping_mul(step.div_ceil(2))));
+                assert_eq!(solver.points.at[nodes], phases[nodes].wrapping_add(GOLDEN_STEP.wrapping_mul(step / 2)));
             }
         }
     }
 
-    /// Where chance nodes lie below decisions, the two players' traversals come to them in
-    /// random order. A sequence they share takes about half of chance's noise out of the
-    /// mean regrets, and one for each traverser nearly all of it.
-    #[test]
-    fn even_chance_below_decisions_needs_a_sequence_per_traverser() {
-        let game = crate::lab::games::build("duel:seed=64", 1).unwrap();
-        let mut exact = Solver::new(&game, Algo::new(Rule::vanilla(), Estimator::Full, 1), 0);
+    /// The squared error of the mean regrets that `traversals` traversals sample at uniform
+    /// play, summed over the actions: averaged over runs with `seeds` seeds, and that of the
+    /// mean over the runs
+    fn regret_errors(game: &GameTree, estimator: &str, traversals: u64, seeds: u64) -> (f64, f64) {
+        let mut exact = Solver::new(game, Algo::new(Rule::vanilla(), Estimator::Full, 1), 0);
         exact.frozen = Some(game.uniform());
         exact.step();
-        // the mean regrets' squared error, summed over the actions and averaged over seeds
-        let error = |estimator: &str| {
-            let one = |seed| {
-                let mut solver = Solver::new(&game, sampling("cfr", estimator), seed);
-                solver.frozen = Some(game.uniform());
-                solver.start_probe();
-                for _ in 0..100_000 {
-                    solver.step();
+        let mut total = vec![0.0; game.num_actions()];
+        let mut error = 0.0;
+        for seed in 1..=seeds {
+            let mut solver = Solver::new(game, sampling("cfr", estimator), seed);
+            solver.frozen = Some(game.uniform());
+            for _ in 0..traversals {
+                solver.step();
+            }
+            for (slot, sum) in solver.regrets.iter().enumerate() {
+                // each player updates on half the traversals
+                let gap = sum / (traversals / 2) as f64 - exact.regrets[slot];
+                error += gap * gap / seeds as f64;
+                total[slot] += gap / seeds as f64;
+            }
+        }
+        (error, total.iter().map(|gap| gap * gap).sum())
+    }
+
+    /// Where chance nodes lie below decisions, the two players' traversals come to them in
+    /// random order. A sequence they share takes about half of chance's noise out of the
+    /// mean regrets, and one for each traverser nearly all of it. The noise of the sampled
+    /// actions, most of it on Leduc, goes when they are spread too.
+    #[test]
+    fn spread_draws_take_their_noise_out_of_the_mean_regrets() {
+        let duel = crate::lab::games::build("duel:seed=64", 1).unwrap();
+        let leduc = tree_of("leduc");
+        // each estimator's error as a share of the plain one's: between the two bounds
+        for (game, seeds, plain, spread) in [
+            (&duel, 20, "es", vec![("+even", 0.3, 0.8), ("+even:each", 0.0, 0.02), ("+even:opp", 0.0, 0.02)]),
+            (&duel, 20, "os:0.6", vec![("+even:each", 0.0, 0.2), ("+even:opp", 0.0, 0.2), ("+even:all", 0.0, 0.02)]),
+            (&leduc, 8, "es", vec![("+even:each", 0.5, 1.0), ("+even:opp", 0.0, 0.05)]),
+            (&leduc, 8, "os:0.6", vec![("+even:each", 0.7, 1.1), ("+even:opp", 0.4, 0.9), ("+even:all", 0.0, 0.4)]),
+        ] {
+            let independent = regret_errors(game, plain, 100_000, seeds).0;
+            for (suffix, low, high) in spread {
+                let error = regret_errors(game, &format!("{}{}", plain, suffix), 100_000, seeds).0;
+                let share = error / independent;
+                assert!(share >= low && share < high, "{} {}{}: {} of {}", game.name, plain, suffix, share, independent);
+            }
+        }
+    }
+
+    /// Points shared by a traversal's branches leave the mean regrets where they are: the
+    /// mean over runs is no further from the exact regrets than plain sampling's noise
+    #[test]
+    fn draws_by_depth_are_unbiased() {
+        let leduc = tree_of("leduc");
+        for (plain, suffixes) in [
+            ("es", vec!["+even:each:depth", "+even:opp:depth", "+common"]),
+            ("os:0.6", vec!["+even:all:depth", "+common"]),
+            ("cs", vec!["+even:each:depth", "+common"]),
+        ] {
+            let noise = regret_errors(&leduc, plain, 200_000, 5).0 / 5.0;
+            for suffix in suffixes {
+                let error = regret_errors(&leduc, &format!("{}{}", plain, suffix), 200_000, 5).1;
+                assert!(error < 1.5 * noise, "{}{}: {} vs {}", plain, suffix, error, noise);
+            }
+        }
+    }
+
+    #[test]
+    fn depth_steps_are_square_roots() {
+        // SHA-512 starts from the same 64 bits, for the first 8 primes
+        let roots = [
+            (2, 0x6a09_e667_f3bc_c908), (3, 0xbb67_ae85_84ca_a73b), (5, 0x3c6e_f372_fe94_f82b), (7, 0xa54f_f53a_5f1d_36f1),
+            (11, 0x510e_527f_ade6_82d1), (13, 0x9b05_688c_2b3e_6c1f), (17, 0x1f83_d9ab_fb41_bd6b), (19, 0x5be0_cd19_137e_2179),
+        ];
+        for (n, bits) in roots {
+            assert_eq!(sqrt_fraction(n), bits, "{}", n);
+        }
+        assert_eq!((sqrt_fraction(4), sqrt_fraction(1)), (0, 0));
+        // 5's step is twice the golden ratio's, so the two would move together
+        assert_eq!(sqrt_fraction(5), GOLDEN_STEP.wrapping_mul(2) + 1);
+        let used: Vec<u64> = std::iter::once(GOLDEN_STEP).chain(roots.iter().filter(|r| r.0 != 5).map(|r| r.1)).collect();
+        assert_eq!(depth_steps(8), used);
+    }
+
+    /// The chance nodes' phases are the same whatever else is spread. By depth, a sequence
+    /// for each draw on the longest path moves on once per traversal of its player.
+    #[test]
+    fn sequences_by_node_and_by_depth() {
+        let game = tree_of("leduc");
+        let new = |estimator: &str| Solver::new(&game, sampling("cfr", estimator), 6);
+        let nodes = game.nodes.len();
+        let each = new("os+even:each").points.at;
+        for (estimator, spread) in [("os+even:opp", true), ("os+even:all", true), ("os+even:each", false)] {
+            let at = new(estimator).points.at;
+            assert_eq!(at.len(), 2 * nodes);
+            for (i, &point) in at.iter().enumerate() {
+                match game.nodes[i % nodes].kind {
+                    Kind::Chance => assert_eq!(point, each[i]),
+                    Kind::Decision(_) => assert_eq!(point != 0, spread),
+                    Kind::Terminal => assert_eq!(point, 0),
                 }
-                let probe = solver.probe().unwrap();
-                let slots = (0..game.infosets()).flat_map(|i| game.actions(i).map(move |slot| (i, slot)));
-                slots.map(|(i, slot)| {
-                    let mean = probe.sum[slot] / probe.traversals[game.info_player[i] as usize] as f64;
-                    (mean - exact.regrets[slot]).powi(2)
-                }).sum::<f64>()
-            };
-            (1..=20).map(one).sum::<f64>() / 20.0
-        };
-        let (independent, shared, each) = (error("es"), error("es+even"), error("es+even:each"));
-        assert!(each < 0.02 * independent, "{} vs {}", each, independent);
-        assert!(shared > 0.3 * independent && shared < 0.8 * independent, "{} vs {}", shared, independent);
+            }
+        }
+        // Leduc deals twice, and a player can act twice in each of the two rounds
+        for (estimator, depths) in [("os+even:each:depth", 2), ("cs+even:each:depth", 2), ("es+even:opp:depth", 6), ("os+even:all:depth", 10)] {
+            let mut solver = new(estimator);
+            let phases = solver.points.at.clone();
+            assert_eq!(phases.len(), 2 * depths, "{}", estimator);
+            for step in 1..=50u64 {
+                solver.step();
+                for (i, (&phase, &point)) in phases.iter().zip(&solver.points.at).enumerate() {
+                    let own = if i < depths { step.div_ceil(2) } else { step / 2 };
+                    assert_eq!(point, phase.wrapping_add(own.wrapping_mul(depth_steps(depths)[i % depths])));
+                }
+            }
+        }
+    }
+
+    /// `sampling` with a clock as `--batch` takes it
+    fn clocked(rule: &str, estimator: &str, clock: &str) -> Algo {
+        let (batch, clock_nodes, stop, hold) = Algo::parse_clock(clock).unwrap();
+        Algo { batch, clock_nodes, stop, hold, ..sampling(rule, estimator) }
+    }
+
+    #[test]
+    fn holds_that_are_refused() {
+        assert!(clocked("dcfr/predict", "os+even:all/predict", "1000/hold:25/stop:7").check().is_ok());
+        for clock in ["10/hold:3", "5/hold:10", "1/hold:2", "nodes:100/hold:2"] {
+            assert!(clocked("cfr", "es", clock).check().is_err(), "{}", clock);
+        }
+        assert!(Algo { hold: 0, ..Algo::default() }.check().is_err());
+        assert!(Algo { hold: 2, ..Algo::new(Rule::vanilla(), Estimator::Full, 1) }.check().is_err());
+        for rule in ["mmd", "plus/restart-avg:0.5", "pcfr+/fit", "pcfr+/shrink:1", "plus/floor:1"] {
+            assert!(clocked(rule, "es", "10").check().is_ok(), "{}", rule);
+            assert!(clocked(rule, "es", "10/hold:5").check().is_err(), "{}", rule);
+        }
+    }
+
+    /// Each traversal of a hold samples what it would with the hold's first strategies
+    /// frozen, and at its end the regrets have moved by the sum. The probe sees them one by one.
+    #[test]
+    fn a_hold_adds_up_what_its_traversals_sample() {
+        for (name, estimator) in [("kuhn", "es"), ("kuhn", "os/predict"), ("leduc", "es+even:opp"), ("leduc", "cs/predict"), ("leduc", "os+even:all:depth/learned")] {
+            let game = tree_of(name);
+            let mut holding = Solver::new(&game, clocked("cfr", estimator, "50/hold:25"), 4);
+            let mut frozen = Solver::new(&game, clocked("cfr", estimator, "50"), 4);
+            holding.start_probe();
+            frozen.start_probe();
+            let close = |a: &[f64], b: &[f64]| a.iter().zip(b).all(|(x, y)| (x - y).abs() <= 1e-9 * x.abs().max(1.0));
+            for hold in 0..6 {
+                let before = holding.regrets.clone();
+                let mut strategy = vec![];
+                holding.current_strategy(&mut strategy);
+                frozen.frozen = Some(strategy);
+                for i in 0..25 {
+                    assert_eq!(holding.regrets, before, "{} {} hold {} traversal {}", name, estimator, hold, i);
+                    let (player, t) = holding.traversal();
+                    assert_eq!(player, hold % 2);
+                    // the same player's turn in the run without holds
+                    frozen.steps = 100 * (t - 1) + player as u64;
+                    holding.step();
+                    frozen.step();
+                }
+                if hold == 0 {
+                    assert_eq!(holding.regrets, frozen.regrets);
+                }
+                assert!(holding.regrets != before);
+                assert!(close(&holding.regrets, &frozen.regrets), "{} {} hold {}", name, estimator, hold);
+                assert!(close(&holding.strategy_sums, &frozen.strategy_sums));
+                let (one, other) = (holding.probe().unwrap(), frozen.probe().unwrap());
+                assert!(close(&one.sum, &other.sum) && close(&one.squares, &other.squares));
+                assert_eq!(one.traversals, other.traversals);
+            }
+        }
+    }
+
+    #[test]
+    fn strategies_stand_still_within_a_hold() {
+        let game = tree_of("kuhn");
+        for (rule, estimator) in [
+            ("cfr", "es"), ("linear", "cs"), ("plus", "os/learned"), ("dcfr:2:0.5:1", "es/predict"), ("dcfr:2:0.5:1/predict", "es"),
+            ("dcfr:2:0.5:1/predict", "os/predict"), ("pcfr+", "cs/mean"), ("pcfr+/guess:prev", "es"), ("pdcfr+/guess:base", "es/predict"), ("dcfr/local", "es"),
+        ] {
+            for clock in ["1000/hold:1000", "1000/hold:250/stop:2"] {
+                let mut solver = Solver::new(&game, clocked(rule, estimator, clock), 2);
+                let hold = solver.algo.hold;
+                let (mut held, mut now, mut moves) = (vec![], vec![], 0);
+                solver.current_strategy(&mut held);
+                for step in 1..=3 * 2 * 1000 {
+                    solver.step();
+                    solver.current_strategy(&mut now);
+                    let gap = now.iter().zip(&held).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
+                    if step % hold == 0 {
+                        moves += (gap > 1e-6) as u64;
+                        held.clone_from(&now);
+                    } else {
+                        assert!(gap < 1e-12, "{} {} {}: step {} moved by {}", rule, estimator, clock, step, gap);
+                    }
+                }
+                assert!(moves >= 3, "{} {} {}: {} moves", rule, estimator, clock, moves);
+            }
+        }
+    }
+
+    #[test]
+    fn holds_converge_on_kuhn() {
+        let game = tree_of("kuhn");
+        for (rule, estimator, clock) in [
+            ("cfr", "es", "10/hold:10"), ("linear", "cs/learned", "20/hold:10"), ("plus", "es/predict", "50/hold:50"),
+            ("dcfr:2:0.5:1/predict", "es+even:opp/predict", "100/hold:100"), ("plus/predict", "os+even:all/predict", "50/hold:25"),
+            ("dcfr", "os+even:all:depth/mean", "100/hold:25"),
+        ] {
+            let mut solver = Solver::new(&game, clocked(rule, estimator, clock), 9);
+            for _ in 0..300_000 {
+                solver.step();
+            }
+            let e = exploitability(&game, &solver);
+            assert!(e < 0.02, "{} {} {}: {}", rule, estimator, clock, e);
+        }
     }
 
     /// Chance has its own generator: without chance nodes the option changes nothing
     #[test]
     fn even_chance_leaves_the_draws_at_decisions_alone() {
         let game = matrix_tree(&[[0.0, 2.0, -1.0], [-1.0, 0.0, 3.0], [1.0, -2.0, 0.0]]);
-        for (plain, even) in [("es", "es+even"), ("os:0.6", "os:0.6+even"), ("es/predict", "es+even/predict"), ("es", "es+even:each"), ("cs", "cs+even:each")] {
+        for (plain, even) in [("es", "es+even"), ("os:0.6", "os:0.6+even"), ("es/predict", "es+even/predict"), ("es", "es+even:each"), ("cs", "cs+even:each"), ("es", "es+even:each:depth"), ("os:0.6", "os:0.6+common")] {
             let run = |estimator: &str| {
                 let mut solver = Solver::new(&game, sampling("cfr", estimator), 3);
                 for _ in 0..10_000 {
