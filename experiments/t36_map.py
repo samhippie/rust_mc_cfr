@@ -3,6 +3,11 @@
     python experiments/t36_map.py check [all]    tests -> results/t36-map-check.txt (about a minute; all: three minutes more, topic 18's long runs)
     python experiments/t36_map.py runs [N]       every version of results/t36-down.csv.gz (N: only N of them, to time it) -> results/t36-map.csv.gz,
                                                  and what became of every window -> results/t36-map-windows.csv
+    python experiments/t36_map.py kick           amendment 16: how large a kick ends the growth, see `critical` -> results/t36-kick-factors.csv
+    python experiments/t36_map.py plain          `leduc:cap=1` under UCF, copies 1 to 5, rows as in the table -> results/t36-map-plain.csv
+    python experiments/t36_map.py control [GAME]   amendment 17: the map without other actions than the switching ones, see `drawn` and `controls`
+                                                 (only the game whose name starts with GAME) -> results/t36-map-control.csv.gz
+    python experiments/t36_map.py elsewhere      what these sets take out, and one more matched set -> results/t36-map-control-extra.csv.gz
     T36_BESIDE_MATCHES=1 lets `runs` work while the ML session's matches (pokelearn.lookplay) slow the training: see `clear`. Off by default
 
 THE PASS, as src/lab/solver.rs does it (t18_map's docstring, with a weight per infoset and the pace):
@@ -48,6 +53,7 @@ eigenvector, as in t18_cycles; on_switching: the share at infosets with a switch
 """
 import functools
 import json
+import math
 import os
 import subprocess
 import sys
@@ -58,6 +64,7 @@ from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
+from scipy.optimize import linear_sum_assignment
 
 import t34_runs
 import t36_games as games
@@ -70,8 +77,10 @@ WIDTH, SHORT, EDGE = 300, 30, 2 / 3
 EARLY, LATE, JOBS, HOURS = 1000, 49_000, 3, 0.8                             # HOURS: core-hours for all versions together
 # Rounding moves a factor of 1 by less than 1e-14. In `check` 4's windows no `factor` and no `grow` lies between 1 + 1e-14 and 1 + 1e-2, and none
 # of the settled ones is above 1 + 1e-14. At h = 2/3 with all weights 1, 1e-6 in the factor is 2e-7 in h.
+SAMPLE = 30
 TOL = 1e-6
 SETS = ("all", "no_switch", "frozen", "tied")
+T21 = "F:/claude-hdd-scratch/rust_mc_cfr-lab/t21/bin/t21_run-cfd108f+t21.exe"
 BESIDE, SLOWEST, SEEN = os.environ.get("T36_BESIDE_MATCHES") == "1", 44.0, {"at": 0.0, "now": 0.0}
 
 
@@ -573,6 +582,309 @@ def runs(most=None):
     print(f"{len(r)} rows, {len(w)} windows")
 
 
+# ------------------------------------------------------------------ the kick's factor (amendment 16)
+
+
+def pushed(G, W, here, F):
+    """The window as if the kick had come before it: per player the mean strategies and every pass's sum with the regrets R, and not the last ones m,
+    F times as large at the infosets `here` (a mask per player). F may be inf: the shares are then those of R alone and the sum is inf"""
+    sigma, sums, dt = [], [], discount(W.t.astype(float))[:, None]
+    for s, R, m, th, k in zip(G.side, W.R, W.m, W.th, here):
+        q, own = s.seq_inf[1:], R * dt
+        z = own.copy()
+        z[:, 1:] = own[:, 1:] * np.where(k[q], F if np.isfinite(F) else 1.0, 1.0) + th[:, q] * m[:, 1:]
+        z = np.maximum(z, 0.0)
+        S = total(s, z)
+        if not np.isfinite(F):
+            gone = k & (total(s, own) > 0)                                 # a sum of 0 can't be multiplied
+            z[:, 1:] = np.where(gone[:, q], own[:, 1:], z[:, 1:])
+            S = np.where(gone, np.inf, S)
+        sigma.append(played(s, z).mean(axis=0))
+        sums.append(S)
+    return sigma, sums
+
+
+def after(G, W, here, F, product=False):
+    """(factor, h, growth of the product or None) with all actions after such a kick; for F = 1 what `read` gives for `all`"""
+    sigma, sums = pushed(G, W, here, F)
+    on, still = zip(*kinds(G, W)[0]["all"])
+    m = Map(G, on, sigma, [(v > 0).all(axis=0) for v in sums], still).scale([np.median(v, axis=0) for v in sums])
+    if not len(m.h):
+        return 0.0, 0.0, None
+    return m.largest([v.mean(axis=0) for v in W.th])[0], m.h[0], m.product(W, sums=sums)[0] if product else None
+
+
+def critical(game, rule, copy, at, infosets, fine=10, top=6):
+    """F*: the smallest factor of a kick at `infosets` (numbers in the lab's own tree) after iteration `at` that ends the growth of copy `copy` of the
+    unchanged game under `rule`, from the WIDTH passes that end at `at` (their longest stretch without a restart).
+
+    The kick multiplies the regret sums R and not the last regrets m, so the strategy is made of max(F d R + theta m, 0) and divided by the sum of
+    that. That is what is taken here, pass by pass: the infoset's sum grows by a little more or less than F, the shares move towards those of R
+    alone, and an action that was out of play in some passes only because of theta m is played again once F d R outweighs it. Actions with R = 0
+    stay out at every F. Shares are averaged and sums have their median over the window as in `read`; the weights theta are the run's own, although
+    UCF would soon choose others. F = inf: these infosets don't respond.
+
+    Growth is a `factor` above 1 + TOL with all actions. F* is searched on `fine` steps a decade from 1 to 10^top, then by bisection to 1% between
+    the first step without growth and the one before it. nan: growth at every step. `back`: the first larger step with growth again.
+    `star_product`, `back_product`: the same for the product of the passes' maps (`grow`), which follows the sums and weights within the window."""
+    f = HOME / f"kick-{os.getpid()}.tree"
+    raw = games.nudge(games.base(game), copy)
+    G = X.Tree(raw.save(f), HOME)
+    W = record(G, f, rule, at - WIDTH, WIDTH)
+    f.unlink()
+    W = finish(G, W)
+    cuts, W = len(W.cut), longest(W)
+    here = [np.isin(raw.ids[s.ids], list(infosets)) for s in G.side]
+    assert sum(k.sum() for k in here) == len(set(infosets)), "no such infoset"
+    grid = 10 ** (np.arange(top * fine + 1) / fine)
+
+    def smallest(growth):
+        got = np.array([growth(F) for F in grid])
+        grows = got > 1 + TOL
+        if grows.all():
+            return np.nan, np.nan, got
+        k = int((~grows).argmax())
+        lo, hi = grid[max(k - 1, 0)], grid[k]
+        while hi / lo > 1.01:
+            mid = math.sqrt(lo * hi)
+            lo, hi = (mid, hi) if growth(mid) > 1 + TOL else (lo, mid)
+        return hi, grid[k + int(grows[k:].argmax())] if grows[k:].any() else np.nan, got
+
+    star, back, got = smallest(lambda F: after(G, W, here, F)[0])
+    row = dict(game=game, rule=rule, copy=copy, at=at, infosets=" ".join(map(str, sorted(infosets))), passes=len(W.t), restarts=cuts, factor=got[0], h=after(G, W, here, 1.0)[1], star=star, back=back)
+    if star == star:
+        row["weak"], row["strong"] = star / 3 if star >= 9 else math.sqrt(star), 3 * star
+        for name in ("weak", "star", "strong"):
+            row[f"factor_{name}"], row[f"h_{name}"], row[f"grow_{name}"] = after(G, W, here, row[name], True)
+    row["star_product"], row["back_product"], _ = smallest(lambda F: after(G, W, here, F, True)[2] or 0.0)
+    row["grow"] = after(G, W, here, 1.0, True)[2]
+    row["factor_inf"], row["h_inf"], _ = after(G, W, here, np.inf)
+    return row | {f"at_{F:g}": got[int(round(math.log10(F) * fine))] for F in 10.0 ** np.arange(0, top + 1)}
+
+
+def kick():
+    d, rows = pd.read_csv(RESULTS / "t36-fix-sets.csv"), []
+    for game, rule in (("leduc:cap=1", "pdcfr+"), ("leduc:cap=1+mistake:15:1:1876", "pdcfr+"), ("leduc:cap=1+mistake:15:1:1876", "UCF")):
+        f = d[(d.game == game) & (d.rule == rule) & (d.version == "f") & (d.does == "fix")].infoset.tolist()
+        for copy in range(1, 6):
+            rows.append(critical(game, rule, copy, 10_000 + 501 * (copy - 1), f))
+    d = pd.DataFrame(rows)
+    d.to_csv(RESULTS / "t36-kick-factors.csv", index=False)
+    print(d.to_string(index=False, float_format=lambda v: f"{v:.5g}"))
+    if d.star.isna().any():
+        print(f"NO F* in {int(d.star.isna().sum())} runs")
+
+
+# ------------------------------------------------------------------ the map's control (amendment 17)
+
+
+def windows(G, raw, tree, rule, starts):
+    """`record` for several starts from one run: topic 21's program writes the same states as `lab cycle`, bit for bit, without a text file. Its budgets
+    count the restart checks too, so it goes 500 (from 1,000) or 900 (from 49,000) beyond `start` and keeps the last 900 passes, of which the right
+    300 are chosen by their own number"""
+    d = HOME / f"w-{os.getpid()}"
+    d.mkdir(parents=True, exist_ok=True)
+    p = subprocess.run([T21, f"file:{Path(tree).as_posix()}", RULES.get(rule, rule), ",".join(str(a + (900 if a > 5000 else 500)) for a in starts), "900", str(d / "o")], capture_output=True, text=True, creationflags=X.IDLE)
+    assert p.returncode == 0, p.stderr[-300:]
+    c, b = pd.read_csv(d / "o.csv"), np.fromfile(d / "o.bin", "<f8")
+    for f in d.iterdir():
+        f.unlink()
+    d.rmdir()
+    N, M, at, out = int(c.infosets[0]), int(c.slots[0]), 0, []
+    first = np.cumsum([0] + [len(x) for x in raw.acts])
+    assert len(raw.ids) == N and first[-1] == M
+    for (_, x), start in zip(c.groupby("budget", sort=True), starts):
+        at += 3 * M
+        y = b[at:at + len(x) * 3 * (N + M)].reshape(len(x), -1)
+        at += y.size
+        t = x["pass"].values
+        y, t = y[(t > start) & (t <= start + WIDTH)], t[(t > start) & (t <= start + WIDTH)]
+        assert (t == np.arange(start + 1, start + WIDTH + 1)).all(), (start, t[:1], t[-1:])
+        W = SimpleNamespace(t=t, R=[], m=[], th=[])
+        for s in G.side:
+            col = np.concatenate([first[i] + np.arange(n) for i, n in zip(s.ids, s.lens)])
+            W.m.append(np.c_[np.zeros(WIDTH), y[:, 3 * N + M + col]])
+            W.R.append(np.c_[np.zeros(WIDTH), y[:, 3 * N + 2 * M + col]])
+            W.th.append(y[:, 2 * N + s.ids])
+        out.append(W)
+    assert at == len(b)
+    return out
+
+
+def drawn(G, W, key, extra=False):
+    """The map without the switching actions and without as many others: a list of rows, one a set.
+
+    active: the actions that have a row in the map of `all`. switching: as in `kinds`. pool: active actions with a positive sum and a positive share
+    of the play (R + theta m > 0) after every pass. `switch`: how many active actions switch (`switch1` of player 1); so many are taken out of the pool.
+      random 1 to 20    default_rng((36, *key, draw)) without replacement, both players together
+      matched           the same number of each player, the total distance on a log scale between the reaches of their infosets (own times others', at the
+                        window's mean strategies) as small as possible
+      mixed 1 to 20, matched mixed    not asked for: the same from the actions that aren't the only active one of their infoset, since taking out
+                        a lone one changes nothing. Seeds (36, *key, 100 + draw)
+    *out*: the game without these actions, as `no_switch`. *kept*: they keep their mean share and don't respond, as `frozen`; for that the rows and
+    columns of all's own H are enough. silenced: infosets where two active actions or more responded and at most one does (out), or none (kept).
+    extra: for `elsewhere`, see there; the random and mixed sets are then only described"""
+    W = longest(finish(G, W)) if not hasattr(W, "z") else W
+    sets, switch, _ = kinds(G, W)
+    full = [a for a, _ in sets["all"]]
+    sigma, th = [played(s, z).mean(axis=0) for s, z in zip(G.side, W.z)], [v.mean(axis=0) for v in W.th]
+    whole = Map(G, full, sigma, [(v > 0).all(axis=0) for v in W.S]).scale([np.median(v, axis=0) for v in W.S])
+    base = dict(passes=len(W.t), active=sum(map(len, whole.idx)), factor_all=whole.largest(th)[0] if len(whole.h) else np.nan, h_all=whole.h[0] if len(whole.h) else np.nan)
+    many_ = [np.bincount(k, minlength=s.m) for k, s in zip(whole.inf, G.side)]
+    reach = [G.reach(p, whole.plans[1 - p]) * whole.plans[p][s.parent] for p, s in enumerate(G.side)]
+    rows = [(p, i) for p in (0, 1) for i in whole.idx[p]]
+    bad = [(p, i) for p, i in rows if switch[p][i]]
+    pool = [(p, i) for p, i in rows if (W.R[p][:, i] > 0).all() and (W.z[p][:, i] > 0).all()]
+    rich = [(p, i) for p, i in pool if many_[p][G.side[p].seq_inf[i]] > 1]
+    at = lambda x: math.log10(reach[x[0]][G.side[x[0]].seq_inf[x[1]]])  # noqa: E731
+    base |= dict(switch=len(bad), switch1=sum(p == 0 for p, _ in bad), pool=len(pool), mixed_pool=len(rich), switching_out_of_reach=int(sum(s.sum() for s in switch)) - len(bad))
+
+    def near(pool):
+        out = []
+        for p in (0, 1):
+            a, b = [x for x in bad if x[0] == p], [x for x in pool if x[0] == p]
+            if len(b) < len(a):
+                return None
+            if a:
+                out += [b[j] for j in linear_sum_assignment(np.abs(np.array([at(x) for x in a])[:, None] - np.array([at(x) for x in b])))[1]]
+        return out
+
+    todo = [("switching", bad)]
+    for name, box, shift in (("", pool, 0), ("mixed", rich, 100)):
+        if bad and len(box) >= len(bad):
+            todo += [(f"{name or 'random'} {k}", [box[j] for j in np.random.default_rng((36, *key, shift + k)).choice(len(box), len(bad), replace=False)]) for k in range(1, 21)]
+        if bad and (x := near(box)) is not None:
+            todo.append((f"matched {name}".strip(), x))
+    spots = {(p, G.side[p].seq_inf[i]) for p, i in bad}
+    if extra and bad and (x := near([x for x in pool if (x[0], G.side[x[0]].seq_inf[x[1]]) not in spots])) is not None:
+        todo.append(("matched elsewhere", x))
+    out = []
+    for name, gone in todo:
+        if extra:
+            more = dict(set=name, taken=len(gone), beside=sum((p, G.side[p].seq_inf[i]) in spots for p, i in gone), share=np.mean([sigma[p][i] for p, i in gone]) if gone else np.nan, large=sum(sigma[p][i] > 0.5 for p, i in gone))
+            if name.split()[0] in ("random", "mixed"):
+                out.append(more)
+                continue
+        off = [np.zeros(s.n, bool) for s in G.side]
+        for p, i in gone:
+            off[p][i] = True
+        row = dict(base, set=name, drawn=len(gone), alone=sum(many_[p][G.side[p].seq_inf[i]] < 2 for p, i in gone), distance=np.nan)
+        if name.startswith("matched"):
+            row["distance"] = sum(abs(at(a) - at(b)) for p in (0, 1) for a, b in zip([x for x in bad if x[0] == p], [x for x in gone if x[0] == p])) / len(bad)
+        if name == "switching":                                            # those out of reach too, as in the table
+            off = switch
+        on = [a & ~x for a, x in zip(full, off)]
+        still = [a & x & np.r_[False, (total(s, o.astype(int)) == 0)[s.seq_inf[1:]]] for s, a, x, o in zip(G.side, full, off, on)]
+        sums = [total(s, z * (o | q)) for s, z, o, q in zip(G.side, W.z, on, still)]
+        a = Map(G, on, sigma, [(v > 0).all(axis=0) for v in sums], still).scale([np.median(v, axis=0) for v in sums])
+        b, keep = object.__new__(Map), [~off[p][whole.idx[p]] for p in (0, 1)]
+        b.inf = [whole.inf[p][keep[p]] for p in (0, 1)]
+        H = whole.H[keep[0]][:, keep[1]]
+        U, b.h, V = X.svd(H, full_matrices=False) if H.any() else (np.zeros((len(H), 0)), np.zeros(0), np.zeros((0, H.shape[1])))
+        r = int((b.h > 1e-12 * b.h[:1].max(initial=0.0)).sum())
+        b.U, b.h, b.V = U[:, :r], b.h[:r], V[:r].T
+        for tag, m, least in (("out", a, 2), ("kept", b, 1)):
+            row[f"factor_{tag}"] = m.largest(th)[0] if len(m.h) else np.nan
+            row[f"h_{tag}"] = m.h[0] if len(m.h) else np.nan
+            row[f"grows_{tag}"] = bool(row[f"factor_{tag}"] > 1 + TOL)
+            row[f"silenced_{tag}"] = sum(int(((many_[p] > 1) & (np.bincount(m.inf[p], minlength=G.side[p].m) < least)).sum()) for p in (0, 1))
+        out.append(row | more if extra else row)
+    return out
+
+
+def control(job):
+    """All draws for the windows of one stuck version in which something switches and the pass grows; the windows are kept"""
+    game, n, moments = job
+    p = HOME / "control" / f"{game[:5]}-{n}.json"
+    if p.exists():
+        return dict(game=game, n=n, seconds=0.0)
+    begin, raw, tree = time.time(), games.nudge(games.removed(game, n), 1), HOME / f"copy-{os.getpid()}.tree"
+    (HOME / "control").mkdir(parents=True, exist_ok=True)
+    G, out = X.Tree(raw.save(tree), HOME), []
+    for rule in ("UCF", "R/sparse"):
+        mine = [m for r, m in moments if r == rule]
+        if not mine:
+            continue
+        for moment, W in zip(mine, windows(G, raw, tree, rule, [EARLY if m == "early" else LATE for m in mine])):
+            np.savez(HOME / "control" / f"{game[:5]}-{n}-{rule[0]}-{moment}.npz", t=W.t, **{f"{k}{q}": getattr(W, k)[q] for k in ("R", "m", "th") for q in (0, 1)})
+            key = (int(game.startswith("signal")), n, ("UCF early", "UCF late", "R/sparse late").index(f"{rule} {moment}"))
+            out += [dict(game=game, n=n, rule=rule, moment=moment, **r) for r in drawn(G, W, key)]
+    tree.unlink()
+    p.with_suffix(".new").write_text(json.dumps(dict(rows=out, seconds=time.time() - begin), default=float))
+    p.with_suffix(".new").replace(p)
+    return dict(game=game, n=n, seconds=time.time() - begin)
+
+
+def elsewhere():
+    """What the sets of `drawn` take out, from the stored windows of the versions in the main table. beside: taken actions at an infoset where another
+    one switches; share: mean share of play of the taken actions within their infosets; large: how many of them have more than half of it.
+    `matched elsewhere`: as `matched`, but from infosets where nothing switches"""
+    d, rows, begin = pd.read_csv(RESULTS / "t36-map-control.csv.gz"), [], time.time()
+    tree = HOME / f"copy-{os.getpid()}.tree"
+    for (game, n), x in d[d.drawn].groupby(["game", "n"]):
+        G = X.Tree(games.nudge(games.removed(game, n), 1).save(tree), HOME)
+        for rule, moment in x[["rule", "moment"]].drop_duplicates().values:
+            z = np.load(HOME / "control" / f"{game[:5]}-{n}-{rule[0]}-{moment}.npz")
+            W = SimpleNamespace(t=z["t"], **{k: [z[f"{k}{q}"] for q in (0, 1)] for k in ("R", "m", "th")})
+            key = (int(game.startswith("signal")), n, ("UCF early", "UCF late", "R/sparse late").index(f"{rule} {moment}"))
+            rows += [dict(game=game, n=n, rule=rule, moment=moment, **r) for r in drawn(G, W, key, True)]
+    tree.unlink()
+    d = pd.DataFrame(rows)
+    d.to_csv(RESULTS / "t36-map-control-extra.csv.gz", index=False)
+    print(f"{len(d)} rows, {time.time() - begin:.0f} s")
+
+
+def controls(only=""):
+    """Leduc: all stuck versions. Signal: SAMPLE of its stuck versions, drawn once from their sorted numbers with default_rng(36), to save time.
+    Versions done beside those (four, to time it) are in the file with drawn = False"""
+    from t36_tables import load
+    o, r = load(), pd.read_csv(RESULTS / "t36-map.csv.gz")
+    o = o[(o.out == "stuck") & (o.n > 0)]
+    r = r[(r.actions == "all") & r.grows & (r.switching > 0)]
+    r = r.groupby(["game", "n"])[["rule", "moment"]].apply(lambda x: list(map(tuple, x.values)))
+    want = []
+    for game, x in o.groupby("game"):
+        x = sorted(int(n) for n in x.n)
+        mine = x if game.startswith("leduc") else sorted(int(n) for n in np.random.default_rng(36).choice(x, SAMPLE, replace=False))
+        want += [(game, n) for n in mine]
+        print(f"{game}: {len(x)} stuck versions, {len(mine)} taken, {sum((game, n) in r.index for n in mine)} of them with a window to do")
+    jobs = [(g, n, r[(g, n)]) for g, n in want if (g, n) in r.index and g.startswith(only) and not (HOME / "control" / f"{g[:5]}-{n}.json").exists()]
+    if jobs:
+        if (now := t34_runs.training() or 0.0) > 24.7:
+            print(f"training at {now:.1f} s an iteration: not started")
+            return
+        new = X.many(control, jobs, 4)
+        print(f"{len(new)} versions new, {new.seconds.sum() / 3600:.3f} core-hours, {new.seconds.max():.0f} s the slowest")
+    d = pd.DataFrame([x for f in sorted((HOME / "control").glob("*.json")) for x in json.loads(f.read_text())["rows"]])
+    d = d.rename(columns=dict(drawn="taken"))
+    d.insert(2, "drawn", [(g, n) in set(want) for g, n in zip(d.game, d.n)])
+    d.sort_values(["game", "n", "rule", "moment"], kind="stable").to_csv(RESULTS / "t36-map-control.csv.gz", index=False)
+    print(f"{len(d)} rows of {d.groupby(['game', 'n']).ngroups} versions, {d[~d.drawn].groupby(['game', 'n']).ngroups} of them not drawn")
+
+
+def plain(game="leduc:cap=1"):
+    """The table's rows for the unchanged game that UCF solves; to11 from the runs of t36_fix"""
+    d, rows, f, g = pd.read_csv(RESULTS / "t36-fix.csv.gz"), [], HOME / "plain.tree", HOME / "plain-copy.tree"
+    d = d[(d.game == game) & (d.rule == "UCF") & (d.version == "nothing")].set_index("copy").to11
+    raw = games.base(game)
+    lost = losing(raw.save(f))
+    for copy in range(1, 6):
+        G = X.Tree(games.nudge(raw, copy).save(g), HOME)
+        done = solve(g, "UCF", int(d[copy]))[0]
+        for moment, start, width in (("early", EARLY, WIDTH), ("late", done - min(WIDTH, done // 10), min(WIDTH, done // 10))):
+            if moment == "late" or done > EARLY + WIDTH:
+                W = record(G, g, "UCF", start, width)
+                got, passes = read(G, W, raw.ids, lost)
+                rows += [dict(game=game, copy=copy, rule="UCF", moment=moment, solved=done, restarts=len(W.cut), **r) for r in got] or [dict(game=game, copy=copy, rule="UCF", moment=moment, solved=done, restarts=len(W.cut), actions="too short", passes=passes)]
+    f.unlink()
+    g.unlink()
+    d = pd.DataFrame(rows)
+    for name, col in (("grows", "factor"), ("product_grows", "grow"), ("own_grows", "grow_own")):
+        d[name] = d[col] > 1 + TOL
+    d.to_csv(RESULTS / "t36-map-plain.csv", index=False)
+    print(d[["copy", "moment", "solved", "restarts", "first", "passes", "actions", "switching", "once", "h", "factor", "grow", "grow_own"]].to_string(index=False))
+
+
 # ------------------------------------------------------------------ tests
 
 
@@ -755,5 +1067,13 @@ if __name__ == "__main__":
         sys.exit(check(bool(rest)))
     elif what == "runs":
         runs(int(rest[0]) if rest else None)
+    elif what == "kick":
+        kick()
+    elif what == "plain":
+        plain()
+    elif what == "elsewhere":
+        elsewhere()
+    elif what == "control":
+        controls(*rest)
     else:
         sys.exit(__doc__)
