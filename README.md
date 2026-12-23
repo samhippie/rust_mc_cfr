@@ -364,6 +364,29 @@ Davis et al. 2020 do), `mean` a plain average, `predict` Davis et al.'s predicti
 baseline. `--batch` sets the discount clock: traversals per iteration, `nodes:N`, and
 `/stop:T` to stop discounting at iteration T. `lab probe` measures a scheme's noise.
 
+`+even` after the scheme spreads random draws evenly over a node's visits, in place of
+independent ones: chance's, with `+even:all` the players' too. `/hold:H` after a batch adds
+up the regrets of H traversals before the strategies move; the batch is only the clock.
+
+**The recommended rule for sampled runs since 2026-12-23** (tables only) is
+
+```
+lab run --algos dcfr:2:0.5:1 --est os:0.6+even:all/predict --batch 1000/hold:10
+```
+
+Before that it was `dcfr:2:0.5:1/predict` with `os:0.6/predict` and batch 1,000; result files
+and scripts up to topic 35 mean that one by "recommended". Against it, the new rule has
+(`results/t35-tables.md`, 10^7 nodes unless stated):
+
+- 3.3 times less NashConv in the geometric mean over 180 games no rule had been chosen on, and
+  2.7 times on the median game. It is behind on 10 of them, by 3.2 times at worst.
+- Less to offer where plain CFR's last strategy settles exactly: 1.6 times on the median game.
+- Less in larger games (50,000 nodes and up). Without the dice games, which gain far more, it
+  is 1.4 times at 10^7 nodes and 1.9 times at 10^8: nodes that are visited only a few times
+  have little to spread.
+- A cost in memory: every node keeps its own sequence of draws. It isn't for function
+  approximation, where nodes have no table to keep one in.
+
 Leduc, 300M nodes visited, NashConv of the average (geometric mean of 4 seeds;
 `results/phase3-sampled-leduc.csv`):
 
@@ -807,7 +830,8 @@ the default, `/predict` and `/guess:base:0.3`. Two held-out games are also on E6
   one iteration to the next and still worth adding, so the measured noise shrinks it where it
   helps.
 - **So the robust sampled choice is still `/guess:base:0.3`,** and the fastest on average is
-  still plain `/predict`.
+  still plain `/predict`. (Among rules with independent draws. The recommendation has
+  changed since: see "The lab".)
 
 ### Choosing the guess from the probe (E8)
 
