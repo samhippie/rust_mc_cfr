@@ -74,6 +74,11 @@ lab run options:
                    regrets) by SCALE. /guessat (topic 19) scales it per infoset, by the
                    value --pace-signal gives the infoset and by 1 where it names none,
                    on top of SCALE; the file must name at least one infoset of each game.
+                   Topic 30: /sumat:N holds regret sums from iteration N on: after every
+                   pass each infoset --pace-signal names has its regrets multiplied so
+                   that they sum to its value (in payoff units); restarts keep that sum,
+                   infosets not named are left alone, and it goes without /pace.
+                   /pacefrom:N starts the pace at iteration N.
                    Topic 16 (published rules): /chop:K:abs and /restart:K:abs take the
                    level K itself, in payoff units (Smooth and Stable PCFR+ as
                    published, K = 1/eta); /apc:AMAX is APCFR+'s asymmetric step, the
@@ -230,8 +235,8 @@ lab run options:
                    with --nc plain given explicitly, appended in its old layout, and
                    anything else into it is refused (use a new file).
   --pace-signal FILE  Topic 11: the static signal /pacepun reads (or the gate /pacegate
-                   reads, or the guess scales /guessat reads), as tab-separated lines
-                   GAME, INFOSET (the tree's number),
+                   reads, the guess scales /guessat reads or the regret sums /sumat
+                   holds), as tab-separated lines GAME, INFOSET (the tree's number),
                    VALUE; lines that don't parse (a header) are skipped. lab cycle
                    takes it too.
 

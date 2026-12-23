@@ -1,0 +1,12 @@
+experiments/t30_kappa.py check
+duel:seed=10: rank by the game 27, 27, numerical 27; nonzero singular values of the reduced matrix against topic 18's H at 20 random sums: relative 8.7e-14 (next singular value of H 9.6e-17 of the largest); gradient of v_q against differences 1.0e-09
+duel:seed=9: rank by the game 3, 3, numerical 3; nonzero singular values of the reduced matrix against topic 18's H at 20 random sums: relative 2.5e-14 (next singular value of H 1.7e-18 of the largest); gradient of v_q against differences 1.2e-09
+matrix:seed=27: rank by the game 2, 2, numerical 2; nonzero singular values of the reduced matrix against topic 18's H at 20 random sums: relative 8.9e-16 (next singular value of H 1.6e-17 of the largest); gradient of v_q against differences 1.1e-13
+leduc:cap=1: rank by the game 22, 22, numerical 22; nonzero singular values of the reduced matrix against topic 18's H at 20 random sums: relative 1.6e-14 (next singular value of H 7.0e-17 of the largest); gradient of v_q against differences 2.9e-08
+signal:seed=43: rank by the game 12, 12, numerical 12; nonzero singular values of the reduced matrix against topic 18's H at 20 random sums: relative 1.4e-14 (next singular value of H 4.2e-17 of the largest); gradient of v_q against differences 1.4e-09
+orthogonal 3 x 3 times random diagonals: kappa 364.9, best 1.000000 (1 is exact), lower bound 1.0000 at q = 8 with gradient 4e-06
+orthogonal 12 x 12 times random diagonals: kappa 10659.6, best 1.000001 (1 is exact), lower bound 1.0000 at q = 2 with gradient 7e-06
+orthogonal 40 x 40 times random diagonals: kappa 6974653.4, best 1.000001 (1 is exact), lower bound 1.0000 at q = 2 with gradient 4e-06
+200 random 2 x 2 matrices against the closed form of the best kappa: largest relative error (or excess of the bound) 7.9e-06
+midpoint convexity of v_64 on 300 random 8 x 8 matrices: smallest (ends' mean - middle) 2.42e-01
+midpoint convexity of v_64 on 300 random 10 x 6 matrices: smallest (ends' mean - middle) -3.52e-01

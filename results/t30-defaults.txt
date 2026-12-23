@@ -1,0 +1,10 @@
+old F:/claude-hdd-scratch/rust_mc_cfr-lab/t19/bin/lab-b5ac33b+t19.exe
+new F:/claude-hdd-scratch/rust_mc_cfr-lab/t30/bin/lab-e1bc91c+t30.exe
+lab run, 5 games x 13 rules, 2,000 steps: 975 rows, identical
+lab run --est es/predict, 2 games x 3 rules: 42 rows, identical
+lab run --est os, 2 games x 3 rules: 42 rows, identical
+lab cycle, 2 games x 3 rules: identical bytes
+--events and --sums logs of UCF on leduc: identical bytes
+t30_run against lab run, 3 games x 3 rules, NashConv of the answer and the last iterate at 171 common iterations: 0 differ
+t30_run's state after iteration 3,000 against t19_state of the old binary: largest difference 0.0e+00
+t30_run against lab run --pace-signal with held sums, 3 games x 2 sets of sums: 0 of 258 common iterations differ

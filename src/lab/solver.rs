@@ -51,6 +51,14 @@ pub struct Rule {
     /// by 1 where the file names none. On top of the rule's own scale; a gain then holds the
     /// product to what it allows. The regrets, the average and the restarts are untouched.
     pub guess_at: bool,
+    /// With full passes of a floored rule (`/sumat:N`, topic 30): from iteration N on, after
+    /// every pass, multiply the updated infosets' regrets so that their sum is the value the
+    /// per-infoset file gives (`lab run --pace-signal`, `Solver::pace_signal`, in payoff units).
+    /// Infosets the file gives none, and those without a positive regret, are left alone. It
+    /// comes after the gain's update, whose k doesn't depend on the sum, so g follows the held
+    /// sum at once. A restart hands the sum on as it stands, so it leaves the held one. The
+    /// average is untouched.
+    pub sum_at: Option<u64>,
     /// Discount an infoset's regrets and weigh its strategies by the iterations it has been
     /// visited in, not by the global clock
     pub local: bool,
@@ -234,6 +242,8 @@ pub struct Rule {
     /// cycling threshold, above it. FREE 0.001 with CAP 100 is E19's UCF. Shrinks below FREE count in the product too, so after them a
     /// shrink where g is FREE or more still may not take it below 1/CAP.
     pub pace_cap_free: Option<f64>,
+    /// With `pace` (`/pacefrom:N`, topic 30): the pace does nothing before iteration N
+    pub pace_from: Option<u64>,
     /// With `pace` undone at restarts (`/pacehold:F[:MIN]`): (F, MIN). When the run goes F
     /// times as many iterations as it had at its last restart or reanchor (counted as at
     /// least MIN, 100 unless given) without another, as `/switch` reads it, the pace is taken
@@ -622,6 +632,7 @@ impl Rule {
             initial: None,
             guess: Guess::default(),
             guess_at: false,
+            sum_at: None,
             local: false,
             soft_floor: None,
             fit: false,
@@ -656,6 +667,7 @@ impl Rule {
             pace_refund: false,
             pace_cap: None,
             pace_cap_free: None,
+            pace_from: None,
             pace_hold: None,
             pace_wait: None,
             pace_sym: false,
@@ -1082,6 +1094,14 @@ impl Rule {
                 None if modifier == "pacegrowoff" => rule.pace_grow_off = true,
                 None if modifier == "pacegate" => rule.pace_gate = true,
                 None if modifier == "guessat" => rule.guess_at = true,
+                Some(("sumat", spec)) => {
+                    rule.sum_at = Some(spec.parse::<u64>().ok().filter(|&n| n >= 1)
+                        .ok_or_else(|| format!("{}: sumat takes N, the iteration it starts at, at least 1", text))?);
+                }
+                Some(("pacefrom", spec)) => {
+                    rule.pace_from = Some(spec.parse::<u64>().ok().filter(|&n| n >= 1)
+                        .ok_or_else(|| format!("{}: pacefrom takes N, the iteration the pace starts at, at least 1", text))?);
+                }
                 Some(("pacegrowtest", spec)) => {
                     let bad = || format!("{}: pacegrowtest takes W:Q:B[:pooled][:double], W at least 1, Q above 0 and B at least 0", text);
                     let parts: Vec<&str> = spec.split(':').collect();
@@ -1157,7 +1177,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), guess_at: false, local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), guess_at: false, sum_at: None, local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_from: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1198,6 +1218,9 @@ impl Rule {
         }
         if self.guess_at {
             label += "/guessat";
+        }
+        if let Some(n) = self.sum_at {
+            label += &format!("/sumat:{}", n);
         }
         if self.local {
             label += "/local";
@@ -1260,6 +1283,9 @@ impl Rule {
                 if let Some(free) = self.pace_cap_free {
                     label += &format!(":{}", free);
                 }
+            }
+            if let Some(n) = self.pace_from {
+                label += &format!("/pacefrom:{}", n);
             }
             match self.pace_hold {
                 Some((f, 100)) => label += &format!("/pacehold:{}", f),
@@ -1434,6 +1460,7 @@ impl Rule {
             && self.initial.is_none()
             && self.guess == Guess::default()
             && !self.guess_at
+            && self.sum_at.is_none()
             && !self.local
             && self.soft_floor.is_none()
             && !self.fit
@@ -1732,11 +1759,23 @@ impl Algo {
         if rule.guess_at && (rule.pace_pun.is_some() || rule.pace_gate || rule.pace_grow_coin.is_some_and(|(_, _, own)| own)) {
             return Err(format!("{}: /guessat, /pacepun, /pacegate and /pacegrowcoin:...:own read the same per-infoset values, so only one of them can", rule.label()));
         }
+        if rule.sum_at.is_some() && (sampled || !rule.floor || rule.mmd.is_some() || rule.greedy.is_some()) {
+            return Err(format!("{}: /sumat holds the regret sums of a floored rule with full passes", rule.label()));
+        }
+        if rule.sum_at.is_some()
+            && (rule.guess_at || rule.pace.is_some() || rule.gain.is_some_and(|(_, _, mass)| mass) || rule.chop.is_some() || rule.restart.is_some() || rule.mi.is_some()
+                || rule.rescale || rule.restart_mass.is_some() || rule.unit_mass.is_some() || rule.rollback.is_some() || rule.restart_fresh)
+        {
+            return Err(format!("{}: /sumat sets the infosets' regret sums, which /pace, a lifting gain, /chop, /restart, /mi, /rescale, /mass, /unit, /rollback and /fresh move too, and reads the values /guessat reads, so it goes with none of them", rule.label()));
+        }
         if (rule.fit || rule.shrink.is_some()) && !(sampled && rule.predict && rule.guess.source == GuessSource::Current) {
             return Err(format!("{}: fitting or shrinking the guess is for sampled prediction from the current iteration", rule.label()));
         }
         if rule.pace_undo && rule.average_restart.is_none() {
             return Err(format!("{}: the pace's undo takes it back at restarts, so it needs /restart-avg", rule.label()));
+        }
+        if rule.pace_from.is_some() && rule.pace.is_none() {
+            return Err(format!("{}: /pacefrom says when the pace starts, so it needs /pace", rule.label()));
         }
         if rule.pace_hold.is_some() && !(rule.pace.is_some() && rule.pace_undo) {
             return Err(format!("{}: /pacehold takes the pace back when restarts stop, so it needs /pace:...:undo", rule.label()));
@@ -2127,7 +2166,8 @@ pub struct Solver<'g> {
     /// With `pace_pun`: per infoset, the static signal v (punishability times the payoff
     /// range) the pace reads as k, NaN where there is none; set before the first step. With
     /// `pace_gate`, the gate: the pace leaves alone the infosets whose value is 0 or below.
-    /// With `guess_at`, what each infoset's guess is multiplied by, NaN for 1
+    /// With `guess_at`, what each infoset's guess is multiplied by, NaN for 1. With `sum_at`,
+    /// the regret sum each infoset is held at, NaN for an infoset left alone
     pub pace_signal: Vec<f64>,
     /// Per edge (`GameTree::children`): the baseline, and for `Baseline::Mean` the samples
     baseline: Vec<f64>,
@@ -2830,6 +2870,16 @@ impl<'g> Solver<'g> {
         let range = self.game.actions(infoset);
         for r in self.regrets[range].iter_mut() {
             *r *= factor;
+        }
+    }
+
+    /// With `sum_at`, after an infoset's update: its regrets multiplied so that their sum is
+    /// the value given for it
+    fn hold_sum(&mut self, infoset: usize) {
+        let Some(&target) = self.pace_signal.get(infoset) else { return };
+        let total: f64 = self.regrets[self.game.actions(infoset)].iter().map(|r| r.max(0.0)).sum();
+        if target > 0.0 && target.is_finite() && total > 0.0 {
+            self.scale_regrets(infoset, target / total);
         }
     }
 
@@ -4235,8 +4285,13 @@ impl<'g> Solver<'g> {
             if let Some((memory, c, mass)) = self.algo.rule.gain {
                 self.gain_update(infoset, memory, c, mass);
             }
-            if let Some((low, high, rate)) = self.algo.rule.pace {
+            if let Some((low, high, rate)) = self.algo.rule.pace
+                && self.algo.rule.pace_from.is_none_or(|n| t >= n)
+            {
                 self.pace_update(infoset, low, high, rate);
+            }
+            if self.algo.rule.sum_at.is_some_and(|n| t >= n) {
+                self.hold_sum(infoset);
             }
             if !self.scale_max.is_empty() {
                 let size: f64 = self.instant[range.clone()].iter().map(|r| r.abs()).sum();
@@ -5797,6 +5852,114 @@ mod tests {
         assert!((0..n).all(|i| half.guess_scale(i) == 0.25));
         let held = run("pdcfr+/guessat/gainp:10:0.6", vec![0.5; n]);
         assert!((0..n).all(|i| held.guess_scale(i) <= 0.5) && (0..n).any(|i| held.guess_scale(i) < 0.5));
+    }
+
+    /// Regret sums held from an iteration on (topic 30): the label reads back, what it can't
+    /// go with is refused; before its iteration, or with no value for any infoset, the run is
+    /// the plain one to the last bit; from then on every named infoset with a positive regret
+    /// has its given sum after every iteration, across restarts too, and the others keep
+    /// their own; holding moves the sum, not the shares
+    #[test]
+    fn regret_sums_held() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        for text in [format!("pdcfr+/sumat:50/gainp:10:0.6{}", t), String::from("pdcfr+/sumat:1"), String::from("plus/sumat:7")] {
+            let rule = Rule::parse(&text).unwrap();
+            assert!(rule.sum_at.is_some());
+            assert_eq!(rule.label(), text);
+            assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+            assert!(full(&text).check().is_ok());
+        }
+        for bad in ["cfr/sumat:5", "pdcfr+/sumat:5/gainp:10:0.6/pace:0.1", "pdcfr+/sumat:5/guessat", "pdcfr+/sumat:5/restart-avg:0.5:1.5/mass:2"] {
+            assert!(full(bad).check().is_err(), "{}", bad);
+        }
+        assert!(Algo::new(Rule::parse("pdcfr+/sumat:5").unwrap(), Estimator::External, 1).check().is_err());
+        for bad in ["pdcfr+/sumat", "pdcfr+/sumat:0", "pdcfr+/sumat:x"] {
+            assert!(Rule::parse(bad).is_err(), "{}", bad);
+        }
+        let game = tree_of("leduc");
+        let n = game.infosets();
+        let start = |text: &str, signal: Vec<f64>| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            solver.pace_signal = signal;
+            solver
+        };
+        let same = |a: &Solver, b: &Solver| {
+            a.restarts == b.restarts
+                && a.regrets.iter().zip(&b.regrets).all(|(x, y)| x.to_bits() == y.to_bits())
+                && a.strategy_sums.iter().zip(&b.strategy_sums).all(|(x, y)| x.to_bits() == y.to_bits())
+        };
+        let sum = |s: &Solver, i: usize| -> f64 { s.regrets[game.actions(i)].iter().sum() };
+        for head in ["pdcfr+", "pdcfr+/gainp:10:0.6"] {
+            let base = format!("{}{}", head, t);
+            let held = format!("pdcfr+/sumat:100{}{}", &head["pdcfr+".len()..], t);
+            let mut plain = start(&base, vec![]);
+            for _ in 0..99 {
+                plain.step();
+            }
+            // twice its sum after iteration 99 at every other infoset, nothing at the rest
+            let target: Vec<f64> = (0..n).map(|i| if i % 2 == 0 { 2.0 * sum(&plain, i) } else { f64::NAN }).collect();
+            let mut run = start(&held, target.clone());
+            let mut none = start(&held, vec![f64::NAN; n]);
+            for _ in 0..99 {
+                run.step();
+                none.step();
+            }
+            assert!(same(&run, &plain) && same(&none, &plain), "{}", base);
+            let before = run.restarts;
+            let mut free = 0;
+            for _ in 0..400 {
+                let last: Vec<f64> = (1..n).step_by(2).map(|i| sum(&run, i)).collect();
+                run.step();
+                none.step();
+                plain.step();
+                for i in (0..n).step_by(2) {
+                    let now = sum(&run, i);
+                    assert!(now == 0.0 || target[i] == 0.0 || (now / target[i] - 1.0).abs() < 1e-12, "{} {} {}", i, now, target[i]);
+                }
+                free += (1..n).step_by(2).zip(&last).filter(|&(i, &x)| sum(&run, i) != x).count();
+            }
+            assert!(run.restarts > before && free > 0);
+            assert!(same(&none, &plain) && !same(&run, &plain), "{}", base);
+        }
+        let mut solver = start("pdcfr+/sumat:1", vec![3.0; n]);
+        for _ in 0..20 {
+            solver.step();
+        }
+        let shares: Vec<f64> = solver.regrets[game.actions(0)].iter().map(|r| r / sum(&solver, 0)).collect();
+        solver.pace_signal[0] = 7.0;
+        solver.hold_sum(0);
+        assert!((sum(&solver, 0) - 7.0).abs() < 1e-12);
+        assert!(solver.regrets[game.actions(0)].iter().zip(&shares).all(|(r, x)| (r / 7.0 - x).abs() < 1e-12));
+    }
+
+    /// A pace that starts late (topic 30): the label reads back and needs a pace; before its
+    /// iteration the run is the one without a pace to the last bit, from iteration 1 it is
+    /// the paced one, and once started it shrinks
+    #[test]
+    fn pace_from_an_iteration() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        let t = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let paced = |from: &str| format!("pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100:0.001{}{}", from, t);
+        let text = paced("/pacefrom:200");
+        let rule = Rule::parse(&text).unwrap();
+        assert_eq!((rule.pace_from, rule.label()), (Some(200), text.clone()));
+        assert!(full(&text).check().is_ok());
+        assert!(full(&format!("pdcfr+/gainp:10:0.6/pacefrom:200{}", t)).check().is_err());
+        assert!(Rule::parse(&paced("/pacefrom:0")).is_err());
+        let game = tree_of("leduc");
+        let run = |text: &str, steps: usize| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..steps {
+                solver.step();
+            }
+            solver
+        };
+        let same = |a: &Solver, b: &Solver| a.restarts == b.restarts && a.regrets.iter().zip(&b.regrets).all(|(x, y)| x.to_bits() == y.to_bits());
+        assert!(same(&run(&text, 199), &run(&format!("pdcfr+/gainp:10:0.6{}", t), 199)));
+        assert!(same(&run(&paced("/pacefrom:1"), 400), &run(&paced(""), 400)));
+        let late = run(&text, 600);
+        assert!(late.paced_down > 0 && !same(&late, &run(&paced(""), 600)));
     }
 
     /// The significance gate (topic 10): the label reads back and needs a pace with an
