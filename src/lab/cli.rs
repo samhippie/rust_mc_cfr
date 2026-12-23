@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use super::games;
 use super::runner::{self, Budget, Engine, Layout, RunSpec, Scoring};
-use super::solver::{Algo, Baseline, Draws, Estimator, Rule, Solver};
+use super::solver::{Algo, Baseline, Draws, Estimator, Hold, Rule, Solver};
 use super::tree::{Evaluator, GameTree, Kind};
 
 const USAGE: &str = "\
@@ -206,7 +206,9 @@ lab run options:
                    either stops the clock at iteration T (no discounting after it).
                    /hold:H after a batch, which it must divide: H traversals of a player
                    in a row, their regrets added together after the last, so that the
-                   strategies stand still in between.
+                   strategies stand still in between. /hold:sqrt:C instead grows with the
+                   run: in each iteration H is the batch's largest divisor up to C times
+                   the square root of the traversals each player has made before it.
   --seeds A-B      Seeds, as a range or a list; a sampled run repeats exactly from its
                    seed (default 1)
   --steps N        Budget in full-width iterations or sampled traversals
@@ -357,7 +359,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
     let mut game_names = vec![String::from("kuhn")];
     let mut rules = vec![Rule::vanilla()];
     let mut estimators = vec![(Estimator::External, Draws::Independent, Baseline::None)];
-    let mut clocks = vec![(1u64, 0u64, 0u64, 1u64)];
+    let mut clocks = vec![(1u64, 0u64, 0u64, Hold::Fixed(1))];
     let mut warm = 0u64;
     let mut samples = 100_000u64;
     let mut seed_list = vec![1u64];
@@ -424,7 +426,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
     if engine == Engine::Reference && (!matches!(budget, Budget::Steps(_)) || estimators.iter().any(|e| e.0 == Estimator::Full)) {
         return Err(String::from("--engine reference needs --steps and a sampling estimator"));
     }
-    let holding = clocks.iter().any(|c| c.3 != 1);
+    let holding = clocks.iter().any(|c| c.3 != Hold::Fixed(1));
     if engine == Engine::Reference && (holding || estimators.iter().any(|e| e.1 != Draws::Independent)) {
         return Err(String::from("--engine reference draws independently and updates after every traversal: leave out +even, +common and /hold"));
     }

@@ -1848,6 +1848,45 @@ impl Baseline {
     }
 }
 
+/// How many traversals of a player come in a row, with the strategies standing still
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Hold {
+    /// The same number throughout; 1 is no hold
+    Fixed(u64),
+    /// Growing with the run: in each iteration the largest divisor of the batch that is not
+    /// above this times the square root of the traversals each player made before it (1 if
+    /// there is none)
+    Sqrt(f64),
+}
+
+impl Hold {
+    /// The hold in an iteration of `batch` traversals per player, each having made `before`
+    fn at(self, batch: u64, before: u64) -> u64 {
+        match self {
+            Hold::Fixed(hold) => hold,
+            Hold::Sqrt(c) => {
+                let most = (c * (before as f64).sqrt()).min(batch as f64) as u64;
+                (2..=most).rev().find(|h| batch % h == 0).unwrap_or(1)
+            }
+        }
+    }
+
+    /// `H`, or `sqrt:C`
+    fn parse(text: &str) -> Option<Hold> {
+        match text.strip_prefix("sqrt:") {
+            Some(c) => c.parse().ok().filter(|&c: &f64| c > 0.0 && c.is_finite()).map(Hold::Sqrt),
+            None => text.parse().ok().filter(|&h| h > 0).map(Hold::Fixed),
+        }
+    }
+
+    fn label(&self) -> String {
+        match self {
+            Hold::Fixed(hold) => hold.to_string(),
+            Hold::Sqrt(c) => format!("sqrt:{}", c),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct Algo {
     pub rule: Rule,
@@ -1859,7 +1898,7 @@ pub struct Algo {
     /// With sampling: this many traversals of a player in a row, whose regrets are summed
     /// and added together after the last, so the strategies stand still in between. It
     /// divides `batch`.
-    pub hold: u64,
+    pub hold: Hold,
     pub baseline: Baseline,
     /// With sampling, if not 0: an iteration is this many nodes visited, in place of `batch`
     /// traversals (the discount clock runs on work done)
@@ -1873,7 +1912,7 @@ pub struct Algo {
 
 impl Default for Algo {
     fn default() -> Algo {
-        Algo { rule: Rule::vanilla(), estimator: Estimator::External, batch: 1, hold: 1, baseline: Baseline::None, clock_nodes: 0, stop: 0, chance: Draws::Independent }
+        Algo { rule: Rule::vanilla(), estimator: Estimator::External, batch: 1, hold: Hold::Fixed(1), baseline: Baseline::None, clock_nodes: 0, stop: 0, chance: Draws::Independent }
     }
 }
 
@@ -1918,11 +1957,11 @@ impl Algo {
     }
 
     /// What an iteration is: `BATCH` traversals per player or `nodes:N`, then `/hold:H` if
-    /// not 1 and `/stop:T`
+    /// not 1 (or `/hold:sqrt:C`) and `/stop:T`
     pub fn clock_label(&self) -> String {
         let mut label = if self.clock_nodes > 0 { format!("nodes:{}", self.clock_nodes) } else { self.batch.to_string() };
-        if self.hold != 1 {
-            label += &format!("/hold:{}", self.hold);
+        if self.hold != Hold::Fixed(1) {
+            label += &format!("/hold:{}", self.hold.label());
         }
         if self.stop > 0 {
             label += &format!("/stop:{}", self.stop);
@@ -1931,19 +1970,18 @@ impl Algo {
     }
 
     /// Reads `clock_label`'s form into (batch, clock_nodes, stop, hold)
-    pub fn parse_clock(text: &str) -> Result<(u64, u64, u64, u64), String> {
-        let bad = || format!("Bad clock: {} (BATCH or nodes:N, then optionally /hold:H and /stop:T)", text);
+    pub fn parse_clock(text: &str) -> Result<(u64, u64, u64, Hold), String> {
+        let bad = || format!("Bad clock: {} (BATCH or nodes:N, then optionally /hold:H or /hold:sqrt:C and /stop:T)", text);
         let mut parts = text.split('/');
         let clock = parts.next().ok_or_else(bad)?;
         let (mut stop, mut hold) = (None, None);
         for part in parts {
-            let (setting, value) = match part.split_once(':') {
-                Some(("stop", value)) => (&mut stop, value),
-                Some(("hold", value)) => (&mut hold, value),
+            let again = match part.split_once(':') {
+                Some(("stop", value)) => stop.replace(value.parse::<u64>().ok().filter(|&t| t > 0).ok_or_else(bad)?).is_some(),
+                Some(("hold", value)) => hold.replace(Hold::parse(value).ok_or_else(bad)?).is_some(),
                 _ => return Err(bad()),
             };
-            let value = value.parse::<u64>().ok().filter(|&v| v > 0).ok_or_else(bad)?;
-            if setting.replace(value).is_some() {
+            if again {
                 return Err(bad());
             }
         }
@@ -1951,13 +1989,14 @@ impl Algo {
             Some(n) => (1, n.parse::<u64>().ok().filter(|&n| n > 0).ok_or_else(bad)?),
             None => (clock.parse::<u64>().ok().filter(|&b| b > 0).ok_or_else(bad)?, 0),
         };
-        Ok((batch, nodes, stop.unwrap_or(0), hold.unwrap_or(1)))
+        Ok((batch, nodes, stop.unwrap_or(0), hold.unwrap_or(Hold::Fixed(1))))
     }
 
     /// Whether the solver has this combination
     pub fn check(&self) -> Result<(), String> {
         let rule = &self.rule;
         let sampled = self.estimator != Estimator::Full;
+        let holding = self.hold != Hold::Fixed(1);
         if sampled && rule.simultaneous && rule.mmd.is_none() {
             return Err(format!("{} needs --est full: simultaneous updates aren't there for sampling", rule.label()));
         }
@@ -2162,17 +2201,26 @@ impl Algo {
         if rule.local && rule.schedule.is_some() {
             return Err(format!("{}: local clocks and schedules don't go together", rule.label()));
         }
-        if self.estimator == Estimator::Full && (self.baseline != Baseline::None || self.clock_nodes > 0 || self.stop > 0 || self.batch != 1 || self.hold != 1) {
+        if self.estimator == Estimator::Full && (self.baseline != Baseline::None || self.clock_nodes > 0 || self.stop > 0 || self.batch != 1 || holding) {
             return Err(String::from("A full pass has no baseline, batch, hold or clock"));
         }
         self.chance.check(self.estimator)?;
         if self.batch == 0 {
             return Err(String::from("The batch must be at least 1"));
         }
-        if self.clock_nodes > 0 && self.hold != 1 || self.batch.checked_rem(self.hold) != Some(0) {
+        let divides = match self.hold {
+            Hold::Fixed(hold) => self.batch.checked_rem(hold) == Some(0),
+            Hold::Sqrt(_) => true,
+        };
+        if self.clock_nodes > 0 && holding || !divides {
             return Err(format!("{}: a hold must divide a batch of traversals, so that no discount falls inside it", self.clock_label()));
         }
-        if self.hold > 1 && (rule.mmd.is_some() || rule.average_restart.is_some() || rule.fit || rule.shrink.is_some() || rule.soft_floor.is_some()) {
+        if let Hold::Sqrt(c) = self.hold
+            && !(c > 0.0 && c.is_finite())
+        {
+            return Err(format!("{}: a growing hold is a positive number times a square root", self.clock_label()));
+        }
+        if holding && (rule.mmd.is_some() || rule.average_restart.is_some() || rule.fit || rule.shrink.is_some() || rule.soft_floor.is_some()) {
             return Err(format!("{}: MMD, /restart-avg, /fit, /shrink and a floor set by the noise go by each traversal's updates or by whole iterations, so they don't go with a hold", rule.label()));
         }
         if sampled && rule.average_restart.is_some() && self.clock_nodes > 0 {
@@ -2444,6 +2492,8 @@ pub struct Solver<'g> {
     weight: f64,
     rng: FastRng,
     points: Points,
+    /// The hold in the iteration of the next step
+    hold: u64,
     /// With a hold: per action, the regrets its traversals have sampled so far, and the
     /// infosets they are at (as a list, and marked)
     held: Vec<f64>,
@@ -2482,6 +2532,7 @@ impl<'g> Solver<'g> {
         let pending = sampled_prediction && rule.guess.source != GuessSource::Current;
         let edges = if algo.baseline != Baseline::None { game.children.len() } else { 0 };
         let infosets = game.infosets();
+        let holding = algo.hold != Hold::Fixed(1);
         let mut solver = Solver {
             game,
             regrets: vec![0.0; actions],
@@ -2593,9 +2644,10 @@ impl<'g> Solver<'g> {
             weight: 1.0,
             rng: FastRng::from_seed(seed),
             points: Points::new(game, algo.chance, seed),
-            held: vec![0.0; if algo.hold > 1 { actions } else { 0 }],
+            hold: algo.hold.at(algo.batch, 0),
+            held: vec![0.0; if holding { actions } else { 0 }],
             held_infosets: vec![],
-            held_marks: vec![false; if algo.hold > 1 { infosets } else { 0 }],
+            held_marks: vec![false; if holding { infosets } else { 0 }],
             touches: 0,
             steps: 0,
             frozen: None,
@@ -2662,8 +2714,11 @@ impl<'g> Solver<'g> {
                 if let Some(probe) = &mut self.probe {
                     probe.flush(player);
                 }
-                if self.algo.hold > 1 && self.steps % self.algo.hold == 0 {
+                if self.hold > 1 && self.steps % self.hold == 0 {
                     self.end_hold(t);
+                }
+                if matches!(self.algo.hold, Hold::Sqrt(_)) && self.steps % (2 * self.algo.batch) == 0 {
+                    self.hold = self.algo.hold.at(self.algo.batch, self.steps / 2);
                 }
                 if self.renewal.is_some() && self.traversal().1 > t {
                     self.renew_sampled();
@@ -2677,7 +2732,7 @@ impl<'g> Solver<'g> {
         let algo = &self.algo;
         // a clock of 0 nodes means the clock runs on traversals
         let t = self.touches.checked_div(algo.clock_nodes).unwrap_or(self.steps / (2 * algo.batch)) + 1;
-        ((self.steps / algo.hold % 2) as u8, if algo.stop > 0 { t.min(algo.stop) } else { t })
+        ((self.steps / self.hold % 2) as u8, if algo.stop > 0 { t.min(algo.stop) } else { t })
     }
 
     /// The iteration the next step belongs to
@@ -2926,7 +2981,7 @@ impl<'g> Solver<'g> {
     /// for the hold's end
     #[inline(always)]
     fn start_regrets(&mut self, infoset: usize, t: u64) {
-        if self.held.is_empty() {
+        if self.hold == 1 {
             self.start_instant(infoset, t);
         } else if !std::mem::replace(&mut self.held_marks[infoset], true) {
             self.held_infosets.push(infoset);
@@ -2936,7 +2991,7 @@ impl<'g> Solver<'g> {
     /// A regret a traversal sampled: added to the action's, or with a hold to the hold's sum
     #[inline(always)]
     fn sampled_regret(&mut self, slot: usize, regret: f64) {
-        if self.held.is_empty() {
+        if self.hold == 1 {
             self.add_regret(slot, regret);
         } else {
             self.held[slot] += regret;
@@ -3650,7 +3705,7 @@ impl<'g> Solver<'g> {
                 }
             }
         }
-        let next = if self.algo.baseline == Baseline::Predictive && self.held.is_empty() {
+        let next = if self.algo.baseline == Baseline::Predictive && self.hold == 1 {
             // the strategy the update leaves, in place of the one played (a hold leaves that)
             let mut scratch = std::mem::take(&mut self.scratch);
             self.strategy_of(infoset, &mut scratch[base..base + count]);
@@ -7970,7 +8025,7 @@ mod tests {
             (seen, solver.touches)
         };
         let players = |hold: u64| {
-            let mut solver = Solver::new(&game, Algo { hold, ..Algo::new(Rule::linear(), Estimator::External, 4) }, 1);
+            let mut solver = Solver::new(&game, Algo { hold: Hold::Fixed(hold), ..Algo::new(Rule::linear(), Estimator::External, 4) }, 1);
             let order: Vec<(u8, u64)> = (0..10).map(|_| (solver.traversal(), solver.step()).0).collect();
             order
         };
@@ -7981,7 +8036,11 @@ mod tests {
         let (by_nodes, touches) = iterations(Algo { clock_nodes: 20, ..Algo::new(Rule::linear(), Estimator::External, 1) }, 200);
         assert_eq!(*by_nodes.last().unwrap(), 1 + (touches - 1) / 20 - (touches - 1) % 20 / 20);
         assert!(by_nodes.windows(2).all(|w| w[1] >= w[0]) && *by_nodes.last().unwrap() > 40);
-        for (text, clock) in [("1000", (1000, 0, 0, 1)), ("nodes:500", (1, 500, 0, 1)), ("7/stop:30", (7, 0, 30, 1)), ("nodes:9/stop:2", (1, 9, 2, 1)), ("1000/hold:25", (1000, 0, 0, 25)), ("8/hold:4/stop:3", (8, 0, 3, 4))] {
+        for (text, clock) in [
+            ("1000", (1000, 0, 0, Hold::Fixed(1))), ("nodes:500", (1, 500, 0, Hold::Fixed(1))), ("7/stop:30", (7, 0, 30, Hold::Fixed(1))), ("nodes:9/stop:2", (1, 9, 2, Hold::Fixed(1))),
+            ("1000/hold:25", (1000, 0, 0, Hold::Fixed(25))), ("8/hold:4/stop:3", (8, 0, 3, Hold::Fixed(4))),
+            ("1000/hold:sqrt:0.1", (1000, 0, 0, Hold::Sqrt(0.1))), ("1/hold:sqrt:12/stop:3", (1, 0, 3, Hold::Sqrt(12.0))),
+        ] {
             assert_eq!(Algo::parse_clock(text).unwrap(), clock);
             let (batch, clock_nodes, stop, hold) = clock;
             assert_eq!(Algo { batch, clock_nodes, stop, hold, ..Algo::default() }.clock_label(), text);
@@ -7990,12 +8049,14 @@ mod tests {
             let clock = [1, 1, 1, 1, 1, 1, 1, 1, 2, 2];
             assert_eq!(players(hold), order.into_iter().zip(clock).collect::<Vec<_>>());
         }
-        for text in ["0", "5/stop:0", "nodes:", "hold:5", "5/hold:0", "5/hold:x", "5/hold", "5/hold:1/hold:1", "5/stop:2/stop:2", "5/slow:1"] {
+        for text in ["0", "5/stop:0", "nodes:", "hold:5", "5/hold:0", "5/hold:x", "5/hold", "5/hold:1/hold:1", "5/stop:2/stop:2", "5/slow:1",
+            "5/hold:sqrt", "5/hold:sqrt:", "5/hold:sqrt:0", "5/hold:sqrt:-1", "5/hold:sqrt:x", "5/hold:sqrt:inf", "5/hold:sqrt:nan", "5/hold:5/hold:sqrt:1", "5/hold:sqrt:1/hold:5"] {
             assert!(Algo::parse_clock(text).is_err(), "{}", text);
         }
         // a hold of 1 is no hold, and the two settings come in either order
         assert_eq!(Algo::parse_clock("6/hold:1").unwrap(), Algo::parse_clock("6").unwrap());
         assert_eq!(Algo::parse_clock("6/stop:9/hold:3").unwrap(), Algo::parse_clock("6/hold:3/stop:9").unwrap());
+        assert_eq!(Algo::parse_clock("6/stop:9/hold:sqrt:3").unwrap(), Algo::parse_clock("6/hold:sqrt:3/stop:9").unwrap());
         assert_eq!(Algo::parse_estimator("os:0.6/learned:0.5").unwrap(), (Estimator::Outcome { epsilon: 0.6 }, Baseline::Learned { alpha: 0.5 }));
         assert_eq!(Algo { baseline: Baseline::Predictive, ..Algo::new(Rule::vanilla(), Estimator::Chance, 1) }.estimator_label(), "cs/predict");
     }
@@ -8320,15 +8381,71 @@ mod tests {
 
     #[test]
     fn holds_that_are_refused() {
-        assert!(clocked("dcfr/predict", "os+even:all/predict", "1000/hold:25/stop:7").check().is_ok());
-        for clock in ["10/hold:3", "5/hold:10", "1/hold:2", "nodes:100/hold:2"] {
+        for clock in ["1000/hold:25/stop:7", "1000/hold:sqrt:0.1/stop:7", "1/hold:sqrt:5"] {
+            assert!(clocked("dcfr/predict", "os+even:all/predict", clock).check().is_ok(), "{}", clock);
+        }
+        for clock in ["10/hold:3", "5/hold:10", "1/hold:2", "nodes:100/hold:2", "nodes:100/hold:sqrt:1"] {
             assert!(clocked("cfr", "es", clock).check().is_err(), "{}", clock);
         }
-        assert!(Algo { hold: 0, ..Algo::default() }.check().is_err());
-        assert!(Algo { hold: 2, ..Algo::new(Rule::vanilla(), Estimator::Full, 1) }.check().is_err());
+        for hold in [Hold::Fixed(0), Hold::Sqrt(0.0), Hold::Sqrt(-1.0), Hold::Sqrt(f64::INFINITY), Hold::Sqrt(f64::NAN)] {
+            assert!(Algo { hold, ..Algo::default() }.check().is_err(), "{:?}", hold);
+        }
+        for hold in [Hold::Fixed(2), Hold::Sqrt(1.0)] {
+            assert!(Algo { hold, ..Algo::new(Rule::vanilla(), Estimator::Full, 1) }.check().is_err());
+        }
         for rule in ["mmd", "plus/restart-avg:0.5", "pcfr+/fit", "pcfr+/shrink:1", "plus/floor:1"] {
             assert!(clocked(rule, "es", "10").check().is_ok(), "{}", rule);
             assert!(clocked(rule, "es", "10/hold:5").check().is_err(), "{}", rule);
+            assert!(clocked(rule, "es", "10/hold:sqrt:1").check().is_err(), "{}", rule);
+        }
+    }
+
+    /// The hold grows with the square root of the traversals made, through the divisors of
+    /// the batch, and changes only between iterations
+    #[test]
+    fn a_growing_hold() {
+        let game = tree_of("kuhn");
+        // 6 traversals a player and iteration: before iteration t each has made 6 (t - 1),
+        // whose square roots are 0, 2.4, 3.5, 4.2, 4.9, 5.5 and 6
+        let holds = [1, 2, 3, 3, 3, 3, 6];
+        for clock in ["6/hold:sqrt:1", "6/hold:sqrt:1/stop:3"] {
+            let mut solver = Solver::new(&game, clocked("linear", "es", clock), 1);
+            for (i, hold) in holds.into_iter().enumerate() {
+                let t = i as u64 + 1;
+                let clock = if solver.algo.stop > 0 { t.min(3) } else { t };
+                let mut order = vec![];
+                for _ in 0..12 {
+                    let (player, t) = solver.traversal();
+                    order.push((player, t, solver.hold));
+                    solver.step();
+                }
+                let players = match hold {
+                    1 => [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1],
+                    2 => [0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1],
+                    3 => [0, 0, 0, 1, 1, 1, 0, 0, 0, 1, 1, 1],
+                    _ => [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1],
+                };
+                assert_eq!(order, players.map(|p| (p, clock, hold)));
+            }
+        }
+        let run = |rule: &str, estimator: &str, clock: &str, change: &dyn Fn(&mut Solver)| {
+            let mut solver = Solver::new(&game, clocked(rule, estimator, clock), 5);
+            for _ in 0..20_050 {
+                change(&mut solver);
+                solver.step();
+            }
+            (solver.hold, (solver.regrets, solver.strategy_sums, solver.instant, solver.baseline, solver.touches))
+        };
+        for (rule, estimator) in [("cfr", "es"), ("dcfr:2:0.5:1/predict", "os/predict")] {
+            // too small to ever hold: the run without
+            let (hold, tiny) = run(rule, estimator, "100/hold:sqrt:0.000001", &|_| ());
+            assert_eq!(hold, 1);
+            assert_eq!(tiny, run(rule, estimator, "100", &|_| ()).1);
+            assert_eq!(run(rule, estimator, "1/hold:sqrt:5", &|_| ()).1, run(rule, estimator, "1", &|_| ()).1);
+            // so large that from iteration 2 on it is the batch: that fixed hold, let go in iteration 1
+            let (hold, large) = run(rule, estimator, "100/hold:sqrt:1000", &|s| assert_eq!(s.hold, if s.steps < 200 { 1 } else { 100 }));
+            assert_eq!(hold, 100);
+            assert_eq!(large, run(rule, estimator, "100/hold:100", &|s| s.hold = if s.steps < 200 { 1 } else { 100 }).1);
         }
     }
 
@@ -8336,19 +8453,25 @@ mod tests {
     /// frozen, and at its end the regrets have moved by the sum. The probe sees them one by one.
     #[test]
     fn a_hold_adds_up_what_its_traversals_sample() {
-        for (name, estimator) in [("kuhn", "es"), ("kuhn", "os/predict"), ("leduc", "es+even:opp"), ("leduc", "cs/predict"), ("leduc", "os+even:all:depth/learned")] {
+        for (name, estimator, clock) in [
+            ("kuhn", "es", "50/hold:25"), ("kuhn", "os/predict", "50/hold:25"), ("leduc", "es+even:opp", "50/hold:25"),
+            ("leduc", "cs/predict", "50/hold:25"), ("leduc", "os+even:all:depth/learned", "50/hold:25"),
+            // 1, 10 and 10 in the three iterations
+            ("kuhn", "es", "50/hold:sqrt:2"), ("leduc", "os+even:all/learned", "50/hold:sqrt:2"),
+        ] {
             let game = tree_of(name);
-            let mut holding = Solver::new(&game, clocked("cfr", estimator, "50/hold:25"), 4);
+            let mut holding = Solver::new(&game, clocked("cfr", estimator, clock), 4);
             let mut frozen = Solver::new(&game, clocked("cfr", estimator, "50"), 4);
             holding.start_probe();
             frozen.start_probe();
             let close = |a: &[f64], b: &[f64]| a.iter().zip(b).all(|(x, y)| (x - y).abs() <= 1e-9 * x.abs().max(1.0));
-            for hold in 0..6 {
+            let mut hold = 0;
+            while holding.steps < 300 {
                 let before = holding.regrets.clone();
                 let mut strategy = vec![];
                 holding.current_strategy(&mut strategy);
                 frozen.frozen = Some(strategy);
-                for i in 0..25 {
+                for i in 0..holding.hold {
                     assert_eq!(holding.regrets, before, "{} {} hold {} traversal {}", name, estimator, hold, i);
                     let (player, t) = holding.traversal();
                     assert_eq!(player, hold % 2);
@@ -8360,12 +8483,13 @@ mod tests {
                 if hold == 0 {
                     assert_eq!(holding.regrets, frozen.regrets);
                 }
-                assert!(holding.regrets != before);
+                assert!(holding.regrets != before || clock.contains("sqrt"));
                 assert!(close(&holding.regrets, &frozen.regrets), "{} {} hold {}", name, estimator, hold);
                 assert!(close(&holding.strategy_sums, &frozen.strategy_sums));
                 let (one, other) = (holding.probe().unwrap(), frozen.probe().unwrap());
                 assert!(close(&one.sum, &other.sum) && close(&one.squares, &other.squares));
                 assert_eq!(one.traversals, other.traversals);
+                hold += 1;
             }
         }
     }
@@ -8377,12 +8501,13 @@ mod tests {
             ("cfr", "es"), ("linear", "cs"), ("plus", "os/learned"), ("dcfr:2:0.5:1", "es/predict"), ("dcfr:2:0.5:1/predict", "es"),
             ("dcfr:2:0.5:1/predict", "os/predict"), ("pcfr+", "cs/mean"), ("pcfr+/guess:prev", "es"), ("pdcfr+/guess:base", "es/predict"), ("dcfr/local", "es"),
         ] {
-            for clock in ["1000/hold:1000", "1000/hold:250/stop:2"] {
+            // the growing hold is 1, 500 and 500 in the three iterations
+            for clock in ["1000/hold:1000", "1000/hold:250/stop:2", "1000/hold:sqrt:20"] {
                 let mut solver = Solver::new(&game, clocked(rule, estimator, clock), 2);
-                let hold = solver.algo.hold;
                 let (mut held, mut now, mut moves) = (vec![], vec![], 0);
                 solver.current_strategy(&mut held);
                 for step in 1..=3 * 2 * 1000 {
+                    let hold = solver.hold;
                     solver.step();
                     solver.current_strategy(&mut now);
                     let gap = now.iter().zip(&held).map(|(a, b)| (a - b).abs()).fold(0.0, f64::max);
@@ -8404,7 +8529,7 @@ mod tests {
         for (rule, estimator, clock) in [
             ("cfr", "es", "10/hold:10"), ("linear", "cs/learned", "20/hold:10"), ("plus", "es/predict", "50/hold:50"),
             ("dcfr:2:0.5:1/predict", "es+even:opp/predict", "100/hold:100"), ("plus/predict", "os+even:all/predict", "50/hold:25"),
-            ("dcfr", "os+even:all:depth/mean", "100/hold:25"),
+            ("dcfr", "os+even:all:depth/mean", "100/hold:25"), ("dcfr:2:0.5:1", "os+even:all/predict", "100/hold:sqrt:0.5"),
         ] {
             let mut solver = Solver::new(&game, clocked(rule, estimator, clock), 9);
             for _ in 0..300_000 {
