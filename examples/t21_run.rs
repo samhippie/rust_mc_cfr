@@ -4,7 +4,7 @@
 //! iterations).
 //!
 //!     t21_run GAME RULE BUDGETS WINDOW OUT [--kick FILE|all AT F]... [--kickby FILE AT]...
-//!         [--track AT OFFSETS]
+//!         [--track AT OFFSETS] [--stop NC]
 //!
 //! GAME is what `lab run --games` takes (`file:PATH` too). BUDGETS are comma-separated, going
 //! up, and counted as `lab run` counts them: iterations plus restart checks. WINDOW is at
@@ -22,7 +22,8 @@
 //! iteration the order is: the kicks, the track, the recorded pass, the budget's strategies;
 //! so all of these see a kick made after that iteration. The run ends at the last budget: an
 //! AT or AT + o it does not reach is an error (exit code 1, and OUT.csv stays empty or is not
-//! made).
+//! made). --stop NC ends it at the first budget where the better of the answer and the last
+//! iterate is below NC, as `lab run --stop` does, once every kick has been made.
 //!
 //! With N infosets and M action slots, numbered as in the tree, writes
 //!
@@ -62,7 +63,7 @@ use std::fmt::Write as _;
 use std::fs::File;
 use std::io::{BufWriter, Write as _};
 
-const USAGE: &str = "t21_run GAME RULE BUDGETS WINDOW OUT [--kick FILE|all AT F]... [--kickby FILE AT]... [--track AT OFFSETS]";
+const USAGE: &str = "t21_run GAME RULE BUDGETS WINDOW OUT [--kick FILE|all AT F]... [--kickby FILE AT]... [--track AT OFFSETS] [--stop NC]";
 
 /// An iteration's counts and its state, as OUT.bin has it
 struct Pass {
@@ -160,7 +161,7 @@ fn main() {
     }
     // the kicks as given: option, FILE, AT, and F if it's one for all
     let mut given: Vec<(&str, &str, u64, Option<f64>)> = vec![];
-    let mut track = None;
+    let (mut track, mut stop) = (None, None);
     let mut rest = &args[5..];
     while !rest.is_empty() {
         match rest {
@@ -176,6 +177,10 @@ fn main() {
             [flag, at, offsets, more @ ..] if flag == "--track" && track.is_none() => {
                 let at = whole(at, "--track AT");
                 track = Some(rising(offsets, "OFFSETS").into_iter().map(|o| (o, at + o)).collect::<Vec<(u64, u64)>>());
+                rest = more;
+            }
+            [flag, nc, more @ ..] if flag == "--stop" && stop.is_none() => {
+                stop = Some(factor(nc).unwrap_or_else(|| fail(&format!("--stop: NC must be a number above 0: {}", nc))));
                 rest = more;
             }
             _ => {
@@ -280,6 +285,9 @@ fn main() {
                 writeln!(csv, "{},{},{},{},{:e},{:e},{},{:e},{},{},{},{},{},{},{},{},{},{}", budget, solver.steps, solver.checks, solver.restarts, nash_conv, nash_conv_last, kind,
                     high - low, tree.infosets(), average.len(), p.step, p.checks, p.restarts,
                     solver.paced_down, solver.paced_up, solver.paced_grown, solver.grow_kept, solver.grow_undone).unwrap();
+            }
+            if stop.is_some_and(|nc| nash_conv.min(nash_conv_last) < nc) && kicks.iter().all(|kick| kick.at <= solver.steps) {
+                break;
             }
         }
         solver.steps
