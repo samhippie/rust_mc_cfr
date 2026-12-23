@@ -197,7 +197,10 @@ if q is not None:
     say(f"Second copy, {len(j)} runs at one and two stages: the ratio differs by at most {(j[np.isfinite(j.ratio)].ratio / j[np.isfinite(j.ratio)].ratio_1 - 1).abs().max():.1e}.")
     say()
     t = c1[(c1.actions == 2) & c1.relative.notna()]
-    say(f"Two actions at one and two stages, the scaled softmax itself against the least-probability game: median relative difference in NashConv {(t.relative / t.tremble - 1).abs().median():.1e}, over 1% on {int(((t.relative / t.tremble - 1).abs() > 0.01).sum())} of {len(t)} runs.")
+    say(f"Two actions at one and two stages, the scaled softmax itself against the least-probability game: median relative difference in NashConv {(t.relative / t.tremble - 1).abs().median():.1e}, over 1% on {int(((t.relative / t.tremble - 1).abs() > 0.01).sum())} of {len(t)} runs, largest {(t.relative / t.tremble - 1).abs().max():.1e}.")
+    say()
+    u = q[(q["copy"] == 1) & (q.actions == 3)].groupby("stages").relative_off
+    say("Three actions, how far the scaled softmax still moved in its last pass, median and largest: " + ", ".join(f"{m:.1e} and {x:.1e} at {n_}" for (n_, m), x in zip(u.median().items(), u.max())) + " stages.")
     say()
 
 (RESULTS / "t31-rest-tables.md").write_text("\n".join(OUT).rstrip() + "\n", encoding="utf-8", newline="\n")

@@ -136,4 +136,6 @@ Two actions, split by the shared table (read after the fact): players must mix 0
 
 Second copy, 30 runs at one and two stages: the ratio differs by at most 7.5e-13.
 
-Two actions at one and two stages, the scaled softmax itself against the least-probability game: median relative difference in NashConv 1.2e-03, over 1% on 2 of 100 runs.
+Two actions at one and two stages, the scaled softmax itself against the least-probability game: median relative difference in NashConv 1.2e-03, over 1% on 2 of 100 runs, largest 3.6e-01.
+
+Three actions, how far the scaled softmax still moved in its last pass, median and largest: 9.9e-04 and 4.8e-02 at 1, 1.0e-03 and 1.3e-02 at 2, 7.8e-02 and 9.9e-02 at 3 stages.
