@@ -56,6 +56,24 @@ def main():
     bad = far & ((g.n >= 2) != (g.ratio >= 1))
     say(f"Window (T1): {len(g)} points, {far.sum()} off the 5% margin, {bad.sum()} of them wrong; by prediction scale: {bad.groupby(g.th).sum().to_dict()}.", "")
 
+    d2 = pd.read_csv(RES / "t32-dial2.csv")
+    m2 = d2.groupby(["family", "other", "d", "rule"]).best.median().unstack()[ORDER]
+    say("Two more lines, the other share at 0.55 and 0.7: medians of five copies", "")
+    table(m2.sort_index(ascending=[True, True, False]))
+    e2 = pd.DataFrame({r: {k: fit(m2[r].loc[k][lambda s: s.index <= 0.03]) for k in m2.index.droplevel("d").unique()} for r in ORDER}).round(2)
+    e2.index = [f"{a}* = d, {b}" for a, b in e2.index]
+    table(e2)
+    st, sr = pd.read_csv(RES / "t32-start.csv"), pd.read_csv(RES / "t32-start-random.csv")
+    say("The window by the strategies of the first pass (T3): y* solved within 30,000 passes at d = 0.001, own PDCFR+", "")
+    rows = []
+    for (a, b, th, k, e0), g0 in st.groupby(["x0", "y0", "th", "k", "early"], sort=False):
+        span = lambda c: " ".join(f"{v:.2f}" for v in g0.y[g0[c]]) or "none"  # noqa: E731
+        rows.append({"start": f"({a}, {b})", "scale": th, "first passes": f"{k} at {e0}" if k else "same", "predicted": span("fast"), "measured": span("solved")})
+    table(pd.DataFrame(rows).set_index("start"))
+    for what, z0 in (("table cases", st), ("random starts", sr)):
+        off = (z0.ratio - 1).abs() > 0.05
+        say(f"{what}: {len(z0)} points, {off.sum()} off the 5% margin with {(off & (z0.fast != z0.solved)).sum()} wrong; on the margin {(~off).sum()} with {(~off & (z0.fast != z0.solved)).sum()} wrong, of which predicted slow and solved {(~off & ~z0.fast & z0.solved).sum()}.", "")
+
     say("## The square", "")
     s = pd.read_csv(RES / "t32-square.csv.gz")
     n = s.groupby(["x", "y", "rule"]).best.count().unstack()

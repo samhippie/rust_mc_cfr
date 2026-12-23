@@ -1,6 +1,7 @@
 """Topic 32, first step: the dial and the square
 
     python experiments/t32_runs.py dial | square      -> results/t32-dial.csv, results/t32-square.csv.gz
+    python experiments/t32_runs.py dial2              -> results/t32-dial2.csv: the dial with the other share at 0.55 and 0.7
 
   dial    x* = d (player 1, who updates first, near the edge) and y* = d with the other share at 0.4, 0.5, 0.6,
           and Cai et al.'s game; d from 0.1 to 0.0003; the seven rules of t32_common.RULES; copies 1 to 5
@@ -52,10 +53,14 @@ def one(tag, games, rules, most):
     return pd.read_csv(keep, dtype={"best": "Int64", "last": "Int64"})
 
 
-def dial():
+def dial2():
+    return (t for t in dial((0.55, 0.7)) if "_cai_" not in t[0])
+
+
+def dial(others=(0.4, 0.5, 0.6)):
     for d in D:
         for fam in ("x", "y"):
-            for o in (0.4, 0.5, 0.6):
+            for o in others:
                 x, y = (d, o) if fam == "x" else (o, d)
                 p = f"trees/dial_{fam}_{o}_{d}.tree"
                 C.save(C.HOME / p, f"{fam}{o}:{d}", [[1]], [[C.square(x, y)]])
@@ -80,7 +85,7 @@ def square():
 
 def main():
     part = sys.argv[1]
-    tasks = list({"dial": dial, "square": square}[part]())
+    tasks = list({"dial": dial, "dial2": dial2, "square": square}[part]())
     (C.HOME / "raw").mkdir(exist_ok=True)
     start = time.time()
     # the smallest shares take longest
@@ -90,7 +95,7 @@ def main():
     d = pd.concat(parts, ignore_index=True)
     name = d.game.str.extract(r"file:trees/(?:dial|sq)_(.*?)\.tree(?:\+scale:(.*))?$")
     d["copy"] = ((name[1].astype(float) - 1) * 1e10).round().astype(int)
-    if part == "dial":
+    if part != "square":
         d[["family", "other", "d"]] = name[0].str.split("_", expand=True)
         cols = ["family", "other", "d"]
     else:
