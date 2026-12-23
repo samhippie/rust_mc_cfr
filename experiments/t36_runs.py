@@ -12,6 +12,7 @@
                                                      (rule `UCF cut F`: /initial:F), and which infosets have it -> results/t36-loss.csv.gz
     python experiments/t36_runs.py tie               SIGNAL's near-tie (NEAR) taken out or made worse, 200,000 iterations -> results/t36-tie.csv.gz,
                                                      and the traits of these games                              -> results/t36-tie-traits.csv
+    python experiments/t36_runs.py fix               Leduc without the actions that keep switching: experiments/t36_fix.py runs -> results/t36-fix.csv.gz
 
 A row is one run. `end`: log10 of the better of the answer's and the last iterate's NashConv over the ORIGINAL game's payoff range at the last
 checkpoint (`steps`; a run ends early at 1e-12), `tail` the same for the last iterate alone. `to6`, `to9`, `to11`: the first checkpoint at or
@@ -283,6 +284,11 @@ def loss(_):
     return 0
 
 
+def fix(_):
+    import t36_fix
+    return t36_fix.runs()
+
+
 def tie(_):
     import t36_traits as T
     n = {r["what"]: r["n"] for r in G.removals(SIGNAL)}
@@ -308,8 +314,8 @@ def tie(_):
 
 if __name__ == "__main__":
     G.idle()
-    stages = {"sturdy": sturdy, "down": down, "cost": cost, "fold": folds, "fold20": lambda games: folds(games, range(101, 121)), "loss": loss, "tie": tie}
-    if sys.argv[1:] not in (["loss"], ["tie"]) and (len(sys.argv) < 3 or sys.argv[1] not in stages):
+    stages = {"sturdy": sturdy, "down": down, "cost": cost, "fold": folds, "fold20": lambda games: folds(games, range(101, 121)), "loss": loss, "tie": tie, "fix": fix}
+    if sys.argv[1:] not in (["loss"], ["tie"], ["fix"]) and (len(sys.argv) < 3 or sys.argv[1] not in stages):
         sys.exit(__doc__)
     held = {"leduc:bets=2-2+noise:0.03:8029", "signal:seed=4448", "leduc:bets=2-2+mistake:30:0.25:6046", "signal:seed=3402"}
     if held & set(sys.argv[2:]) and "--held" not in sys.argv:

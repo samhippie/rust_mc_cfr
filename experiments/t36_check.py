@@ -5,6 +5,7 @@
     python experiments/t36_check.py compare reference|down|more    these beside the stored tables
     python experiments/t36_check.py plans                 F2 and the gap at 20 other optimal plans of six games
     python experiments/t36_check.py lists                 the two exploring games' supports, action by action
+    python experiments/t36_check.py free                  which actions some optimal plans play and others don't, and what cutting them changes -> results/t36-free.csv
     python experiments/t36_check.py outcomes              solved by 10,000 and stuck at 50,000 again from the raw curves, beside t36-down.csv.gz
     python experiments/t36_check.py runs                  six of the removals run again with the lab's binary
 
@@ -74,7 +75,8 @@ class Seqs:
 
 
 class Game:
-    def __init__(s, path, span=None):
+    def __init__(s, path, span=None, cut=()):
+        """cut: (the file's infoset, the action's place in it) left out"""
         b = Path(path).read_bytes()
         magic, name, n, e, m = struct.unpack_from("<8s4Q", b, 0)
         assert magic == b"CFRTREE1"
@@ -89,6 +91,7 @@ class Game:
         who = b[pos + 12 * e:pos + 12 * e + m]
         assert first == e and len(b) == pos + 12 * e + 9 * m
         s.p, s.U, number = (Seqs(), Seqs()), {}, {}
+        s.act = [[None], [None]]                                                # an action's place in the file's infoset
         s.file = [[], []]                                                       # the file's number of each player's infosets
         s.nodes, ends = n, []
         stack = [(0, 0, 0, Q(1))]
@@ -105,19 +108,22 @@ class Game:
                 p = k - 2
                 me, mine, other = s.p[p], (a, c)[p], (a, c)[1 - p]
                 assert who[info] == p
+                left = [j for j in range(edges) if (info, j) not in cut]
+                assert left
                 if info not in number:
                     number[info] = len(me.up)
                     s.file[p].append(info)
                     me.up.append(mine)
                     me.below[mine].append(number[info])
-                    me.acts.append(list(range(len(me.at), len(me.at) + edges)))
-                    me.at += [number[info]] * edges
-                    me.below += [[] for _ in range(edges)]
+                    me.acts.append(list(range(len(me.at), len(me.at) + len(left))))
+                    me.at += [number[info]] * len(left)
+                    me.below += [[] for _ in left]
+                    s.act[p] += left
                     me.seen.append({})
                 i = number[info]
-                assert me.up[i] == mine and len(me.acts[i]) == edges           # perfect recall
+                assert me.up[i] == mine and len(me.acts[i]) == len(left)           # perfect recall
                 me.seen[i][other] = me.seen[i].get(other, 0) + w
-                for j, q in enumerate(me.acts[i]):
+                for j, q in zip(left, me.acts[i]):
                     stack.append((kids[at + j], *((q, c) if p == 0 else (a, q)), w))
         s.span = Q(span if span is not None else max(ends) - min(ends))
         s.unit = Q(2) ** math.frexp(float(s.span))[1]                          # a power of two, so that scaling is exact
@@ -816,6 +822,7 @@ def hand():
         D = (2 * q - 1) - (2 * r_ - 1) / 2
         got, by = by_reach(g, S, plan), 0.1 / math.sqrt(2 * pick * (q * q + (1 - q) ** 2) + (1 - pick) / 2 * (r_ * r_ + (1 - r_) ** 2) + (pick * pick + (1 - pick) ** 2) * D * D / 2)
         say(near(got["F2"], by) and got["F2_kept"] == 2 and proof(g, S, plan)["inside"] < 1e-15, f"F2 that depends on the plan: {got['F2']:.9g}, by hand {by:.9g}")
+    hand_free(f, say, near)
     f.unlink()
     import t36_games as G
     for game, F, gap, share, played in (("duel:seed=2768", 0.00033, None, 0.415, 12), ("duel:seed=1505", 1.0, 1.7e-7, 0.0011, 8)):
@@ -1027,6 +1034,373 @@ def lists():
     return bad
 
 
+# ---------------------------------------------------------------- free actions
+
+PLAIN = "leduc:cap=1"
+THREE = [TWO[0], PLAIN, TWO[1]]
+CALL = (54, "c")                                                               # P2 with 2, after c
+CLASSES = ("free", "always played", "never played", "not reached by its player")
+
+
+def share(g, S, p, j, sign, x):
+    """The smallest (sign 1) or largest (-1) share of sequence j at its infoset over p's optimal plans that reach it. A ratio's extreme r is where
+    the best of weight(j) - r weight(parent) over all optimal plans is 0: start from a plan's share and take the better plan's until that holds"""
+    F, u = g.program[p], g.p[p].up[g.p[p].at[j]]
+    zero, r = F.zeros([k for k in range(g.n[p]) if k not in set(S[p])], S[1 - p]), x[j] / x[u]
+    for _ in range(60):
+        c = [Q(0)] * F.size
+        c[j], c[u] = Q(sign), -sign * r
+        x = F.solve(c, zero)[1]
+        if sign * (x[j] - r * x[u]) >= -1e-15 or x[u] < 1e-11:
+            return float(r)
+        r = x[j] / x[u]
+    return math.nan
+
+
+def without(g, S, p, gone, aim=None):
+    """p's optimal plan with the sequences `gone` at 0 that has the largest weight on sequence `aim`; None if there is no such plan. First their
+    weight is made as small as it goes, which always has an answer (HiGHS can fail on a program without one instead of saying so)"""
+    F = g.program[p]
+    zero = F.zeros([k for k in range(g.n[p]) if k not in set(S[p])], S[1 - p])
+    gone = [j for j in gone if j in set(S[p])]
+    x = None
+    if gone:
+        c = [Q(0)] * F.size
+        for j in gone:
+            c[j] = Q(1)
+        x = F.solve(c, zero)[1]
+        least = float(sum(x[j] for j in gone))
+        if least > 1e-12:
+            if least < SURE_WEIGHT:
+                print("doubtful: smallest weight", least, "of", p, gone, flush=True)
+            return None
+    c = [Q(0)] * F.size
+    if aim is not None:
+        c[aim] = Q(-1)
+    _, x, vp, vd = F.solve(c, zero + gone)
+    assert max(vp, vd) < 1e-12, (vp, vd, p, gone)
+    return x
+
+
+def kind_of(g, S, mid, by, p, j):
+    """One action's class and figures. mid: both players' centres, by: the gaps there"""
+    me, s = g.p[p], set(S[p])
+    i = me.at[j]
+    u, rest = me.up[i], [k for k in me.acts[i] if k != j]
+    out = dict(own=float(mid[p][u]), others=float(g.reach(p, i, mid[1 - p])), met=any(o in set(S[1 - p]) for o in me.seen[i]), choices=len(me.acts[i]), played=len(s & set(me.acts[i])),
+               spare=True, centre=None, low=None, high=None, reach0=None, reach1=None, gap=None)
+    if u not in s:
+        return out | {"class": CLASSES[3]}
+    out["centre"] = float(mid[p][j] / mid[p][u])
+    if j not in s:
+        return out | {"class": CLASSES[2], "low": 0.0, "high": 0.0, "gap": by.get((p, j))}
+    if out["played"] == 1:
+        return out | {"class": CLASSES[1], "low": 1.0, "high": 1.0, "reach0": 0.0, "spare": without(g, S, p, [j]) is not None, "reach1": float(without(g, S, p, [], u)[u])}
+    for name, gone, sign in (("reach0", [j], 1), ("reach1", rest, -1)):
+        x = without(g, S, p, gone, u)
+        assert x is None or abs(g.losses(1 - p, x)[1][0] + g.losses(p, mid[1 - p])[1][0]) < 1e-12    # it is optimal: the other gets no more than the value
+        if name == "reach0":
+            out["spare"] = x is not None                                       # some optimal plan doesn't play it, whether it gets there or not
+        out[name] = float(x[u]) if x else 0.0                                  # the infoset's largest weight with the action never (0) or always (1) taken there
+    out["low"] = 0.0 if out["reach0"] > SURE_WEIGHT else share(g, S, p, j, 1, mid[p])
+    out["high"] = 1.0 if out["reach1"] > SURE_WEIGHT else share(g, S, p, j, -1, mid[p])
+    out["doubt"] = [k for k in ("reach0", "reach1") if 1e-13 < out[k] <= SURE_WEIGHT] + [k for k, v in (("low", out["low"]), ("high", 1 - out["high"])) if 0 < v < 1e-9]
+    return out | {"class": CLASSES[0] if out["reach0"] > SURE_WEIGHT else CLASSES[1]}
+
+
+def middle(g):
+    S, inner, _ = supports(g)
+    K = flat(g, S)[1]
+    mid = [snapped(g, p, S, centre(g, p, S, snapped(g, p, S, inner[p])[0], K[p].shape[1], True)[0])[0] for p in (0, 1)]
+    return S, [k.shape[1] for k in K], mid
+
+
+def worst_new(g, mid, p, gone, h, S2, most=5000):
+    """h is the game g without some actions, `gone` those of player p, S2 h's supports. The largest loss in the full game, over the range, of a plan of
+    the other player q that is optimal in h. In the full game's own terms: q plays nothing outside its support in h, p loses nothing on its own, and
+    p's losses t >= 0 stay for all actions but `gone`, whose losses may be negative. What p gains by playing one of those, j, and then a fixed way to go
+    on is minus the losses of all these steps. So one program for every pure way to go on after j, and the best of them is the largest gain with j.
+    Returns the loss of a plan for the best ways of all j together, from the tree, and the sum of the largest gains, which no plan can pass"""
+    q, me = 1 - p, g.p[p]
+    H, n = g.program[q], g.program[q].size
+    best = g.losses(p, mid[q])[1][0]
+    at = [{(g.file[r][g.p[r].at[j]], g.act[r][j]): j for j in range(1, g.n[r])} for r in (0, 1)]
+    to = [[0] + [at[r][h.file[r][h.p[r].at[j]], h.act[r][j]] for j in range(1, h.n[r])] for r in (0, 1)]    # h's sequences in g
+    zero = [to[q][j] for j in range(h.n[q]) if j not in set(S2[q])] + [H.t + to[p][j] for j in S2[p] if j]
+    here = {h.file[q][i] for i in range(len(h.p[q].up))}
+    zero += [j for j in range(1, g.n[q]) if g.file[q][g.p[q].at[j]] in here and j not in set(to[q])]        # q's own cut actions
+    low = list(H.low)
+    for j in gone:
+        low[H.t + j] = None
+    high = [None] * n
+    for k in zero:
+        high[k] = Q(0)
+
+    def solve(ways):
+        """ways: [(j, how p goes on)] -> the largest sum of the gains, q's plan"""
+        c = [Q(0)] * n
+        for j, way in ways:
+            for k in way:
+                c[H.t + k] += g.big[p][me.at[k]]
+            while j:
+                c[H.t + j] += g.big[p][me.at[j]]
+                j = me.up[me.at[j]]
+        z, vp, vd = lp(c, H.table, H.b, low, high)
+        assert vp < 1e-12 and vd < 1e-9, (vp, vd)
+        return -sum(a * b for a, b in zip(c, z)) + Q(vd), z[:g.n[q]]          # with the gap to the dual bound, so nothing is larger
+
+    left = h.losses(p, h.program[q].solve(h.program[q].value)[1])[1][0]        # what p gets in h
+    total, plan, tops, count = Q(0), None, [], 0
+    for j in gone:
+        ways = after(g, p, j, most)
+        assert ways is not None, "too many ways to go on"
+        some = [(*solve([(j, way)]), way) for way in ways]
+        count += len(ways)
+        top = max(some, key=lambda x: x[0])
+        tops.append((j, top[2]))
+        total += max(top[0], 0)
+        loss = g.losses(p, top[1])[1][0]
+        if plan is None or loss > plan:
+            plan = loss
+    if len(gone) > 1:
+        plan = max(plan, g.losses(p, solve([(j, w) for j, w in tops])[1])[1][0])
+    scale = float(g.unit / g.span)
+    return float(plan - best) * scale, float(left + total - best) * scale, count
+
+
+def spots(raw, g):
+    """{(the lab's infoset number, the action's letter): (player, sequence)}"""
+    out = {}
+    for p in (0, 1):
+        for j in range(1, g.n[p]):
+            f = g.file[p][g.p[p].at[j]]
+            out[int(raw.ids[f]), raw.acts[f][g.act[p][j]]] = p, j
+    assert len(out) == sum(g.n) - 2
+    return out
+
+
+def switching(game):
+    """{(infoset, letter): dict(rule: flips), where} from the stored table"""
+    out = {}
+    for r in table("t36-moves.csv.gz"):
+        if r["game"] == game:
+            x = out.setdefault((int(r["infoset"]), r["action"]), dict(where=r["where"], rules={}, windows=0))
+            x["rules"][r["rule"]] = x["rules"].get(r["rule"], 0) + int(r["flips"])
+            x["windows"] += 1
+    return out
+
+
+def opened(game, n=0, cut=(), keep=None):
+    """The game's tree by t36_games, and my reading of it. cut: (infoset, letter) to leave out"""
+    import t36_games as G
+    raw, f = keep or (G.removed(game, n) if n else G.base(game)), OWN / f"free-{os.getpid()}.tree"
+    raw.save(f)
+    at = {int(i): k for k, i in enumerate(raw.ids)}
+    g = Game(f, raw.range, {(at[i], raw.acts[at[i]].index(a)) for i, a in cut})
+    f.unlink()
+    return raw, g
+
+
+def hand_free(f, say, near):
+    """Three small games for the classes, the joint cuts and the new optimal plans; numbers are the infosets' and the actions' places"""
+    def look(root, infosets):
+        g = Game(write(f, root, infosets))
+        S, dims, mid = middle(g)
+        by = gaps(g, S, mid)[0]
+        at = {(g.file[p][g.p[p].at[j]], g.act[p][j]): (p, j) for p in (0, 1) for j in range(1, g.n[p])}
+        return g, S, dims, mid, at, {x: kind_of(g, S, mid, by, *pj) for x, pj in at.items()}
+
+    def new(g, mid, at, *gone):
+        p = at[gone[0]][0]
+        h = Game(f, g.span, set(gone))
+        r = worst_new(g, mid, p, [at[x][1] for x in gone], h, supports(h)[0])
+        assert near(r[0], r[1], 1e-5) or abs(r[0]) < 1e-9 > abs(r[1]), r
+        return r[0]
+    # the line with s from 0.3 to 0.5: the column player plays 1/2, s, 1/2 - s. So L is always 1/2, R from 0.3 to 0.5, and R' from 0 to 0.2 is free.
+    # Without R' the row player still has to play its two good rows half and half: nothing new
+    g, S, dims, mid, at, k = look(matrix_game([[1, -1, -1], [-1, 1, 1], [0, -0.5, 0.75]]), [0, 1])
+    c = [k[1, a] for a in range(3)]
+    say([x["class"] for x in c] == ["always played"] * 2 + ["free"] and all(near(a, b, 1e-12) for x, y in zip(c, ((0.5, 0.5), (0.3, 0.5), (0, 0.2))) for a, b in zip((x["low"], x["high"]), y) if b)
+        and c[2]["low"] == 0 and k[0, 2]["class"] == "never played", f"shares on the line: {[(x['class'], round(x['low'], 9), round(x['high'], 9)) for x in c]}")
+    say(abs(new(g, mid, at, (1, 2))) < 1e-9 and largest(g, S, 1, [at[1, 2][1], at[1, 1][1]])[0] == [(at[1, 2][1],)], "    without R' the row player has no new plan; R and R' can't both go")
+    # the row player gets 0 for its first row and 0 or -1 for its second. The column player may play anything, the row player only row 1.
+    # Without column 2 any row plan is optimal, and the second row loses 1, the whole range. Both columns are free, but not together
+    g, S, dims, mid, at, k = look(matrix_game([[0, 0], [0, -1]]), [0, 1])
+    fits, never = largest(g, S, 1, [at[1, 1][1], at[1, 0][1]])
+    say(all((k[1, a]["class"], k[1, a]["low"], k[1, a]["high"]) == ("free", 0, 1) for a in (0, 1)) and k[0, 0]["class"] == "always played" and dims == [0, 1] and near(new(g, mid, at, (1, 1)), 1)
+        and abs(new(g, mid, at, (1, 0))) < 1e-9 and len(fits) == 2 and fits[0] == (at[1, 1][1],) and never == [{at[1, 0][1], at[1, 1][1]}], "two free columns, one a threat: cutting it lets a plan in that loses 1; both together can't go")
+    # out for 0, or in and then matching pennies: out and in are free. After `in` both sides are always 1/2, yet a plan that stays out plays neither.
+    # Without one of them the other player may guess the other one always, which loses 1 of the range 2 in the full game
+    g, S, dims, mid, at, k = look((0, 0, [("end", 0.0), matrix_game([[1, -1], [-1, 1]], 1, 2)]), [0, 0, 1])
+    say([k[x]["class"] for x in ((0, 0), (0, 1), (1, 0), (1, 1))] == ["free", "free", "always played", "always played"] and all(near(k[1, a]["low"], 0.5) and near(k[1, a]["high"], 0.5) for a in (0, 1))
+        and without(g, S, 0, [at[1, 0][1]]) is not None and near(new(g, mid, at, (1, 0)), 0.5), "in or out: 1/2 whenever it comes in, and still an optimal plan without one side; cutting that side lets in a plan that loses 1/2")
+    # a threat nobody carries out: player 1 stays out for 0; after `in` player 2 gives it -1 or -2 or +1. Player 2's infoset isn't reached: it may play
+    # the third action up to 1/2 (against -1) or 2/3 (against -2). All three are free although nothing there is ever seen; none reaches 1 but the first two
+    g, S, dims, mid, at, k = look((0, 0, [("end", 0.0), (1, 1, [("end", -1.0), ("end", -2.0), ("end", 1.0)])]), [0, 1])
+    c = [k[1, a] for a in range(3)]
+    say([x["class"] for x in c] == ["free"] * 3 and [x["met"] for x in c] == [False] * 3 and [round(x["high"], 9) for x in c] == [1, 1, round(2 / 3, 9)] and k[0, 1]["class"] == "never played", "an infoset the other never comes to: all three actions free")
+
+
+def largest(g, S, p, X):
+    """The largest subsets of X (sequences of p, the most wanted first) that some optimal plan leaves at 0 together, and the smallest sets that none does"""
+    from itertools import combinations
+    if without(g, S, p, X):
+        return [tuple(X)], []
+    never = []
+    for k in range(1, min(len(X), 3) + 1):                                      # what holds a clash clashes too; those of four and more show up below
+        never += [set(c) for c in combinations(X, k) if not any(n <= set(c) for n in never) and without(g, S, p, c) is None]
+    for k in range(len(X), -1, -1):
+        fits = [c for c in combinations(X, k) if not any(n <= set(c) for n in never) and without(g, S, p, c) is not None]
+        if fits:
+            return fits, never
+
+
+def joint(game, raw, g, S, dims, mid, gone):
+    """The game without `gone` ({(infoset, letter)}): its value, the dimensions of both optimal sets, and what new optimal plans of each player lose in the full game"""
+    at = spots(raw, g)
+    _, h = opened(game, cut=gone, keep=raw)
+    S2, dims2, mid2 = middle(h)
+    mine = [[at[x][1] for x in gone if at[x][0] == p] for p in (0, 1)]
+    out = dict(cut=sorted(gone), value=float(g.losses(0, mid[1])[1][0] * g.unit), value_cut=float(h.losses(0, mid2[1])[1][0] * h.unit), dims=dims, dims_cut=dims2,
+               infosets=[len(x.up) for x in g.p], infosets_cut=[len(x.up) for x in h.p], played=[len(s) - 1 for s in S], played_cut=[len(s) - 1 for s in S2], proof=proof(h, S2, mid2))
+    for q in (0, 1):
+        start = time.time()
+        loss, top, ways = worst_new(g, mid, 1 - q, mine[1 - q], h, S2) if mine[1 - q] else (0.0, 0.0, 0)
+        out[f"new{q + 1}"] = dict(loss=loss, bound=top, ways=ways, seconds=time.time() - start)
+    return out
+
+
+def alone(game, raw, g, mid, x):
+    """The game's value without one action: what each player surely gets there with a plan of the cut game, counted on the tree in fractions, over the
+    range and against the full game's value. Two numbers that agree leave no doubt, whatever the programs did"""
+    h = opened(game, cut={x}, keep=raw)[1]
+    plan = [h.program[p].solve(h.program[p].value)[1] for p in (0, 1)]
+    full = (-g.losses(1, mid[0])[1][0], g.losses(0, mid[1])[1][0])
+    cut_ = (-h.losses(1, plan[0])[1][0], h.losses(0, plan[1])[1][0])
+    return dict(action=x, least=float((cut_[0] - full[1]) * g.unit / g.span), most=float((cut_[1] - full[0]) * g.unit / g.span))
+
+
+def free_one(game):
+    idle()
+    done = OWN / f"free-{own_path(game, 0).name}"
+    if done.exists():
+        return json.loads(done.read_text())
+    start = time.time()
+    import t36_games as G
+    raw, g = opened(game)
+    S, dims, mid = middle(g)
+    by, at, sw = gaps(g, S, mid)[0], spots(raw, g), switching(game)
+    assert not set(sw) - set(at)
+    rows = []
+    for (i, a), (p, j) in sorted(at.items()):
+        if game != TWO[1] or j in set(S[p]) or (i, a) in sw:                    # the signal game: only what is played or switches
+            where = G.spoken(raw.labels[g.file[p][g.p[p].at[j]]])
+            assert (i, a) not in sw or sw[i, a]["where"] == where, (sw[i, a], where)
+            rows.append(dict(game=game, infoset=i, action=a, player=p + 1, where=where) | kind_of(g, S, mid, by, p, j) | dict(rules=sw.get((i, a), {}).get("rules", {}), windows=sw.get((i, a), {}).get("windows", 0)))
+    out = dict(game=game, played=[len(s) - 1 for s in S], dims=dims, value=float(g.losses(0, mid[1])[1][0] * g.unit), span=float(g.span), proof=proof(g, S, mid), rows=rows, X=[], fits=[], never=[], cuts=[])
+    name = {x: k for k, x in at.items()}
+    best = set()
+    for p in (0, 1):
+        X = sorted((x for x in rows if x["class"] == "free" and x["rules"] and x["player"] == p + 1), key=lambda x: -sum(x["rules"].values()))
+        X = [at[x["infoset"], x["action"]][1] for x in X]
+        fits, never = largest(g, S, p, X) if X else ([()], [])
+        out["X"].append([name[p, j] for j in X]), out["fits"].append([[name[p, j] for j in c] for c in fits]), out["never"].append([sorted(name[p, j] for j in c) for c in never])
+        best |= {name[p, j] for j in fits[0]}
+    # random corners of the optimal sets must keep to the ranges
+    rng, seen = np.random.default_rng(36), 0
+    for p in (0, 1):
+        F, no = g.program[p], [j for j in range(g.n[p]) if j not in set(S[p])]
+        for _ in range(60):
+            c = [Q(0)] * F.size
+            for j in S[p]:
+                c[j] = Q(float(rng.normal()))
+            x = F.solve(c, F.zeros(no, S[1 - p]))[1]
+            for r in rows:
+                q, j = at[r["infoset"], r["action"]]
+                u = g.p[p].up[g.p[p].at[j]] if q == p else None
+                if u is not None and x[u] > 1e-6:
+                    assert r["low"] - 1e-8 <= x[j] / x[u] <= r["high"] + 1e-8, (r, float(x[j] / x[u]))
+                    seen += 1
+    out["corners"] = seen
+    for gone in [best] + ([{CALL}] if "leduc" in game and {CALL} != best else []):
+        if gone:
+            out["cuts"].append(joint(game, raw, g, S, dims, mid, gone))
+    out["alone"] = [alone(game, raw, g, mid, (x["infoset"], x["action"])) for x in rows if x["rules"] and x["played"] > 1 and x["class"] in CLASSES[:2]]
+    out["seconds"] = time.time() - start
+    done.write_text(json.dumps(out))
+    return out
+
+
+def rate_one(n):
+    """What one of Leduc's removals takes away, and the game's value after it by my own programs"""
+    idle()
+    done = OWN / f"rate-{n}.json"
+    if done.exists():
+        return json.loads(done.read_text())
+    import t36_games as G
+    was, now = G.base(TWO[0]), G.removed(TWO[0], n)
+    left = {int(i): a for i, a in zip(now.ids, now.acts)}
+    gone = [(int(i), a) for i, acts in zip(was.ids, was.acts) if int(i) in left for a in acts if a not in left[int(i)]]
+    h = opened(TWO[0], keep=now)[1]
+    x = [h.program[p].solve(h.program[p].value)[1] for p in (0, 1)]
+    v = [float(h.losses(p, x[1 - p])[1][0] * h.unit) for p in (0, 1)]          # what each gets at best against the other's plan
+    r = dict(n=n, gone=gone, value=v[0], error=v[0] + v[1], span=float(h.span))
+    done.write_text(json.dumps(r))
+    return r
+
+
+def free():
+    from concurrent.futures import ProcessPoolExecutor
+
+    from t34_runs import training
+    assert (training() or 0) <= 24.7
+    kinds = {}
+    for r in table("t36-down.csv.gz"):
+        if r["game"] == TWO[0] and r["kind"] in ("action", "history"):
+            kinds.setdefault(int(r["n"]), (r["kind"], r["what"], []))
+            if r["rule"] == "UCF":
+                kinds[int(r["n"])][2].append("unsolved" if r["stuck"] == "True" else "solved" if r["to11"] and float(r["to11"]) <= 10000 else "between")
+    with ProcessPoolExecutor(2, max_tasks_per_child=1) as pool:
+        big = [pool.submit(free_one, g) for g in (THREE[2], THREE[0], THREE[1])]
+        small = [pool.submit(rate_one, n) for n in sorted(kinds)]
+        got, rate = {r["game"]: r for r in (x.result() for x in big)}, [x.result() for x in small]
+    keep = ["game", "infoset", "action", "player", "where", "class", "low", "high", "centre", "own", "others", "met", "reach0", "reach1", "gap", "spare", "choices", "played", "switches", "flips", "windows"]
+    with open(ROOT / "results/t36-free.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, keep, extrasaction="ignore")
+        w.writeheader()
+        for game in THREE:
+            r = got[game]
+            some = [x for x in r["rows"] if x["class"] == "free" or x["rules"]]
+            for x in some:
+                w.writerow(x | dict(switches=" ".join(x["rules"]), flips=sum(x["rules"].values())))
+            print(f"\n{game}: value {r['value']:.9g}, range {r['span']:.6g}, played {r['played']}, dimensions {r['dims']}, {r['corners']} shares at random corners inside their ranges, {r['seconds']:.0f} s; proof {r['proof']}")
+            for c in CLASSES:
+                at = [x for x in r["rows"] if x["class"] == c]
+                print(f"    {c}: {len(at)} actions, {sum(bool(x['rules']) for x in at)} switch, {sum(x['met'] for x in at)} where the other's equilibria come")
+            print("    doubtful:", [(x["infoset"], x["action"], x["doubt"], x["low"], x["high"], x["reach0"], x["reach1"]) for x in r["rows"] if x.get("doubt")])
+            print("    switching:")
+            for x in sorted((x for x in some if x["rules"]), key=lambda x: -sum(x["rules"].values())):
+                print("   ", x["infoset"], x["action"], x["where"], x["rules"], x["class"], *(f"{k} {x[k]:.4g}" if x[k] is not None else f"{k} -" for k in ("low", "high", "centre", "own", "others", "reach0", "reach1", "gap")), "" if x["met"] else "not met")
+            for p in (0, 1):
+                print(f"    P{p + 1}: X {r['X'][p]}; largest that fit {len(r['fits'][p])}: {r['fits'][p][:6]}; clashes {r['never'][p]}")
+            print("    value moves without one action (player 1's, over the range):", {f"{x['action'][0]}{x['action'][1]}": (x["least"], x["most"]) for x in r["alone"]})
+            for c in r["cuts"]:
+                print("    cut", {k: v for k, v in c.items()})
+    seq = {(x["infoset"], x["action"]): x for x in got[TWO[0]]["rows"]}
+    v, only = got[TWO[0]]["value"], []
+    print("\nremovals of actions and histories:", len(rate))
+    for r in rate:
+        kind, what, ends = kinds[r["n"]]
+        at = [seq[tuple(x)] for x in r["gone"]]
+        r |= dict(classes=[x["class"] for x in at], moved=(r["value"] - v) / r["span"], ends=ends, major=next((e for e in ("solved", "unsolved") if 2 * ends.count(e) > len(ends)), "between"))
+        if set(r["classes"]) == {"free"}:
+            only.append(r["n"])
+        print(r["n"], kind, what, "| took", [(x["infoset"], x["action"], x["class"], "-" if x["centre"] is None else float(f"{x['centre']:.3g}"), "met" if x["met"] else "not met", "switches" if x["rules"] else "") for x in at],
+              f"| value moves by {r['moved']:.3e} of the range (error {r['error']:.0e})", "|", (ends, r["major"]) if r["n"] in only else "")
+    (OWN / "rate-all.json").write_text(json.dumps(rate))
+    print("only free:", only)
+
+
 # ---------------------------------------------------------------- the outcomes
 
 
@@ -1129,7 +1503,7 @@ if __name__ == "__main__":
         sys.exit(own(sys.argv[2]))
     elif what == "compare" and sys.argv[2:] and sys.argv[2] in CHOSEN:
         sys.exit(compare(sys.argv[2]))
-    elif what in ("outcomes", "runs", "plans", "lists"):
-        sys.exit(dict(outcomes=outcomes, runs=runs, plans=plans, lists=lists)[what]())
+    elif what in ("outcomes", "runs", "plans", "lists", "free"):
+        sys.exit(dict(outcomes=outcomes, runs=runs, plans=plans, lists=lists, free=free)[what]())
     else:
         sys.exit(__doc__)
