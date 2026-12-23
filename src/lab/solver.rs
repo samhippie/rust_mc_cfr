@@ -349,6 +349,14 @@ pub struct Rule {
     /// from the run's random stream. With `:own`, P is the infoset's own value in
     /// `Solver::pace_signal` where it has one, and the P given elsewhere.
     pub pace_grow_coin: Option<(f64, u64, bool)>,
+    /// With `pace_grow` (`/pacegrowfrom:N`, topic 21): no growth starts while `Solver::steps`
+    /// is below N. During iteration t (counted from 1, checks not counted) `steps` still reads
+    /// t - 1, in both players' passes, so the first N iterations start no growth and iteration
+    /// N + 1 is the first that may; after N iterations the run is still the one without
+    /// `/pacegrow`. (`/pacefrom:N` counts otherwise: its pace acts from iteration N on.) Only
+    /// the start is held back: the flips are recorded from the first pass as always, so an
+    /// infoset whose last W passes already flipped M times grows in iteration N + 1.
+    pub pace_grow_from: Option<u64>,
     /// With `pace` (`/pacesig:Z`, topic 10): a shrink gated by the gain fit's standard
     /// error. Each pass's fitted k (clipped at 0, as the running mean takes it) also feeds
     /// a running mean of k squared, so the fit has a variance; its standard error is that
@@ -715,6 +723,7 @@ impl Rule {
             pace_grow_off: false,
             pace_grow_test: None,
             pace_grow_coin: None,
+            pace_grow_from: None,
             pace_sig: None,
             pace_pun: None,
             pace_gate: false,
@@ -1187,6 +1196,10 @@ impl Rule {
                     let seed = parts[1].parse::<u64>().map_err(|_| bad())?;
                     rule.pace_grow_coin = Some((p, seed, own));
                 }
+                Some(("pacegrowfrom", spec)) => {
+                    rule.pace_grow_from = Some(spec.parse::<u64>().ok().filter(|&n| n >= 1)
+                        .ok_or_else(|| format!("{}: pacegrowfrom takes N, the iterations before any growth starts, a whole number at least 1", text))?);
+                }
                 Some(("pacesig", spec)) => {
                     rule.pace_sig = Some(number(spec).ok().filter(|&z| z > 0.0 && z.is_finite())
                         .ok_or_else(|| format!("{}: pacesig takes Z, above 0", text))?);
@@ -1231,7 +1244,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), guess_at: false, sum_at: None, local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, fit_min: None, fit_skip: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_from: None, undo_peak: false, undo_add: false, undo_win: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), guess_at: false, sum_at: None, local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, fit_min: None, fit_skip: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_from: None, undo_peak: false, undo_add: false, undo_win: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_grow_from: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1383,6 +1396,9 @@ impl Rule {
             }
             if let Some((p, seed, own)) = self.pace_grow_coin {
                 label += &format!("/pacegrowcoin:{}:{}{}", p, seed, if own { ":own" } else { "" });
+            }
+            if let Some(n) = self.pace_grow_from {
+                label += &format!("/pacegrowfrom:{}", n);
             }
             if let Some(z) = self.pace_sig {
                 label += &format!("/pacesig:{}", z);
@@ -1898,6 +1914,9 @@ impl Algo {
         }
         if rule.pace_grow_off && rule.pace_grow.is_none() {
             return Err(format!("{}: /pacegrowoff limits /pacegrow, so it needs /pacegrow", rule.label()));
+        }
+        if rule.pace_grow_from.is_some() && rule.pace_grow.is_none() {
+            return Err(format!("{}: /pacegrowfrom says when /pacegrow may start to grow, so it needs /pacegrow", rule.label()));
         }
         if rule.pace_grow_test.is_some() && rule.pace_grow.is_none() {
             return Err(format!("{}: /pacegrowtest tests what /pacegrow grows, so it needs /pacegrow", rule.label()));
@@ -3160,6 +3179,7 @@ impl<'g> Solver<'g> {
                 // flipping again and again where the pace does not shrink: a longer memory
                 Some((m, _, f, max))
                     if g >= low
+                        && self.algo.rule.pace_grow_from.is_none_or(|n| self.steps >= n)
                         && self.pace_flips[infoset].count_ones() >= m
                         && self.pace_grown[infoset] < max
                         && (!self.algo.rule.pace_grow_off || self.guess_scale(infoset) <= 0.0) =>
@@ -6828,6 +6848,73 @@ mod tests {
         let decided = (sums[1] + sums[2]) as f64;
         let share = sums[1] as f64 / decided;
         assert!(decided >= 200.0 && (share - 0.6).abs() < 4.0 * (0.24 / decided).sqrt(), "{} of {}", share, decided);
+    }
+
+    /// Growth that starts late (topic 21): the label reads back, bad specs are refused, it
+    /// needs /pacegrow; with N beyond the run's length the run is the one without /pacegrow to
+    /// the last bit, and with N = 1 the one without /pacegrowfrom; with N in the middle the
+    /// first N iterations start no growth and stay the run without /pacegrow to the last bit,
+    /// and iteration N + 1 grows
+    #[test]
+    fn pace_grow_from() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        for grow in ["/pacegrow:8:10:4", "/pacegrow:2:4:1.5:3/pacegrowoff", "/pacegrow:8:10:4/pacegrowtest:20:1.5:10:pooled:double",
+                     "/pacegrow:8:10:4/pacegrowtest:20:1.5:10:pooled:double/pacegrowcoin:0.7:1"] {
+            for n in [1, 200, u64::MAX] {
+                let text = ucf_with("", &format!("{}/pacegrowfrom:{}", grow, n));
+                let rule = Rule::parse(&text).unwrap();
+                assert_eq!(rule.pace_grow_from, Some(n));
+                assert_eq!(rule.label(), text);
+                assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+                assert!(full(&text).check().is_ok());
+            }
+        }
+        for bad in ["", ":", ":0", ":-1", ":1.5", ":x", ":inf", ":5:6"] {
+            assert!(Rule::parse(&ucf_with("", &format!("/pacegrow:8:10:4/pacegrowfrom{}", bad))).is_err(), "{}", bad);
+        }
+        let message = full(&ucf_with("", "/pacegrowfrom:200")).check().unwrap_err();
+        assert!(message.contains("needs /pacegrow"), "{}", message);
+        let game = tree_of("leduc");
+        let run = |text: &str, steps: usize| {
+            let mut solver = Solver::new(&game, full(text), 0);
+            for _ in 0..steps {
+                solver.step();
+            }
+            solver
+        };
+        // `same_run`, and what the two answer with
+        let same = |a: &Solver, b: &Solver| {
+            let (mut x, mut y) = (vec![], vec![]);
+            a.average_strategy(&mut x);
+            b.average_strategy(&mut y);
+            x.extend_from_slice(a.restart_point().unwrap_or_default());
+            y.extend_from_slice(b.restart_point().unwrap_or_default());
+            same_run(a, b) && x.len() == y.len() && x.iter().zip(&y).all(|(x, y)| x.to_bits() == y.to_bits())
+        };
+        let (n, end) = (150, 400);
+        let plain = run(&ucf_with("", ""), end);
+        assert!(plain.restarts > 0 && plain.paced_down > 0);
+        for grow in ["/pacegrow:2:4:2:8", "/pacegrow:2:4:2:8/pacegrowtest:3:1.5:2:pooled", "/pacegrow:2:4:2:8/pacegrowtest:3:1.5:2:pooled/pacegrowcoin:1:1"] {
+            let always = run(&ucf_with("", grow), end);
+            assert!(run(&ucf_with("", grow), n).paced_grown > 0 && !same(&always, &plain), "{}", grow);
+            let never = run(&ucf_with("", &format!("{}/pacegrowfrom:{}", grow, end)), end);
+            assert!(never.paced_grown == 0 && same(&never, &plain), "{}", grow);
+            // no fit yet in iteration 1, so nothing could grow there anyway
+            let first = run(&ucf_with("", &format!("{}/pacegrowfrom:1", grow)), end);
+            assert!(first.paced_grown == always.paced_grown && same(&first, &always), "{}", grow);
+            let mut late = Solver::new(&game, full(&ucf_with("", &format!("{}/pacegrowfrom:{}", grow, n))), 0);
+            for _ in 0..n {
+                late.step();
+                assert_eq!(late.paced_grown, 0, "{} after {}", grow, late.steps);
+            }
+            assert!(same(&late, &run(&ucf_with("", ""), n)), "{}", grow);
+            late.step();
+            assert!(late.paced_grown > 0, "{}: the history is there, so iteration N + 1 grows", grow);
+            for _ in n + 1..end {
+                late.step();
+            }
+            assert!(!same(&late, &plain) && !same(&late, &always), "{}", grow);
+        }
     }
 
     /// Kesten-style growth (topic 14): the label reads back, bad specs are refused, it needs

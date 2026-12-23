@@ -167,6 +167,9 @@ lab run options:
                    verdict, all else the same; the draw is a hash of SEED, the infoset and
                    its count of decided growths; :own takes P per infoset from
                    --pace-signal, the P given where it has none.
+                   /pacegrowfrom:N (with /pacegrow, topic 21) starts no growth in the
+                   first N iterations (restart checks not counted): iteration N + 1 is
+                   the first that may. Flips are recorded from the start all the same.
                    Topic 10:
                    /pacesig:Z shrinks only where the fit's upper bound (k + Z SE) / S
                    is below LO (SE from each pass's fitted k), and to that bound.
@@ -883,17 +886,18 @@ fn export(args: &[String]) -> Result<(), String> {
     Ok(())
 }
 
-/// Runs below normal priority, so a sweep gives way to whatever else the machine is doing
+/// Runs at idle priority, so a sweep gives way to whatever else the machine is doing: its
+/// threads get only the processor time that nothing of a higher class wants
 #[cfg(windows)]
 fn lower_priority() {
     unsafe extern "system" {
         fn GetCurrentProcess() -> *mut std::ffi::c_void;
         fn SetPriorityClass(process: *mut std::ffi::c_void, class: u32) -> i32;
     }
-    const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x4000;
+    const IDLE_PRIORITY_CLASS: u32 = 0x40;
     // Safety: both take and return plain values, and the pseudo-handle is always valid
     unsafe {
-        SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
+        SetPriorityClass(GetCurrentProcess(), IDLE_PRIORITY_CLASS);
     }
 }
 
