@@ -15,7 +15,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path("F:/claude-hdd-scratch/rust_mc_cfr-lab/t32")
 LAB = "F:/claude-hdd-scratch/rust_mc_cfr-lab/t20/bin/lab-814bb49+t20.exe"
-LOW = 0x4000  # below-normal priority
+LOW = 0x40  # Idle priority: the training on this machine goes first (the lab binary raises itself to below normal)
 TOL = 1e-12
 
 T = "/restart-avg:0.5:1.5/extrapolate:10:10/sparse"
