@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use super::games;
 use super::runner::{self, Budget, Engine, Layout, RunSpec, Scoring};
-use super::solver::{Algo, Baseline, Estimator, Rule, Solver};
+use super::solver::{Algo, Baseline, ChanceDraws, Estimator, Rule, Solver};
 use super::tree::{Evaluator, GameTree, Kind};
 
 const USAGE: &str = "\
@@ -191,6 +191,10 @@ lab run options:
                    A sampling scheme can take a baseline after a slash: es/predict.
                    Baselines: zero, learned[:ALPHA] (decaying average, 0.5), mean,
                    predict (the predictive baseline)
+                   +even after es, os or cs (before the baseline: es+even/predict)
+                   spreads each chance node's outcomes evenly over its visits, in place
+                   of independent draws; +even:each does so over each traverser's visits
+                   on their own (for chance nodes below decisions)
   --batch A,B      With sampling, the discount clock (default 1): traversals per player
                    in one iteration, the unit the discounts and average weights advance
                    by; or nodes:N, an iteration per N nodes visited. /stop:T after
@@ -344,7 +348,7 @@ fn seeds(text: &str) -> Result<Vec<u64>, String> {
 fn run(args: &[String], probing: bool) -> Result<(), String> {
     let mut game_names = vec![String::from("kuhn")];
     let mut rules = vec![Rule::vanilla()];
-    let mut estimators = vec![(Estimator::External, Baseline::None)];
+    let mut estimators = vec![(Estimator::External, ChanceDraws::Independent, Baseline::None)];
     let mut clocks = vec![(1u64, 0u64, 0u64)];
     let mut warm = 0u64;
     let mut samples = 100_000u64;
@@ -366,7 +370,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
         match flag.as_str() {
             "--games" => game_names = value.split(',').map(String::from).collect(),
             "--algos" => rules = value.split(',').map(Rule::parse).collect::<Result<_, _>>()?,
-            "--est" => estimators = value.split(',').map(Algo::parse_estimator).collect::<Result<_, _>>()?,
+            "--est" => estimators = value.split(',').map(Algo::parse_sampling).collect::<Result<_, _>>()?,
             "--batch" => clocks = value.split(',').map(Algo::parse_clock).collect::<Result<_, _>>()?,
             "--warm" if probing => warm = number(flag, value)?,
             "--samples" if probing => samples = number(flag, value)?,
@@ -412,6 +416,9 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
     if engine == Engine::Reference && (!matches!(budget, Budget::Steps(_)) || estimators.iter().any(|e| e.0 == Estimator::Full)) {
         return Err(String::from("--engine reference needs --steps and a sampling estimator"));
     }
+    if engine == Engine::Reference && estimators.iter().any(|e| e.1 != ChanceDraws::Independent) {
+        return Err(String::from("--engine reference draws chance independently: leave out +even"));
+    }
     // a file from before the scoring column takes only --nc plain, given explicitly: check
     // before building anything
     let plain_asked = scoring == Some(Scoring::Plain);
@@ -439,7 +446,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
     let mut specs = vec![];
     for game in &game_names {
         for rule in &rules {
-            for &(estimator, baseline) in &estimators {
+            for &(estimator, chance, baseline) in &estimators {
                 // a full pass has no batch and nothing random
                 let full = estimator == Estimator::Full;
                 for &(batch, clock_nodes, stop) in if full { &clocks[..1] } else { &clocks[..] } {
@@ -460,7 +467,7 @@ fn run(args: &[String], probing: bool) -> Result<(), String> {
                     let algo = if full {
                         Algo { baseline, ..Algo::new(rule, estimator, 1) }
                     } else {
-                        Algo { rule, estimator, batch, baseline, clock_nodes, stop }
+                        Algo { rule, estimator, batch, baseline, clock_nodes, stop, chance }
                     };
                     algo.check()?;
                     for &seed in if full { &seed_list[..1] } else { &seed_list[..] } {

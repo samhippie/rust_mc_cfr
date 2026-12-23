@@ -1717,6 +1717,31 @@ impl Estimator {
     }
 }
 
+/// How a sampled traversal picks the outcomes of chance nodes
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum ChanceDraws {
+    /// Independent draws
+    Independent,
+    /// Each chance node spreads its outcomes evenly over its visits (Li, Chen & Huang 2026)
+    Even,
+    /// `Even` for each traverser on its own. The players' traversals reach a chance node
+    /// below decisions in random order, so of a sequence they share, each sees a random part.
+    /// Under chance sampling the order isn't random, and a player's part can stay uneven
+    /// however long the run.
+    EvenEach,
+}
+
+impl ChanceDraws {
+    /// What follows the estimator in `Algo::estimator_label`
+    fn suffix(&self) -> &'static str {
+        match self {
+            ChanceDraws::Independent => "",
+            ChanceDraws::Even => "+even",
+            ChanceDraws::EvenEach => "+even:each",
+        }
+    }
+}
+
 /// A control variate for sampled values (Schmid et al. 2019; Davis, Schmid & Bowling 2020)
 ///
 /// Each edge of the tree (a history and an action) has a baseline value b. Where a
@@ -1781,11 +1806,13 @@ pub struct Algo {
     /// With sampling, if not 0: the clock stops at this iteration, and with it discounting
     /// and the growth of the average's weights (as Pluribus stopped discounting)
     pub stop: u64,
+    /// With sampling: how chance outcomes are picked
+    pub chance: ChanceDraws,
 }
 
 impl Default for Algo {
     fn default() -> Algo {
-        Algo { rule: Rule::vanilla(), estimator: Estimator::External, batch: 1, baseline: Baseline::None, clock_nodes: 0, stop: 0 }
+        Algo { rule: Rule::vanilla(), estimator: Estimator::External, batch: 1, baseline: Baseline::None, clock_nodes: 0, stop: 0, chance: ChanceDraws::Independent }
     }
 }
 
@@ -1794,19 +1821,36 @@ impl Algo {
         Algo { rule, estimator, batch, ..Algo::default() }
     }
 
-    /// The estimator, and the baseline after a slash if there is one: `es/predict`
+    /// The estimator, `+even` or `+even:each` if chance is spread evenly, and the baseline
+    /// after a slash if there is one: `es`, `es/predict`, `es+even/predict`
     pub fn estimator_label(&self) -> String {
-        match self.baseline {
-            Baseline::None => self.estimator.label(),
-            baseline => format!("{}/{}", self.estimator.label(), baseline.label()),
+        let mut label = self.estimator.label() + self.chance.suffix();
+        if self.baseline != Baseline::None {
+            label += &format!("/{}", self.baseline.label());
         }
+        label
     }
 
-    /// Reads `estimator_label`'s form
+    /// Reads `estimator_label`'s form into (estimator, chance, baseline)
+    pub fn parse_sampling(text: &str) -> Result<(Estimator, ChanceDraws, Baseline), String> {
+        let (scheme, baseline) = match text.split_once('/') {
+            Some((scheme, baseline)) => (scheme, Baseline::parse(baseline)?),
+            None => (text, Baseline::None),
+        };
+        let spread = [ChanceDraws::Even, ChanceDraws::EvenEach].into_iter().find_map(|c| Some((scheme.strip_suffix(c.suffix())?, c)));
+        let (estimator, chance) = spread.unwrap_or((scheme, ChanceDraws::Independent));
+        let estimator = Estimator::parse(estimator)?;
+        if chance != ChanceDraws::Independent && estimator == Estimator::Full {
+            return Err(format!("{}: a full pass samples no chance to spread", text));
+        }
+        Ok((estimator, chance, baseline))
+    }
+
+    /// `parse_sampling` for callers that only draw chance independently: `+even` is an error
     pub fn parse_estimator(text: &str) -> Result<(Estimator, Baseline), String> {
-        match text.split_once('/') {
-            Some((estimator, baseline)) => Ok((Estimator::parse(estimator)?, Baseline::parse(baseline)?)),
-            None => Ok((Estimator::parse(text)?, Baseline::None)),
+        match Algo::parse_sampling(text)? {
+            (estimator, ChanceDraws::Independent, baseline) => Ok((estimator, baseline)),
+            _ => Err(format!("{}: +even isn't there for this", text)),
         }
     }
 
@@ -2043,6 +2087,9 @@ impl Algo {
         }
         if self.estimator == Estimator::Full && (self.baseline != Baseline::None || self.clock_nodes > 0 || self.stop > 0 || self.batch != 1) {
             return Err(String::from("A full pass has no baseline, batch or clock"));
+        }
+        if self.chance != ChanceDraws::Independent && !sampled {
+            return Err(String::from("A full pass samples no chance to spread"));
         }
         if self.batch == 0 {
             return Err(String::from("The batch must be at least 1"));
@@ -2315,6 +2362,10 @@ pub struct Solver<'g> {
     weight_at: u64,
     weight: f64,
     rng: FastRng,
+    /// With chance spread evenly: per node, the point in [0, 1) that picks a chance node's
+    /// next outcome, times 2^64 (unused at other nodes). With `ChanceDraws::EvenEach`, all
+    /// of P1's traversals' and then all of P2's.
+    chance_points: Vec<u64>,
     /// Nodes visited so far: the measure of work that doesn't depend on the machine
     pub touches: u64,
     /// Full-width iterations (a pass per player each, or one for both), or sampled traversals
@@ -2458,6 +2509,7 @@ impl<'g> Solver<'g> {
             weight_at: 1,
             weight: 1.0,
             rng: FastRng::from_seed(seed),
+            chance_points: chance_phases(game, algo.chance, seed),
             touches: 0,
             steps: 0,
             frozen: None,
@@ -3373,7 +3425,7 @@ impl<'g> Solver<'g> {
         let infoset = match n.kind {
             Kind::Terminal => return (n.value, n.value),
             Kind::Chance => {
-                let k = sample(&mut self.rng, &g.chance[first..first + count]);
+                let k = self.draw_chance(node, player);
                 let (v, v_next) = self.walk(g.children[first + k] as usize, player, t, w, ratio);
                 let expected: f64 = (first..first + count).map(|e| g.chance[e] * self.baseline_at(e)).sum();
                 let b = self.baseline_at(first + k);
@@ -4654,11 +4706,27 @@ impl<'g> Solver<'g> {
         base
     }
 
-    fn sample_chance(&mut self, node: usize) -> usize {
+    /// The outcome a visit to a chance node on `player`'s traversal samples, as an index
+    /// into its edges
+    fn draw_chance(&mut self, node: usize, player: u8) -> usize {
         let g = self.game;
-        let edges = g.edges(node);
-        let k = sample(&mut self.rng, &g.chance[edges.clone()]);
-        g.children[edges.start + k] as usize
+        let probs = &g.chance[g.edges(node)];
+        let stream = match self.algo.chance {
+            ChanceDraws::Independent => return sample(&mut self.rng, probs),
+            ChanceDraws::Even => node,
+            ChanceDraws::EvenEach => node + player as usize * g.nodes.len(),
+        };
+        let point = &mut self.chance_points[stream];
+        let x = (*point >> 11) as f64 / (1u64 << 53) as f64;
+        *point = point.wrapping_add(GOLDEN_STEP);
+        pick(x, probs)
+    }
+
+    /// The child a visit to a chance node on `player`'s traversal goes on to
+    fn sample_chance(&mut self, node: usize, player: u8) -> usize {
+        let k = self.draw_chance(node, player);
+        let g = self.game;
+        g.children[g.nodes[node].first_edge as usize + k] as usize
     }
 
     /// An infoset's strategy at iteration `t` onto the scratch stack at `base`
@@ -4679,7 +4747,7 @@ impl<'g> Solver<'g> {
             let n = &g.nodes[node];
             match n.kind {
                 Kind::Terminal => return if player == 0 { n.value } else { -n.value },
-                Kind::Chance => node = self.sample_chance(node),
+                Kind::Chance => node = self.sample_chance(node, player),
                 Kind::Decision(q) => {
                     let infoset = n.infoset as usize;
                     let start = g.info_offset[infoset] as usize;
@@ -4734,7 +4802,7 @@ impl<'g> Solver<'g> {
             let n = &g.nodes[node];
             match n.kind {
                 Kind::Terminal => return (if player == 0 { n.value } else { -n.value }, 1.0),
-                Kind::Chance => node = self.sample_chance(node),
+                Kind::Chance => node = self.sample_chance(node, player),
                 Kind::Decision(q) => {
                     let infoset = n.infoset as usize;
                     let start = g.info_offset[infoset] as usize;
@@ -5216,9 +5284,30 @@ fn log_normalise(logits: &mut [f64]) {
     }
 }
 
+/// The fractional part of the golden ratio times 2^64. The multiples of the golden ratio,
+/// taken mod 1, fill [0, 1) about as evenly as any sequence can.
+const GOLDEN_STEP: u64 = 0x9e37_79b9_7f4a_7c15;
+
+/// The first `Solver::chance_points`: uniform, and independent of each other. They have a
+/// generator of their own, so the solver's draws at decisions stay where they are.
+fn chance_phases(game: &GameTree, chance: ChanceDraws, seed: u64) -> Vec<u64> {
+    let streams = match chance {
+        ChanceDraws::Independent => 0,
+        ChanceDraws::Even => 1,
+        ChanceDraws::EvenEach => 2,
+    };
+    let mut rng = FastRng::from_seed(seed ^ 0x6576_656e_6472_6177);
+    let nodes = (0..streams).flat_map(|_| &game.nodes);
+    nodes.map(|n| if n.kind == Kind::Chance { rng.next_u64() } else { 0 }).collect()
+}
+
 /// An index drawn with the given probabilities (which sum to 1)
 fn sample(rng: &mut FastRng, probs: &[f64]) -> usize {
-    let mut x = rng.next_f64();
+    pick(rng.next_f64(), probs)
+}
+
+/// The index whose slice of the cumulative probabilities holds `x`, in [0, 1)
+fn pick(mut x: f64, probs: &[f64]) -> usize {
     let mut last = probs.len() - 1;
     for (i, &p) in probs.iter().enumerate() {
         if p > 0.0 {
@@ -7684,6 +7773,189 @@ mod tests {
         assert_eq!(external.1, again.1);
         assert_eq!(external.2, again.2);
         assert_ne!(external.1, run(Estimator::External, 200_000, 8).1);
+    }
+
+    /// `Algo` with a rule and an estimator as `--est` takes it
+    fn sampling(rule: &str, text: &str) -> Algo {
+        let (estimator, chance, baseline) = Algo::parse_sampling(text).unwrap();
+        Algo { baseline, chance, ..Algo::new(Rule::parse(rule).unwrap(), estimator, 1) }
+    }
+
+    #[test]
+    fn even_chance_labels_parse_back() {
+        for (scheme, baseline) in [("es", ""), ("es", "/predict"), ("os:0.6", ""), ("os:0.25", "/learned:0.5"), ("cs", ""), ("cs", "/mean")] {
+            for (suffix, chance) in [("", ChanceDraws::Independent), ("+even", ChanceDraws::Even), ("+even:each", ChanceDraws::EvenEach)] {
+                let text = format!("{}{}{}", scheme, suffix, baseline);
+                let algo = sampling("cfr", &text);
+                assert_eq!((algo.estimator_label(), algo.chance), (text, chance));
+                assert!(algo.check().is_ok());
+            }
+        }
+        assert!(Algo::parse_sampling("full").is_ok());
+        for text in ["full+even", "full+even:each", "es/predict+even", "es+even+even", "es+even:each+even", "+even", "es+odd", "es+even:x", "es+even:", "es+even:each:each", "es:each"] {
+            assert!(Algo::parse_sampling(text).is_err(), "{}", text);
+        }
+        for chance in [ChanceDraws::Even, ChanceDraws::EvenEach] {
+            assert!(Algo { chance, ..Algo::new(Rule::vanilla(), Estimator::Full, 1) }.check().is_err());
+        }
+        // where only the estimator and baseline are read, the option isn't dropped silently
+        assert!(Algo::parse_estimator("es+even").is_err() && Algo::parse_estimator("es+even:each").is_err());
+    }
+
+    /// Spread evenly, a chance node's outcomes stay within about ln(N) / N of their
+    /// probabilities after N visits, where independent draws are off by about 1 / sqrt(N)
+    #[test]
+    fn even_chance_keeps_outcomes_near_their_probabilities() {
+        // Kuhn deals once at the root, Leduc again further down; the duel's draws are uneven
+        for name in ["kuhn:3", "leduc", "duel:seed=24"] {
+            let game = crate::lab::games::build(name, 1).unwrap();
+            let uneven = (0..game.nodes.len()).any(|i| game.nodes[i].kind == Kind::Chance && game.edges(i).any(|e| game.chance[e] != game.chance[game.edges(i).start]));
+            assert_eq!(uneven, name.starts_with("duel"));
+            // the frequencies' largest distance from the probabilities, over the bound
+            let worst = |estimator: &str| {
+                let mut solver = Solver::new(&game, sampling("cfr", estimator), 5);
+                for _ in 0..200_000 {
+                    solver.step();
+                }
+                let (mut worst, mut nodes) = (0.0f64, 0);
+                for (i, n) in game.nodes.iter().enumerate() {
+                    // the mean baseline counts the samples below each edge
+                    let visits: u32 = solver.visits[game.edges(i)].iter().sum();
+                    if n.kind != Kind::Chance || visits == 0 {
+                        continue;
+                    }
+                    nodes += 1;
+                    let visits = visits as f64;
+                    let bound = (3.0 * visits.ln() + 2.0) / visits;
+                    for e in game.edges(i) {
+                        let frequency = solver.visits[e] as f64 / visits;
+                        assert!(game.chance[e] > 0.0 || frequency == 0.0);
+                        worst = worst.max((frequency - game.chance[e]).abs() / bound);
+                    }
+                }
+                assert!(nodes > 0);
+                worst
+            };
+            for estimator in ["es+even/mean", "os:0.6+even/mean", "cs+even/mean", "es+even:each/mean", "os:0.6+even:each/mean", "cs+even:each/mean"] {
+                let worst = worst(estimator);
+                assert!(worst < 1.0, "{} {}: {}", name, estimator, worst);
+            }
+            let independent = worst("es/mean");
+            assert!(independent > 2.0, "{}: {}", name, independent);
+        }
+    }
+
+    /// The points stay below 1, and an outcome with probability 0 is never picked
+    #[test]
+    fn even_chance_at_the_ends_of_the_range() {
+        let game = tree_of("kuhn");
+        let mut solver = Solver::new(&game, sampling("cfr", "es+even"), 1);
+        assert!(game.nodes[0].kind == Kind::Chance);
+        solver.chance_points[0] = u64::MAX;
+        assert_eq!(solver.draw_chance(0, 0), game.edges(0).len() - 1);
+        assert_eq!(solver.chance_points[0], GOLDEN_STEP - 1);
+        solver.chance_points[0] = 0;
+        assert_eq!(solver.draw_chance(0, 0), 0);
+        let last = 1.0 - f64::EPSILON / 2.0;
+        assert_eq!(pick(last, &[0.0, 0.5, 0.0, 0.5, 0.0]), 3);
+        assert_eq!(pick(last, &[0.0, 0.3, 0.3, 0.3, 0.0]), 3);
+        assert_eq!(pick(0.0, &[0.0, 0.5, 0.0, 0.5, 0.0]), 1);
+    }
+
+    #[test]
+    fn even_chance_converges_on_kuhn_and_repeats_with_its_seed() {
+        let game = tree_of("kuhn");
+        let run = |rule: &str, estimator: &str, seed| {
+            let mut solver = Solver::new(&game, sampling(rule, estimator), seed);
+            for _ in 0..300_000 {
+                solver.step();
+            }
+            (exploitability(&game, &solver), solver.regrets, solver.strategy_sums, solver.touches)
+        };
+        for (rule, estimator, bound) in [
+            ("cfr", "es+even", 0.01), ("plus", "es+even/predict", 0.02), ("pcfr+", "es+even/predict", 0.02),
+            ("dcfr", "os+even/learned", 0.02), ("pdcfr+", "cs+even/predict", 0.02),
+            ("cfr", "es+even:each", 0.01), ("plus", "es+even:each/predict", 0.02), ("dcfr", "os+even:each/learned", 0.02),
+            ("pdcfr+", "cs+even:each/predict", 0.02),
+        ] {
+            let e = run(rule, estimator, 9).0;
+            assert!(e < bound, "{} {}: {}", rule, estimator, e);
+        }
+        for (even, other) in [("es+even", "es"), ("es+even:each", "es+even")] {
+            let first = run("cfr", even, 7);
+            assert_eq!(first, run("cfr", even, 7));
+            assert_ne!(first.1, run("cfr", even, 8).1);
+            assert_ne!(first.1, run("cfr", other, 7).1);
+            // the walk that takes baselines draws the same outcomes
+            assert_eq!(first, run("cfr", &format!("{}/zero", even), 7));
+        }
+    }
+
+    /// With a sequence for each traverser, a traversal moves only its own player's on
+    #[test]
+    fn even_chance_for_each_traverser_has_its_own_sequence() {
+        let game = tree_of("kuhn");
+        let nodes = game.nodes.len();
+        for estimator in ["es+even:each", "os:0.6+even:each", "cs+even:each"] {
+            let mut solver = Solver::new(&game, sampling("cfr", estimator), 1);
+            let phases = solver.chance_points.clone();
+            assert_eq!(phases.len(), 2 * nodes);
+            assert_ne!(phases[0], phases[nodes]);
+            // P1 has the odd traversals, and every traversal passes the root once
+            for step in 1..=101u64 {
+                solver.step();
+                assert_eq!(solver.chance_points[0], phases[0].wrapping_add(GOLDEN_STEP.wrapping_mul(step.div_ceil(2))));
+                assert_eq!(solver.chance_points[nodes], phases[nodes].wrapping_add(GOLDEN_STEP.wrapping_mul(step / 2)));
+            }
+        }
+    }
+
+    /// Where chance nodes lie below decisions, the two players' traversals come to them in
+    /// random order. A sequence they share takes about half of chance's noise out of the
+    /// mean regrets, and one for each traverser nearly all of it.
+    #[test]
+    fn even_chance_below_decisions_needs_a_sequence_per_traverser() {
+        let game = crate::lab::games::build("duel:seed=64", 1).unwrap();
+        let mut exact = Solver::new(&game, Algo::new(Rule::vanilla(), Estimator::Full, 1), 0);
+        exact.frozen = Some(game.uniform());
+        exact.step();
+        // the mean regrets' squared error, summed over the actions and averaged over seeds
+        let error = |estimator: &str| {
+            let one = |seed| {
+                let mut solver = Solver::new(&game, sampling("cfr", estimator), seed);
+                solver.frozen = Some(game.uniform());
+                solver.start_probe();
+                for _ in 0..100_000 {
+                    solver.step();
+                }
+                let probe = solver.probe().unwrap();
+                let slots = (0..game.infosets()).flat_map(|i| game.actions(i).map(move |slot| (i, slot)));
+                slots.map(|(i, slot)| {
+                    let mean = probe.sum[slot] / probe.traversals[game.info_player[i] as usize] as f64;
+                    (mean - exact.regrets[slot]).powi(2)
+                }).sum::<f64>()
+            };
+            (1..=20).map(one).sum::<f64>() / 20.0
+        };
+        let (independent, shared, each) = (error("es"), error("es+even"), error("es+even:each"));
+        assert!(each < 0.02 * independent, "{} vs {}", each, independent);
+        assert!(shared > 0.3 * independent && shared < 0.8 * independent, "{} vs {}", shared, independent);
+    }
+
+    /// Chance has its own generator: without chance nodes the option changes nothing
+    #[test]
+    fn even_chance_leaves_the_draws_at_decisions_alone() {
+        let game = matrix_tree(&[[0.0, 2.0, -1.0], [-1.0, 0.0, 3.0], [1.0, -2.0, 0.0]]);
+        for (plain, even) in [("es", "es+even"), ("os:0.6", "os:0.6+even"), ("es/predict", "es+even/predict"), ("es", "es+even:each"), ("cs", "cs+even:each")] {
+            let run = |estimator: &str| {
+                let mut solver = Solver::new(&game, sampling("cfr", estimator), 3);
+                for _ in 0..10_000 {
+                    solver.step();
+                }
+                (solver.regrets, solver.strategy_sums)
+            };
+            assert_eq!(run(plain), run(even), "{}", plain);
+        }
     }
 
     /// Discounting and flooring under sampling still converge (batched, as published)
