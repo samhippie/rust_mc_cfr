@@ -1,4 +1,4 @@
-"""Topic 29 stage 1's tables, from results/t29-*.csv(.gz) -> results/t29-tables.md
+"""Topic 29's tables, from results/t29-*.csv(.gz) -> results/t29-tables.md
 
     python analysis/t29_tables.py
 
@@ -110,7 +110,7 @@ for eta in ETAS:
             rows.append([eta, f"`{base}`", label(r), f"{none:.1e}", f"{near:.1e}", f"{exact:.1e}", f"{none / exact:,.0f}", "yes" if none >= 10 * exact else "no", f"**{near / exact:,.0f}**", *(f"{at[m]:.1f}" for m in MARKS[:4])])
 table(["Step size", "Game", "Recipe", "No hint", "0.999", "Exact", "No hint over exact", "Counts", "0.999 over exact", *(f"at {m:,}" for m in MARKS[:4])], rows)
 
-say(f"The same ratio, 0.999 over exact, for the averages; step size {ETA}:", "")
+say(f"The same ratio, 0.999 over exact, for the averages; step size {ETA}. The mean of all passes still carries the early ones, so it can't tell games or recipes apart and its small ratios are no limit on P3 (an average over the second half shows the harm in full, see the topic).", "")
 rows = []
 for policy, name in (("last", "last policy"), ("recent", "weight 0.99"), ("mean", "mean of all passes")):
     for base in ("leduc", "signal:seed=48"):
@@ -144,6 +144,83 @@ if (RESULTS / "t29-sampled.csv.gz").exists():
                         rows.append([label(r), f"{m:,}", f"{k:,}", *(f"{x[g]:.2f}" for g in t29_games.SIX), f"**{geo(x):.2f}**", (x <= 1.5).sum()])
         say(f"**{name}**", "")
         table(["Recipe", "Passes", "Traversals a pass", *map(short, t29_games.SIX), "Mean", "Games within 1.5x"], rows)
+
+if (RESULTS / "t29-learn.csv.gz").exists():
+    import t29_learn_runs  # noqa: E402
+    from t29_views import SIX  # noqa: E402
+
+    say("# Stage 2: episodes, clipping and a network", "", "Rung 3 has a number per infoset and action, rung 4 a network of two hidden layers of 64. Levels are geometric means over 4 seeds.", "")
+    d = pd.read_csv(RESULTS / "t29-rates.csv")
+    d = d[(d.policy == "last") & (d.budget == 1000)]
+    say("## Settings", "", "log10 of the level at 1,000 passes on the two games outside the list, mean over two recipes and two seeds, 10,000 episodes a pass.", "")
+    for rung in (3, 4):
+        x = np.log10(d[d.rung == rung].level).groupby([d.rate, d.epochs]).mean().unstack()
+        say(f"**Rung {rung}**, chosen: rate {t29_learn_runs.RATES[rung][0]:.2g}, {t29_learn_runs.RATES[rung][1]} epochs", "")
+        table(["Rate", *(f"{c} epochs" for c in x)], [[f"{r:.2g}", *(f"{v:.2f}" for v in row)] for r, row in zip(x.index, x.values)])
+    d = pd.read_csv(RESULTS / "t29-batch.csv")
+    d = d[(d.policy == "last") & (d.budget == 1000)]
+    x = np.exp(np.log(d.level).groupby([d.rung, d.game, d.batch]).mean()).unstack()
+    say(f"Level by episodes a pass (two recipes, 4 seeds); chosen for both rungs: {t29_learn_runs.BATCH:,}.", "")
+    table(["Rung", "Game", *(f"{b:,}" for b in x), "2,000 over 10,000", "10,000 over 50,000"], [[r, f"`{g}`", *(f"{v:.1e}" for v in row), f"{row[0] / row[1]:.2f}", f"{row[1] / row[2]:.2f}"] for (r, g), row in zip(x.index, x.values)])
+
+    d = pd.read_csv(RESULTS / "t29-learn.csv.gz")
+    d["game"] = d.game.replace("leduc:ranks=3", "leduc")
+    six, recipes = [g.replace("leduc:ranks=3", "leduc") for g in SIX], t29_learn_runs.RECIPES
+
+    def learned(rung, budget, policy, seeds=(1, 2, 3, 4)):
+        """Games by recipes"""
+        x = d[(d.rung == rung) & (d.budget == budget) & (d.policy == policy) & d.seed.isin(seeds)]
+        x = np.exp(np.log(x.level).groupby([x.game, x.alpha, x.every]).mean()).unstack([1, 2])
+        return x.loc[six, recipes]
+
+    def exact(budget, policy):
+        return pd.DataFrame({r: level(ETA, (*r, "hold"), budget, policy)[six] for r in recipes})
+
+    say("## P1: is the network the limit?", "", "α 0.1, N = 100. Ratios are to rung 1 at the same number of passes.", "")
+    for policy, name in (("last", "Last policy"), ("recent", "Weight 0.99 on the past")):
+        for m in (1000, 300):
+            r = (0.1, 100)
+            e1, l3, l4 = exact(m, policy)[r], learned(3, m, policy)[r], learned(4, m, policy)[r]
+            x = d[(d.rung == 4) & (d.budget == m) & (d.policy == policy) & (d.alpha == 0.1) & (d.every == 100)].groupby("game")["level"]
+            say(f"**{name}, {m:,} passes:** rung 4 within 2x on {(l4 / e1 <= 2).sum()} of 6, more than 4x worse on {(l4 / e1 > 4).sum()}; rung 3 within 2x on {(l3 / e1 <= 2).sum()}, more than 4x worse on {(l3 / e1 > 4).sum()}.", "")
+            table(["Game", "Rung 1", "Rung 3", "Rung 4", "Rung 3 over 1", "Rung 4 over 1", "Rung 4 over 3", "Rung 4's seeds, over 1"],
+                  [[short(g), f"{e1[g]:.1e}", f"{l3[g]:.1e}", f"{l4[g]:.1e}", f"{l3[g] / e1[g]:.2f}", f"**{l4[g] / e1[g]:.2f}**", f"{l4[g] / l3[g]:.2f}", f"{x.min()[g] / e1[g]:.2f} to {x.max()[g] / e1[g]:.2f}"] for g in six]
+                  + [["Geometric mean", "", "", "", f"{geo(l3 / e1):.2f}", f"**{geo(l4 / e1):.2f}**", f"{geo(l4 / l3):.2f}", ""]])
+
+    say("### The other recipes", "", "Geometric means over the six games, last policy, 1,000 passes. The prediction was made for α 0.1, N = 100.", "")
+    e1, l3, l4 = exact(1000, "last"), learned(3, 1000, "last"), learned(4, 1000, "last")
+    table(["Recipe", "Rung 1", "Rung 3 over 1", "Rung 4 over 1", "Games within 2x", "Games over 4x", "Rung 4's best recipe on"],
+          [[f"α {r[0]}, N = {r[1]}", f"{geo(e1[r]):.1e}", f"{geo(l3[r] / e1[r]):.2f}", f"**{geo(l4[r] / e1[r]):.2f}**", (l4[r] / e1[r] <= 2).sum(), (l4[r] / e1[r] > 4).sum(), sum(b == r for b in l4.idxmin(axis=1))] for r in recipes])
+    pick = {"the exact table (rung 1)": e1, "rung 3": l3}
+    say("Rung 4's level with the recipe that is best at another rung, over rung 4's own best:", "")
+    table(["Recipe picked by", *map(short, six)], [[n, *(f"{l4.loc[g, x.loc[g].idxmin()] / l4.loc[g].min():.2f}" for g in six)] for n, x in pick.items()] + [["always α 0.1, N = 100", *(f"{l4.loc[g, (0.1, 100)] / l4.loc[g].min():.2f}" for g in six)]])
+    x = pd.concat([pd.read_csv(RESULTS / "t29-larger.csv"), pd.read_csv(RESULTS / "t29-learn.csv.gz")])
+    x = x[(x.policy == "last") & (x.budget == 1000) & (x.alpha == 0.1) & (x.every == 100)]
+    x["game"] = x.game.replace("leduc:ranks=3", "leduc")
+    x = np.exp(np.log(x["level"]).groupby([x.game, x.rung, x.batch]).mean()).unstack().dropna()
+    say("After the fact: a larger batch on the two games over 2x, α 0.1, N = 100, over rung 1.", "")
+    table(["Game", "Rung", *(f"{c:,} episodes" for c in x)], [[short(g), r, *(f"{v / e1.loc[g, (0.1, 100)]:.2f}" for v in row)] for (g, r), row in zip(x.index, x.values)])
+
+    say("## P2: do recipes rank alike?", "", "Spearman over the six recipes, at the same number of passes.", "")
+    row = lambda a, b: [spearmanr(a.loc[g], b.loc[g])[0] for g in six]  # noqa: E731
+    for policy, name in (("last", "Last policy"), ("recent", "Weight 0.99 on the past")):
+        for m in (1000, 300):
+            one, three, four = exact(m, policy), learned(3, m, policy), learned(4, m, policy)
+            rows = {"Rung 1 and rung 4": row(one, four), "Rung 1 and rung 3": row(one, three), "Rung 3 and rung 4": row(three, four),
+                    "Rung 4, seeds 1 and 2 against 3 and 4": row(learned(4, m, policy, (1, 2)), learned(4, m, policy, (3, 4))), "Rung 3, the same": row(learned(3, m, policy, (1, 2)), learned(3, m, policy, (3, 4)))}
+            say(f"**{name}, {m:,} passes**", "")
+            table(["Between", *map(short, six), "Median"], [[k, *(f"{x:.2f}" for x in v), f"**{np.median(v):.2f}**"] for k, v in rows.items()])
+
+    say("## Levels by recipe", "", "Last policy, 1,000 passes.", "")
+    for g in six:
+        table([short(g), *(f"α {a}, N = {n}" for a, n in recipes)], [[f"Rung {k}", *(f"{v:.1e}" for v in x.loc[g])] for k, x in ((1, exact(1000, "last")), (3, learned(3, 1000, "last")), (4, learned(4, 1000, "last")))])
+    x = d[(d.policy == "last") & (d.budget == 1000)].groupby(["game", "rung"]).spread.mean().unstack()
+    say("The advantages' spread in payoffs of [-1, 1], over the last fifth, mean over recipes and seeds. A pull that is not divided by it is this much weaker in payoffs.", "")
+    table(["Game", "Rung 3", "Rung 4"], [[short(g), f"{x[3][g]:.2f}", f"{x[4][g]:.2f}"] for g in six])
+    t = pd.read_csv(RESULTS / "t29-together.csv")
+    t["game"] = t.game.replace("leduc:ranks=3", "leduc")
+    x = t[(t.policy == "last")].set_index(["budget", "game"]).level
+    say("Rung 1 with both players updating at once over rung 1 in turns, α 0.1, N = 100: " + "; ".join(f"{short(g)} {x[1000][g] / exact(1000, 'last')[(0.1, 100)][g]:.3f}" for g in six) + ".", "")
 
 (RESULTS / "t29-tables.md").write_text("\n".join(OUT) + "\n", encoding="utf-8", newline="\n")
 print("wrote results/t29-tables.md")

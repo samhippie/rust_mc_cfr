@@ -168,7 +168,7 @@ The best recipe's count, step size 1, last policy:
 | 1 | `signal:seed=48` | α 0.1, N = 100 | 1.6e-03 | 2.3e-02 | 1.7e-10 | 9,369,886 | yes | **133,532,787** | 1.0 | 1.0 | 7.8 | 282.0 |
 | 1 | `signal:seed=48` | α 0.1, fading | 4.4e-04 | 2.9e-02 | 1.7e-17 | 25,470,311,598,899 | yes | **1,652,529,153,141,497** | 1.0 | 3.0 | 124.6 | 1165671.3 |
 
-The same ratio, 0.999 over exact, for the averages; step size 1:
+The same ratio, 0.999 over exact, for the averages; step size 1. The mean of all passes still carries the early ones, so it can't tell games or recipes apart and its small ratios are no limit on P3 (an average over the second half shows the harm in full, see the topic).
 
 | Policy | Game | α 0.1, N = 100, 300 | α 0.1, N = 100, 10,000 | α 0.1, fading, 300 | α 0.1, fading, 10,000 | α 0.4, N = 10, 300 | α 0.4, N = 10, 10,000 |
 |---|---|---|---|---|---|---|---|
@@ -305,4 +305,218 @@ Level from sampled play over the exact one, step size 1, geometric mean over 4 s
 | α 0.4, N = 10 | 3,000 | 100 | 2.29 | 2.61 | 1.66 | 1.41 | 2.12 | 5.78 | **2.36** | 1 |
 | α 0.4, N = 10 | 3,000 | 1,000 | 1.24 | 1.25 | 1.06 | 1.03 | 1.74 | 2.67 | **1.41** | 4 |
 | α 0.4, N = 10 | 3,000 | 10,000 | 1.01 | 1.04 | 1.01 | 1.00 | 1.11 | 1.58 | **1.11** | 5 |
+
+# Stage 2: episodes, clipping and a network
+
+Rung 3 has a number per infoset and action, rung 4 a network of two hidden layers of 64. Levels are geometric means over 4 seeds.
+
+## Settings
+
+log10 of the level at 1,000 passes on the two games outside the list, mean over two recipes and two seeds, 10,000 episodes a pass.
+
+**Rung 3**, chosen: rate 0.0033, 2 epochs
+
+| Rate | 2 epochs | 4 epochs | 8 epochs |
+|---|---|---|---|
+| 0.0011 | -2.07 | -2.19 | -2.16 |
+| 0.0033 | -2.25 | -2.23 | -2.04 |
+| 0.01 | -2.13 | -1.92 | -1.80 |
+| 0.03 | -1.80 | -1.68 | -1.68 |
+| 0.1 | -1.60 | -1.59 | -1.61 |
+
+**Rung 4**, chosen: rate 0.001, 2 epochs
+
+| Rate | 2 epochs | 4 epochs | 8 epochs |
+|---|---|---|---|
+| 0.0003 | -1.52 | -1.60 | -1.66 |
+| 0.001 | -1.87 | -1.80 | -1.77 |
+| 0.003 | -1.81 | -1.84 | -1.78 |
+
+Level by episodes a pass (two recipes, 4 seeds); chosen for both rungs: 50,000.
+
+| Rung | Game | 2,000 | 10,000 | 50,000 | 2,000 over 10,000 | 10,000 over 50,000 |
+|---|---|---|---|---|---|---|
+| 3 | `kuhn:3` | 5.5e-03 | 2.1e-03 | 1.5e-03 | 2.60 | 1.43 |
+| 3 | `leduc:ranks=4:cap=1` | 2.3e-02 | 1.5e-02 | 9.7e-03 | 1.53 | 1.54 |
+| 4 | `kuhn:3` | 7.9e-03 | 5.1e-03 | 4.1e-03 | 1.56 | 1.22 |
+| 4 | `leduc:ranks=4:cap=1` | 6.6e-02 | 4.5e-02 | 2.0e-02 | 1.48 | 2.24 |
+
+## P1: is the network the limit?
+
+α 0.1, N = 100. Ratios are to rung 1 at the same number of passes.
+
+**Last policy, 1,000 passes:** rung 4 within 2x on 4 of 6, more than 4x worse on 0; rung 3 within 2x on 6, more than 4x worse on 0.
+
+| Game | Rung 1 | Rung 3 | Rung 4 | Rung 3 over 1 | Rung 4 over 1 | Rung 4 over 3 | Rung 4's seeds, over 1 |
+|---|---|---|---|---|---|---|---|
+| `leduc` | 9.9e-03 | 1.9e-02 | 2.7e-02 | 1.92 | **2.70** | 1.41 | 2.52 to 3.01 |
+| `signal:seed=63` | 1.5e-02 | 2.1e-02 | 2.7e-02 | 1.47 | **1.85** | 1.26 | 1.58 to 2.05 |
+| `signal:seed=533+noise` | 6.7e-03 | 6.8e-03 | 1.0e-02 | 1.01 | **1.53** | 1.51 | 1.34 to 1.88 |
+| `signal:seed=10` | 4.2e-04 | 4.8e-04 | 1.3e-03 | 1.14 | **3.15** | 2.76 | 2.63 to 3.93 |
+| `duel:seed=57` | 2.9e-02 | 3.1e-02 | 3.4e-02 | 1.08 | **1.16** | 1.07 | 0.99 to 1.29 |
+| `duel:seed=38` | 7.1e-03 | 7.8e-03 | 7.6e-03 | 1.10 | **1.07** | 0.97 | 0.85 to 1.31 |
+| Geometric mean |  |  |  | 1.25 | **1.76** | 1.41 |  |
+
+**Last policy, 300 passes:** rung 4 within 2x on 6 of 6, more than 4x worse on 0; rung 3 within 2x on 6, more than 4x worse on 0.
+
+| Game | Rung 1 | Rung 3 | Rung 4 | Rung 3 over 1 | Rung 4 over 1 | Rung 4 over 3 | Rung 4's seeds, over 1 |
+|---|---|---|---|---|---|---|---|
+| `leduc` | 1.4e-02 | 1.5e-02 | 2.0e-02 | 1.06 | **1.40** | 1.32 | 1.30 to 1.53 |
+| `signal:seed=63` | 1.6e-02 | 1.7e-02 | 1.7e-02 | 1.08 | **1.08** | 1.00 | 1.05 to 1.10 |
+| `signal:seed=533+noise` | 1.1e-02 | 1.2e-02 | 1.3e-02 | 1.02 | **1.13** | 1.10 | 1.06 to 1.18 |
+| `signal:seed=10` | 6.8e-03 | 7.2e-03 | 8.1e-03 | 1.05 | **1.19** | 1.13 | 1.01 to 1.31 |
+| `duel:seed=57` | 1.6e-02 | 1.6e-02 | 1.6e-02 | 1.00 | **0.99** | 0.99 | 0.97 to 1.00 |
+| `duel:seed=38` | 2.8e-02 | 2.9e-02 | 3.0e-02 | 1.01 | **1.05** | 1.04 | 0.98 to 1.12 |
+| Geometric mean |  |  |  | 1.04 | **1.13** | 1.09 |  |
+
+**Weight 0.99 on the past, 1,000 passes:** rung 4 within 2x on 5 of 6, more than 4x worse on 0; rung 3 within 2x on 6, more than 4x worse on 0.
+
+| Game | Rung 1 | Rung 3 | Rung 4 | Rung 3 over 1 | Rung 4 over 1 | Rung 4 over 3 | Rung 4's seeds, over 1 |
+|---|---|---|---|---|---|---|---|
+| `leduc` | 8.9e-03 | 1.6e-02 | 2.3e-02 | 1.77 | **2.56** | 1.45 | 2.37 to 2.85 |
+| `signal:seed=63` | 1.2e-02 | 1.6e-02 | 2.1e-02 | 1.34 | **1.76** | 1.31 | 1.55 to 1.97 |
+| `signal:seed=533+noise` | 7.0e-03 | 6.9e-03 | 9.9e-03 | 0.99 | **1.41** | 1.43 | 1.20 to 1.78 |
+| `signal:seed=10` | 6.1e-04 | 6.2e-04 | 1.0e-03 | 1.02 | **1.67** | 1.64 | 1.37 to 2.90 |
+| `duel:seed=57` | 3.1e-02 | 3.7e-02 | 3.5e-02 | 1.21 | **1.13** | 0.94 | 1.03 to 1.26 |
+| `duel:seed=38` | 9.9e-03 | 1.0e-02 | 9.5e-03 | 1.06 | **0.96** | 0.91 | 0.74 to 1.19 |
+| Geometric mean |  |  |  | 1.20 | **1.50** | 1.25 |  |
+
+**Weight 0.99 on the past, 300 passes:** rung 4 within 2x on 6 of 6, more than 4x worse on 0; rung 3 within 2x on 6, more than 4x worse on 0.
+
+| Game | Rung 1 | Rung 3 | Rung 4 | Rung 3 over 1 | Rung 4 over 1 | Rung 4 over 3 | Rung 4's seeds, over 1 |
+|---|---|---|---|---|---|---|---|
+| `leduc` | 1.9e-02 | 1.9e-02 | 2.0e-02 | 1.03 | **1.06** | 1.04 | 1.00 to 1.10 |
+| `signal:seed=63` | 2.2e-02 | 2.4e-02 | 2.4e-02 | 1.07 | **1.05** | 0.98 | 1.03 to 1.07 |
+| `signal:seed=533+noise` | 1.3e-02 | 1.3e-02 | 1.3e-02 | 1.01 | **1.02** | 1.01 | 1.00 to 1.04 |
+| `signal:seed=10` | 9.6e-03 | 9.8e-03 | 9.9e-03 | 1.03 | **1.04** | 1.01 | 0.97 to 1.08 |
+| `duel:seed=57` | 1.5e-02 | 1.4e-02 | 1.4e-02 | 0.98 | **0.98** | 1.00 | 0.96 to 0.99 |
+| `duel:seed=38` | 2.7e-02 | 2.7e-02 | 2.7e-02 | 0.98 | **0.98** | 1.00 | 0.93 to 1.03 |
+| Geometric mean |  |  |  | 1.01 | **1.02** | 1.01 |  |
+
+### The other recipes
+
+Geometric means over the six games, last policy, 1,000 passes. The prediction was made for α 0.1, N = 100.
+
+| Recipe | Rung 1 | Rung 3 over 1 | Rung 4 over 1 | Games within 2x | Games over 4x | Rung 4's best recipe on |
+|---|---|---|---|---|---|---|
+| α 0.05, N = 10 | 7.5e-03 | 2.18 | **4.30** | 1 | 4 | 0 |
+| α 0.1, N = 10 | 4.7e-03 | 2.64 | **4.97** | 1 | 4 | 0 |
+| α 0.2, N = 10 | 5.8e-03 | 1.55 | **3.18** | 1 | 3 | 2 |
+| α 0.4, N = 10 | 1.7e-02 | 1.16 | **1.73** | 3 | 2 | 0 |
+| α 0.8, N = 10 | 2.0e-02 | 1.21 | **1.63** | 4 | 0 | 0 |
+| α 0.1, N = 100 | 6.6e-03 | 1.25 | **1.76** | 4 | 0 | 4 |
+
+Rung 4's level with the recipe that is best at another rung, over rung 4's own best:
+
+| Recipe picked by | `leduc` | `signal:seed=63` | `signal:seed=533+noise` | `signal:seed=10` | `duel:seed=57` | `duel:seed=38` |
+|---|---|---|---|---|---|---|
+| the exact table (rung 1) | 1.00 | 1.00 | 1.90 | 4.26 | 1.03 | 1.08 |
+| rung 3 | 1.00 | 1.00 | 1.90 | 1.00 | 1.00 | 1.00 |
+| always α 0.1, N = 100 | 1.00 | 1.00 | 1.00 | 1.00 | 4.86 | 1.06 |
+
+After the fact: a larger batch on the two games over 2x, α 0.1, N = 100, over rung 1.
+
+| Game | Rung | 50,000 episodes | 200,000 episodes |
+|---|---|---|---|
+| `leduc` | 3 | 1.92 | 1.22 |
+| `leduc` | 4 | 2.70 | 3.01 |
+| `signal:seed=10` | 3 | 1.14 | 1.06 |
+| `signal:seed=10` | 4 | 3.15 | 3.50 |
+
+## P2: do recipes rank alike?
+
+Spearman over the six recipes, at the same number of passes.
+
+**Last policy, 1,000 passes**
+
+| Between | `leduc` | `signal:seed=63` | `signal:seed=533+noise` | `signal:seed=10` | `duel:seed=57` | `duel:seed=38` | Median |
+|---|---|---|---|---|---|---|---|
+| Rung 1 and rung 4 | 0.37 | 0.71 | 0.26 | -0.26 | 0.89 | 0.71 | **0.54** |
+| Rung 1 and rung 3 | 0.71 | 0.94 | 0.77 | 0.54 | 0.89 | 0.71 | **0.74** |
+| Rung 3 and rung 4 | 0.83 | 0.54 | 0.77 | 0.31 | 1.00 | 1.00 | **0.80** |
+| Rung 4, seeds 1 and 2 against 3 and 4 | 0.83 | 0.77 | 0.89 | 0.77 | 0.94 | 0.77 | **0.80** |
+| Rung 3, the same | 0.83 | 0.94 | 1.00 | 0.77 | 0.94 | 0.94 | **0.94** |
+
+**Last policy, 300 passes**
+
+| Between | `leduc` | `signal:seed=63` | `signal:seed=533+noise` | `signal:seed=10` | `duel:seed=57` | `duel:seed=38` | Median |
+|---|---|---|---|---|---|---|---|
+| Rung 1 and rung 4 | 0.89 | 0.83 | 0.03 | 0.83 | 0.20 | 1.00 | **0.83** |
+| Rung 1 and rung 3 | 0.94 | 0.71 | 1.00 | 0.94 | 0.49 | 0.94 | **0.94** |
+| Rung 3 and rung 4 | 0.94 | 0.94 | 0.03 | 0.77 | 0.89 | 0.94 | **0.91** |
+| Rung 4, seeds 1 and 2 against 3 and 4 | 1.00 | 1.00 | 0.77 | 1.00 | 0.94 | 0.94 | **0.97** |
+| Rung 3, the same | 0.94 | 0.94 | 0.94 | 0.83 | 1.00 | 1.00 | **0.94** |
+
+**Weight 0.99 on the past, 1,000 passes**
+
+| Between | `leduc` | `signal:seed=63` | `signal:seed=533+noise` | `signal:seed=10` | `duel:seed=57` | `duel:seed=38` | Median |
+|---|---|---|---|---|---|---|---|
+| Rung 1 and rung 4 | -0.43 | 0.37 | 0.09 | -0.54 | 1.00 | 0.94 | **0.23** |
+| Rung 1 and rung 3 | 0.37 | 0.71 | 0.54 | 1.00 | 0.89 | 0.83 | **0.77** |
+| Rung 3 and rung 4 | 0.60 | 0.83 | 0.77 | -0.54 | 0.89 | 0.94 | **0.80** |
+| Rung 4, seeds 1 and 2 against 3 and 4 | 0.94 | 0.77 | 0.89 | 0.09 | 0.83 | 1.00 | **0.86** |
+| Rung 3, the same | 0.66 | 1.00 | 0.94 | 0.83 | 0.94 | 0.94 | **0.94** |
+
+**Weight 0.99 on the past, 300 passes**
+
+| Between | `leduc` | `signal:seed=63` | `signal:seed=533+noise` | `signal:seed=10` | `duel:seed=57` | `duel:seed=38` | Median |
+|---|---|---|---|---|---|---|---|
+| Rung 1 and rung 4 | -0.71 | -0.77 | 0.26 | 0.77 | 0.83 | 0.94 | **0.51** |
+| Rung 1 and rung 3 | 0.71 | 0.66 | 0.89 | 1.00 | 0.60 | 1.00 | **0.80** |
+| Rung 3 and rung 4 | -0.14 | -0.31 | 0.60 | 0.77 | 0.89 | 0.94 | **0.69** |
+| Rung 4, seeds 1 and 2 against 3 and 4 | 1.00 | 0.89 | 0.77 | 1.00 | 0.77 | 0.94 | **0.91** |
+| Rung 3, the same | 1.00 | 0.94 | 1.00 | 1.00 | 1.00 | 0.94 | **1.00** |
+
+## Levels by recipe
+
+Last policy, 1,000 passes.
+
+| `leduc` | α 0.05, N = 10 | α 0.1, N = 10 | α 0.2, N = 10 | α 0.4, N = 10 | α 0.8, N = 10 | α 0.1, N = 100 |
+|---|---|---|---|---|---|---|
+| Rung 1 | 2.8e-02 | 1.1e-02 | 1.8e-02 | 5.5e-02 | 3.2e-02 | 9.9e-03 |
+| Rung 3 | 5.5e-02 | 5.0e-02 | 2.8e-02 | 6.1e-02 | 4.4e-02 | 1.9e-02 |
+| Rung 4 | 1.5e-01 | 8.2e-02 | 5.0e-02 | 5.6e-02 | 5.1e-02 | 2.7e-02 |
+
+| `signal:seed=63` | α 0.05, N = 10 | α 0.1, N = 10 | α 0.2, N = 10 | α 0.4, N = 10 | α 0.8, N = 10 | α 0.1, N = 100 |
+|---|---|---|---|---|---|---|
+| Rung 1 | 3.7e-02 | 3.1e-02 | 3.2e-02 | 3.1e-02 | 2.5e-02 | 1.5e-02 |
+| Rung 3 | 6.7e-02 | 5.1e-02 | 6.0e-02 | 6.1e-02 | 3.9e-02 | 2.1e-02 |
+| Rung 4 | 1.9e-01 | 2.1e-01 | 2.4e-01 | 1.5e-01 | 5.1e-02 | 2.7e-02 |
+
+| `signal:seed=533+noise` | α 0.05, N = 10 | α 0.1, N = 10 | α 0.2, N = 10 | α 0.4, N = 10 | α 0.8, N = 10 | α 0.1, N = 100 |
+|---|---|---|---|---|---|---|
+| Rung 1 | 9.6e-03 | 6.3e-03 | 4.2e-03 | 8.5e-03 | 1.6e-02 | 6.7e-03 |
+| Rung 3 | 1.9e-02 | 1.5e-02 | 5.7e-03 | 9.1e-03 | 1.7e-02 | 6.8e-03 |
+| Rung 4 | 4.3e-02 | 3.0e-02 | 2.0e-02 | 1.9e-02 | 2.7e-02 | 1.0e-02 |
+
+| `signal:seed=10` | α 0.05, N = 10 | α 0.1, N = 10 | α 0.2, N = 10 | α 0.4, N = 10 | α 0.8, N = 10 | α 0.1, N = 100 |
+|---|---|---|---|---|---|---|
+| Rung 1 | 1.6e-04 | 1.3e-04 | 2.3e-04 | 1.6e-03 | 1.2e-03 | 4.2e-04 |
+| Rung 3 | 1.2e-03 | 8.5e-04 | 9.1e-04 | 1.8e-03 | 2.0e-03 | 4.8e-04 |
+| Rung 4 | 8.7e-03 | 5.6e-03 | 3.4e-03 | 6.6e-03 | 3.2e-03 | 1.3e-03 |
+
+| `duel:seed=57` | α 0.05, N = 10 | α 0.1, N = 10 | α 0.2, N = 10 | α 0.4, N = 10 | α 0.8, N = 10 | α 0.1, N = 100 |
+|---|---|---|---|---|---|---|
+| Rung 1 | 3.0e-02 | 1.6e-02 | 2.3e-02 | 6.4e-02 | 1.2e-01 | 2.9e-02 |
+| Rung 3 | 1.9e-02 | 1.4e-02 | 1.2e-02 | 6.2e-02 | 1.0e-01 | 3.1e-02 |
+| Rung 4 | 7.8e-03 | 7.2e-03 | 6.9e-03 | 4.3e-02 | 1.6e-01 | 3.4e-02 |
+
+| `duel:seed=38` | α 0.05, N = 10 | α 0.1, N = 10 | α 0.2, N = 10 | α 0.4, N = 10 | α 0.8, N = 10 | α 0.1, N = 100 |
+|---|---|---|---|---|---|---|
+| Rung 1 | 3.4e-03 | 2.4e-03 | 3.1e-03 | 1.5e-02 | 3.3e-02 | 7.1e-03 |
+| Rung 3 | 1.2e-02 | 8.2e-03 | 5.4e-03 | 1.5e-02 | 3.3e-02 | 7.8e-03 |
+| Rung 4 | 1.3e-02 | 7.7e-03 | 7.1e-03 | 1.3e-02 | 3.4e-02 | 7.6e-03 |
+
+The advantages' spread in payoffs of [-1, 1], over the last fifth, mean over recipes and seeds. A pull that is not divided by it is this much weaker in payoffs.
+
+| Game | Rung 3 | Rung 4 |
+|---|---|---|
+| `leduc` | 0.25 | 0.25 |
+| `signal:seed=63` | 0.49 | 0.46 |
+| `signal:seed=533+noise` | 0.27 | 0.27 |
+| `signal:seed=10` | 0.26 | 0.26 |
+| `duel:seed=57` | 0.63 | 0.63 |
+| `duel:seed=38` | 0.55 | 0.55 |
+
+Rung 1 with both players updating at once over rung 1 in turns, α 0.1, N = 100: `leduc` 1.000; `signal:seed=63` 1.001; `signal:seed=533+noise` 1.001; `signal:seed=10` 1.002; `duel:seed=57` 1.002; `duel:seed=38` 1.002.
 
