@@ -79,6 +79,17 @@ lab run options:
                    that they sum to its value (in payoff units); restarts keep that sum,
                    infosets not named are left alone, and it goes without /pace.
                    /pacefrom:N starts the pace at iteration N.
+                   Topic 20 (with /pace:...:undo): /undopeak undoes the pace at a restart
+                   only as far as the largest sum the infoset has had since the last one
+                   (read each pass before the pace acts), /undoadd by adding back the
+                   regret the pace took, discounted since as the regrets are; neither
+                   lifts more than the plain undo, nor lowers. /undowin:A:B (B may be
+                   inf) lifts only at restarts after iterations A <= t < B (the step in
+                   --events); at the others the pace's product starts again at 1 but the
+                   sums stay. With /gain or /gainp, not :pooled: /fitmin:X fits k on
+                   passes that moved the strategy by more than X (L2; 1e-9 unless given,
+                   and at most that); /fitskip leaves each infoset's first pass after a
+                   restart out of the fit.
                    Topic 16 (published rules): /chop:K:abs and /restart:K:abs take the
                    level K itself, in payoff units (Smooth and Stable PCFR+ as
                    published, K = 1/eta); /apc:AMAX is APCFR+'s asymmetric step, the
