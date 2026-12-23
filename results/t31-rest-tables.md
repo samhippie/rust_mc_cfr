@@ -130,6 +130,8 @@ Growth of the median ratio, 3 actions, 3 stages over 1: 0.98 (95% interval 0.93 
 | 3 | 2 | 0.724 | 0.0539 | 0.0645 | **0.88** | 0.83 to 0.95 | 0.84 | 12 | 0 | 0.3% |
 | 3 | 3 | 0.747 | 0.0738 | 0.0876 | **0.86** | 0.81 to 0.90 | 0.84 | 9 | 0 | 0.3% |
 
+**Don't quote the 0.41 at one stage (two actions).** On seed 9244 the grid of strengths steps over the weakest match (1/c about 1.48, NashConv 0.0125) and returns a stronger one (1.21, 0.0705), against the rule. With the weak one the median is 0.45 and the scaled pull wins 7 games. The analysis session found this; the same could happen at more stages, always in the scaled pull's favour, but too rarely to change the verdict.
+
 With positions whose winner is already certain counted in the entropy (the first run; one and two stages have none), the medians were 0.39 (interval 0.32 to 0.50) with 2 actions at 3 stages, 0.47 (interval 0.39 to 0.56) with 2 actions at 4 stages, 0.70 (interval 0.65 to 0.77) with 3 actions at 3 stages.
 
 Two actions, split by the shared table (read after the fact): players must mix 0.26, 0.39, 0.42, 0.48; pure equilibrium 0.54, 0.56, 0.56, 0.55 at one to four stages.

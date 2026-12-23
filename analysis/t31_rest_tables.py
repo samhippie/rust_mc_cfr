@@ -185,6 +185,10 @@ if q is not None:
         say(f"Growth of the median ratio, {A} actions, {top} stages over {base}: {f(R):.2f} (95% interval {ci(f, R)}).")
         say()
     table(["Actions", "Stages", "Average entropy", "NashConv, one temperature", "NashConv, scaled", "Median of one / scaled", "95% interval", "Ratio of medians", "Games where scaled is better", "of them, without cost", "Largest mismatch in entropy"], rows)
+    say("**Don't quote the 0.41 at one stage (two actions).** On seed 9244 the grid of strengths steps over the weakest match (1/c about 1.48, NashConv 0.0125) and "
+        "returns a stronger one (1.21, 0.0705), against the rule. With the weak one the median is 0.45 and the scaled pull wins 7 games. The analysis session found this; "
+        "the same could happen at more stages, always in the scaled pull's favour, but too rarely to change the verdict.")
+    say()
     old = read("pull-all")
     old = old[old["copy"] == 1].assign(ratio=lambda x: x.fixed / np.where(x.actions == 2, x.tremble, x.relative))
     say("With positions whose winner is already certain counted in the entropy (the first run; one and two stages have none), the medians were " + ", ".join(
