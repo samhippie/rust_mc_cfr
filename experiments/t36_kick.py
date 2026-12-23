@@ -166,9 +166,13 @@ def run(j):
 
 def one(j, slack):
     rule, game, version, copy = j
-    start, busy = time.time(), time.thread_time()
-    raw, at, f, where = G.nudge(base(game), copy), when(copy), factor(*j), kicked(rule, game, version)
-    d = HOME / f"{part(j).stem}-{os.getpid()}"
+    return made(G.nudge(base(game), copy), rule, copy, factor(*j), kicked(rule, game, version), slack, watched(rule, game), HOME / f"{part(j).stem}-{os.getpid()}")
+
+
+def made(raw, rule, copy, f, where, slack, look, d):
+    """The run on the tree raw with the kick f at the infosets `where`, condensed; None if a window isn't covered. look: the watched slots. d: a folder for its
+    raw files. t36_kick2 has no list yet when it makes its twins: with look None every change of the windows is kept (`flips`) instead of `switch`"""
+    at, start, busy = when(copy), time.time(), time.thread_time()
     d.mkdir(parents=True, exist_ok=True)
     number = {int(i): k for k, i in enumerate(raw.ids)}                      # the binary numbers them as in the file
     (d / "where.txt").write_text(" ".join(str(number[i]) for i in where))
@@ -177,7 +181,7 @@ def one(j, slack):
     p = subprocess.Popen(list(map(str, a)), stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, creationflags=G.IDLE)
     said = p.communicate()[1]
     if p.returncode:
-        raise RuntimeError(f"{j}: {said[-400:]}")
+        raise RuntimeError(f"{d.name}: {said[-400:]}")
     c, k = pd.read_csv(d / "x.csv"), pd.read_csv(d / "x.track.csv")
     x, sums = np.fromfile(d / "x.bin"), np.fromfile(d / "x.track.bin")
     size = (d / "x.bin").stat().st_size
@@ -192,7 +196,7 @@ def one(j, slack):
     col = dict(pace=(0, n), k=(n, n), scale=(2 * n, n), played=(3 * n, m), instant=(3 * n + m, m), regret=(3 * n + 2 * m, m))
     get = lambda name, rows: x[first[rows][:, None] + np.arange(*np.cumsum(col[name]))]                                            # noqa: E731
     has = pd.Series(np.arange(len(t)), index=t)
-    look, moves, rows = watched(rule, game), [], []
+    moves, rows, flips = [], [], []
     for e in ENDS:
         want = np.arange(at + e - WIDTH, at + e + 1)
         if not np.isin(want, t).all():
@@ -201,7 +205,10 @@ def one(j, slack):
         up, on = get("regret", q) > 0, get("played", q) > 0
         s, u = up[1:] != up[:-1], on[1:] != on[:-1]
         moves.append(np.array([s.sum(0), u.sum(0), (s | u).sum(0)]))
-        rows.append([(s | u)[:, look].any(1).mean(), s[:, look].any(1).mean(), u[:, look].any(1).mean()])
+        if look is None:
+            flips.append(np.packbits(np.array([s, u])))
+        else:
+            rows.append([(s | u)[:, look].any(1).mean(), s[:, look].any(1).mean(), u[:, look].any(1).mean()])
     b = c.drop_duplicates("budget", keep="last").reset_index(drop=True)      # one row a budget; `steps` is its last iteration
     last = has[np.arange(at + AFTER - KEEP + 1, at + AFTER + 1)].values
     old = np.flatnonzero(t < at)
@@ -214,7 +221,7 @@ def one(j, slack):
     now = [has[at]]                                                          # the pass of the kick, recorded after it
     ks = sums.reshape(len(k), 2, n)
     out = dict(f=f, at=at, where=np.array([number[i] for i in where]), range=raw.range, slack=slack, steps=b.steps.values, work=(b.steps + b.checks).values, nc=b.nash_conv.values / raw.range, last=b.nash_conv_last.values / raw.range,
-               restarts=b.restarts.values, answer=(b.answer == "restart").values, moves=np.array(moves), switch=np.array(rows), before=np.array([len(old), len(heads)]), digest=digest.hexdigest(),
+               restarts=b.restarts.values, answer=(b.answer == "restart").values, moves=np.array(moves), **(dict(flips=np.array(flips)) if look is None else dict(switch=np.array(rows))), before=np.array([len(old), len(heads)]), digest=digest.hexdigest(),
                track=k.iteration.values, track_restarts=k.restarts.values, track_checks=k.checks.values, sums=ks[:, 0], pace=ks[:, 1],
                now_regret=get("regret", now)[0], now_instant=get("instant", now)[0], now_played=get("played", now)[0], end_last=x[len(x) - long * int((turn == turn[-1]).sum()) - m:][:m],
                state_t=t[last], **{f"state_{q}": get(q, last) for q in col}, bytes=size, seconds=time.time() - start, cpu=processor(p) + time.thread_time() - busy)
