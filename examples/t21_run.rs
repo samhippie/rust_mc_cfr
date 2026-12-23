@@ -1,9 +1,10 @@
 //! Topic 21: t19_state's run (a full-pass run's strategies and its last passes' state at given
-//! budgets), with the pace's whole state, its counts, and two instruments: a kick (some
+//! budgets), with the pace's whole state, its counts, and two instruments: kicks (some
 //! infosets' regrets multiplied once) and a track (every infoset's regret sum at chosen
 //! iterations).
 //!
-//!     t21_run GAME RULE BUDGETS WINDOW OUT [--kick FILE AT F] [--track AT OFFSETS]
+//!     t21_run GAME RULE BUDGETS WINDOW OUT [--kick FILE|all AT F]... [--kickby FILE AT]...
+//!         [--track AT OFFSETS]
 //!
 //! GAME is what `lab run --games` takes (`file:PATH` too). BUDGETS are comma-separated, going
 //! up, and counted as `lab run` counts them: iterations plus restart checks. WINDOW is at
@@ -12,12 +13,16 @@
 //!
 //! --kick FILE AT F: right after iteration AT (its restart check included) the regrets of
 //! every infoset whose number is in FILE (separated by whitespace; none is fine, twice the
-//! same is an error) are multiplied by F, once. --track AT OFFSETS: records after iteration
-//! AT + o for every o of OFFSETS (comma-separated, going up). AT counts iterations only, no
-//! checks. After an iteration the order is: the kick, the track, the recorded pass, the
-//! budget's strategies; so all of these see a kick made after that iteration. The run ends at
-//! the last budget: an AT or AT + o it does not reach is an error (exit code 1, and OUT.csv
-//! stays empty or is not made).
+//! same is an error) are multiplied by F, once. The word `all` for FILE is every infoset (a
+//! file of that name needs a path: ./all). --kickby FILE AT: the same with each infoset's own
+//! factor; FILE has one for every infoset, in order (separated by whitespace, all above 0).
+//! Both can be given several times, in any order; kicks after the same iteration are made in
+//! the command line's order. --track AT OFFSETS: records after iteration AT + o for every o of
+//! OFFSETS (comma-separated, going up). AT counts iterations only, no checks. After an
+//! iteration the order is: the kicks, the track, the recorded pass, the budget's strategies;
+//! so all of these see a kick made after that iteration. The run ends at the last budget: an
+//! AT or AT + o it does not reach is an error (exit code 1, and OUT.csv stays empty or is not
+//! made).
 //!
 //! With N infosets and M action slots, numbered as in the tree, writes
 //!
@@ -57,7 +62,7 @@ use std::fmt::Write as _;
 use std::fs::File;
 use std::io::{BufWriter, Write as _};
 
-const USAGE: &str = "t21_run GAME RULE BUDGETS WINDOW OUT [--kick FILE AT F] [--track AT OFFSETS]";
+const USAGE: &str = "t21_run GAME RULE BUDGETS WINDOW OUT [--kick FILE|all AT F]... [--kickby FILE AT]... [--track AT OFFSETS]";
 
 /// An iteration's counts and its state, as OUT.bin has it
 struct Pass {
@@ -67,10 +72,12 @@ struct Pass {
     state: Vec<f64>,
 }
 
-struct Kick {
-    infosets: Vec<usize>,
+/// Infosets and what their regrets are multiplied by right after iteration `at`; `flag` is the
+/// option it came from
+struct Kick<'a> {
+    flag: &'a str,
     at: u64,
-    factor: f64,
+    factors: Vec<(usize, f64)>,
 }
 
 /// Runs at idle priority: a training job on the machine comes first
@@ -108,6 +115,15 @@ fn whole(text: &str, what: &str) -> u64 {
     text.parse().unwrap_or_else(|_| fail(&format!("{}: not a whole number: {}", what, text)))
 }
 
+/// A kick's factor: a finite number above 0
+fn factor(text: &str) -> Option<f64> {
+    text.parse().ok().filter(|f: &f64| *f > 0.0 && f.is_finite())
+}
+
+fn read(path: &str) -> String {
+    std::fs::read_to_string(path).unwrap_or_else(|e| fail(&format!("couldn't read {}: {}", path, e)))
+}
+
 fn create(path: String) -> BufWriter<File> {
     BufWriter::new(File::create(&path).unwrap_or_else(|e| fail(&format!("couldn't create {}: {}", path, e))))
 }
@@ -142,17 +158,19 @@ fn main() {
     if window == 0 {
         fail("WINDOW must be at least 1");
     }
-    let (mut kick, mut track) = (None, None);
+    // the kicks as given: option, FILE, AT, and F if it's one for all
+    let mut given: Vec<(&str, &str, u64, Option<f64>)> = vec![];
+    let mut track = None;
     let mut rest = &args[5..];
     while !rest.is_empty() {
         match rest {
-            [flag, file, at, factor, more @ ..] if flag == "--kick" && kick.is_none() => {
-                let text = std::fs::read_to_string(file).unwrap_or_else(|e| fail(&format!("couldn't read {}: {}", file, e)));
-                let infosets: Vec<usize> = text.split_whitespace()
-                    .map(|x| x.parse().unwrap_or_else(|_| fail(&format!("{}: not an infoset's number: {}", file, x)))).collect();
-                let factor = factor.parse::<f64>().ok().filter(|f| *f > 0.0 && f.is_finite())
-                    .unwrap_or_else(|| fail(&format!("--kick: F must be a number above 0: {}", factor)));
-                kick = Some(Kick { infosets, at: whole(at, "--kick AT"), factor });
+            [flag, file, at, f, more @ ..] if flag == "--kick" => {
+                let f = factor(f).unwrap_or_else(|| fail(&format!("--kick: F must be a number above 0: {}", f)));
+                given.push((flag, file, whole(at, "--kick AT"), Some(f)));
+                rest = more;
+            }
+            [flag, file, at, more @ ..] if flag == "--kickby" => {
+                given.push((flag, file, whole(at, "--kickby AT"), None));
                 rest = more;
             }
             [flag, at, offsets, more @ ..] if flag == "--track" && track.is_none() => {
@@ -174,18 +192,30 @@ fn main() {
     }
     let algo = Algo::new(rule, Estimator::Full, 1);
     algo.check().unwrap_or_else(|e| fail(&e));
-    if let Some(kick) = &kick {
-        let mut sorted = kick.infosets.clone();
+    let mut kicks: Vec<Kick> = vec![];
+    for (flag, file, at, f) in given {
+        let factors: Vec<(usize, f64)> = match f {
+            Some(f) if file == "all" => (0..tree.infosets()).map(|i| (i, f)).collect(),
+            Some(f) => read(file).split_whitespace()
+                .map(|x| (x.parse().unwrap_or_else(|_| fail(&format!("{}: not an infoset's number: {}", file, x))), f)).collect(),
+            None => read(file).split_whitespace()
+                .map(|x| factor(x).unwrap_or_else(|| fail(&format!("{}: a factor must be a number above 0: {}", file, x)))).enumerate().collect(),
+        };
+        if f.is_none() && factors.len() != tree.infosets() {
+            fail(&format!("--kickby: {} needs one factor for each of {}'s {} infosets, but has {}", file, game, tree.infosets(), factors.len()));
+        }
+        let mut sorted: Vec<usize> = factors.iter().map(|x| x.0).collect();
         sorted.sort_unstable();
         if let Some(i) = sorted.last().filter(|&&i| i >= tree.infosets()) {
-            fail(&format!("--kick: infoset {} is out of range: {} has {}", i, game, tree.infosets()));
+            fail(&format!("{}: infoset {} is out of range: {} has {}", flag, i, game, tree.infosets()));
         }
         if let Some(pair) = sorted.windows(2).find(|x| x[0] == x[1]) {
-            fail(&format!("--kick: infoset {} is there twice", pair[0]));
+            fail(&format!("{}: infoset {} is there twice", flag, pair[0]));
         }
-        if kick.at == 0 || kick.at > end {
-            fail(&format!("--kick: iteration {} is never reached: the run goes from 1 to a budget of {}", kick.at, end));
+        if at == 0 || at > end {
+            fail(&format!("{}: iteration {} is never reached: the run goes from 1 to a budget of {}", flag, at, end));
         }
+        kicks.push(Kick { flag, at, factors });
     }
     let track = track.unwrap_or_default();
     if let Some((o, at)) = track.iter().find(|(_, at)| *at == 0 || *at > end) {
@@ -199,7 +229,7 @@ fn main() {
     let mut csv = String::from("budget,steps,checks,restarts,nash_conv,nash_conv_last,answer,range,infosets,slots,pass,pass_checks,pass_restarts,paced_down,paced_up,paced_grown,grow_kept,grow_undone\n");
     let mut track_bin = vec![];
     let mut track_csv = String::from("offset,iteration,checks,restarts\n");
-    let (mut kicked, mut tracked) = (false, 0);
+    let mut tracked = 0;
     let steps = fp_mode::solving(|| {
         let mut solver = Solver::new(&tree, algo.clone(), 0);
         let mut evaluator = Evaluator::precise(&tree);
@@ -207,11 +237,9 @@ fn main() {
             let mut kept: VecDeque<Pass> = VecDeque::new();
             while solver.steps + solver.checks < budget {
                 solver.step();
-                if let Some(kick) = kick.as_ref().filter(|kick| kick.at == solver.steps) {
-                    for &infoset in &kick.infosets {
-                        solver.scale_regrets(infoset, kick.factor);
-                    }
-                    kicked = true;
+                let now = solver.steps;
+                for &(infoset, factor) in kicks.iter().filter(|kick| kick.at == now).flat_map(|kick| &kick.factors) {
+                    solver.scale_regrets(infoset, factor);
                 }
                 if let Some((o, _)) = track.get(tracked).filter(|(_, at)| *at == solver.steps) {
                     let (_, _, regrets, per) = solver.diagnostics();
@@ -257,8 +285,8 @@ fn main() {
         solver.steps
     });
     // the checks used up the budget first
-    if let Some(kick) = kick.filter(|_| !kicked) {
-        fail(&format!("--kick: iteration {} was never reached: the run ended after {}", kick.at, steps));
+    if let Some(kick) = kicks.iter().find(|kick| kick.at > steps) {
+        fail(&format!("{}: iteration {} was never reached: the run ended after {}", kick.flag, kick.at, steps));
     }
     if let Some((o, at)) = track.get(tracked) {
         fail(&format!("--track: offset {}, iteration {}, was never reached: the run ended after {}", o, at, steps));
