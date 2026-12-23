@@ -111,4 +111,3 @@ say()
 A, B = shares["0.05"], shares["0.0125"]
 table(["Seed", "Pure", "1 stage", "2", "3", "4", "4 over 1"], [[s, "yes" if sad[s] else "", *(f"{A[n][s]:.3f} ({B[n][s]:.3f})" for n in A), f"{A[4][s] / A[1][s]:.2f} ({B[4][s] / B[1][s]:.2f})"] for s in A.index])
 (RESULTS / "t31-tables.md").write_text("\n".join(OUT).rstrip() + "\n", encoding="utf-8", newline="\n")
-print("\n".join(OUT[:60]))
