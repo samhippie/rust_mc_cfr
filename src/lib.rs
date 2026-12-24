@@ -97,9 +97,9 @@ Options:
                    infoset that drifts, which keeps it drifting; in the lab's E18 a cap
                    of 100 ended that. With FREE (above 0), the cap holds only for shrinks
                    where g is FREE or more; below it the pace shrinks without limit, but
-                   those shrinks still count towards the CAP (the lab's E19). 100:0.001
-                   with --restarts --gainp 10:0.6 --pace 0.1:undo is the recommended rule
-                   (the lab's UCF, its best all-round)
+                   those shrinks still count towards the CAP (the lab's E19). 100 with
+                   --restarts --gainp 10:0.6 --pace 0.1:undo is the recommended rule (the
+                   lab's UC); until 2026-12-24 it was 100:0.001 (UCF), which did no better
   --warmup N       With --restarts: no restart checks before iteration N
   --trend          With --restarts: also restart along the iterate's drift, extrapolated
                    until an action's share reaches zero, when that does no worse than the
