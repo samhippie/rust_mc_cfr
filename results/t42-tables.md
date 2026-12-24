@@ -126,8 +126,6 @@ The exemption is never used here: the rules' runs are the same at every checkpoi
 
 ## Step 2: topic 33's four large games, copies 11 to 15
 
-**Not complete:** 8 of 20 runs. Not run: `leduc:ranks=10:independent=1` 14, `leduc:ranks=10:independent=1` 15, `leduc:ranks=10:table=7` 11, `leduc:ranks=10:table=7` 12, `leduc:ranks=10:table=7` 13, `leduc:ranks=10:table=7` 14, `leduc:ranks=10:table=7` 15, `leduc:ranks=6:suits=4` 11, `leduc:ranks=6:suits=4` 12, `leduc:ranks=6:suits=4` 13, `leduc:ranks=6:suits=4` 14, `leduc:ranks=6:suits=4` 15.
-
 Solved: a NashConv under 1e-12 in payoff units at some checkpoint, where the run then ends (topic 33's measure). Score: log10 of the better NashConv at the end, not below -12. Near: the first checkpoint at 1e-11 of the payoff range or better. Differ from, in time: as above, with this measure of solved.
 
 | Game | Copy | Ended: UCF | UC | Solved: UCF | UC | Score: UCF | UC | Near: UCF | UC | Differ from | In time |
@@ -140,29 +138,43 @@ Solved: a NashConv under 1e-12 in payoff units at some checkpoint, where the run
 | `leduc:ranks=10:independent=1` | 11 | 7,750 | 7,750 | yes | yes | -12.0 | -12.0 | 6,250 | 6,250 | 6,500 | yes |
 | `leduc:ranks=10:independent=1` | 12 | 7,500 | 7,500 | yes | yes | -12.0 | -12.0 | 5,250 | 5,250 |  | no |
 | `leduc:ranks=10:independent=1` | 13 | 7,750 | 7,750 | yes | yes | -12.0 | -12.0 | 5,623 | 5,623 |  | no |
+| `leduc:ranks=10:independent=1` | 14 | 7,250 | 7,250 | yes | yes | -12.0 | -12.0 | 5,500 | 5,500 |  | no |
+| `leduc:ranks=10:independent=1` | 15 | 7,750 | 7,750 | yes | yes | -12.0 | -12.0 | 6,250 | 6,250 |  | no |
+| `leduc:ranks=10:table=7` | 11 | 13,250 | 14,000 | yes | yes | -12.0 | -12.0 | 11,250 | 11,250 | 11,250 | yes |
+| `leduc:ranks=10:table=7` | 12 | 15,250 | 15,250 | yes | yes | -12.0 | -12.0 | 13,250 | 13,250 |  | no |
+| `leduc:ranks=10:table=7` | 13 | 12,500 | 12,500 | yes | yes | -12.0 | -12.0 | 9,500 | 9,500 | 10,000 | yes |
+| `leduc:ranks=10:table=7` | 14 | 24,500 | 24,750 | yes | yes | -12.0 | -12.0 | 21,500 | 21,250 | 21,000 | yes |
+| `leduc:ranks=10:table=7` | 15 | 50,000 | 50,000 | no | no | -7.5 | -7.5 |  |  |  | no |
+| `leduc:ranks=6:suits=4` | 11 | 8,500 | 8,500 | yes | yes | -12.0 | -12.0 | 7,500 | 7,500 |  | no |
+| `leduc:ranks=6:suits=4` | 12 | 9,500 | 9,500 | yes | yes | -12.0 | -12.0 | 8,500 | 8,500 |  | no |
+| `leduc:ranks=6:suits=4` | 13 | 10,000 | 10,000 | yes | yes | -12.0 | -12.0 | 9,000 | 9,000 |  | no |
+| `leduc:ranks=6:suits=4` | 14 | 11,001 | 11,001 | yes | yes | -12.0 | -12.0 | 9,750 | 9,750 |  | no |
+| `leduc:ranks=6:suits=4` | 15 | 30,000 | 30,000 | no | no | -7.3 | -7.3 |  |  |  | no |
 
 Per game. Behind: UC's median score minus UCF's, in orders. Time: iterations to the end, UC over UCF, geometric mean of the pairs.
 
 | Game | Runs | Solved: UCF | UC | Near: UCF | UC | Median score: UCF | UC | Behind | Differ | Differ in time | Time | Time, those that differ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `leduc:ranks=9+mistake:10:0.5` | 5 | 4 | 4 | 5 | 5 | -12.0 | -12.0 | +0.0 | 3 | 3 | 1.17 | 1.31 |
-| `leduc:ranks=10:independent=1` | 3 | 3 | 3 | 3 | 3 | -12.0 | -12.0 | +0.0 | 1 | 1 | 1.00 | 1.00 |
-| all | 8 | 7 | 7 | 8 | 8 |  |  |  | 4 | 4 | 1.11 | 1.22 |
+| `leduc:ranks=10:independent=1` | 5 | 5 | 5 | 5 | 5 | -12.0 | -12.0 | +0.0 | 1 | 1 | 1.00 | 1.00 |
+| `leduc:ranks=10:table=7` | 5 | 4 | 4 | 4 | 4 | -12.0 | -12.0 | +0.0 | 3 | 3 | 1.01 | 1.02 |
+| `leduc:ranks=6:suits=4` | 5 | 4 | 4 | 4 | 4 | -12.0 | -12.0 | +0.0 | 0 | 0 | 1.00 |  |
+| all | 20 | 17 | 17 | 18 | 18 |  |  |  | 7 | 7 | 1.04 | 1.13 |
 
 Pairs: the runs where the rules differ.
 
 | Runs | Number | Both | Only UC | Only UCF | Neither | Sign test p |
 |---|---|---|---|---|---|---|
-| in time, solved | 4 | 4 | 0 | 0 | 0 | 1 |
-| in time, near | 4 | 4 | 0 | 0 | 0 | 1 |
-| anywhere, solved | 4 | 4 | 0 | 0 | 0 | 1 |
-| anywhere, near | 4 | 4 | 0 | 0 | 0 | 1 |
+| in time, solved | 7 | 7 | 0 | 0 | 0 | 1 |
+| in time, near | 7 | 7 | 0 | 0 | 0 | 1 |
+| anywhere, solved | 7 | 7 | 0 | 0 | 0 | 1 |
+| anywhere, near | 7 | 7 | 0 | 0 | 0 | 1 |
 
-Where they differ and both solve (4): UC ends earlier 1 times, at the same checkpoint 1, later 2; time 1.22.
+Where they differ and both solve (7): UC ends earlier 1 times, at the same checkpoint 2, later 4; time 1.13.
 
 Solved or near by one rule only: none.
 
-Solved by neither: `leduc:ranks=9+mistake:10:0.5` 15: level UCF -11.7, UC -11.7.
+Solved by neither: `leduc:ranks=9+mistake:10:0.5` 15: level UCF -11.7, UC -11.7; `leduc:ranks=10:table=7` 15: level UCF -8.9, UC -8.9; `leduc:ranks=6:suits=4` 15: level UCF -8.7, UC -8.7.
 
 ## Seen afterwards: which runs use the exemption
 
@@ -204,4 +216,4 @@ Processor seconds a run, medians and sums. UCF only where `cost` ran it again; `
 | b: the rest | 192 | 9.24 | 2944 | 18 | 238 | 246 | 1.000 |
 | c: the rest | 120 | 0.65 | 867 | 5 | 8 | 8 | 1.006 |
 
-Step 2: 8 runs of UC, 0.68 core-hours, the first two of them with six going at once, which slowed them down. UCF's seconds there are from another day and another load, so the iterations above are what to compare.
+Step 2: 20 runs of UC, 1.13 core-hours, the first two of them with six going at once, which slowed them down. UCF's seconds there are from another day and another load, so the iterations above are what to compare.

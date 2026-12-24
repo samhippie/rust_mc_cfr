@@ -2,6 +2,8 @@
 
     python experiments/t42_beside.py          the runs of `t42_uc.py large` that are missing, the most important game first; then `t42_uc.py gather` puts them together
     python experiments/t42_beside.py pairs PID   the second measurement, on our run PID, which is paused before and after -> results/t42-beside.csv
+    python experiments/t42_beside.py rest CORE   the 12 runs that were left on 2026-12-24, which the user agreed to although they slow the training: pinned to CORE
+    python experiments/t42_beside.py cycles   what `rest` cost the trainings, a row a cycle                              -> results/t42-cycles.csv
     python experiments/t42_beside.py again    UC once more on AGAIN, a run that was stopped and started again, into its own folder; compared bit for bit
 
 A training is a log.jsonl under C:/Users/Sam/repos/pokesim-learner*/learn/runs written to within the last 5 minutes; it is only read. A block is the time from one
@@ -16,6 +18,14 @@ evaluation are left out. A pair counts if the ML session's processes are the sam
 at most. Decision: the median over the pairs of going / paused, of the blocks' medians; at 1.05 or below our runs go on.
 t42-beside.csv, a row a pair: pair, first (the state it began with), training, start, counts (1 or 0), paused, going: the medians in seconds, n_paused, n_going:
 the iterations, ratio, processes. It ended after 7 pairs, 6 of which count, because the run it was switching (leduc:ranks=9+mistake:10:0.5 copy 15) had finished.
+
+THE REST. No measurement first and no 5% line. The baseline is the median time of the training's ordinary iterations before our first run, its first cycle left out;
+for a training that starts later, that of a minute with ours paused, once its first cycle is over. Ours is held if the last RECENT iterations beside it have a median more
+than MUCH times the baseline, and still do over a baseline taken afresh with ours paused, or when WALL seconds have passed since the first run began. When ours was
+going is kept in HOME/rest-events.csv: time (seconds, epoch), run (empty: none going).
+t42-cycles.csv, a row a cycle (from an iteration after an exact evaluation to the next such one): training, first (its first iteration), seconds, ordinary (the median of
+its ordinary iterations' collect_s + update_s), exact (the seconds its evaluation took), beside (the share of the cycle in which ours was going), battles (1 if the
+rarer evaluation battles are in it), ema (1 if the evaluation is done twice, from `ema_from` on).
 
 Everything is printed with the time, the seconds an ordinary iteration and an exact evaluation took, and the ML session's other processes.
 """
@@ -44,6 +54,8 @@ GAMES = ["leduc:ranks=9+mistake:10:0.5", "leduc:ranks=6:suits=4", "leduc:ranks=1
 AGAIN = ("leduc:ranks=9+mistake:10:0.5", 12, "UC")
 NT, KERNEL = ctypes.WinDLL("ntdll"), ctypes.WinDLL("kernel32")
 CORE, SEED, PAIRS, MOST, TEN = 10, 42, 12, 16, 10                           # CORE: see pin
+MUCH, RECENT, WALL = 1.35, 30, 3600
+REST = [(GAMES[3], k, "UC") for k in (14, 15)] + [(g, k, "UC") for g in GAMES[1:3] for k in range(11, 16)]
 
 
 def say(*x):
@@ -63,7 +75,29 @@ def others():
 def pin(handle):
     """Keeps a process of ours on CORE. With ours paused, 25 s at 01:16: cores 10 and 11, one physical core, were busy 0.9% and 1.0%, within half a point of the least
     used, and the training's main thread was on the other half of the chip, which has its own cache"""
-    assert KERNEL.SetProcessAffinityMask(wintypes.HANDLE(handle), ctypes.c_size_t(1 << CORE))
+    handle, mask, all_ = wintypes.HANDLE(handle), ctypes.c_size_t(), ctypes.c_size_t()
+    assert KERNEL.SetProcessAffinityMask(handle, ctypes.c_size_t(1 << CORE))
+    assert KERNEL.GetProcessAffinityMask(handle, ctypes.byref(mask), ctypes.byref(all_)) and mask.value == 1 << CORE
+    assert KERNEL.GetPriorityClass(handle) == 0x40                           # idle
+
+
+def look(log, clock):
+    """The training's finished ordinary iterations (number, `secs` at its end, its time), and `clock`: what to add to `secs`, the least seen"""
+    before, text, after = log.stat().st_mtime, log.read_text(encoding="utf-8"), log.stat().st_mtime
+    d = [json.loads(x) for x in text.split("\n")[:-1]]
+    n = every(log)[0]
+    if d and before == after and d[-1]["iter"] % n:
+        clock = min(clock, before - d[-1]["secs"])
+    return [(x["iter"], x["secs"], x["collect_s"] + x["update_s"]) for x in d if x["iter"] % n], clock
+
+
+def every(log):
+    args = json.loads((log.parent / "args.json").read_text())
+    return args.get("exact_every") or 10 ** 9, args.get("eval_every") or 10 ** 9, args.get("ema_from") or 0
+
+
+def newest():
+    return max(trainings(), key=lambda p: p.stat().st_mtime, default=None)
 
 
 def pairs(pid):
@@ -78,18 +112,6 @@ def pairs(pid):
         if want != going:
             assert (NT.NtResumeProcess if want else NT.NtSuspendProcess)(ours) == 0
             going = want
-
-    def look(log, clock):
-        """The training's finished iterations, and `clock`: what to add to `secs`, the least seen"""
-        before, text, after = log.stat().st_mtime, log.read_text(encoding="utf-8"), log.stat().st_mtime
-        d = [json.loads(x) for x in text.split("\n")[:-1]]
-        n = json.loads((log.parent / "args.json").read_text()).get("exact_every") or 10 ** 9
-        if d and before == after and d[-1]["iter"] % n:
-            clock = min(clock, before - d[-1]["secs"])
-        return [(x["iter"], x["secs"], x["collect_s"] + x["update_s"]) for x in d if x["iter"] % n], clock
-
-    def newest():
-        return max(trainings(), key=lambda p: p.stat().st_mtime, default=None)
 
     try:
         while sum(x["counts"] for x in out) < PAIRS and len(out) < MOST:
@@ -137,7 +159,7 @@ def pairs(pid):
 
 class Runner:
     def __init__(s, todo):
-        s.todo, s.want, s.job, s.now, s.used, s.pool, s.base, s.strikes = todo, True, None, None, 0.0, ThreadPoolExecutor(1), {}, 0
+        s.todo, s.want, s.job, s.now, s.used, s.pool, s.base, s.strikes, s.last = todo, True, None, None, 0.0, ThreadPoolExecutor(1), {}, 0, ""
 
     def tick(s):
         """Keeps one run going, or none while `want` is false"""
@@ -154,9 +176,15 @@ class Runner:
             if not hasattr(p, "paused"):
                 pin(int(p._handle))
                 p.paused = False
+                say(f"  pinned to core {CORE}, idle priority")
             if p.paused == s.want:
                 (NT.NtResumeProcess if s.want else NT.NtSuspendProcess)(wintypes.HANDLE(int(p._handle)))
                 p.paused = not s.want
+        now = s.now[0] + f" {s.now[1]}" if any(not p.paused for p in list(U.GOING) if hasattr(p, "paused")) else ""
+        if now != s.last:
+            with open(U.HOME / "rest-events.csv", "a", encoding="utf-8") as f:
+                f.write(f"{time.time():.1f},{now}\n")
+            s.last = now
         time.sleep(1)
 
     def over(s):
@@ -239,10 +267,95 @@ class Runner:
         say("all done" if not s.todo else f"stopped at {HOURS} core-hours with {len(s.todo)} runs left")
 
 
+def rest():
+    s = Runner([j for j in REST if not (U.HOME / "large" / f"{j[2]}-{list(t33_large.BIG4).index(j[0])}-{j[1]}.csv").exists()])
+    s.first = sum(float(f.read_text()) for f in (U.HOME / "large").glob("*.cpu"))
+    clock, base, told, held = {}, {}, (0.0, None), False
+    if log := newest():
+        d, clock[log] = look(log, np.inf)
+        x = [t for i, _, t in d if i > every(log)[0]]
+        if len(x) >= RECENT:
+            base[log] = np.median(x)
+            say(f"{log.parent.name}: {base[log]:.3f} s an iteration before our first run ({len(x)} iterations)")
+    start = since = time.time()
+
+    def alone(log):
+        """The median with ours paused, over a minute and at least 20 iterations"""
+        nonlocal since
+        s.want = False
+        s.tick()
+        a = time.time()
+        while newest() == log:
+            s.tick()
+            d, clock[log] = look(log, clock.get(log, np.inf))
+            x = [t for _, secs, t in d if secs + clock[log] - t > a + 0.1]
+            if time.time() - a >= 60 and len(x) >= 20:
+                break
+        s.want, since = True, time.time()
+        say(f"{log.parent.name}: {np.median(x):.3f} s an iteration with ours paused ({len(x)} iterations)")
+        return np.median(x)
+
+    while not s.over():
+        s.tick()
+        if time.time() - start > WALL and not held:
+            held = True
+            s.hold(f"{WALL / 60:.0f} minutes are over, {len(s.todo)} runs not started")
+        if time.time() - told[0] > 120 and (told := (time.time(), told[1])) and (now := others()) != told[1]:
+            told = time.time(), now
+            say(f"  the ML session's processes: {now}")
+        if (log := newest()) is None:
+            continue
+        d, clock[log] = look(log, clock.get(log, np.inf))
+        if log not in base:
+            if d and d[-1][0] > every(log)[0] + 1:
+                base[log] = alone(log)
+            continue
+        x = [t for _, secs, t in d if secs + clock[log] - t > since + 0.1][-RECENT:]
+        if len(x) == RECENT and np.median(x) > MUCH * base[log]:
+            slow = np.median(x)
+            say(f"{log.parent.name}: {slow:.3f} s an iteration beside ours, {slow / base[log]:.2f} times the baseline: a fresh one")
+            base[log] = alone(log)
+            if slow > MUCH * base[log]:
+                s.hold(f"{slow / base[log]:.2f} times as slow beside ours")
+                since = time.time()
+    say(f"{'all done' if not s.todo else 'not all done'}, {(time.time() - start) / 60:.1f} minutes, {s.used / 3600:.2f} core-hours")
+
+
+def cycles():
+    e = pd.read_csv(U.HOME / "rest-events.csv", names=["time", "run"], keep_default_na=False)
+    going = [(a, b) for a, b, r in zip(e.time, [*e.time[1:], time.time()], e.run) if r]
+    out = []
+    for log in sorted(RUNS.glob("pokesim-learner*/learn/runs/*/log.jsonl"), key=lambda p: p.stat().st_mtime):
+        if log.stat().st_mtime < e.time.min():
+            continue
+        (n, rare, ema), lines = every(log), [json.loads(x) for x in log.read_text(encoding="utf-8").split("\n")[:-1]]
+        if len(lines) < 2 * n or (log.parent / "args.json").stat().st_mtime > e.time.max():        # began after our last run
+            continue
+        at, took = {x["iter"]: x["secs"] for x in lines}, {x["iter"]: x["collect_s"] + x["update_s"] for x in lines}
+        clock = log.stat().st_mtime - lines[-1]["secs"]                      # the last line is written when its iteration ends, or after its evaluation if it has one
+        if lines[-1]["iter"] % n == 0:
+            clock -= at[lines[-1]["iter"] - n + 1] - at[lines[-1]["iter"] - n] - took[lines[-1]["iter"] - n + 1]
+        for a in range(1, max(at) - n + 1, n):
+            b = a + n
+            beside = sum(max(0, min(at[b] + clock, y) - max(at[a] + clock, x)) for x, y in going) / (at[b] - at[a])
+            out.append(dict(training=log.parent.name, first=a, seconds=at[b] - at[a], ordinary=np.median([took[i] for i in range(a + 1, b - 1)]), exact=at[b] - at[b - 1] - took[b],
+                            beside=beside, battles=int((b - 1) % rare == 0), ema=int(b - 1 >= ema)))
+    d = pd.DataFrame(out).round(4)
+    d.to_csv(U.RESULTS / "t42-cycles.csv", index=False)
+    print(d.to_string())
+
+
 if __name__ == "__main__":
     idle()
     if sys.argv[1:2] == ["pairs"]:
         pairs(int(sys.argv[2]))
+        sys.exit()
+    if sys.argv[1:2] == ["rest"]:
+        CORE = int(sys.argv[2])
+        rest()
+        sys.exit()
+    if sys.argv[1:] == ["cycles"]:
+        cycles()
         sys.exit()
     again, home = sys.argv[1:] == ["again"], U.HOME
     if again:
