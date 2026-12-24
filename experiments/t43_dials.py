@@ -1,9 +1,9 @@
-"""Topic 43, part 1: UC with a pooled gain of memory 100 (P100) on built games with two dials, flatness and the smallest share
+"""Topic 43, part 1 (part 2 is t43_part2.py): UC with a pooled gain of memory 100 (P100) on built games with two dials, flatness and the smallest share
 
     python experiments/t43_dials.py explore   draws 1 to 18: gain and memory, fixed weights, their swing, the raw ratio
                                               -> results/t43-explore.csv, t43-weights.csv, t43-moves.csv
     python experiments/t43_dials.py fresh     draws 101 to 120, 16 cells, four arms, a million iterations              -> results/t43-fresh.csv
-    python experiments/t43_dials.py tables    both                                                                     -> results/t43-tables.md
+    python experiments/t43_dials.py tables    both, and part 2 if it is there                                          -> results/t43-tables.md
 
 Plan and amendments: research_topics_3/43-two-dials.md in claude-scratch. The games are the pilot's own (43-pilot/dials.py, imported). Trees, curves and restart
 logs are in F:/claude-hdd-scratch/rust_mc_cfr-lab/t43; a stopped stage goes on where it was. At most two lab processes at a time, at idle priority; `fresh` goes
@@ -98,19 +98,24 @@ def lab(part, rule, games, steps, points, *more):
     return out, events
 
 
+def checks(e):
+    """A run's log: the checks from iteration 100, those with a projected point, and the part of these where that point is the best (amendment 4)"""
+    e = e[e.step >= 100]
+    assert e.iterate.notna().all()                                          # so the comparison is with both
+    there, best = e.extrapolated.notna(), e.extrapolated < e[["average", "iterate"]].min(axis=1)
+    return len(e), int(there.sum()), best.sum() / there.sum() if there.any() else np.nan
+
+
 def measure(part, games):
     """A row a run of a finished part"""
     d, e = pd.read_csv(HOME / "parts" / f"{part}.csv"), pd.read_csv(HOME / "parts" / f"{part}.events")
     assert set(d.game) == set(games), part
     d["error"] = d[["nash_conv", "nash_conv_last"]].min(axis=1)
-    e = e[e.step >= 100]
-    e = e.assign(there=e.extrapolated.notna(), best=e.extrapolated < e[["average", "iterate"]].min(axis=1))
-    assert e.iterate.notna().all()                                          # so the comparison is with both
     rows = []
     for g, x in d.groupby("game", sort=False):
-        at, y = x.steps[x.error < SOLVED].min(), e[e.game == g]
+        at = x.steps[x.error < SOLVED].min()
         assert pd.isna(at) or at == x.steps.max()                           # --stop ended it there, and its log too
-        rows.append((*games[g], at, x.error.iloc[-1], len(y), int(y.there.sum()), y.best.sum() / y.there.sum() if y.there.any() else np.nan))
+        rows.append((*games[g], at, x.error.iloc[-1], *checks(e[e.game == g])))
     return pd.DataFrame(rows, columns=["draw", "flat", "share", "at", "end", "all_checks", "checks", "best"])
 
 
@@ -121,7 +126,7 @@ def training():
     """The newest log's iterations: when each ended (counted back from the file's last change) and its seconds; empty if nothing was logged in the last 5 minutes"""
     p = max(LOGS.glob("*/log.jsonl"), key=lambda x: x.stat().st_mtime)
     end, d = p.stat().st_mtime, pd.DataFrame([json.loads(x) for x in p.read_text(encoding="utf-8").splitlines() if x.endswith("}")])
-    if time.time() - end > 300:
+    if time.time() - end > 300 or d.empty:
         return pd.DataFrame(columns=["run", "iter", "ended", "iter_s"])
     gap = d.secs.diff().where(d.secs.diff() > 0, d.iter_s)                  # a run taken up again starts its clock at 0
     d["ended"] = end - (gap.sum() - gap.cumsum())
@@ -413,6 +418,9 @@ def tables():
     out = ["# Topic 43, part 1: tables", "", "Made by `python experiments/t43_dials.py tables`; the words are explained in that script. The plan's lines stand beside the numbers; nothing here is judged.", "",
            "The clock is the first checkpoint below 1e-11. Checkpoints are 60 a factor of ten, the same for every rule: neighbours are 3.9% apart, so one ratio is known to about 4%.", ""]
     out += fresh_tables() + explore_tables()
+    if (RESULTS / "t43-b.csv.gz").exists():
+        import t43_part2
+        out += t43_part2.section()
     (RESULTS / "t43-tables.md").write_text("\n".join(out), encoding="utf-8")
     print("\n".join(out))
 

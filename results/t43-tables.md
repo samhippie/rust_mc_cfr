@@ -269,3 +269,205 @@ The projected point is the best, the mean over the draws.
 | pooled 30 |  | 75% | 69% | 33% | 14% | 8% |
 | pooled 100 |  | 75% | 64% | 43% | 8% | 7% |
 | pooled 1000 |  | 75% | 64% | 40% | 6% | 7% |
+
+# Part 2: P100 against UC on ordinary games
+
+Made by the same command (`t43_part2.py` holds the code and the words). UC's runs are topic 42's stored ones. Solved: a level of -11 or less. The plan's lines stand beside the numbers; nothing here is judged.
+
+## P4 and P5
+
+|  | P100 solves | UC solves | Runs | Difference | The line | Against |
+|---|---|---|---|---|---|---|
+| P4, (a) | 453 | 453 | 596 | +0 (+0.0 points) | 445 or more | 435 or fewer |
+| P5, (b) | 205 | 197 | 254 | +8 (+3.1 points) | 192 or more | 185 or fewer |
+
+## Amendment 10
+
+The geometric mean of P100's iterations over UC's on the runs both solve. The line: at most 0.8, with the band below 1, in (a) and in (b).
+
+|  | Geometric mean | 90% band | Faster / same checkpoint / slower |
+|---|---|---|---|
+| (a) | **1.090** of 435 | 1.048 to 1.131 | 77 / 215 / 143 |
+| (b) | **1.010** of 189 | 0.891 to 1.135 | 49 / 65 / 75 |
+| control: UC copy 3 / copy 2, (b) | **1.020** of 94 | 0.931 to 1.119 | 18 / 55 / 21 |
+
+## (a): 596 runs, 596 games, 5,000 iterations
+
+|  | Runs | UC solves | P100 solves | Difference | Both | Only P100 | Only UC | Neither | Sign test p |
+|---|---|---|---|---|---|---|---|---|---|
+| all | 596 | 453 | 453 | +0 | 435 | 18 | 18 | 125 | 1 |
+| signal | 198 | 178 | 180 | +2 | 175 | 5 | 3 | 15 | 0.73 |
+| duel | 200 | 135 | 131 | -4 | 128 | 3 | 7 | 62 | 0.34 |
+| leduc | 198 | 140 | 142 | +2 | 132 | 10 | 8 | 48 | 0.81 |
+| smallest quarter, 20 to 577 nodes | 149 | 135 | 137 | +2 | 134 | 3 | 1 | 11 | 0.62 |
+| second quarter, 631 to 3,376 nodes | 151 | 135 | 133 | -2 | 132 | 1 | 3 | 15 | 0.62 |
+| third quarter, 3,405 to 10,951 nodes | 147 | 95 | 94 | -1 | 88 | 6 | 7 | 46 | 1 |
+| largest quarter, 10,996 to 55,891 nodes | 149 | 88 | 89 | +1 | 81 | 8 | 7 | 53 | 1 |
+
+|  | Iterations P100 / UC, geometric mean, runs both solve | 90% band | Faster / same checkpoint / slower | Neither solves | Level P100 - UC, median | Quartiles | Range | Below / above 0 |
+|---|---|---|---|---|---|---|---|---|
+| all | **1.090** of 435 | 1.048 to 1.131 | 77 / 215 / 143 | 125 | +0.07 | -0.13 to +0.26 | -4.61 to +3.95 | 47 / 78 |
+| signal | **1.180** of 175 | 1.126 to 1.240 | 16 / 99 / 60 | 15 | -0.01 | -0.30 to +0.16 | -4.61 to +3.30 | 8 / 7 |
+| duel | **0.937** of 128 | 0.863 to 1.018 | 38 / 57 / 33 | 62 | +0.14 | -0.01 to +0.35 | -0.93 to +3.95 | 16 / 46 |
+| leduc | **1.135** of 132 | 1.058 to 1.219 | 23 / 59 / 50 | 48 | +0.01 | -0.72 to +0.15 | -4.08 to +1.51 | 23 / 25 |
+| smallest quarter, 20 to 577 nodes | **0.964** of 134 | 0.893 to 1.037 | 38 / 58 / 38 | 11 | +0.15 | -0.01 to +0.19 | -0.71 to +0.34 | 3 / 8 |
+| second quarter, 631 to 3,376 nodes | **1.038** of 132 | 0.977 to 1.102 | 20 / 81 / 31 | 15 | +0.14 | -0.09 to +0.57 | -0.93 to +2.43 | 6 / 9 |
+| third quarter, 3,405 to 10,951 nodes | **1.250** of 88 | 1.146 to 1.368 | 11 / 36 / 41 | 46 | +0.07 | -0.03 to +0.26 | -4.61 to +3.95 | 14 / 32 |
+| largest quarter, 10,996 to 55,891 nodes | **1.244** of 81 | 1.148 to 1.354 | 8 / 40 / 33 | 53 | +0.02 | -0.34 to +0.24 | -4.08 to +3.30 | 24 / 29 |
+
+Checkpoints P100 is later than UC, where both solve: -3: 2, -2: 13, -1: 62, +0: 215, +1: 128, +2: 11, +3: 3, +4: 1.
+
+Solved by one rule only: 36.
+
+| Game | Copy | Family | Nodes | UC | P100 | UC solved at | P100 solved at |
+|---|---|---|---|---|---|---|---|
+| `duel:seed=3012+noise:0.3:5453` | 1 | duel | 61 | -13.00 | -6.09 | 1,778 |  |
+| `duel:seed=5810` | 1 | duel | 172 | -7.01 | -13.00 |  | 3,162 |
+| `duel:seed=7802+dup:1:0.5:1927` | 1 | duel | 277 | -5.19 | -13.00 |  | 5,000 |
+| `duel:seed=6661` | 1 | duel | 361 | -7.87 | -11.58 |  | 562 |
+| `duel:seed=6260` | 1 | duel | 1,144 | -13.00 | -5.78 | 5,000 |  |
+| `duel:seed=9915` | 1 | duel | 2,700 | -13.00 | -7.43 | 5,000 |  |
+| `duel:seed=4367` | 1 | duel | 2,828 | -13.00 | -10.70 | 5,000 |  |
+| `duel:seed=7953` | 1 | duel | 7,853 | -11.62 | -7.62 | 5,000 |  |
+| `duel:seed=6013` | 1 | duel | 28,067 | -13.00 | -9.35 | 3,162 |  |
+| `duel:seed=1864+mistake:30:0.25:4040` | 1 | duel | 30,233 | -12.42 | -9.67 | 5,000 |  |
+| `leduc:cap=1+noise:0.03:7208` | 1 | leduc | 3,511 | -13.00 | -9.97 | 3,162 |  |
+| `leduc:cap=1+dup:1:0.25:3640` | 1 | leduc | 6,041 | -12.40 | -9.95 | 5,000 |  |
+| `leduc:cap=1+noise:0.3:6474+reveal:0.3` | 1 | leduc | 7,023 | -6.76 | -13.00 |  | 5,000 |
+| `leduc:cap=1+dup:1:0.5:5086` | 1 | leduc | 8,553 | -11.70 | -6.03 | 5,000 |  |
+| `leduc+noise:0.1:8071` | 1 | leduc | 9,451 | -7.51 | -13.00 |  | 5,000 |
+| `leduc+skew:1:3914` | 1 | leduc | 9,451 | -6.75 | -11.19 |  | 5,000 |
+| `leduc+skew:2:4425` | 1 | leduc | 9,451 | -6.07 | -13.00 |  | 5,000 |
+| `leduc:bets=1-3+noise:0.3:6865` | 1 | leduc | 9,451 | -13.00 | -9.47 | 5,000 |  |
+| `leduc:table=6395+noise:0.03:1333` | 1 | leduc | 9,451 | -12.48 | -6.76 | 5,000 |  |
+| `leduc:ranks=4:cap=1+noise:0.1:1855+noise:0.3:6105` | 1 | leduc | 9,577 | -7.34 | -13.00 |  | 5,000 |
+| `leduc:ranks=4:cap=1+skew:1:2880` | 1 | leduc | 9,577 | -7.09 | -12.19 |  | 3,162 |
+| `leduc:bets=2-2+mistake:15:0.5:8216` | 1 | leduc | 11,231 | -6.41 | -13.00 |  | 5,000 |
+| `leduc+mistake:15:0.5:2294` | 1 | leduc | 11,575 | -9.76 | -11.45 |  | 5,000 |
+| `leduc:suits=3:cap=1+mistake:15:0.5:2016` | 1 | leduc | 17,140 | -13.00 | -6.21 | 5,000 |  |
+| `leduc+skew:0.5:8881+reveal:0.3` | 1 | leduc | 18,903 | -6.46 | -13.00 |  | 3,162 |
+| `leduc:table=5023+reveal:0.3` | 1 | leduc | 18,903 | -13.00 | -8.07 | 5,000 |  |
+| `leduc:bets=2-2+dup:1:0.25:6913+mistake:15:1:6058` | 1 | leduc | 19,821 | -6.33 | -12.60 |  | 5,000 |
+| `leduc+dup:2:0.25:6895` | 1 | leduc | 19,911 | -13.00 | -7.23 | 3,162 |  |
+| `signal:seed=2915` | 1 | signal | 1,801 | -6.32 | -13.00 |  | 5,000 |
+| `signal:seed=6675` | 1 | signal | 3,781 | -13.00 | -6.23 | 5,000 |  |
+| `signal:seed=2336` | 1 | signal | 38,881 | -13.00 | -10.17 | 3,162 |  |
+| `signal:seed=6972+noise:0.1:3609` | 1 | signal | 38,881 | -6.14 | -13.00 |  | 5,000 |
+| `signal:seed=3666` | 1 | signal | 50,569 | -7.68 | -11.96 |  | 5,000 |
+| `signal:seed=3333` | 1 | signal | 55,351 | -7.65 | -11.51 |  | 5,000 |
+| `signal:seed=4894` | 1 | signal | 55,351 | -10.00 | -12.17 |  | 5,000 |
+| `signal:seed=8335` | 1 | signal | 55,351 | -11.77 | -10.03 | 5,000 |  |
+
+## (b): 254 runs, 127 games, 50,000 iterations
+
+|  | Runs | UC solves | P100 solves | Difference | Both | Only P100 | Only UC | Neither | Sign test p |
+|---|---|---|---|---|---|---|---|---|---|
+| all | 254 | 197 | 205 | +8 | 189 | 16 | 8 | 41 | 0.15 |
+| signal | 78 | 69 | 73 | +4 | 69 | 4 | 0 | 5 | 0.12 |
+| duel | 90 | 48 | 51 | +3 | 43 | 8 | 5 | 34 | 0.58 |
+| leduc | 86 | 80 | 81 | +1 | 77 | 4 | 3 | 2 | 1 |
+| smallest quarter, 41 to 3,725 nodes | 64 | 51 | 50 | -1 | 47 | 3 | 4 | 10 | 1 |
+| second quarter, 3,781 to 9,577 nodes | 70 | 48 | 53 | +5 | 47 | 6 | 1 | 16 | 0.12 |
+| third quarter, 9,745 to 18,903 nodes | 56 | 42 | 45 | +3 | 40 | 5 | 2 | 9 | 0.45 |
+| largest quarter, 19,155 to 55,351 nodes | 64 | 56 | 57 | +1 | 55 | 2 | 1 | 6 | 1 |
+
+|  | Iterations P100 / UC, geometric mean, runs both solve | 90% band | Faster / same checkpoint / slower | Neither solves | Level P100 - UC, median | Quartiles | Range | Below / above 0 |
+|---|---|---|---|---|---|---|---|---|
+| all | **1.010** of 189 | 0.891 to 1.135 | 49 / 65 / 75 | 41 | -0.10 | -0.40 to +0.35 | -2.71 to +2.57 | 24 / 17 |
+| signal | **1.048** of 69 | 0.877 to 1.240 | 15 / 27 / 27 | 5 | -0.14 | -0.32 to +0.02 | -0.53 to +2.57 | 3 / 2 |
+| duel | **0.955** of 43 | 0.655 to 1.339 | 13 / 11 / 19 | 34 | -0.03 | -0.39 to +0.35 | -2.71 to +1.96 | 19 / 15 |
+| leduc | **1.009** of 77 | 0.856 to 1.175 | 21 / 27 / 29 | 2 | -0.65 | -0.86 to -0.44 | -1.07 to -0.23 | 2 / 0 |
+| smallest quarter, 41 to 3,725 nodes | **1.063** of 47 | 0.746 to 1.474 | 13 / 10 / 24 | 10 | +0.15 | -0.24 to +0.32 | -0.86 to +0.80 | 4 / 6 |
+| second quarter, 3,781 to 9,577 nodes | **0.938** of 47 | 0.734 to 1.173 | 14 / 15 / 18 | 16 | -0.12 | -0.54 to +0.03 | -2.71 to +1.96 | 11 / 5 |
+| third quarter, 9,745 to 18,903 nodes | **0.941** of 40 | 0.760 to 1.157 | 14 / 11 / 15 | 9 | -0.23 | -0.53 to -0.03 | -1.70 to +0.39 | 7 / 2 |
+| largest quarter, 19,155 to 55,351 nodes | **1.085** of 55 | 0.931 to 1.256 | 8 / 29 / 18 | 6 | +0.99 | -0.15 to +1.61 | -1.85 to +2.57 | 2 / 4 |
+
+Checkpoints P100 is later than UC, where both solve: -7: 3, -5: 3, -4: 2, -3: 9, -2: 11, -1: 21, +0: 65, +1: 44, +2: 26, +3: 4, +7: 1.
+
+Solved by one rule only: 24.
+
+| Game | Copy | Family | Nodes | UC | P100 | UC solved at | P100 solved at |
+|---|---|---|---|---|---|---|---|
+| `duel:seed=1689` | 2 | duel | 361 | -8.82 | -13.00 |  | 50,000 |
+| `duel:seed=1689` | 3 | duel | 361 | -8.89 | -13.00 |  | 50,000 |
+| `duel:seed=6880+dup:1:0.5:3837` | 3 | duel | 440 | -13.00 | -8.66 | 50,000 |  |
+| `duel:seed=8230+mistake:100:0.5:5641` | 2 | duel | 1,019 | -10.12 | -13.00 |  | 50,000 |
+| `duel:seed=2377` | 2 | duel | 3,725 | -13.00 | -6.75 | 31,623 |  |
+| `duel:seed=2377` | 3 | duel | 3,725 | -13.00 | -6.75 | 31,623 |  |
+| `duel:seed=7969` | 3 | duel | 4,373 | -7.99 | -13.00 |  | 50,000 |
+| `duel:seed=7570` | 2 | duel | 5,140 | -10.31 | -13.00 |  | 31,623 |
+| `duel:seed=7570` | 3 | duel | 5,140 | -10.88 | -13.00 |  | 31,623 |
+| `duel:seed=4201` | 3 | duel | 8,380 | -13.00 | -7.35 | 31,623 |  |
+| `duel:seed=4451` | 3 | duel | 11,309 | -8.20 | -13.00 |  | 31,623 |
+| `duel:seed=9347` | 3 | duel | 11,309 | -8.56 | -11.64 |  | 50,000 |
+| `duel:seed=1690` | 2 | duel | 24,098 | -11.02 | -6.68 | 50,000 |  |
+| `leduc:cap=1+skew:2:1930` | 3 | leduc | 3,511 | -13.00 | -8.45 | 1,778 |  |
+| `leduc:cap=1+mistake:15:1:1876` | 2 | leduc | 5,071 | -7.50 | -11.40 |  | 20,000 |
+| `leduc:cap=1+mistake:15:1:1876` | 3 | leduc | 5,071 | -7.23 | -13.00 |  | 17,783 |
+| `leduc:cap=1+dup:2:0.5:2945+noise:0.3:8116` | 2 | leduc | 10,951 | -13.00 | -8.19 | 50,000 |  |
+| `leduc:cap=1+dup:2:0.5:2945+noise:0.3:8116` | 3 | leduc | 10,951 | -11.32 | -9.04 | 50,000 |  |
+| `leduc:bets=2-2+mistake:15:0.5:8216` | 3 | leduc | 11,231 | -8.86 | -13.00 |  | 5,000 |
+| `leduc:suits=3:cap=1+mistake:30:1:3602` | 2 | leduc | 20,593 | -8.41 | -13.00 |  | 10,000 |
+| `signal:seed=8029+noise:0.3:5552` | 3 | signal | 9,451 | -8.30 | -11.74 |  | 5,623 |
+| `signal:seed=7858` | 2 | signal | 9,745 | -9.14 | -12.50 |  | 5,623 |
+| `signal:seed=7858` | 3 | signal | 9,745 | -9.32 | -12.40 |  | 5,623 |
+| `signal:seed=8232` | 3 | signal | 38,881 | -8.04 | -13.00 |  | 31,623 |
+
+By game in (b): P100 solves more of the two copies in 12 games, fewer in 6, sign test 0.24.
+
+## The control: UC's copy 3 against its copy 2 in (b)
+
+|  | Runs | copy 2 solves | copy 3 solves | Difference | Both | Only copy 3 | Only copy 2 | Neither | Sign test p |
+|---|---|---|---|---|---|---|---|---|---|
+| all | 127 | 99 | 98 | -1 | 94 | 4 | 5 | 24 | 1 |
+| signal | 39 | 35 | 34 | -1 | 33 | 1 | 2 | 3 | 1 |
+| duel | 45 | 24 | 24 | +0 | 22 | 2 | 2 | 19 | 1 |
+| leduc | 43 | 40 | 40 | +0 | 39 | 1 | 1 | 2 | 1 |
+| smallest quarter, 41 to 3,725 nodes | 32 | 25 | 26 | +1 | 25 | 1 | 0 | 6 | 1 |
+| second quarter, 3,781 to 9,577 nodes | 35 | 24 | 24 | +0 | 23 | 1 | 1 | 10 | 1 |
+| third quarter, 9,745 to 18,903 nodes | 28 | 22 | 20 | -2 | 20 | 0 | 2 | 6 | 0.5 |
+| largest quarter, 19,155 to 55,351 nodes | 32 | 28 | 28 | +0 | 26 | 2 | 2 | 2 | 1 |
+
+|  | Iterations copy 3 / copy 2, geometric mean, runs both solve | 90% band | Faster / same checkpoint / slower | Neither solves | Level copy 3 - copy 2, median | Quartiles | Range | Below / above 0 |
+|---|---|---|---|---|---|---|---|---|
+| all | **1.020** of 94 | 0.931 to 1.119 | 18 / 55 / 21 | 24 | -0.08 | -0.38 to +0.12 | -1.52 to +2.29 | 15 / 9 |
+| signal | **0.990** of 33 | 0.860 to 1.126 | 6 / 21 / 6 | 3 | +0.16 | -0.01 to +0.25 | -0.17 to +0.35 | 1 / 2 |
+| duel | **0.949** of 22 | 0.817 to 1.090 | 5 / 13 / 4 | 19 | -0.08 | -0.41 to +0.04 | -0.69 to +2.29 | 13 / 6 |
+| leduc | **1.090** of 39 | 0.916 to 1.297 | 7 / 21 / 11 | 2 | -0.63 | -1.08 to -0.18 | -1.52 to +0.26 | 1 / 1 |
+| smallest quarter, 41 to 3,725 nodes | **1.077** of 25 | 0.935 to 1.259 | 2 / 18 / 5 | 6 | -0.21 | -0.49 to -0.07 | -0.69 to +0.41 | 5 / 1 |
+| second quarter, 3,781 to 9,577 nodes | **0.970** of 23 | 0.741 to 1.266 | 7 / 10 / 6 | 10 | +0.01 | -0.20 to +0.24 | -0.57 to +2.29 | 5 / 5 |
+| third quarter, 9,745 to 18,903 nodes | **1.024** of 20 | 0.837 to 1.246 | 6 / 8 / 6 | 6 | -0.11 | -0.20 to +0.02 | -1.52 to +0.35 | 4 / 2 |
+| largest quarter, 19,155 to 55,351 nodes | **1.009** of 26 | 0.911 to 1.113 | 3 / 19 / 4 | 2 | -0.20 | -0.35 to -0.04 | -0.50 to +0.11 | 1 / 1 |
+
+## The projected point on 60 of the games
+
+Copy 1, 5,000 iterations, ended when solved. Best: the part of the checks from iteration 100 with a projected point where that point is better than the average and the last iterate; the mean over the games that have such a check (amendment 4), 5% to 95% of 10,000 resamplings of the games.
+
+| Family | Rule | Projected point best | 90% band | Games with a check | Checks a game, median | Checks in all | Best, over all checks together | Solved |
+|---|---|---|---|---|---|---|---|---|
+| all | UC | 25.0% | 18.8% to 31.7% | 38 of 60 | 10 | 1,065 | 20.2% | 46 |
+| all | P100 | 32.1% | 24.7% to 40.0% | 42 of 60 | 8 | 1,166 | 26.9% | 47 |
+| all | RSHALF | 28.8% | 22.3% to 35.9% | 40 of 60 | 15 | 1,016 | 27.8% | 38 |
+| signal | UC | 45.8% | 27.2% to 65.5% | 9 of 18 | 0 | 186 | 29.6% | 18 |
+| signal | P100 | 36.1% | 18.2% to 55.6% | 12 of 18 | 2 | 226 | 32.7% | 18 |
+| signal | RSHALF | 38.8% | 24.5% to 53.5% | 10 of 18 | 2 | 185 | 37.8% | 17 |
+| duel | UC | 15.6% | 10.0% to 21.6% | 10 of 19 | 19 | 324 | 17.9% | 13 |
+| duel | P100 | 30.2% | 19.5% to 42.3% | 11 of 19 | 8 | 257 | 28.0% | 13 |
+| duel | RSHALF | 36.8% | 22.8% to 52.7% | 11 of 19 | 7 | 234 | 33.8% | 12 |
+| leduc | UC | 20.0% | 14.3% to 25.8% | 19 of 23 | 26 | 555 | 18.4% | 15 |
+| leduc | P100 | 30.6% | 20.9% to 41.5% | 19 of 23 | 32 | 683 | 24.6% | 16 |
+| leduc | RSHALF | 19.0% | 12.8% to 25.9% | 19 of 23 | 21 | 597 | 22.3% | 9 |
+
+In the 36 games where all three have such a check: UC 26.3%, P100 30.1%, RSHALF 27.7%. P100's part is above UC's in 23, equal in 1 and below in 12.
+
+## Cost
+
+Processor seconds a run, over the runs that neither rule ended early: the full number of iterations in both. UC's stored runs were made on another day beside another load. The clock ticks in 0.016 s; runs under one tick are left out.
+
+|  | Runs | UC, median | P100, median | P100 / UC, geometric mean | P100 / UC, sums |
+|---|---|---|---|---|---|
+| the log's games, both timed today | 12 | 0.57 | 0.55 | 0.992 | 1.002 |
+| (a), UC timed in topic 42 | 141 | 0.94 | 0.66 | 0.718 | 0.734 |
+| (b), UC timed in topic 42 | 49 | 6.02 | 4.22 | 0.717 | 0.695 |
+
+Part 2 took 0.30 core-hours in lab runs, the check included.
