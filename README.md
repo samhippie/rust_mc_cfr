@@ -179,12 +179,42 @@ last restart (with `undo`) or the start (the lab's `/pacecap:CAP`, E18; `.with_p
 after `.with_pace(...)`). With FREE, `--pace-cap CAP:FREE` holds it only for shrinks where g
 is FREE or more (the lab's E19; `.with_pace_cap_free(0.001)` after `.with_pace_cap(...)`).
 
-The recommended full-width rule since E19 is UCF:
-`--algorithm pdcfr+ --restarts --gainp 10:0.6 --pace 0.1:undo --pace-cap 100:0.001`. Against
-the rule above it has 0.96 and 0.73 times the NashConv on the two halves of the lab's 192
-mixed games, 0.21 on the 14 hard ones, 0.66 on the 69 stalled ones and 0.17 on E11's six big
-games. It is 1.45 times behind on the 18 fresh big games, all of it from one game
-(`leduc:ranks=9+mistake:10:0.5`), and level over pokesim's three endgames (0.85).
+**The recommended full-width rule since 2026-12-24** is UC:
+
+```
+--algorithm pdcfr+ --restarts --gainp 10:0.6 --pace 0.1:undo --pace-cap 100
+```
+
+In the lab it is
+`pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse`.
+From E19 until then it was UCF, the same with `--pace-cap 100:0.001`, and result files and
+scripts up to topic 42 mean UCF by "recommended". UC leaves out UCF's exemption from the cap
+(FREE), because UCF does no better with it (topic 42, `results/t42-tables.md`):
+
+| Runs solved | Runs | UCF | UC |
+|---|---|---|---|
+| Signal games, duels and Leduc, 5,000 iterations | 596 | 453 | 453 |
+| 127 harder ones of these, 50,000 | 254 | 195 | 197 |
+| Four large Leduc games | 20 | 17 | 17 |
+| Topic 41's games (a rare event neither player sees) | 150 | 113 | 132 |
+
+- It is as good and simpler, not better in general. The fewer failures on topic 41's games
+  (18 against 37) are on the games that gave the idea.
+- **Thinly tested on large Goofspiel and liar's dice**, which topic 42 doesn't have: three
+  copies on each of four games, where UC solves 9 of 12 and UCF 10
+  (`results/rep2-tables.md` and E18's and E19's runs). Look there first if UC disappoints,
+  and try `100:0.001`.
+- It may be slower on some large games: on `leduc:ranks=9+mistake:10:0.5` it took 2.2, 0.73
+  and 1.38 times UCF's iterations on the three copies where the two differ.
+- It doesn't cure the fault of `undo`, whose lifts can throw a run out. On topic 41's games 18
+  of 150 runs still fail; UCF without the undo fails 2.
+
+E19 compared UCF with the rule above (`--pace 0.1:undo` without a cap): 0.96 and 0.73 times
+the NashConv on the two halves of the lab's 192 mixed games, 0.21 on the 14 hard ones, 0.66 on
+the 69 stalled ones and 0.17 on E11's six big games. It was 1.45 times behind on the 18 fresh
+big games, all of it from one game (`leduc:ranks=9+mistake:10:0.5`), and level over pokesim's
+three endgames (0.85). These are single runs. Over several copies a game, UCF, UC and that rule
+are a tie on the 192 and on the six big games.
 
 A full-width run repeats exactly from one run to the next. (Before E11 the parallel tree walk
 put subtrees in the order its threads finished, so results varied in their last bits, and
@@ -2217,7 +2247,8 @@ UNDO with `/pacecap:100` (E18).
   too, likely its dips (g near 0.15 at 7,000). Without it the fresh 18 are level with UNDO
   (0.95; UC 1.03); five Leduc variants lose 0.3 to 1 order, as under UC, and
   `goofspiel:6:info=winners:payoff=points` gains 1.35.
-- **What changes.** UCF is the best all-round rule in the lab: it has UC's gains on the
+- **What changes.** (Since 2026-12-24 UC is the recommended rule instead, see `--pace-cap`
+  above.) UCF is the best all-round rule in the lab: it has UC's gains on the
   small and stalled sets and more than UNDO's on the big six, and it loses only one game by
   orders (`leduc:ranks=9+mistake`). The crate has it as `--pace-cap 100:0.001`
   (`FullWidth::with_pace_cap_free`; the check-for-check test against the lab matches its
