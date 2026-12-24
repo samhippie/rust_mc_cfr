@@ -1,0 +1,34 @@
+rule,what,value,low,high,groups
+old,share constant,64.167,59.027,73.786,91
+old,share infosets,71.667,63.248,84.073,91
+old,share G,90.0,83.486,93.46,91
+old,share EVPI,86.667,79.856,92.0,91
+old,R2 constant,0.0,0.0,0.0,91
+old,R2 infosets,0.351,0.253,0.441,91
+old,R2 G,0.695,0.604,0.772,91
+old,R2 EVPI,0.636,0.521,0.737,91
+old,gain of G in share,18.333,5.357,25.185,91
+old,gain of G in R2,0.345,0.266,0.41,91
+old,EVPI minus G in share,-3.333,-6.993,0.82,91
+new,share constant,56.667,47.857,65.217,91
+new,share infosets,65.0,56.391,73.636,91
+new,share G,71.667,63.115,77.885,91
+new,share EVPI,67.5,60.145,75.0,91
+new,R2 constant,0.0,0.0,0.0,91
+new,R2 infosets,0.342,0.265,0.416,91
+new,R2 G,0.514,0.392,0.609,91
+new,R2 EVPI,0.447,0.307,0.559,91
+new,gain of G in share,6.667,-0.935,12.977,91
+new,gain of G in R2,0.172,0.07,0.245,91
+new,EVPI minus G in share,-4.167,-7.564,0.935,91
+growing,share constant,47.5,39.344,56.364,91
+growing,share infosets,63.333,55.085,70.161,91
+growing,share G,62.5,55.932,71.93,91
+growing,share EVPI,56.667,50.376,67.677,91
+growing,R2 constant,0.0,0.0,0.0,91
+growing,R2 infosets,0.343,0.278,0.414,91
+growing,R2 G,0.461,0.354,0.548,91
+growing,R2 EVPI,0.393,0.27,0.496,91
+growing,gain of G in share,-0.833,-4.764,7.339,91
+growing,gain of G in R2,0.117,0.019,0.188,91
+growing,EVPI minus G in share,-5.833,-10.853,0.84,91
