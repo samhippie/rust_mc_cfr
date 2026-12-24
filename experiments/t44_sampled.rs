@@ -7,6 +7,10 @@
 //!     t44_sampled score LEAVES STAGES POLICY                             the two gains against a policy in that form
 //!     t44_sampled probe LEAVES STAGES SEED TRAVERSALS TRAINING POLICY OUT  mean regrets and average weights a
 //!                                                                        traversal adds while POLICY is played
+//! and for part 4, where some of the training is against opponents who remember everything (t44_part4.py):
+//!     t44_sampled shares LEAVES STAGES SEEDS WORK,WORK,... MEMORY:SHARE...   a CSV row per arm, seed and work
+//!     t44_sampled apart LEAVES STAGES SEED STEPS,STEPS,... MEMORY        share 100, each pairing scored after STEPS of its own
+//!     t44_sampled mixed LEAVES STAGES SEED CYCLES MEMORY:SHARE POLICIES OUT  `probe` for the two with little memory
 //!
 //! A training is `MEMORY,MEMORY`: what player 1 and player 2 remember (all, counts, last2). LEAVES holds
 //! player 1's payoffs as f64s, [end history][player 1's type][player 2's].
@@ -30,6 +34,17 @@
 //!   * The baseline stays with the tree's edges and is shared by nothing. It is only a control variate, so it
 //!     may know more than the players do. During a hold no strategy moves, so "the value under the strategy
 //!     after the update" is the value just sampled, as in the lab.
+//!
+//! SHARES. S1 and S2 have little memory, F1 and F2 remember everything. There are three pairings: C = (S1, S2),
+//! X1 = (S1, F2), X2 = (F1, S2). A pairing-step is one hold of player 1's traversals and then one of player 2's.
+//! Share 0 repeats C, 25 repeats C C C X1 X2, 100 repeats X1 X2, and `late` is 0 until the first pairing-step at
+//! or past a work of 1,000 and then 25.
+//!   * A player's regrets, average and discounts are one table, whichever pairing it plays in. Baselines and draws
+//!     belong to the pairing, and each pairing's draws start as a training of its own with that seed would.
+//!   * One clock: an iteration is 1,000 traversals of S1 and of S2, in all pairings together. F1 and F2 use it too,
+//!     and `late` starts them from nothing at its current t. In `run` both players' traversals count, as in the lab.
+//!   * S1's average grows whenever the other player traverses, S2 or F2. What a visit adds weighs in expectation
+//!     chance's reach times S1's own, whoever traverses, so the two sources go in alike.
 //!
 //! WORK is nodes visited over the tree's nodes. The lab counts the deal, both players' decisions and the end:
 //! 2 stages + 2 a traversal. A checkpoint is the first traversal at or past its target.
@@ -123,24 +138,40 @@ struct Node {
     baseline: [f64; 2],
 }
 
-struct Solver<'g> {
-    game: &'g Game,
-    /// [player][stage][history] -> state
-    maps: [Vec<Vec<u32>>; 2],
-    /// [player][stage] -> the first of its entries (state * 2 + type)
-    first: [Vec<usize>; 2],
-    entries: [Vec<Entry>; 2],
+/// What one player learns, with whomever it is paired
+struct Table {
+    /// [stage][history] -> state
+    map: Vec<Vec<u32>>,
+    /// [stage] -> the first of its entries (state * 2 + type)
+    first: Vec<usize>,
+    entries: Vec<Entry>,
+    held: Vec<usize>,
+    /// Whether its traversals move the clock
+    clock: bool,
+    /// For `probe` and `mixed`: this strategy is played, by entry, and nothing is discounted
+    frozen: Option<Vec<[f64; 2]>>,
+}
+
+/// Two players' traversals against each other
+struct Pairing {
+    /// Player 1's table and player 2's
+    tables: [usize; 2],
     /// Stage k's start at (4^(k+1) - 4), then (history * 4 + types) * 3: player 1's node, player 2's after 0 and 1
     nodes: Vec<Node>,
     root_points: [u64; 2],
     root_baseline: [f64; 4],
-    touches: u64,
     steps: u64,
-    held: Vec<usize>,
+}
+
+struct Solver<'g> {
+    game: &'g Game,
+    tables: Vec<Table>,
+    pairings: Vec<Pairing>,
+    touches: u64,
+    /// Traversals so far that move the clock
+    clock: u64,
     /// ln of the products of the discount factors up to each iteration, positive and negative
     logs: [Vec<f64>; 2],
-    /// For `probe`: these strategies are played [player][entry], and nothing is discounted
-    frozen: Option<[Vec<[f64; 2]>; 2]>,
 }
 
 fn number(point: u64) -> f64 {
@@ -172,20 +203,111 @@ fn node_at(stage: usize, h: usize, types: usize) -> usize {
     (4usize.pow(stage as u32 + 1) - 4) + (h * 4 + types) * 3
 }
 
+impl Table {
+    fn new(memory: &str, stages: usize, clock: bool) -> Table {
+        let map = states(memory, stages);
+        let (mut first, mut at) = (vec![], 0);
+        for stage in &map {
+            first.push(at);
+            at += 2 * (*stage.iter().max().unwrap() as usize + 1);
+        }
+        Table { map, first, entries: vec![Entry::default(); at], held: vec![], clock, frozen: None }
+    }
+
+    fn entry(&self, stage: usize, h: usize, kind: usize) -> usize {
+        self.first[stage] + self.map[stage][h] as usize * 2 + kind
+    }
+
+    /// Per entry: the average policy (uniform where nothing was added), or the last one
+    fn policy(&self, average: bool) -> Vec<[f64; 2]> {
+        self.entries.iter().map(|e| matched(if average { e.sums } else { e.regrets })).collect()
+    }
+
+    /// An entry's numbers for every [stage][history][own type]
+    fn spread(&self, x: &[[f64; 2]]) -> Vec<f64> {
+        let mut out = vec![];
+        for (k, map) in self.map.iter().enumerate() {
+            for h in 0..map.len() {
+                for kind in 0..2 {
+                    out.extend(x[self.entry(k, h, kind)]);
+                }
+            }
+        }
+        out
+    }
+
+    /// `spread` the other way round, to be played from now on
+    fn freeze(&mut self, x: &[f64]) {
+        let mut frozen = vec![[0.5; 2]; self.entries.len()];
+        for (k, map) in self.map.iter().enumerate() {
+            for h in 0..map.len() {
+                for kind in 0..2 {
+                    let i = wide(k, h, kind);
+                    frozen[self.entry(k, h, kind)] = [x[i], x[i + 1]];
+                }
+            }
+        }
+        self.frozen = Some(frozen);
+    }
+}
+
+/// Where [stage][history][type] stands in a player's policy written out for every history
+fn wide(stage: usize, h: usize, kind: usize) -> usize {
+    (((4usize.pow(stage as u32) - 1) / 3 + h) * 2 + kind) * 2
+}
+
+impl Pairing {
+    fn new(tables: [usize; 2], stages: usize, seed: u64) -> Pairing {
+        let nodes = vec![Node::default(); 4usize.pow(stages as u32 + 1) - 4];
+        // every sequence starts at a random point; the lab's generator (src/rng.rs) and its order: the deal for
+        // both players, then the decisions in the tree's order, player 1's traversals first
+        let mut rng = Rng::new(seed ^ 0x6576_656e_6472_6177);
+        let mut pairing = Pairing { tables, nodes, root_points: [rng.next(), rng.next()], root_baseline: [0.0; 4], steps: 0 };
+        for player in 0..2 {
+            for types in 0..4 {
+                pairing.start_points(&mut rng, player, stages, 0, 0, types);
+            }
+        }
+        pairing
+    }
+
+    fn start_points(&mut self, rng: &mut Rng, player: usize, stages: usize, stage: usize, h: usize, types: usize) {
+        if stage == stages {
+            return;
+        }
+        let at = node_at(stage, h, types);
+        self.nodes[at].points[player] = rng.next();
+        for a in 0..2 {
+            self.nodes[at + 1 + a].points[player] = rng.next();
+            for b in 0..2 {
+                self.start_points(rng, player, stages, stage + 1, h * 4 + 2 * a + b, types);
+            }
+        }
+    }
+
+    fn draw(&mut self, node: usize, player: usize) -> f64 {
+        let point = &mut self.nodes[node].points[player];
+        let x = number(*point);
+        *point = point.wrapping_add(GOLDEN);
+        x
+    }
+}
+
 impl<'g> Solver<'g> {
+    /// One training of two players
     fn new(game: &'g Game, memory: [&str; 2], seed: u64, most_steps: u64) -> Solver<'g> {
         let n = game.stages;
-        let maps = memory.map(|m| states(m, n));
-        let mut first = [vec![], vec![]];
-        let mut entries = [vec![], vec![]];
-        for p in 0..2 {
-            let mut at = 0;
-            for map in &maps[p] {
-                first[p].push(at);
-                at += 2 * (*map.iter().max().unwrap() as usize + 1);
-            }
-            entries[p] = vec![Entry::default(); at];
-        }
+        Solver::with(game, memory.map(|m| Table::new(m, n, true)).into(), vec![Pairing::new([0, 1], n, seed)], most_steps)
+    }
+
+    /// S1, S2, F1, F2 and the pairings C, X1, X2
+    fn mixed(game: &'g Game, memory: &str, seed: u64, most_steps: u64) -> Solver<'g> {
+        let n = game.stages;
+        let tables = [(memory, true), (memory, true), ("all", false), ("all", false)].map(|(m, clock)| Table::new(m, n, clock));
+        Solver::with(game, tables.into(), [[0, 1], [0, 3], [2, 1]].map(|t| Pairing::new(t, n, seed)).into(), most_steps)
+    }
+
+    fn with(game: &'g Game, tables: Vec<Table>, pairings: Vec<Pairing>, most_steps: u64) -> Solver<'g> {
         // the lab's table for its closed form (src/regret/discount.rs)
         let logs = EXPONENTS.map(|e| {
             let mut sum = 0.0;
@@ -196,44 +318,7 @@ impl<'g> Solver<'g> {
             }
             out
         });
-        let mut solver = Solver {
-            game,
-            maps,
-            first,
-            entries,
-            nodes: vec![Node::default(); 4usize.pow(n as u32 + 1) - 4],
-            root_points: [0; 2],
-            root_baseline: [0.0; 4],
-            touches: 0,
-            steps: 0,
-            held: vec![],
-            logs,
-            frozen: None,
-        };
-        // every sequence starts at a random point; the lab's generator (src/rng.rs) and its order: the deal for
-        // both players, then the decisions in the tree's order, player 1's traversals first
-        let mut rng = Rng::new(seed ^ 0x6576_656e_6472_6177);
-        solver.root_points = [rng.next(), rng.next()];
-        for player in 0..2 {
-            for types in 0..4 {
-                solver.start_points(&mut rng, player, 0, 0, types);
-            }
-        }
-        solver
-    }
-
-    fn start_points(&mut self, rng: &mut Rng, player: usize, stage: usize, h: usize, types: usize) {
-        if stage == self.game.stages {
-            return;
-        }
-        let at = node_at(stage, h, types);
-        self.nodes[at].points[player] = rng.next();
-        for a in 0..2 {
-            self.nodes[at + 1 + a].points[player] = rng.next();
-            for b in 0..2 {
-                self.start_points(rng, player, stage + 1, h * 4 + 2 * a + b, types);
-            }
-        }
+        Solver { game, tables, pairings, touches: 0, clock: 0, logs }
     }
 
     /// The factor that regrets discounted up to iteration `from` owe at `to`
@@ -246,38 +331,33 @@ impl<'g> Solver<'g> {
     }
 
     /// The strategy an entry plays at iteration `t`, its regrets brought up to date
-    fn strategy(&mut self, p: usize, i: usize, t: u64) -> [f64; 2] {
-        if let Some(frozen) = &self.frozen {
-            return frozen[p][i];
+    fn strategy(&mut self, table: usize, i: usize, t: u64) -> [f64; 2] {
+        if let Some(frozen) = &self.tables[table].frozen {
+            return frozen[i];
         }
-        let last = self.entries[p][i].last as u64;
+        let last = self.tables[table].entries[i].last as u64;
         if last < t {
             if last > 0 {
                 let owed = [self.discount(0, last, t), self.discount(1, last, t)];
-                for r in &mut self.entries[p][i].regrets {
+                for r in &mut self.tables[table].entries[i].regrets {
                     *r *= if *r > 0.0 { owed[0] } else { owed[1] };
                 }
             }
-            self.entries[p][i].last = t as u32;
+            self.tables[table].entries[i].last = t as u32;
         }
-        matched(self.entries[p][i].regrets)
+        matched(self.tables[table].entries[i].regrets)
     }
 
-    fn draw(&mut self, node: usize, player: usize) -> f64 {
-        let point = &mut self.nodes[node].points[player];
-        let x = number(*point);
-        *point = point.wrapping_add(GOLDEN);
-        x
-    }
-
-    /// One traversal
-    fn step(&mut self) {
+    /// The next traversal of a pairing
+    fn step(&mut self, c: usize) {
         let n = self.game.stages;
-        let player = (self.steps / HOLD % 2) as usize;
-        let t = self.steps / (2 * BATCH) + 1;
-        let weight = if self.frozen.is_some() { 1.0 } else { t as f64 };
-        let deal = pick(number(self.root_points[player]), [0.25; 4]);
-        self.root_points[player] = self.root_points[player].wrapping_add(GOLDEN);
+        let tables = self.pairings[c].tables;
+        let player = (self.pairings[c].steps / HOLD % 2) as usize;
+        let t = self.clock / (2 * BATCH) + 1;
+        let weight = if self.tables[tables[0]].frozen.is_some() { 1.0 } else { t as f64 };
+        let point = &mut self.pairings[c].root_points[player];
+        let deal = pick(number(*point), [0.25; 4]);
+        *point = point.wrapping_add(GOLDEN);
         let kinds = [deal >> 1, deal & 1];
         // the way down: per decision its node, entry, strategy, action, and for the player's own also the ratio of
         // the others' probability of getting here to the sampling's, and the sampling's of the action
@@ -287,9 +367,9 @@ impl<'g> Solver<'g> {
             let mut pair = [0; 2];
             for p in 0..2 {
                 let node = node_at(k, h, deal) + if p == 1 { 1 + pair[0] } else { 0 };
-                let entry = self.first[p][k] + self.maps[p][k][h] as usize * 2 + kinds[p];
-                let s = self.strategy(p, entry, t);
-                let x = self.draw(node, player);
+                let entry = self.tables[tables[p]].entry(k, h, kinds[p]);
+                let s = self.strategy(tables[p], entry, t);
+                let x = self.pairings[c].draw(node, player);
                 if p == player {
                     let a = pick(x, s.map(|s| EPSILON / 2.0 + (1.0 - EPSILON) * s));
                     let q = EPSILON / 2.0 + (1.0 - EPSILON) * s[a];
@@ -297,7 +377,7 @@ impl<'g> Solver<'g> {
                     ratio /= q;
                     pair[p] = a;
                 } else {
-                    for (sum, s) in self.entries[p][entry].sums.iter_mut().zip(s) {
+                    for (sum, s) in self.tables[tables[p]].entries[entry].sums.iter_mut().zip(s) {
                         *sum += weight * ratio * s;
                     }
                     let a = pick(x, s);
@@ -310,33 +390,35 @@ impl<'g> Solver<'g> {
         // the way up: values are player 1's
         let mut v = self.game.leaves[h * 4 + deal];
         let sign = if player == 0 { 1.0 } else { -1.0 };
+        let (learner, pairing) = (&mut self.tables[tables[player]], &mut self.pairings[c]);
         for i in (0..2 * n).rev() {
             let (node, entry, s, a, ratio, q) = path[i];
-            let baseline = &mut self.nodes[node].baseline;
+            let baseline = &mut pairing.nodes[node].baseline;
             let b = *baseline;
             baseline[a] = v;
             if i % 2 == player {
                 let mut now = b;
                 now[a] = b[a] + (v - b[a]) / q;
                 v = s[0] * now[0] + s[1] * now[1];
-                let e = &mut self.entries[player][entry];
+                let e = &mut learner.entries[entry];
                 for x in 0..2 {
                     e.held[x] += ratio * sign * (now[x] - v);
                 }
                 if !e.marked {
                     e.marked = true;
-                    self.held.push(entry);
+                    learner.held.push(entry);
                 }
             } else {
                 v = s[0] * b[0] + s[1] * b[1] + v - b[a];
             }
         }
-        self.root_baseline[deal] = v;
+        pairing.root_baseline[deal] = v;
         self.touches += 2 * n as u64 + 2;
-        self.steps += 1;
-        if self.steps % HOLD == 0 {
-            while let Some(i) = self.held.pop() {
-                let e = &mut self.entries[player][i];
+        self.clock += learner.clock as u64;
+        pairing.steps += 1;
+        if pairing.steps % HOLD == 0 {
+            while let Some(i) = learner.held.pop() {
+                let e = &mut learner.entries[i];
                 e.marked = false;
                 for x in 0..2 {
                     e.regrets[x] += std::mem::take(&mut e.held[x]);
@@ -345,24 +427,50 @@ impl<'g> Solver<'g> {
         }
     }
 
-    /// Per player and entry: the average policy (uniform where nothing was added), or the last one
-    fn policy(&self, average: bool) -> [Vec<[f64; 2]>; 2] {
-        [0, 1].map(|p| self.entries[p].iter().map(|e| matched(if average { e.sums } else { e.regrets })).collect())
+    /// What an opponent who remembers everything gets against player `p`'s average or last policy in this table
+    fn gain(&self, table: usize, p: usize, average: bool) -> f64 {
+        let (table, x) = (&self.tables[table], self.tables[table].policy(average));
+        gain(self.game, p, |k, h, kind| x[table.entry(k, h, kind)])
     }
 
-    /// An entry's numbers for every [player][stage][history][own type]
-    fn spread(&self, x: &[Vec<[f64; 2]>; 2]) -> Vec<f64> {
-        let mut out = vec![];
-        for p in 0..2 {
-            for (k, map) in self.maps[p].iter().enumerate() {
-                for &state in map {
-                    for kind in 0..2 {
-                        out.extend(x[p][self.first[p][k] + state as usize * 2 + kind]);
-                    }
-                }
+    /// ",average1,average2,last1,last2" of a pair of tables
+    fn gains(&self, tables: [usize; 2]) -> String {
+        [true, false].iter().flat_map(|&average| [0, 1].map(|p| format!(",{:?}", self.gain(tables[p], p, average)))).collect()
+    }
+}
+
+/// Which pairing plays next, a pairing-step at a time
+struct Schedule {
+    order: &'static [usize],
+    at: usize,
+    /// For `late`: the nodes visited at which the order changes to share 25
+    change: Option<u64>,
+}
+
+const QUARTER: &[usize] = &[0, 0, 0, 1, 2];
+
+impl Schedule {
+    fn new(share: &str, change: u64) -> Schedule {
+        let (order, change): (&[usize], _) = match share {
+            "0" => (&[0], None),
+            "25" => (QUARTER, None),
+            "100" => (&[1, 2], None),
+            "late" => (&[0], Some(change)),
+            _ => panic!("no such share: {share}"),
+        };
+        Schedule { order, at: 0, change }
+    }
+
+    /// One traversal
+    fn step(&mut self, solver: &mut Solver) {
+        let c = self.order[self.at];
+        solver.step(c);
+        if solver.pairings[c].steps % (2 * HOLD) == 0 {
+            self.at = (self.at + 1) % self.order.len();
+            if self.change.is_some_and(|change| solver.touches >= change) {
+                *self = Schedule { order: QUARTER, at: 0, change: None };
             }
         }
-        out
     }
 }
 
@@ -437,6 +545,17 @@ impl Rng {
 
 // ---------------------------------------------------------------- the command line
 
+/// The first two tables' regrets a traversal of their own, then what their averages got a traversal of the other's
+fn means(solver: &Solver, own: [f64; 2], others: [f64; 2]) -> Vec<f64> {
+    let mean = |p: usize, f: fn(&Entry) -> [f64; 2], count: f64| {
+        let table = &solver.tables[p];
+        table.spread(&table.entries.iter().map(|e| f(e).map(|v| v / count)).collect::<Vec<_>>())
+    };
+    let mut out: Vec<f64> = (0..2).flat_map(|p| mean(p, |e| e.regrets, own[p])).collect();
+    out.extend((0..2).flat_map(|p| mean(p, |e| e.sums, others[p])));
+    out
+}
+
 /// On a thread of its own, as the lab solves: on Windows the main thread's `exp` and `powf` round differently
 /// (src/fp_mode.rs)
 fn main() {
@@ -463,13 +582,9 @@ fn command() {
                     let mut solver = Solver::new(&game, memory, seed.parse().unwrap(), target(works[works.len() - 1]) / a_step + 1);
                     for work in &works {
                         while solver.touches < target(work) {
-                            solver.step();
+                            solver.step(0);
                         }
-                        let g = [true, false].map(|average| {
-                            let x = solver.policy(average);
-                            [0, 1].map(|p| gain(&game, p, |k, h, kind| x[p][solver.first[p][k] + solver.maps[p][k][h] as usize * 2 + kind]))
-                        });
-                        writeln!(out, "{},{},{seed},{work},{},{},{:?},{:?},{:?},{:?}", memory[0], memory[1], solver.steps, solver.touches, g[0][0], g[0][1], g[1][0], g[1][1]).unwrap();
+                        writeln!(out, "{},{},{seed},{work},{},{}{}", memory[0], memory[1], solver.pairings[0].steps, solver.touches, solver.gains([0, 1])).unwrap();
                     }
                 }
             }
@@ -478,15 +593,15 @@ fn command() {
             let most = target(arg(4));
             let mut solver = Solver::new(&game, pair(kept(5)), arg(3).parse().unwrap(), most / a_step + 1);
             while solver.touches < most {
-                solver.step();
+                solver.step(0);
             }
-            save(arg(6), &solver.spread(&solver.policy(true)));
+            save(arg(6), &solver.tables.iter().flat_map(|t| t.spread(&t.policy(true))).collect::<Vec<_>>());
         }
         "score" => {
             let x = floats(arg(3));
             let half = x.len() / 2;
             let g = [0, 1].map(|p| gain(&game, p, |k, h, kind| {
-                let i = p * half + (((4usize.pow(k as u32) - 1) / 3 + h) * 2 + kind) * 2;
+                let i = p * half + wide(k, h, kind);
                 [x[i], x[i + 1]]
             }));
             println!("{:?},{:?}", g[0], g[1]);
@@ -496,28 +611,62 @@ fn command() {
             let mut solver = Solver::new(&game, pair(kept(5)), arg(3).parse().unwrap(), 1);
             let x = floats(arg(6));
             let half = x.len() / 2;
-            let mut frozen = [0, 1].map(|p| vec![[0.5; 2]; solver.entries[p].len()]);
-            for p in 0..2 {
-                for (k, map) in solver.maps[p].iter().enumerate() {
-                    for (h, &state) in map.iter().enumerate() {
-                        for kind in 0..2 {
-                            let i = p * half + (((4usize.pow(k as u32) - 1) / 3 + h) * 2 + kind) * 2;
-                            frozen[p][solver.first[p][k] + state as usize * 2 + kind] = [x[i], x[i + 1]];
+            for (table, x) in solver.tables.iter_mut().zip(x.chunks(half)) {
+                table.freeze(x);
+            }
+            while solver.pairings[0].steps < most {
+                solver.step(0);
+            }
+            // each player learns on half of the traversals
+            save(arg(7), &means(&solver, [most as f64 / 2.0; 2], [most as f64 / 2.0; 2]));
+        }
+        "shares" => {
+            let mut out = std::io::stdout().lock();
+            writeln!(out, "memory,share,seed,target,steps_c,steps_x1,steps_x2,touches,average1,average2,last1,last2").unwrap();
+            let works: Vec<&str> = arg(4).split(',').collect();
+            for i in 5..args.len() {
+                let (memory, share) = arg(i).split_once(':').unwrap();
+                for seed in arg(3).split(',') {
+                    let mut solver = Solver::mixed(&game, memory, seed.parse().unwrap(), target(works[works.len() - 1]) / a_step + 1);
+                    let mut schedule = Schedule::new(share, target("1000"));
+                    for work in &works {
+                        while solver.touches < target(work) {
+                            schedule.step(&mut solver);
                         }
+                        let steps = [0, 1, 2].map(|c| solver.pairings[c].steps.to_string()).join(",");
+                        writeln!(out, "{memory},{share},{seed},{work},{steps},{}{}", solver.touches, solver.gains([0, 1])).unwrap();
                     }
                 }
             }
-            solver.frozen = Some(frozen);
-            while solver.steps < most {
-                solver.step();
+        }
+        "apart" => {
+            println!("first,second,seed,steps,average1,average2,last1,last2");
+            let marks: Vec<u64> = arg(4).split(',').map(|x| x.parse().unwrap()).collect();
+            let mut solver = Solver::mixed(&game, arg(5), arg(3).parse().unwrap(), 2 * marks[marks.len() - 1]);
+            let mut schedule = Schedule::new("100", 0);
+            while solver.pairings[2].steps < marks[marks.len() - 1] {
+                let c = schedule.order[schedule.at];
+                schedule.step(&mut solver);
+                if marks.contains(&solver.pairings[c].steps) {
+                    let names = if c == 1 { [arg(5), "all"] } else { ["all", arg(5)] };
+                    println!("{},{},{},{}{}", names[0], names[1], arg(3), solver.pairings[c].steps, solver.gains(solver.pairings[c].tables));
+                }
             }
-            // each player learns on half of the traversals
-            let mean = |f: fn(&Entry) -> [f64; 2]| {
-                [0, 1].map(|p| solver.entries[p].iter().map(|e| f(e).map(|v| v / (most as f64 / 2.0))).collect::<Vec<_>>())
-            };
-            let mut out = solver.spread(&mean(|e| e.regrets));
-            out.extend(solver.spread(&mean(|e| e.sums)));
-            save(arg(7), &out);
+        }
+        "mixed" => {
+            let (memory, share) = arg(5).split_once(':').unwrap();
+            let mut solver = Solver::mixed(&game, memory, arg(3).parse().unwrap(), 1);
+            let x = floats(arg(6));
+            for (table, x) in solver.tables.iter_mut().zip(x.chunks(x.len() / 4)) {
+                table.freeze(x);
+            }
+            let mut schedule = Schedule::new(share, 0);
+            for _ in 0..arg(4).parse::<u64>().unwrap() * schedule.order.len() as u64 * 2 * HOLD {
+                schedule.step(&mut solver);
+            }
+            // S1 learns in C and X1, S2 in C and X2; each one's average grows while the other side traverses, as often
+            let [c, x1, x2] = [0, 1, 2].map(|c| solver.pairings[c].steps as f64 / 2.0);
+            save(arg(7), &means(&solver, [c + x1, c + x2], [c + x1, c + x2]));
         }
         what => panic!("no such command: {what}"),
     }
