@@ -23,7 +23,9 @@ A VARIANT is NAME=key:value,key:value. Keys, with what the lab's program does in
   ref     own | exact (references of the exact run) | mean (mean policy of the last half of the period)     [own]
           | ema (the policy of the model with averaged weights: they start as the starting weights and become
             decay * themselves + (1 - decay) * the model's after each pass)
+          | weights (part 2: the policy of the model with its mean weights over the last `window` passes of each period, all alike)
   decay   only for ref:ema                                                        [0.99]
+  window  only for ref:weights                                                    [50]
   double  1 = double precision                                                    [0]
   alpha, every                                                                    [0.1, 100]
 All seeds of a variant run side by side.
@@ -38,7 +40,7 @@ import torch
 ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x40); torch.set_num_threads(1)
 import t29_learn as L
 BATCH, M = 50_000, L.MINIBATCHES
-DEFAULTS = dict(kind="net", rate=None, end=0.1, noise=1, noisy="all", value="shared", layers="shared", games=50000, scale="each", norm=1.0, clip=0.2, ref="own", decay=0.99, double=0, alpha=0.1, every=100)
+DEFAULTS = dict(kind="net", rate=None, end=0.1, noise=1, noisy="all", value="shared", layers="shared", games=50000, scale="each", norm=1.0, clip=0.2, ref="own", decay=0.99, window=50, double=0, alpha=0.1, every=100)
 COLUMNS = "game,variant,passes,seed,t,level,exact_at_mixed,exact_at_others,off_mixed,off_others,norm_bites,moved20,spread,step_mixed,seconds"
 
 
@@ -126,6 +128,7 @@ def learn(game, seeds, passes, o, exact_policies, mixed):
             for p, w in zip(everything, kept): p.copy_(w)
         return x
     averaged = [p.detach().clone() for p in everything] if o["ref"] == "ema" else None
+    if o["ref"] == "weights" and not 1 <= o["window"] <= o["every"]: raise ValueError("window")
     old, values = now(); plans = [game.plan(x) for x in old.double().exp()]
     rows, steps, bites, moved, far = [], 0, torch.zeros(R), torch.zeros(R), torch.zeros(R)
     for t in range(1, passes + 1):
@@ -186,10 +189,15 @@ def learn(game, seeds, passes, o, exact_policies, mixed):
         if averaged is not None:
             with torch.no_grad():
                 for a, p in zip(averaged, everything): a.mul_(o["decay"]).add_(p, alpha=1 - o["decay"])
+        if o["ref"] == "weights" and (k := (t - 1) % o["every"] - (o["every"] - o["window"])) >= 0:
+            with torch.no_grad():
+                if k == 0: total = [torch.zeros_like(p) for p in everything]
+                for a, p in zip(total, everything): a.add_(p)
         if t % o["every"] == 0:
             if o["ref"] == "own": reference = old.clone()
             elif o["ref"] == "mean": reference = torch.where(game.legal, gathered.clamp_min(1e-30).log(), old)
             elif o["ref"] == "ema": reference = policy_with(averaged)
+            elif o["ref"] == "weights": reference = policy_with([a / o["window"] for a in total])
             elif o["ref"] == "exact": reference = exact_policies[t].clamp_min(1e-30).log().to(real).repeat(R, 1, 1)
             else: raise ValueError(o["ref"])
         policies = old.double().exp(); plans = [game.plan(x) for x in policies]
