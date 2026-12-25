@@ -89,7 +89,8 @@ def run(game, eta=1., alpha=.1, every=100, passes=1000, keep=(), ref="last", dec
 # ---------------------------------------------------------------- from learn.py
 
 
-def learn(game, seeds, passes, o, exact_policies, mixed):
+def learn(game, seeds, passes, o, exact_policies, mixed, keep=None):
+    """keep: a dict that gets every run's policy after every 100th pass (runs x infosets x actions)"""
     R, table = len(seeds), o["kind"] == "table"
     some, rest = bool(mixed.any()), bool((~mixed).any())
     real = torch.float64 if o["double"] else torch.float32
@@ -201,6 +202,7 @@ def learn(game, seeds, passes, o, exact_policies, mixed):
             elif o["ref"] == "exact": reference = exact_policies[t].clamp_min(1e-30).log().to(real).repeat(R, 1, 1)
             else: raise ValueError(o["ref"])
         policies = old.double().exp(); plans = [game.plan(x) for x in policies]
+        if keep is not None and t % 100 == 0: keep[t] = policies.clone()
         if t % 7 == 0 or t % 100 == 0:
             e = exact_policies[t]
             for r in range(R):
