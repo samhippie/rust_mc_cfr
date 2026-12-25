@@ -1,0 +1,42 @@
+{
+ "setting": [
+  4000,
+  64
+ ],
+ "control": {
+  "ratio": 1.1816392900161286,
+  "low": 0.6216007579141335,
+  "high": 2.057587792191469,
+  "verdict": "in between",
+  "go": true
+ },
+ "P1": {
+  "factor": 0.7508814873085103,
+  "low": 0.624474830592752,
+  "high": 0.8892096288741463,
+  "verdict": "undecided",
+  "direction": "easing is worse with one disguise",
+  "says": "undecided"
+ },
+ "P1_nofold": {
+  "factor": 0.7298055306499828,
+  "low": 0.6130404822047628,
+  "high": 0.8609032776191035,
+  "verdict": "undecided",
+  "direction": "easing is worse with one disguise"
+ },
+ "pull": {
+  "new": 0.03268930133208754,
+  "one": 0.03231123683605036,
+  "ratio": 1.0117007126021045
+ },
+ "spread_first_five": {
+  "s": 0.6015792269733902,
+  "reach": 1.301677374569372,
+  "go": true
+ },
+ "spread_all": [
+  0.49316746799690714,
+  1.2412763597607195
+ ]
+}
