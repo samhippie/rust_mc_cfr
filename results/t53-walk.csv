@@ -1,0 +1,301 @@
+family,place,game,tree,nodes,infosets,range,choice,dropped,cfr_last,rules
+signal,1,signal:seed=4161,d0c817248a189b77,649.0,12.0,4.0,True,,0.02847073618968216,"Rules { ranks: 3, suits: 3, rounds: 1, bets: [1], cap: 1, ante: 1, independent: false, table: Some(2612548824547484679), hints: [None, None] }"
+signal,2,signal:seed=3138,d585cca455ae609e,196813.0,928.0,32.0,True,size,,
+signal,3,signal:seed=5627,fa3c8192b7aa6ec9,18901.0,1440.0,20.0,True,not new: tree of signal:seed=83397:ranks=5:cap=3:suits=1:rounds=2:independent=1,,
+signal,4,signal:seed=6783,c5e2831d296b41a4,55351.0,780.0,14.0,True,size,,
+signal,5,signal:seed=7011,0ddfb34037af04db,36829.0,208.0,14.0,True,size,,
+signal,6,signal:seed=6882,45ead991e22ddee4,43.0,16.0,8.0,True,size,,
+signal,7,signal:seed=8300,,,,,,not new: the name,,
+signal,8,signal:seed=1366,977a7c77135ef795,1081.0,18.0,14.0,True,settled,0.0,
+signal,9,signal:seed=9942,,,,,,not new: the name,,
+signal,10,signal:seed=8988,8e44c23c9e7a58e6,505.0,16.0,8.0,True,,0.0011208566316703334,"Rules { ranks: 4, suits: 2, rounds: 1, bets: [3], cap: 1, ante: 1, independent: false, table: Some(18065437791363660456), hints: [None, None] }"
+signal,11,signal:seed=7337+mistake:100:1:5953,2c92376394b4371f,581.0,40.0,200.0,True,can't be read: the tree isn't that of the rules,0.0015093682166417463,"Rules { ranks: 5, suits: 1, rounds: 1, bets: [4], cap: 3, ante: 1, independent: false, table: Some(8317319082116014291), hints: [None, None] }"
+signal,12,signal:seed=8424+mistake:100:0.5:8452,015b4b139b84f86b,2665.0,24.0,200.0,True,can't be read: the tree isn't that of the rules,0.0006426508472152396,"Rules { ranks: 4, suits: 3, rounds: 1, bets: [2], cap: 2, ante: 1, independent: true, table: None, hints: [None, None] }"
+signal,13,signal:seed=1809,0fe06a23f2090d4a,9577.0,208.0,12.0,True,,0.017276821205978232,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [3, 2], cap: 1, ante: 1, independent: false, table: Some(4472202867730022816), hints: [None, None] }"
+signal,14,signal:seed=2358+drop:0.5:6806,55718a9c889817b3,1576.0,28.0,14.0,True,settled,0.0,
+signal,15,signal:seed=8470,7cab92d031f3d2b4,36829.0,208.0,10.0,True,size,,
+signal,16,signal:seed=4999,dab5488ad4244214,4411.0,40.0,14.0,True,not new: tree of signal:seed=9001,,
+signal,17,signal:seed=4560+mistake:100:1:3890,f4481ab6f7619d8e,757.0,12.0,200.0,True,can't be read: the tree isn't that of the rules,0.00036056437672907704,"Rules { ranks: 2, suits: 3, rounds: 1, bets: [1], cap: 2, ante: 1, independent: true, table: Some(8182907769140700850), hints: [None, None] }"
+signal,18,signal:seed=1510+skew:2:3335,1a41ecb2dc17f17b,757.0,160.0,12.0,True,can't be read: the tree isn't that of the rules,0.0005054710159322871,"Rules { ranks: 4, suits: 1, rounds: 2, bets: [4, 1], cap: 1, ante: 1, independent: false, table: Some(13437414852429382157), hints: [None, None] }"
+signal,19,signal:seed=6300,701996f935401ca6,82.0,12.0,4.0,True,size,,
+signal,20,signal:seed=8936+depth:5,a9023fe8b5c91183,1351.0,30.0,14.0,True,,0.015215232346653822,"Rules { ranks: 5, suits: 2, rounds: 1, bets: [3], cap: 2, ante: 1, independent: false, table: Some(15670346091909431721), hints: [None, None] }"
+signal,21,signal:seed=5781+mistake:100:0.5:5641,e0862e52e1a69003,991.0,20.0,200.0,True,can't be read: the tree isn't that of the rules,0.0009802945499208285,"Rules { ranks: 5, suits: 2, rounds: 1, bets: [2], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+signal,22,signal:seed=6856,6771c965ca771583,9577.0,208.0,18.0,True,,0.010958320047569914,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [4, 4], cap: 1, ante: 1, independent: false, table: Some(18197964436033508370), hints: [None, None] }"
+signal,23,signal:seed=7073,,,,,,not new: the name,,
+signal,24,signal:seed=3696,400b4b9f2b3124a1,181.0,20.0,8.0,True,size,,
+signal,25,signal:seed=3341+dup:1:0.5:6366,0de7f7ffc579c2d8,36.0,10.0,10.0,True,size,,
+signal,26,signal:seed=7066,c2311cd4a67ec93d,1009.0,360.0,14.0,True,not new: tree of signal:seed=31516:ranks=3:cap=3:suits=1:rounds=2:independent=0,,
+signal,27,signal:seed=2198,ab423756e7c637e6,1981.0,384.0,22.0,True,,0.03483804727867826,"Rules { ranks: 4, suits: 1, rounds: 2, bets: [1, 4], cap: 2, ante: 1, independent: false, table: Some(16054494787872794306), hints: [None, None] }"
+signal,28,signal:seed=6112,787a0596709f6b17,451.0,18.0,14.0,True,settled,0.0,
+signal,29,signal:seed=8669,612c20244175370d,253.0,16.0,26.0,True,size,,
+signal,30,signal:seed=6931,de71f4c7ee630cd3,149101.0,1440.0,32.0,True,size,,
+signal,31,signal:seed=7752+reveal:0.5,9be7716fba4c2c65,435.0,180.0,14.0,True,settled,0.0,
+signal,32,signal:seed=4177,1f6f4aa13e269996,196813.0,928.0,44.0,True,size,,
+signal,33,signal:seed=4238+drop:0.25:1175,1f00d61d3d720f74,62911.0,375.0,14.0,True,size,,
+signal,34,signal:seed=8635,998c7b64d0cd9062,271.0,12.0,4.0,True,size,,
+signal,35,signal:seed=1486+drop:0.25:6973,105a8439536c5050,14963.0,507.0,44.0,True,can't be read: the tree isn't that of the rules,0.004213318002880568,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [3, 4], cap: 3, ante: 1, independent: false, table: None, hints: [None, None] }"
+signal,36,signal:seed=5975,b43347325206c096,3151.0,30.0,10.0,True,,0.00974962140942762,"Rules { ranks: 5, suits: 3, rounds: 1, bets: [2], cap: 2, ante: 1, independent: false, table: Some(11350594917566914261), hints: [None, None] }"
+signal,37,signal:seed=8274,170acdbd28d39935,18901.0,1440.0,50.0,True,,0.011793536858843103,"Rules { ranks: 5, suits: 1, rounds: 2, bets: [4, 4], cap: 3, ante: 1, independent: true, table: Some(17655274461531429444), hints: [None, None] }"
+signal,38,signal:seed=9645,fa44aee8b71d4279,9451.0,288.0,34.0,True,,0.010524988909556242,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [4, 4], cap: 2, ante: 1, independent: false, table: Some(1274672363798768563), hints: [None, None] }"
+signal,39,signal:seed=7562+noise:0.03:1162,a7e350dbeeef3bdf,325.0,8.0,4.086190242357684,True,,0.0005851125041329206,"Rules { ranks: 2, suits: 3, rounds: 1, bets: [1], cap: 1, ante: 1, independent: true, table: None, hints: [None, None] }"
+signal,40,signal:seed=5224,b548b5a81c22abdc,271.0,8.0,4.0,True,size,,
+signal,41,signal:seed=1888,fa35f9ba3aa9c63f,38881.0,288.0,14.0,True,size,,
+signal,42,signal:seed=7917,a93988593794628b,14257.0,120.0,12.0,True,,0.002344403573815254,"Rules { ranks: 3, suits: 3, rounds: 2, bets: [4, 1], cap: 1, ante: 1, independent: false, table: Some(5690470257963264112), hints: [None, None] }"
+signal,43,signal:seed=2035,7631d2db1578724f,541.0,18.0,18.0,True,settled,0.0,
+signal,44,signal:seed=2512,5fe59e1fcb0a0c4d,649.0,12.0,6.0,True,not new: tree of signal:seed=7356,,
+signal,45,signal:seed=5484+skew:1:9049,64612026532219c2,207901.0,780.0,22.0,True,size,,
+signal,46,signal:seed=5596,20d6aea8bfed0298,127.0,24.0,26.0,True,size,,
+signal,47,signal:seed=9504,be8f02d850d794e9,1297.0,16.0,10.0,True,not new: tree of signal:seed=10,,
+signal,48,signal:seed=3197+depth:6,3f08ea7df916af59,127.0,24.0,20.0,True,size,,
+signal,49,signal:seed=1136,43444f9cd850b579,961.0,24.0,10.0,True,,0.006962501434375677,"Rules { ranks: 4, suits: 2, rounds: 1, bets: [2], cap: 2, ante: 1, independent: true, table: None, hints: [None, None] }"
+signal,50,signal:seed=6398,c4791f96b4afe992,9745.0,928.0,44.0,True,,0.021201202774466053,"Rules { ranks: 4, suits: 1, rounds: 2, bets: [3, 4], cap: 3, ante: 1, independent: true, table: None, hints: [None, None] }"
+signal,51,signal:seed=9026+skew:1:7317,a066f0db9b7088ee,20413.0,120.0,10.0,True,size,,
+signal,52,signal:seed=4646,c166ffaa040e5652,3781.0,240.0,20.0,True,,0.04551196798735589,"Rules { ranks: 2, suits: 2, rounds: 2, bets: [2, 1], cap: 3, ante: 1, independent: false, table: None, hints: [None, None] }"
+signal,53,signal:seed=1886+dup:2:0.5:1068,cbbe7fe0ae296084,273.0,18.0,4.0,True,size,,
+signal,54,signal:seed=5170,27f64066e59bd8ec,9451.0,288.0,18.0,True,,0.038436765145204756,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: Some(12384533057649302847), hints: [None, None] }"
+signal,55,signal:seed=7994+dup:2:0.25:1632,0d78863857db1f5e,311.0,12.0,10.0,True,settled,1.925929944387236e-35,
+signal,56,signal:seed=1190,2652b0ccb6d5bc3d,1513.0,24.0,14.0,True,,0.001503304259079561,"Rules { ranks: 3, suits: 3, rounds: 1, bets: [2], cap: 3, ante: 1, independent: false, table: Some(6678458792651592581), hints: [None, None] }"
+signal,57,signal:seed=3984+reveal:0.1,abc3e0eed0e5a963,363.0,96.0,6.0,True,can't be read: the tree isn't that of the rules,0.01967607081675508,"Rules { ranks: 4, suits: 1, rounds: 1, bets: [1], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+signal,58,signal:seed=7068+drop:0.5:8137,d498668ac89d8c4a,211.0,8.0,2.0,True,size,,
+signal,59,signal:seed=7516+reveal:0.5,2e4cfe5a910d754a,10083.0,2148.0,34.0,True,settled,1.7460142734248649e-35,
+signal,60,signal:seed=4020,0343083fd6ee5b2b,107731.0,1440.0,20.0,True,size,,
+signal,61,signal:seed=6044,7984794181f2f019,55.0,12.0,4.0,True,not new: tree of signal:seed=97998,,
+signal,62,signal:seed=3298+depth:6,803bfebbd426f332,34453.0,160.0,12.0,True,size,,
+signal,63,signal:seed=7040,21994cea0ba1bffc,2773.0,32.0,14.0,True,,0.0068610534600632225,"Rules { ranks: 4, suits: 3, rounds: 1, bets: [2], cap: 3, ante: 1, independent: false, table: Some(15908554683252137683), hints: [None, None] }"
+signal,64,signal:seed=7737,614cfe5a2b64594c,1891.0,20.0,8.0,True,,0.02069075925622299,"Rules { ranks: 5, suits: 3, rounds: 1, bets: [3], cap: 1, ante: 1, independent: false, table: Some(10112102520419047753), hints: [None, None] }"
+signal,65,signal:seed=4150,0ad3d1a820db8db4,1009.0,360.0,50.0,True,not new: tree of signal:seed=53152:ranks=3:cap=3:suits=1:rounds=2:independent=0,,
+signal,66,signal:seed=3189,d849bc8a8e9bd6e9,1981.0,132.0,22.0,True,settled,1.6528539453151913e-34,
+signal,67,signal:seed=6425,5a70883211118e0b,9577.0,208.0,10.0,True,,0.01610360928526599,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [1, 3], cap: 1, ante: 1, independent: false, table: Some(7468751347513658773), hints: [None, None] }"
+signal,68,signal:seed=1815+mistake:15:0.5:7407,e617d244d5f0beb2,3781.0,30.0,30.0,True,can't be read: the tree isn't that of the rules,0.0018892083049702455,"Rules { ranks: 5, suits: 3, rounds: 1, bets: [4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+signal,69,signal:seed=6758+drop:0.5:7700,b4491848e7b4adac,165.0,11.0,14.0,True,size,,
+signal,70,signal:seed=8466+mistake:30:1:5893,652eaa753a21b068,313.0,84.0,60.0,True,can't be read: the tree isn't that of the rules,0.003304340789707487,"Rules { ranks: 3, suits: 1, rounds: 2, bets: [1, 2], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+signal,71,signal:seed=9638,ff8817fa29625c3b,451.0,12.0,6.0,True,not new: tree of signal:seed=3969,,
+signal,72,signal:seed=6373,c9962e2ba343ebb3,757.0,16.0,8.0,True,not new: tree of signal:seed=92745,,
+signal,73,signal:seed=8239+mistake:100:0.25:2603,6de41461c4cd11b3,82822.0,528.0,200.0,True,size,,
+signal,74,signal:seed=3876,66c6dcfa8e754177,9241.0,1160.0,32.0,True,,0.0215240471653199,"Rules { ranks: 5, suits: 1, rounds: 2, bets: [1, 4], cap: 3, ante: 1, independent: false, table: Some(17615788936169040885), hints: [None, None] }"
+signal,75,signal:seed=2398,17dc32b530c59cfe,3781.0,704.0,38.0,True,settled,4.054589356604707e-35,
+signal,76,signal:seed=6136+drop:0.5:4758,d21ae69be5d8cb7e,13258.0,159.0,23.0,True,settled,2.0096660289258113e-34,
+signal,77,signal:seed=1744,78ce3d5992864fcc,253.0,56.0,12.0,True,size,,
+signal,78,signal:seed=2651+mistake:100:0.5:5263,82df18821532ee72,66077.0,780.0,200.0,True,size,,
+signal,79,signal:seed=8423+dup:1:0.5:6274,be47a91cd6da6317,2219.0,34.0,18.0,True,can't be read: the tree isn't that of the rules,0.0016536853617748293,"Rules { ranks: 5, suits: 2, rounds: 1, bets: [4], cap: 2, ante: 1, independent: false, table: Some(11018482341605574340), hints: [None, None] }"
+signal,80,signal:seed=5328+drop:0.5:1893,330916c82721b3ad,73.0,6.0,8.0,True,size,,
+signal,81,signal:seed=4928,7b2fb733109f8ec8,100981.0,504.0,22.0,True,size,,
+signal,82,signal:seed=2046+dup:1:0.25:2595,fa1466eafd88a088,34119.0,393.0,14.0,True,size,,
+signal,83,signal:seed=9332,,,,,,not new: the name,,
+signal,84,signal:seed=6831+noise:0.3:6344,7796e42974722be3,145.0,8.0,10.581898068886066,True,size,,
+duel,1,duel:seed=4578+skew:1:1476,3050e6824e9e0c55,7853.0,140.0,2.0,True,can't be read: the tree isn't that of the rules,0.00114062098001931,"Rules { stages: 3, actions: 2, types: 2, levels: 3, see: false, draw: 0.09, stay: 0.36, spread: 1.58029061365965, edge: 0.2944663143555931, seed: 4578 }"
+duel,2,duel:seed=1177,c7108e678541b7a3,3725.0,112.0,2.0,True,settled,0.0,
+duel,3,duel:seed=8358,cff80d1abde01800,280.0,6.0,1.3333333432674408,True,size,,
+duel,4,duel:seed=5727,562d2580a0f4587a,9208.0,438.0,2.0,True,,0.009201945929587136,"Rules { stages: 3, actions: 2, types: 3, levels: 3, see: true, draw: 0.03, stay: 0.0, spread: 0.10426156296771355, edge: 0.8551662691714041, seed: 5727 }"
+duel,5,duel:seed=1048,6116158c8a959175,2116.0,78.0,1.600000023841858,True,settled,0.0,
+duel,6,duel:seed=2542+noise:0.1:9752,515599b73b2ceec0,2285.0,28.0,2.6481347758646754,True,,0.007884056495671865,"Rules { stages: 2, actions: 3, types: 2, levels: 4, see: false, draw: 0.24, stay: 0.0, spread: 1.5361813229356265, edge: 0.3644045173838629, seed: 2542 }"
+duel,7,duel:seed=2638,02752d78779c2cc8,1094.0,20.0,2.0,True,settled,0.0,
+duel,8,duel:seed=4188,f945bab0eedcbc85,1094.0,56.0,1.600000023841858,True,settled,0.0,
+duel,9,duel:seed=2421+reveal:0.3,5648e99eba4e5434,273.0,33.0,1.3333333432674408,True,size,,
+duel,10,duel:seed=7931,215f61ccb1c121a5,20980.0,846.0,2.0,True,size,,
+duel,11,duel:seed=4711,dd05bd6dd754e489,16.0,2.0,0.8000000268220901,True,size,,
+duel,12,duel:seed=6126+skew:1:2654,4648dcda9d99fb20,252595.0,4542.0,2.0,True,size,,
+duel,13,duel:seed=7054,ccb77eb13537c10f,7853.0,500.0,2.0,True,,0.08186910733028573,"Rules { stages: 3, actions: 2, types: 2, levels: 3, see: true, draw: 0.03, stay: 0.16, spread: 2.607828502609452, edge: 0.15161398188946484, seed: 7054 }"
+duel,14,duel:seed=5638,97d6fff75bf5f5d6,128.0,18.0,2.0,True,size,,
+duel,15,duel:seed=8021,e7de3b1c92ebcdba,10797.0,628.0,2.0,True,settled,0.0,
+duel,16,duel:seed=2493+mistake:15:0.5:7974,e043ece47e632f79,27271.0,258.0,30.0,True,size,,
+duel,17,duel:seed=6032+skew:2:1904,30b1667b8939014e,9325.0,564.0,2.0,True,can't be read: the tree isn't that of the rules,0.0672490392307504,"Rules { stages: 3, actions: 2, types: 2, levels: 4, see: true, draw: 0.0, stay: 0.2, spread: 0.3959128394586109, edge: 0.5728662704361095, seed: 6032 }"
+duel,18,duel:seed=7302,,,,,,not new: the name,,
+duel,19,duel:seed=9554,5dbfc27312f4e79c,2700.0,314.0,2.0,True,,0.07400485921873436,"Rules { stages: 3, actions: 2, types: 1, levels: 5, see: true, draw: 0.06, stay: 0.08, spread: 1.8537957760004689, edge: 0.9021056289474674, seed: 9554 }"
+duel,20,duel:seed=8565,f5be8c531dbf1257,216874.0,4056.0,2.0,True,size,,
+duel,21,duel:seed=3899,b555a441dfb8b365,361.0,6.0,0.6000000238418579,True,,0.007897290985588985,"Rules { stages: 1, actions: 3, types: 3, levels: 6, see: true, draw: 0.24, stay: 0.08, spread: 0.22221758333415728, edge: 0.7990880686612696, seed: 3899 }"
+duel,22,duel:seed=5219,c405778c1e583b27,1964.0,250.0,2.0,True,settled,0.0,
+duel,23,duel:seed=7075+skew:2:5717,9b2dd8b9acd37df5,181153.0,3570.0,2.0,True,size,,
+duel,24,duel:seed=4874+drop:0.25:1413,1a6b37cd0f0f454e,1412.0,24.0,1.3333333730697632,True,can't be read: the tree isn't that of the rules,0.007273689598484547,"Rules { stages: 2, actions: 3, types: 2, levels: 7, see: false, draw: 0.06, stay: 0.0, spread: 0.20871152515080046, edge: 0.5294828694256539, seed: 4874 }"
+duel,25,duel:seed=7177,230930e33ecdfdd5,172.0,6.0,0.6000000238418579,True,size,,
+duel,26,duel:seed=9513+depth:4,3070bcf0db1c54f7,20.0,2.0,0.8189711980296963,True,size,,
+duel,27,duel:seed=9886+reveal:0.5,88155caa6907bd61,224531.0,15140.0,2.0,True,size,,
+duel,28,duel:seed=4513,3eff5a7da1bf68dd,361.0,6.0,1.0,True,settled,0.0,
+duel,29,duel:seed=6986,579d807bcf2d3c6d,1964.0,70.0,2.0,True,settled,0.0,
+duel,30,duel:seed=8428,e56f4897ca253593,161.0,4.0,2.0,True,size,,
+duel,31,duel:seed=5684+drop:0.5:7316,8a877f1f341785c6,2920.0,112.0,2.0,True,can't be read: the tree isn't that of the rules,0.0018788572935036702,"Rules { stages: 2, actions: 3, types: 2, levels: 4, see: true, draw: 0.24, stay: 0.36, spread: 0.7964430272679817, edge: 0.554143829717727, seed: 5684 }"
+duel,32,duel:seed=1175,181b4989e1be1883,115181.0,3028.0,2.0,True,size,,
+duel,33,duel:seed=4248+skew:0.5:6662,88895b1045ba4c35,2700.0,86.0,2.0,True,can't be read: the tree isn't that of the rules,0.009407015197927008,"Rules { stages: 3, actions: 2, types: 1, levels: 5, see: false, draw: 0.24, stay: 0.16, spread: 0.3411212389034126, edge: 0.2741391161343546, seed: 4248 }"
+duel,34,duel:seed=2437,97a82fccc44494e8,20.0,2.0,1.0,True,size,,
+duel,35,duel:seed=4254,3c48e3f5bdbd6d03,172.0,6.0,0.8000000268220901,True,size,,
+duel,36,duel:seed=5041+depth:4,2255be20d23a8c9f,172.0,6.0,1.140187263993103,True,size,,
+duel,37,duel:seed=1490,13a2be6897a270f0,20.0,2.0,0.8000000268220901,True,size,,
+duel,38,duel:seed=3947,7a4bf0b7516f494d,236.0,14.0,2.0,True,size,,
+duel,39,duel:seed=5437,a807545b82956885,4373.0,40.0,2.0,True,,0.03412256003842628,"Rules { stages: 2, actions: 3, types: 2, levels: 5, see: false, draw: 0.21, stay: 0.24, spread: 2.6652473031698865, edge: 0.48993397833304364, seed: 5437 }"
+duel,40,duel:seed=4752,db3ae7f3b728a7cb,813.0,28.0,2.0,True,settled,0.0,
+duel,41,duel:seed=7091+noise:0.1:9344,c40edacd843a1fe0,265717.0,546.0,2.7843477060581296,True,size,,
+duel,42,duel:seed=4992+drop:0.5:1028,a6203365ed28536a,10595.0,894.0,2.0,True,can't be read: the tree isn't that of the rules,0.02304736105803086,"Rules { stages: 3, actions: 3, types: 1, levels: 3, see: true, draw: 0.15, stay: 0.16, spread: 2.9899120085313364, edge: 0.5085733283235225, seed: 4992 }"
+duel,43,duel:seed=1984,ed02a86c1a486464,28796.0,182.0,2.0,True,size,,
+duel,44,duel:seed=1803,5c781a3129488bd5,20.0,2.0,0.6000000238418579,True,size,,
+duel,45,duel:seed=6789+noise:0.3:8767,14a5e2844a4b7a02,4373.0,112.0,2.9600992735079807,True,,0.010191216994155549,"Rules { stages: 2, actions: 3, types: 2, levels: 7, see: true, draw: 0.03, stay: 0.04, spread: 0.36105279443031857, edge: 0.335916940577756, seed: 6789 }"
+duel,46,duel:seed=1006,b4a03c892360378a,2700.0,314.0,2.0,True,settled,0.0,
+duel,47,duel:seed=8377,1976583b843f06c1,172.0,6.0,1.0,True,size,,
+duel,48,duel:seed=6522+dup:1:0.25:5218,f08b1e9854df3266,1958.0,34.0,2.0,True,settled,0.0,
+duel,49,duel:seed=9331,edd357c7f6fd1dd9,3725.0,112.0,2.0,True,,0.0030349089586662187,"Rules { stages: 2, actions: 3, types: 2, levels: 3, see: true, draw: 0.09, stay: 0.16, spread: 0.1552792029738889, edge: 0.15250415313041876, seed: 9331 }"
+duel,50,duel:seed=2316,530a88d31d1f9f58,204.0,26.0,2.0,True,size,,
+duel,51,duel:seed=7654,0b541c76e629e317,941.0,52.0,1.600000023841858,True,settled,0.0,
+duel,52,duel:seed=5822,db6e63f864e7cc65,25444.0,258.0,2.0,True,size,,
+duel,53,duel:seed=6805+depth:5,ae1aee1e0fb6e1d9,173.0,28.0,1.1375254930445866,True,size,,
+duel,54,duel:seed=8481,e57b98fa9ac2e67f,10292.0,86.0,2.0,True,,0.06667820248941449,"Rules { stages: 3, actions: 3, types: 1, levels: 7, see: false, draw: 0.03, stay: 0.0, spread: 1.5548734455557776, edge: 0.9210577262814932, seed: 8481 }"
+duel,55,duel:seed=7668,9efa8576c857899e,9838.0,60.0,2.0,True,settled,0.0,
+duel,56,duel:seed=3335+mistake:15:1:9838,ae0af153deb25eec,10117.0,168.0,30.0,True,settled,0.0,
+duel,57,duel:seed=6318,ebc94bdf46f2651a,115181.0,364.0,2.0,True,size,,
+duel,58,duel:seed=7491+depth:6,573be84b93221316,365.0,52.0,0.9710593309658497,True,settled,0.0,
+duel,59,duel:seed=6666,775087d1d7a6865b,941.0,52.0,1.600000023841858,True,settled,0.0,
+duel,60,duel:seed=4794,e129744c5886bd25,1013.0,20.0,2.0,True,,0.05814092407081079,"Rules { stages: 2, actions: 3, types: 1, levels: 4, see: false, draw: 0.18, stay: 0.08, spread: 1.6459259114429021, edge: 0.6563513414131017, seed: 4794 }"
+duel,61,duel:seed=9829,38b448a6ea3807f9,5140.0,42.0,2.0,True,,0.016455624306978934,"Rules { stages: 2, actions: 3, types: 3, levels: 4, see: false, draw: 0.12, stay: 0.0, spread: 0.4555685402648722, edge: 0.2548025853902498, seed: 9829 }"
+duel,62,duel:seed=8090,bd4243fbbcdfcfd2,572.0,38.0,1.600000023841858,True,,0.019458009776916047,"Rules { stages: 2, actions: 3, types: 1, levels: 6, see: true, draw: 0.27, stay: 0.0, spread: 0.22282969802756436, edge: 0.4200979708499043, seed: 8090 }"
+duel,63,duel:seed=9560,45444111a097dabc,236.0,26.0,1.3333333730697632,True,size,,
+duel,64,duel:seed=4268,93f1312bdeb76d52,361.0,6.0,0.6666666865348816,True,settled,0.0,
+duel,65,duel:seed=6249,6d811abaa635e66c,16.0,2.0,1.0,True,size,,
+duel,66,duel:seed=5666,eeade956eebe2065,24292.0,258.0,2.0,True,size,,
+duel,67,duel:seed=7475+drop:0.25:4640,e2da8caf4d32eec3,61.0,8.0,2.0,True,size,,
+duel,68,duel:seed=4203,e633af5270b9c261,9838.0,168.0,1.3333333730697632,True,,0.008117434374104743,"Rules { stages: 2, actions: 3, types: 3, levels: 7, see: true, draw: 0.18, stay: 0.24, spread: 0.2608624796962117, edge: 0.10318382621178712, seed: 4203 }"
+duel,69,duel:seed=2697,cc37e6638b430375,80513.0,2380.0,2.0,True,size,,
+duel,70,duel:seed=7550+drop:0.25:4759,9a99c9937fa7f748,783.0,52.0,1.3333333730697632,True,can't be read: the tree isn't that of the rules,0.03798701754096318,"Rules { stages: 2, actions: 2, types: 2, levels: 7, see: true, draw: 0.24, stay: 0.28, spread: 1.2496093366893384, edge: 0.5062964313453784, seed: 7550 }"
+duel,71,duel:seed=5466,64c89381b64337e6,172.0,6.0,2.0,True,size,,
+duel,72,duel:seed=5156,bac4d379435229c8,9838.0,60.0,2.0,True,,0.01638109223541074,"Rules { stages: 2, actions: 3, types: 3, levels: 5, see: false, draw: 0.21, stay: 0.12, spread: 0.30606048086661963, edge: 0.9147907971141378, seed: 5156 }"
+duel,73,duel:seed=6545,6927de16ad6d5875,161.0,4.0,0.6666666865348816,True,size,,
+duel,74,duel:seed=3818,1de9d1cc88a8a3a6,172.0,6.0,2.0,True,size,,
+duel,75,duel:seed=4190,9d037747d1b14b8c,877.0,52.0,2.0,True,settled,0.0,
+duel,76,duel:seed=4052,2f5ac1575b75da84,941.0,28.0,2.0,True,,0.015450547783484373,"Rules { stages: 2, actions: 2, types: 2, levels: 5, see: false, draw: 0.06, stay: 0.04, spread: 0.4626466843032958, edge: 0.6267425077217874, seed: 4052 }"
+duel,77,duel:seed=4583,7b1543a859116b78,16.0,2.0,0.6000000238418579,True,size,,
+duel,78,duel:seed=7037,1e4ae54ab0381d3d,236.0,26.0,1.600000023841858,True,size,,
+duel,79,duel:seed=8119+skew:2:4765,a9fc816fcb9a153a,41.0,2.0,0.8000000268220901,True,size,,
+duel,80,duel:seed=2904,bcec70e3431626c8,361.0,6.0,0.8000000268220901,True,,0.002730230605522783,"Rules { stages: 1, actions: 3, types: 3, levels: 6, see: false, draw: 0.0, stay: 0.2, spread: 0.3352223452854148, edge: 0.27627863317011847, seed: 2904 }"
+duel,81,duel:seed=8106,0bc32475f8ac3537,11309.0,172.0,2.0,True,,0.014137120258788083,"Rules { stages: 3, actions: 2, types: 2, levels: 7, see: false, draw: 0.15, stay: 0.16, spread: 2.615951886787932, edge: 0.15562285679002819, seed: 8106 }"
+duel,82,duel:seed=7824,30e7690d3ec416ce,4049.0,112.0,2.0,True,,0.023345534575492075,"Rules { stages: 2, actions: 3, types: 2, levels: 4, see: true, draw: 0.0, stay: 0.36, spread: 0.9308913928050615, edge: 0.3550772083005752, seed: 7824 }"
+duel,83,duel:seed=2250,72ac2d7b6fabd08b,252595.0,4542.0,2.0,True,size,,
+duel,84,duel:seed=4725,5953c4a8cf2e9400,2700.0,314.0,2.0,True,settled,0.0,
+duel,85,duel:seed=9688,5820f1b954f6cc01,125.0,4.0,2.0,True,size,,
+duel,86,duel:seed=6318,,,,,,not new: the name,,
+duel,87,duel:seed=8639,829af114409aae9f,172.0,6.0,2.0,True,size,,
+duel,88,duel:seed=7685+mistake:30:0.25:6865,4652041241bb6203,361.0,6.0,0.6666666865348816,True,,0.026090692589181074,"Rules { stages: 1, actions: 3, types: 3, levels: 7, see: false, draw: 0.09, stay: 0.08, spread: 0.3873095607518362, edge: 0.9689203345294656, seed: 7685 }"
+duel,89,duel:seed=8569,f9018e4d77c52d0c,29525.0,182.0,2.0,True,size,,
+duel,90,duel:seed=1853,21a7f3b430bd958f,161.0,4.0,1.0,True,size,,
+duel,91,duel:seed=1703,3217e9965b6de208,115181.0,364.0,2.0,True,size,,
+duel,92,duel:seed=5292,132f2ecdb426f685,1094.0,20.0,2.0,True,,0.019612897901393436,"Rules { stages: 2, actions: 3, types: 1, levels: 5, see: false, draw: 0.09, stay: 0.24, spread: 0.37229186097469097, edge: 0.8990799746046809, seed: 5292 }"
+duel,93,duel:seed=3497,22fd743de586227e,216874.0,4056.0,2.0,True,size,,
+duel,94,duel:seed=9329+depth:6,7079163e9a0fee7d,64.0,10.0,0.7847504980475197,True,size,,
+duel,95,duel:seed=3707+reveal:0.3,06f65b730eff4894,473.0,65.0,1.3333333730697632,True,can't be read: the tree isn't that of the rules,0.010092505212614988,"Rules { stages: 2, actions: 2, types: 1, levels: 7, see: true, draw: 0.27, stay: 0.2, spread: 0.44816502483763965, edge: 0.04285563309686691, seed: 3707 }"
+duel,96,duel:seed=2084+mistake:30:1:7163,96dfaf0c6585c10e,22509.0,146.0,60.0,True,size,,
+leduc,1,leduc:bets=1-3+skew:1:4505,fe7b2f4767913856,9451.0,288.0,18.0,True,can't be read: the tree isn't that of the rules,0.030893269615503007,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,2,leduc+mistake:30:1:3355,42a8069121685c8c,13231.0,288.0,60.0,True,"can't be read: a generated game, FAMILY:RULES",0.011407539662341997,
+leduc,3,leduc:cap=1+dup:2:0.5:4045,7722ca5c801551e6,18947.0,272.0,14.0,True,can't be read: the tree isn't that of the rules,0.03856205168530257,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,4,leduc:rounds=1+reveal:0.7,,,,,,not new: the name,,
+leduc,5,leduc:table=7360+drop:0.5:2645,e1bc66b17d80106f,2555.0,130.0,22.0,True,settled,0.0,
+leduc,6,leduc+mistake:15:1:6619,70351e1e739a577e,13231.0,288.0,30.0,True,"can't be read: a generated game, FAMILY:RULES",0.03434758639277175,
+leduc,7,leduc:table=2802+depth:3,3d050150c32e3524,241.0,9.0,4.65625,True,size,,
+leduc,8,leduc:rounds=1+skew:0.5:5586+reveal:0.3,1f4e2cbf14b6457d,903.0,198.0,10.0,True,can't be read: the tree isn't that of the rules,0.0018283789828675567,"Rules { ranks: 3, suits: 2, rounds: 1, bets: [2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,9,leduc+drop:0.25:1715,834b2fc753e8efad,2931.0,143.0,26.0,True,"can't be read: a generated game, FAMILY:RULES",0.0050319239908780174,
+leduc,10,leduc:rounds=1+depth:5,b0f790b43f615c6f,451.0,18.0,10.0,True,not new: tree of leduc:rounds=1,,
+leduc,11,leduc+depth:4+depth:6,22d6deafd85209d1,631.0,15.0,7.75,True,"can't be read: a generated game, FAMILY:RULES",0.004058782582075697,
+leduc,12,leduc:rounds=1+dup:2:0.5:1862,c89e26e2d154b22e,907.0,20.0,10.0,True,can't be read: the tree isn't that of the rules,0.004484209205176976,"Rules { ranks: 3, suits: 2, rounds: 1, bets: [2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,13,leduc:bets=2-2+noise:0.03:9713,a063b779cdda9108,9451.0,288.0,18.189331149561305,True,,0.023885628796521466,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,14,leduc:bets=2-2+dup:2:0.25:3552,e1a16f7b37fcfe3c,15607.0,330.0,18.0,True,can't be read: the tree isn't that of the rules,0.04589677773081634,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,15,leduc:bets=1-3+skew:0.5:5050,f9d35e92f5ab5743,9451.0,288.0,18.0,True,can't be read: the tree isn't that of the rules,0.024867623279696407,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,16,leduc:bets=2-2+drop:0.25:3291,8491840fc2741365,6489.0,255.0,18.0,True,can't be read: the tree isn't that of the rules,0.032794231416201025,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,17,leduc:cap=1+mistake:30:0.25:6652,e7b8ad4fc1c76036,3941.0,120.0,60.0,True,can't be read: the tree isn't that of the rules,0.011652898823854708,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,18,leduc:ranks=4:cap=1+noise:0.03:1430,7c6eac619170ee7c,9577.0,208.0,14.199088167974839,True,,0.029668127832128268,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,19,leduc:suits=3:cap=1+reveal:0.7,15dafc1bd26fef24,28515.0,6456.0,14.0,True,size,,
+leduc,20,leduc:bets=1-3+noise:0.1:4400,913f728b7b5ef5c8,9451.0,288.0,18.542672305484217,True,,0.035543616942303166,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,21,leduc+dup:2:0.5:6904,9e40b186122c05a6,19611.0,336.0,26.0,True,"can't be read: a generated game, FAMILY:RULES",0.02885702949639573,
+leduc,22,leduc+mistake:100:0.25:7797,35f6803a402ed645,10437.0,288.0,200.0,True,"can't be read: a generated game, FAMILY:RULES",0.00704408015169256,
+leduc,23,leduc:suits=3:cap=1+dup:2:0.25:9632,7bfb1928a5b926be,20317.0,130.0,14.0,True,size,,
+leduc,24,leduc:table=3246+dup:2:0.5:3178+depth:4,1ec4c758db175a6d,1471.0,19.0,7.820833333333333,True,settled,0.0,
+leduc,25,leduc:bets=2-2+dup:1:0.5:2818,007afb9bef3dfb73,21949.0,387.0,18.0,True,size,,
+leduc,26,leduc:ranks=4:cap=1+mistake:30:1:4127+depth:4,9d965ea92d6156e9,1401.0,16.0,60.0,True,settled,0.0,
+leduc,27,leduc:bets=1-3+noise:0.3:2283,758b047d3d46822d,9451.0,288.0,19.499645735391947,True,,0.06549614563951758,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,28,leduc:bets=1-3+noise:0.1:1526+mistake:30:0.5:9350,4bcb5dac5b932dcf,11273.0,288.0,60.0,True,can't be read: the tree isn't that of the rules,0.014433812020706923,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,29,leduc+skew:1:1037,fa96d47cc98a0f36,9451.0,288.0,26.0,True,"can't be read: a generated game, FAMILY:RULES",0.026189665952639146,
+leduc,30,leduc:suits=3:cap=1+mistake:100:1:2961,376dc1c3d35de452,20593.0,120.0,200.0,True,not new: tree of leduc:suits=3:cap=1+mistake:100:1:8713,,
+leduc,31,leduc:bets=2-2+noise:0.3:6186+noise:0.1:2575,16db83ea2ed62946,9451.0,288.0,19.442022236069274,True,,0.03406984466411636,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,32,leduc+reveal:0.1+dup:1:0.25:6221,5f2a5daf93cb7cfe,29453.0,4623.0,26.0,True,size,,
+leduc,33,leduc:rounds=1+drop:0.25:9967,d70cadb3ff0cdd3c,253.0,15.0,10.0,True,size,,
+leduc,34,leduc:bets=1-3+drop:0.5:6291,57b81fd20b64559c,3249.0,173.0,18.0,True,can't be read: the tree isn't that of the rules,0.002626919758212779,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,35,leduc:bets=2-2+dup:2:0.25:7570,6cf86e009f61f9a2,13959.0,314.0,18.0,True,can't be read: the tree isn't that of the rules,0.03680834714306022,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,36,leduc:ranks=4:cap=1+depth:6,aad5acee1ddcd1fe,6217.0,128.0,14.0,True,can't be read: the tree isn't that of the rules,0.00844466985588395,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,37,leduc:bets=2-2+skew:0.5:7688,b48af242a608481b,9451.0,288.0,18.0,True,can't be read: the tree isn't that of the rules,0.03686987220619124,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,38,leduc:table=7239+depth:6,32a148467e436df0,3211.0,90.0,16.0,True,can't be read: the tree isn't that of the rules,0.001652192131700877,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(7239), hints: [None, None] }"
+leduc,39,leduc:suits=3:cap=1+dup:1:0.25:1120,0192bf53d60fc669,20476.0,138.0,14.0,True,size,,
+leduc,40,leduc:ranks=4:cap=1+drop:0.25:5612,7e675438a4dad897,4735.0,158.0,14.0,True,can't be read: the tree isn't that of the rules,0.004165868903496411,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,41,leduc:cap=1+drop:0.25:3035,283f8631debf59f8,1703.0,87.0,14.0,True,settled,-4.4021255871708246e-34,
+leduc,42,leduc:suits=3:cap=1+noise:0.3:4872,e102dd0092b04bd2,14257.0,120.0,15.838429754153623,True,,0.025313395573495066,"Rules { ranks: 3, suits: 3, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,43,leduc:cap=1+noise:0.03:2893,f4f2b6006cc248b9,3511.0,120.0,14.182878851480142,True,,0.04671789848621975,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,44,leduc:bets=1-3+skew:1:2733,162748e3e65d5ece,9451.0,288.0,18.0,True,can't be read: the tree isn't that of the rules,0.058415708561708336,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,45,leduc:suits=3:cap=1+reveal:0.7+noise:0.03:1125,5526c2409b7658a9,28515.0,6456.0,14.186392296793109,True,size,,
+leduc,46,leduc:bets=2-2+reveal:0.7,9d9773cb2e4a9b2b,18903.0,4068.0,18.0,True,can't be read: the tree isn't that of the rules,0.012066268977950474,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,47,leduc+dup:2:0.5:7257+reveal:0.3,2becad2735ff3c75,108807.0,16426.0,26.0,True,size,,
+leduc,48,leduc:rounds=1+skew:2:3125,7d7d03707c64633b,451.0,18.0,10.0,True,settled,0.0,
+leduc,49,leduc:ranks=4:cap=1+mistake:30:1:3282,1c573181dc9921de,13833.0,208.0,60.0,True,not new: tree of leduc:ranks=4:cap=1+mistake:30:1:3013,,
+leduc,50,leduc:cap=1+noise:0.1:3102,5adee315dd8e698f,3511.0,120.0,14.476135502911651,True,,0.03148949174287978,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,51,leduc:table=3095+mistake:15:0.5:9162,b070dabaa0b02184,11323.0,288.0,30.0,True,can't be read: the tree isn't that of the rules,0.007435409091064234,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(3095), hints: [None, None] }"
+leduc,52,leduc+mistake:100:1:4811,700be5f4d1d95b6b,13231.0,288.0,200.0,True,not new: tree of leduc+mistake:100,,
+leduc,53,leduc:bets=1-3+dup:2:0.5:4357,43a4842f72324cbe,46499.0,520.0,18.0,True,size,,
+leduc,54,leduc:table=2650+skew:0.5:5522,83d61525d886ebb0,9451.0,288.0,26.0,True,can't be read: the tree isn't that of the rules,0.03921177482458464,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(2650), hints: [None, None] }"
+leduc,55,leduc+depth:5+noise:0.1:3858,b50faf88de0fa7f1,1411.0,36.0,10.633940821237225,True,"can't be read: a generated game, FAMILY:RULES",0.0014972096120021235,
+leduc,56,leduc:suits=3:cap=1+noise:0.03:4195,c4537d1dc926fb7c,14257.0,120.0,14.211302810558248,True,,0.03579710226052105,"Rules { ranks: 3, suits: 3, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,57,leduc:bets=1-3+depth:4+mistake:30:0.25:9696,8dd548e1bf571376,641.0,15.0,32.791666666666664,True,can't be read: the tree isn't that of the rules,0.0014400677678949585,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,58,leduc:bets=2-2+mistake:30:0.25:3003,64d5a6608483aff8,10327.0,288.0,60.0,True,can't be read: the tree isn't that of the rules,0.015090682853121533,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,59,leduc:ranks=4:cap=1+noise:0.03:4075,fcebd62f3af93203,9577.0,208.0,14.199968133683967,True,,0.027367003006952023,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,60,leduc:rounds=1+noise:0.1:9746,f20f4e017ce78602,451.0,18.0,10.323537485234457,True,,0.012141708272366636,"Rules { ranks: 3, suits: 2, rounds: 1, bets: [2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,61,leduc:table=8698+mistake:15:1:9565,8f6011b58bce7e51,13231.0,288.0,30.0,True,can't be read: the tree isn't that of the rules,0.009795320371548013,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(8698), hints: [None, None] }"
+leduc,62,leduc:suits=3:cap=1+mistake:100:1:9999+skew:0.5:9166,771dfa3cb196ada6,20593.0,120.0,200.0,True,size,,
+leduc,63,leduc:bets=1-3+dup:2:0.5:4282+drop:0.25:5917,f60a7e80a4bfcfda,28921.0,418.0,18.0,True,size,,
+leduc,64,leduc:suits=3:cap=1+reveal:0.3,217e6d63a19182e9,28515.0,6456.0,14.0,True,size,,
+leduc,65,leduc:cap=1+mistake:30:0.5:1835,e2ffa8d5bb713c73,4217.0,120.0,60.0,True,can't be read: the tree isn't that of the rules,0.009934039067322294,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,66,leduc:cap=1+depth:4+skew:0.5:5999,986e14e2e5cfabac,511.0,12.0,6.75,True,can't be read: the tree isn't that of the rules,0.003947046451435927,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,67,leduc:bets=2-2+noise:0.3:3778+skew:1:3922,fcc27117e2279848,9451.0,288.0,19.920084291345916,True,can't be read: the tree isn't that of the rules,0.046901542111028635,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,68,leduc:table=2112+reveal:0.3,4654b3b0ff459089,18903.0,4068.0,26.0,True,can't be read: the tree isn't that of the rules,0.019119188289971865,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(2112), hints: [None, None] }"
+leduc,69,leduc:cap=1+skew:2:1198+noise:0.03:3682,811ae80bdfb196dd,3511.0,120.0,14.162020664465125,True,can't be read: the tree isn't that of the rules,0.03903251429677964,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,70,leduc:table=2770+dup:2:0.25:5606,33a0ec5afbd0fe17,14003.0,312.0,26.0,True,can't be read: the tree isn't that of the rules,0.011183608112717432,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(2770), hints: [None, None] }"
+leduc,71,leduc:table=3622+skew:1:7704+reveal:0.7,ed77a03b939f9e16,18903.0,4068.0,26.0,True,can't be read: the tree isn't that of the rules,0.0015114595649769872,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(3622), hints: [None, None] }"
+leduc,72,leduc:bets=1-3+reveal:0.7,7b5eb8b9c28bf000,18903.0,4068.0,18.0,True,can't be read: the tree isn't that of the rules,0.012304889807783902,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,73,leduc:bets=1-3+noise:0.3:3252,ab47e2ee947892e6,9451.0,288.0,19.81962414314974,True,,0.03403081228771714,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,74,leduc+skew:1:8871,1e7eb45b0ebdad70,9451.0,288.0,26.0,True,"can't be read: a generated game, FAMILY:RULES",0.010299990084912027,
+leduc,75,leduc:table=5803+noise:0.03:6057,1af2c3b86d145b7b,9451.0,288.0,26.168906809483584,True,,0.020958057544452784,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(5803), hints: [None, None] }"
+leduc,76,leduc:table=9220+depth:5+noise:0.03:2113,18319ac7140a3430,1411.0,36.0,10.365983120947362,True,can't be read: the tree isn't that of the rules,0.0034531378256618265,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(9220), hints: [None, None] }"
+leduc,77,leduc:table=9523+reveal:0.3+reveal:0.5,a921afededd3df09,37807.0,11628.0,26.0,True,size,,
+leduc,78,leduc+mistake:30:0.5:3293,52d5551d9f84ed0d,11261.0,288.0,60.0,True,"can't be read: a generated game, FAMILY:RULES",0.01337772439499192,
+leduc,79,leduc:bets=1-3+reveal:0.7+noise:0.3:7990,25bb032733b260a6,18903.0,4068.0,19.6276241197015,True,can't be read: the tree isn't that of the rules,0.016065655952097243,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,80,leduc:ranks=4:cap=1+drop:0.5:3310,a1b780a2ec9eb708,3545.0,137.0,14.0,True,can't be read: the tree isn't that of the rules,0.016488779134594175,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,81,leduc:bets=2-2+dup:1:0.25:4870,fa8509198bc73192,12131.0,307.0,18.0,True,can't be read: the tree isn't that of the rules,0.04542341362101771,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,82,leduc+drop:0.5:7885,2d3b99892a832524,2363.0,117.0,26.0,True,"can't be read: a generated game, FAMILY:RULES",0.0011899631297356073,
+leduc,83,leduc:rounds=1+mistake:30:1:6649,07de7ff9ccbf7abe,631.0,18.0,60.0,True,not new: tree of leduc:rounds=1+mistake:30:1:6819,,
+leduc,84,leduc:ranks=4:cap=1+noise:0.3:5481,c4b34d691e0d5940,9577.0,208.0,16.08287885819599,True,,0.016711557995798588,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,85,leduc+drop:0.25:7544,2f07b94a006ae233,6085.0,253.0,26.0,True,"can't be read: a generated game, FAMILY:RULES",0.018489074870330847,
+leduc,86,leduc:table=8626+noise:0.1:8611,2780017f14dfd8ae,9451.0,288.0,26.574475209914688,True,,0.02071458693056961,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(8626), hints: [None, None] }"
+leduc,87,leduc:rounds=1+drop:0.25:3026,b61846ff819fe55d,313.0,16.0,10.0,True,can't be read: the tree isn't that of the rules,0.007264605273678786,"Rules { ranks: 3, suits: 2, rounds: 1, bets: [2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,88,leduc+dup:1:0.5:5911,74924bf4baee8ddb,22227.0,393.0,26.0,True,size,,
+leduc,89,leduc:bets=2-2+dup:1:0.25:5416+dup:2:0.25:8065,f3213d94f0e0cac7,24831.0,422.0,18.0,True,size,,
+leduc,90,leduc:ranks=4:cap=1+skew:1:3736,c557038e4c240d3a,9577.0,208.0,14.0,True,can't be read: the tree isn't that of the rules,0.012032274006627455,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,91,leduc:suits=3:cap=1+depth:6,7bf9b44c985bba80,9217.0,75.0,14.0,True,can't be read: the tree isn't that of the rules,0.006591640734909729,"Rules { ranks: 3, suits: 3, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,92,leduc:cap=1+noise:0.03:7656+dup:1:0.5:2415,7a83b7787b2176cc,9567.0,184.0,14.196510892821557,True,can't be read: the tree isn't that of the rules,0.03608679663982309,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,93,leduc:cap=1+drop:0.5:9427+mistake:100:0.5:9988,993bcea861769b53,1339.0,70.0,200.0,True,settled,0.0,
+leduc,94,leduc+skew:0.5:3627+mistake:15:1:8633,a77ddad7995ca2ee,13231.0,288.0,30.0,True,"can't be read: a generated game, FAMILY:RULES",0.04108853353759137,
+leduc,95,leduc:bets=2-2+dup:2:0.5:2016,e8aa0d45adec59ec,58311.0,606.0,18.0,True,size,,
+leduc,96,leduc:bets=1-3+mistake:100:0.5:1261+skew:1:2502,cf2250b5accabdcc,11349.0,288.0,200.0,True,can't be read: the tree isn't that of the rules,0.005645971957479481,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,97,leduc:rounds=1+noise:0.03:5802,99d8d9880a2ae8cf,451.0,18.0,10.114753908816748,True,,0.0012425150166145214,"Rules { ranks: 3, suits: 2, rounds: 1, bets: [2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,98,leduc+noise:0.03:7544,d009b31712a53153,9451.0,288.0,26.166484144518556,True,"can't be read: a generated game, FAMILY:RULES",0.04874632376059614,
+leduc,99,leduc:bets=2-2+dup:2:0.25:8699+noise:0.3:2884,ecfe5097e073e826,14895.0,328.0,19.608648492604647,True,can't be read: the tree isn't that of the rules,0.02849855441845274,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,100,leduc:suits=3:cap=1+mistake:15:1:5652,19e71ae1316564b6,20593.0,120.0,30.0,True,size,,
+leduc,101,leduc:ranks=4:cap=1+dup:1:0.5:9988,8bec50cb39b6a97d,17703.0,261.0,14.0,True,can't be read: the tree isn't that of the rules,0.024883893253903378,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,102,leduc:cap=1+depth:3+reveal:0.7,6b9381a641f8bab5,423.0,99.0,3.375,True,settled,0.0,
+leduc,103,leduc:cap=1+depth:5+reveal:0.5,9beb1b29980a38a2,2223.0,390.0,9.0,True,can't be read: the tree isn't that of the rules,0.0013059984040959974,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,104,leduc:suits=3:cap=1+reveal:0.5,d6f9f771f1ecaf51,28515.0,6456.0,14.0,True,size,,
+leduc,105,leduc:rounds=1+reveal:0.1,,,,,,not new: the name,,
+leduc,106,leduc+drop:0.25:1147,3ce67a4fe50dd993,4049.0,190.0,26.0,True,"can't be read: a generated game, FAMILY:RULES",0.0030084135268941986,
+leduc,107,leduc:ranks=4:cap=1+skew:1:8490,e5f16d74a3b53a12,9577.0,208.0,14.0,True,can't be read: the tree isn't that of the rules,0.02461822136268312,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,108,leduc:rounds=1+dup:1:0.5:9606,6e4e9b274daa49b0,647.0,19.0,10.0,True,can't be read: the tree isn't that of the rules,0.0035558605205511435,"Rules { ranks: 3, suits: 2, rounds: 1, bets: [2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,109,leduc:suits=3:cap=1+noise:0.3:9916,5958bceb2c0a95cb,14257.0,120.0,16.047652329573502,True,,0.01995114996797943,"Rules { ranks: 3, suits: 3, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,110,leduc:bets=2-2+noise:0.3:5804,34b5632d105ccae3,9451.0,288.0,19.488135108659435,True,,0.046832010184439984,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,111,leduc:ranks=4:cap=1+mistake:15:1:4672+drop:0.25:9153,3c443e92ab5072e0,12771.0,208.0,30.0,True,can't be read: the tree isn't that of the rules,0.011898743080862258,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,112,leduc:ranks=4:cap=1+noise:0.03:5145,30e0db3cce56c5e9,9577.0,208.0,14.193211782854286,True,,0.021407972077488586,"Rules { ranks: 4, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,113,leduc:bets=2-2+drop:0.5:7563,4887449ccf482885,715.0,41.0,10.0,True,settled,0.0,
+leduc,114,leduc:cap=1+dup:1:0.25:8434+mistake:30:1:3251,11d63f0a71d6456a,8067.0,146.0,60.0,True,can't be read: the tree isn't that of the rules,0.011410292875632961,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,115,leduc:ranks=4:cap=1+reveal:0.1,,,,,,not new: the name,,
+leduc,116,leduc:bets=2-2+noise:0.3:9598+reveal:0.3,3d2cb2771dddea1b,18903.0,4068.0,19.69822149946993,True,can't be read: the tree isn't that of the rules,0.038676238933587924,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,117,leduc:suits=3:cap=1+skew:2:9948+drop:0.5:4922,fc3dcba74bf253fc,4246.0,60.0,12.0,True,settled,0.0,
+leduc,118,leduc:bets=1-3+dup:1:0.25:5187,fa851cc1357a7410,17715.0,372.0,18.0,True,can't be read: the tree isn't that of the rules,0.050671856863072504,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }"
+leduc,119,leduc:table=4921+noise:0.03:7095,dd95747062c7aadb,9451.0,288.0,26.14123601079907,True,,0.010962674275673349,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: Some(4921), hints: [None, None] }"
+leduc,120,leduc:cap=1+reveal:0.3+mistake:30:0.25:2467,510223b156af5cf0,7795.0,1680.0,60.0,True,can't be read: the tree isn't that of the rules,0.0078016116731354085,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }"
