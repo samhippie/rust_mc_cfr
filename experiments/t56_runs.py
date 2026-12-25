@@ -34,7 +34,7 @@ HOME, LEARN = S.HOME, S.ROOT / "experiments/t56_learn.py"
 PARTS, AGAIN, TIMES = HOME / "parts", HOME / "again", HOME / "timing"
 SEEDS, ROUNDS, TIMED = "1,2", 800, (50, 150)
 CORES = tuple(map(int, os.environ.get("T56_CORES", "22").split(",")))
-QUIET = [("2026-12-25 09:20", "2026-12-25 11:20"), ("2026-12-25 13:00", "2026-12-25 15:00")]
+QUIET = [("2026-12-25 09:20", "2026-12-25 11:20"), ("2026-12-25 15:15", "2026-12-25 16:45")]
 TESTS = "duel_seed_9554.json,signal_seed_1809.json", "duel_seed_46681.json,signal_seed_39950.json"      # used games of topics 53 and 52
 
 

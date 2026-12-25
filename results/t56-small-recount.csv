@@ -1,0 +1,341 @@
+reading,what,recounted,in_the_tables
+decides,many: share,0.8065362174057826,0.8065362174057826
+decides,"band, many: share, 5%",0.6763238573021182,0.6753523197816677
+decides,"band, many: share, 95%",0.8722990777338604,0.8715867936411414
+decides,many: same_share,0.6742694805194805,0.6742694805194804
+decides,"band, many: same_share, 5%",0.5529491341991343,0.5496185064935064
+decides,"band, many: same_share, 95%",0.7836038961038961,0.7843614718614719
+decides,"many, forward, all: below 1.25",4.0,4.0
+decides,"many, forward, all, from 1.25: recipe_pairs",6.0,6.0
+decides,"many, forward, all, from 1.25: pairs",48.0,48.0
+decides,"many, forward, all, from 1.25: fit",39.0,39.0
+decides,"many, forward, all, from 1.5: recipe_pairs",9.0,9.0
+decides,"many, forward, all, from 1.5: pairs",72.0,72.0
+decides,"many, forward, all, from 1.5: fit",53.0,53.0
+decides,"many, forward, all, from 2: recipe_pairs",7.0,7.0
+decides,"many, forward, all, from 2: pairs",56.0,56.0
+decides,"many, forward, all, from 2: fit",52.0,52.0
+decides,"many, forward, all, from 3: recipe_pairs",2.0,2.0
+decides,"many, forward, all, from 3: pairs",16.0,16.0
+decides,"many, forward, all, from 3: fit",16.0,16.0
+decides,"many, forward, same: below 1.25",2.0,2.0
+decides,"many, forward, same, from 1.25: recipe_pairs",4.0,4.0
+decides,"many, forward, same, from 1.25: pairs",32.0,32.0
+decides,"many, forward, same, from 1.25: fit",24.0,24.0
+decides,"many, forward, same, from 1.5: recipe_pairs",5.0,5.0
+decides,"many, forward, same, from 1.5: pairs",40.0,40.0
+decides,"many, forward, same, from 1.5: fit",26.0,26.0
+decides,"many, forward, same, from 2: recipe_pairs",1.0,1.0
+decides,"many, forward, same, from 2: pairs",8.0,8.0
+decides,"many, forward, same, from 2: fit",8.0,8.0
+decides,"many, forward, same, from 3: recipe_pairs",0.0,0.0
+decides,"many, forward, same, from 3: pairs",0.0,0.0
+decides,"many, forward, same, from 3: fit",0.0,0.0
+decides,many: own family,0.8766798780929216,0.8766798780929215
+decides,many: other family,0.7127872489829011,0.7127872489829012
+decides,"many, pull: effect in small games",0.6340283722241756,0.6340283722241753
+decides,"many, pull: effect in large games",0.5519295748605874,0.5519295748605874
+decides,"many, pull: fits",7.0,7.0
+decides,"many, passes: effect in small games",0.8451361811286962,0.8451361811286969
+decides,"many, passes: effect in large games",1.0139931925939112,1.013993192593911
+decides,"many, passes: fits",5.0,5.0
+decides,"many, rate: effect in small games",0.9459550892234169,0.9459550892234176
+decides,"many, rate: effect in large games",1.0966243110231442,1.0966243110231433
+decides,"many, rate: fits",4.0,4.0
+decides,"many, share: effect in small games",0.4811046707476333,0.4811046707476333
+decides,"many, share: effect in large games",0.3946196903439149,0.394619690343915
+decides,"many, share: fits",8.0,8.0
+decides,few: share,0.6698087057869666,0.6698087057869666
+decides,"band, few: share, 5%",0.5328316610925307,0.5316735981409895
+decides,"band, few: share, 95%",0.8030347189042841,0.8044492409764149
+decides,few: same_share,0.6353896103896104,0.6353896103896104
+decides,"band, few: same_share, 5%",0.5265151515151515,0.5253246753246753
+decides,"band, few: same_share, 95%",0.7615800865800867,0.7609848484848485
+decides,"few, forward, all: below 1.25",5.0,5.0
+decides,"few, forward, all, from 1.25: recipe_pairs",7.0,7.0
+decides,"few, forward, all, from 1.25: pairs",56.0,56.0
+decides,"few, forward, all, from 1.25: fit",25.0,25.0
+decides,"few, forward, all, from 1.5: recipe_pairs",7.0,7.0
+decides,"few, forward, all, from 1.5: pairs",56.0,56.0
+decides,"few, forward, all, from 1.5: fit",45.0,45.0
+decides,"few, forward, all, from 2: recipe_pairs",6.0,6.0
+decides,"few, forward, all, from 2: pairs",48.0,48.0
+decides,"few, forward, all, from 2: fit",38.0,38.0
+decides,"few, forward, all, from 3: recipe_pairs",3.0,3.0
+decides,"few, forward, all, from 3: pairs",24.0,24.0
+decides,"few, forward, all, from 3: fit",21.0,21.0
+decides,"few, forward, same: below 1.25",3.0,3.0
+decides,"few, forward, same, from 1.25: recipe_pairs",2.0,2.0
+decides,"few, forward, same, from 1.25: pairs",16.0,16.0
+decides,"few, forward, same, from 1.25: fit",7.0,7.0
+decides,"few, forward, same, from 1.5: recipe_pairs",2.0,2.0
+decides,"few, forward, same, from 1.5: pairs",16.0,16.0
+decides,"few, forward, same, from 1.5: fit",12.0,12.0
+decides,"few, forward, same, from 2: recipe_pairs",4.0,4.0
+decides,"few, forward, same, from 2: pairs",32.0,32.0
+decides,"few, forward, same, from 2: fit",22.0,22.0
+decides,"few, forward, same, from 3: recipe_pairs",1.0,1.0
+decides,"few, forward, same, from 3: pairs",8.0,8.0
+decides,"few, forward, same, from 3: fit",5.0,5.0
+decides,few: own family,0.7565630746065529,0.7565630746065528
+decides,few: other family,0.6493707741533828,0.6493707741533828
+decides,"few, pull: effect in small games",0.5057653581495086,0.5057653581495086
+decides,"few, pull: effect in large games",0.5519295748605874,0.5519295748605874
+decides,"few, pull: fits",7.0,7.0
+decides,"few, passes: effect in small games",0.9364826410961498,0.9364826410961504
+decides,"few, passes: effect in large games",1.0139931925939112,1.013993192593911
+decides,"few, passes: fits",5.0,5.0
+decides,"few, rate: effect in small games",0.8758939611241804,0.8758939611241798
+decides,"few, rate: effect in large games",1.0966243110231442,1.0966243110231433
+decides,"few, rate: fits",4.0,4.0
+decides,"few, share: effect in small games",0.676916760264211,0.6769167602642105
+decides,"few, share: effect in large games",0.3946196903439149,0.394619690343915
+decides,"few, share: fits",8.0,8.0
+decides,early: share,0.6167919037484255,0.6167919037484255
+decides,"band, early: share, 5%",0.49207803066498723,0.4923486223921007
+decides,"band, early: share, 95%",0.6707003503742635,0.6717391304347826
+decides,early: same_share,0.7303300865800866,0.7303300865800866
+decides,"band, early: same_share, 5%",0.574025974025974,0.5770468073593074
+decides,"band, early: same_share, 95%",0.7824134199134198,0.78241341991342
+decides,"early, forward, all: below 1.25",9.0,9.0
+decides,"early, forward, all, from 1.25: recipe_pairs",9.0,9.0
+decides,"early, forward, all, from 1.25: pairs",72.0,72.0
+decides,"early, forward, all, from 1.25: fit",43.0,43.0
+decides,"early, forward, all, from 1.5: recipe_pairs",8.0,8.0
+decides,"early, forward, all, from 1.5: pairs",64.0,64.0
+decides,"early, forward, all, from 1.5: fit",49.0,49.0
+decides,"early, forward, all, from 2: recipe_pairs",2.0,2.0
+decides,"early, forward, all, from 2: pairs",16.0,16.0
+decides,"early, forward, all, from 2: fit",8.0,8.0
+decides,"early, forward, all, from 3: recipe_pairs",0.0,0.0
+decides,"early, forward, all, from 3: pairs",0.0,0.0
+decides,"early, forward, all, from 3: fit",0.0,0.0
+decides,"early, forward, same: below 1.25",3.0,3.0
+decides,"early, forward, same, from 1.25: recipe_pairs",4.0,4.0
+decides,"early, forward, same, from 1.25: pairs",32.0,32.0
+decides,"early, forward, same, from 1.25: fit",25.0,25.0
+decides,"early, forward, same, from 1.5: recipe_pairs",4.0,4.0
+decides,"early, forward, same, from 1.5: pairs",32.0,32.0
+decides,"early, forward, same, from 1.5: fit",26.0,26.0
+decides,"early, forward, same, from 2: recipe_pairs",1.0,1.0
+decides,"early, forward, same, from 2: pairs",8.0,8.0
+decides,"early, forward, same, from 2: fit",5.0,5.0
+decides,"early, forward, same, from 3: recipe_pairs",0.0,0.0
+decides,"early, forward, same, from 3: pairs",0.0,0.0
+decides,"early, forward, same, from 3: fit",0.0,0.0
+decides,early: own family,0.6167919037484255,0.6167919037484255
+decides,early: other family,0.6167919037484255,0.6167919037484255
+decides,"early, pull: effect in small games",0.6067899733547947,0.6067899733547946
+decides,"early, pull: effect in large games",0.5519295748605874,0.5519295748605874
+decides,"early, pull: fits",7.0,7.0
+decides,"early, passes: effect in small games",0.8303423753897129,0.8303423753897129
+decides,"early, passes: effect in large games",1.0139931925939112,1.013993192593911
+decides,"early, passes: fits",5.0,5.0
+decides,"early, rate: effect in small games",1.0323288905387327,1.0323288905387322
+decides,"early, rate: effect in large games",1.0966243110231442,1.0966243110231433
+decides,"early, rate: fits",4.0,4.0
+decides,"early, share: effect in small games",1.0604677421905102,1.0604677421905102
+decides,"early, share: effect in large games",0.3946196903439149,0.394619690343915
+decides,"early, share: fits",0.0,0.0
+decides,"few less many, all",-0.13672751161881597,-0.13672751161881602
+decides,"band, few less many, all, 5%",-0.2302201783723523,-0.229805256337865
+decides,"band, few less many, all, 95%",0.005746572268311434,0.00909482184482167
+decides,"few less many, same",-0.03887987012987013,-0.03887987012987004
+decides,"band, few less many, same, 5%",-0.15987554112554114,-0.1595779220779221
+decides,"band, few less many, same, 95%",0.11439393939393938,0.11214015151515129
+early,many: share,0.5784312972814117,0.5784312972814116
+early,"band, many: share, 5%",0.45897352075841774,0.4601405265056581
+early,"band, many: share, 95%",0.7217714493744242,0.720020899993726
+early,many: same_share,0.4893217893217893,0.48932178932178927
+early,"band, many: same_share, 5%",0.31406926406926405,0.3170454545454545
+early,"band, many: same_share, 95%",0.6737824675324675,0.6734104437229437
+early,"many, forward, all: below 1.25",12.0,12.0
+early,"many, forward, all, from 1.25: recipe_pairs",4.0,4.0
+early,"many, forward, all, from 1.25: pairs",32.0,32.0
+early,"many, forward, all, from 1.25: fit",11.0,11.0
+early,"many, forward, all, from 1.5: recipe_pairs",4.0,4.0
+early,"many, forward, all, from 1.5: pairs",32.0,32.0
+early,"many, forward, all, from 1.5: fit",27.0,27.0
+early,"many, forward, all, from 2: recipe_pairs",7.0,7.0
+early,"many, forward, all, from 2: pairs",56.0,56.0
+early,"many, forward, all, from 2: fit",38.0,38.0
+early,"many, forward, all, from 3: recipe_pairs",1.0,1.0
+early,"many, forward, all, from 3: pairs",8.0,8.0
+early,"many, forward, all, from 3: fit",6.0,6.0
+early,"many, forward, same: below 1.25",5.0,5.0
+early,"many, forward, same, from 1.25: recipe_pairs",3.0,3.0
+early,"many, forward, same, from 1.25: pairs",24.0,24.0
+early,"many, forward, same, from 1.25: fit",10.0,10.0
+early,"many, forward, same, from 1.5: recipe_pairs",1.0,1.0
+early,"many, forward, same, from 1.5: pairs",8.0,8.0
+early,"many, forward, same, from 1.5: fit",6.0,6.0
+early,"many, forward, same, from 2: recipe_pairs",3.0,3.0
+early,"many, forward, same, from 2: pairs",24.0,24.0
+early,"many, forward, same, from 2: fit",15.0,15.0
+early,"many, forward, same, from 3: recipe_pairs",0.0,0.0
+early,"many, forward, same, from 3: pairs",0.0,0.0
+early,"many, forward, same, from 3: fit",0.0,0.0
+early,many: own family,0.5635738720978996,0.5635738720978996
+early,many: other family,0.5277046577246806,0.5277046577246806
+early,"many, pull: effect in small games",0.6911343529394461,0.6911343529394464
+early,"many, pull: effect in large games",0.7243390945034519,0.7243390945034517
+early,"many, pull: fits",6.0,6.0
+early,"many, passes: effect in small games",1.0151760867643813,1.0151760867643804
+early,"many, passes: effect in large games",0.8157423604613514,0.815742360461351
+early,"many, passes: fits",3.0,3.0
+early,"many, rate: effect in small games",1.1920169945410055,1.192016994541006
+early,"many, rate: effect in large games",0.9892970771059735,0.9892970771059735
+early,"many, rate: fits",3.0,3.0
+early,"many, share: effect in small games",0.7089484858230731,0.7089484858230723
+early,"many, share: effect in large games",0.6521956338557068,0.6521956338557067
+early,"many, share: fits",7.0,7.0
+early,few: share,0.6772089355470362,0.6772089355470362
+early,"band, few: share, 5%",0.4709760649978041,0.4733508218834306
+early,"band, few: share, 95%",0.7644962827028045,0.7640348524473237
+early,few: same_share,0.7431457431457431,0.7431457431457431
+early,"band, few: same_share, 5%",0.521875,0.517906746031746
+early,"band, few: same_share, 95%",0.7978896103896104,0.7968073593073592
+early,"few, forward, all: below 1.25",6.0,6.0
+early,"few, forward, all, from 1.25: recipe_pairs",12.0,12.0
+early,"few, forward, all, from 1.25: pairs",96.0,96.0
+early,"few, forward, all, from 1.25: fit",57.0,57.0
+early,"few, forward, all, from 1.5: recipe_pairs",8.0,8.0
+early,"few, forward, all, from 1.5: pairs",64.0,64.0
+early,"few, forward, all, from 1.5: fit",40.0,40.0
+early,"few, forward, all, from 2: recipe_pairs",2.0,2.0
+early,"few, forward, all, from 2: pairs",16.0,16.0
+early,"few, forward, all, from 2: fit",12.0,12.0
+early,"few, forward, all, from 3: recipe_pairs",0.0,0.0
+early,"few, forward, all, from 3: pairs",0.0,0.0
+early,"few, forward, all, from 3: fit",0.0,0.0
+early,"few, forward, same: below 1.25",4.0,4.0
+early,"few, forward, same, from 1.25: recipe_pairs",3.0,3.0
+early,"few, forward, same, from 1.25: pairs",24.0,24.0
+early,"few, forward, same, from 1.25: fit",15.0,15.0
+early,"few, forward, same, from 1.5: recipe_pairs",3.0,3.0
+early,"few, forward, same, from 1.5: pairs",24.0,24.0
+early,"few, forward, same, from 1.5: fit",16.0,16.0
+early,"few, forward, same, from 2: recipe_pairs",2.0,2.0
+early,"few, forward, same, from 2: pairs",16.0,16.0
+early,"few, forward, same, from 2: fit",12.0,12.0
+early,"few, forward, same, from 3: recipe_pairs",0.0,0.0
+early,"few, forward, same, from 3: pairs",0.0,0.0
+early,"few, forward, same, from 3: fit",0.0,0.0
+early,few: own family,0.6763082772808173,0.6763082772808173
+early,few: other family,0.5461806897018567,0.5461806897018567
+early,"few, pull: effect in small games",0.5997839708418241,0.5997839708418247
+early,"few, pull: effect in large games",0.7243390945034519,0.7243390945034517
+early,"few, pull: fits",6.0,6.0
+early,"few, passes: effect in small games",0.8515119182974618,0.8515119182974614
+early,"few, passes: effect in large games",0.8157423604613514,0.815742360461351
+early,"few, passes: fits",5.0,5.0
+early,"few, rate: effect in small games",1.0203124771991856,1.0203124771991858
+early,"few, rate: effect in large games",0.9892970771059735,0.9892970771059735
+early,"few, rate: fits",3.0,3.0
+early,"few, share: effect in small games",0.9794750611742533,0.9794750611742531
+early,"few, share: effect in large games",0.6521956338557068,0.6521956338557067
+early,"few, share: fits",7.0,7.0
+early,"few less many, all",0.09877763826562454,0.09877763826562458
+early,"band, few less many, all, 5%",-0.1084650856389987,-0.10803649749373428
+early,"band, few less many, all, 95%",0.18352155091285527,0.18506988919102757
+early,"few less many, same",0.25382395382395384,0.25382395382395384
+early,"band, few less many, same, 5%",0.0,0.0
+early,"band, few less many, same, 95%",0.35124007936507934,0.3508585858585858
+averaged,many: share,0.7994565217391304,0.7994565217391305
+averaged,"band, many: share, 5%",0.6520833333333333,0.6518715632992327
+averaged,"band, many: share, 95%",0.84375,0.84375
+averaged,many: same_share,0.5647321428571429,0.5647321428571428
+averaged,"band, many: same_share, 5%",0.4728084415584415,0.4722988816738816
+averaged,"band, many: same_share, 95%",0.6774891774891775,0.6784136002886003
+averaged,"many, forward, all: below 1.25",4.0,4.0
+averaged,"many, forward, all, from 1.25: recipe_pairs",4.0,4.0
+averaged,"many, forward, all, from 1.25: pairs",32.0,32.0
+averaged,"many, forward, all, from 1.25: fit",25.0,25.0
+averaged,"many, forward, all, from 1.5: recipe_pairs",6.0,6.0
+averaged,"many, forward, all, from 1.5: pairs",48.0,48.0
+averaged,"many, forward, all, from 1.5: fit",29.0,29.0
+averaged,"many, forward, all, from 2: recipe_pairs",7.0,7.0
+averaged,"many, forward, all, from 2: pairs",56.0,56.0
+averaged,"many, forward, all, from 2: fit",48.0,48.0
+averaged,"many, forward, all, from 3: recipe_pairs",7.0,7.0
+averaged,"many, forward, all, from 3: pairs",56.0,56.0
+averaged,"many, forward, all, from 3: fit",54.0,54.0
+averaged,"many, forward, same: below 1.25",4.0,4.0
+averaged,"many, forward, same, from 1.25: recipe_pairs",1.0,1.0
+averaged,"many, forward, same, from 1.25: pairs",8.0,8.0
+averaged,"many, forward, same, from 1.25: fit",6.0,6.0
+averaged,"many, forward, same, from 1.5: recipe_pairs",5.0,5.0
+averaged,"many, forward, same, from 1.5: pairs",40.0,40.0
+averaged,"many, forward, same, from 1.5: fit",23.0,23.0
+averaged,"many, forward, same, from 2: recipe_pairs",1.0,1.0
+averaged,"many, forward, same, from 2: pairs",8.0,8.0
+averaged,"many, forward, same, from 2: fit",6.0,6.0
+averaged,"many, forward, same, from 3: recipe_pairs",1.0,1.0
+averaged,"many, forward, same, from 3: pairs",8.0,8.0
+averaged,"many, forward, same, from 3: fit",8.0,8.0
+averaged,many: own family,0.8106383205456096,0.8106383205456095
+averaged,many: other family,0.6349973358908781,0.634997335890878
+averaged,"many, pull: effect in small games",0.8516090584911278,0.8516090584911269
+averaged,"many, pull: effect in large games",0.6110863200784515,0.6110863200784518
+averaged,"many, pull: fits",6.0,6.0
+averaged,"many, passes: effect in small games",0.8774726369676192,0.8774726369676197
+averaged,"many, passes: effect in large games",0.9270377832604499,0.92703778326045
+averaged,"many, passes: fits",4.0,4.0
+averaged,"many, rate: effect in small games",0.8237864749367801,0.8237864749367791
+averaged,"many, rate: effect in large games",1.0143001156610514,1.0143001156610516
+averaged,"many, rate: fits",6.0,6.0
+averaged,"many, share: effect in small games",0.3893352547658558,0.38933525476585623
+averaged,"many, share: effect in large games",0.3576212267616406,0.35762122676164065
+averaged,"many, share: fits",8.0,8.0
+averaged,few: share,0.6532368925831202,0.6532368925831202
+averaged,"band, few: share, 5%",0.5414338235294118,0.5398529145353794
+averaged,"band, few: share, 95%",0.7948550724637681,0.7965100969735719
+averaged,few: same_share,0.5656114718614719,0.5656114718614719
+averaged,"band, few: same_share, 5%",0.4602047258297258,0.4597763347763347
+averaged,"band, few: same_share, 95%",0.6746708152958153,0.6746708152958153
+averaged,"few, forward, all: below 1.25",7.0,7.0
+averaged,"few, forward, all, from 1.25: recipe_pairs",2.0,2.0
+averaged,"few, forward, all, from 1.25: pairs",16.0,16.0
+averaged,"few, forward, all, from 1.25: fit",7.0,7.0
+averaged,"few, forward, all, from 1.5: recipe_pairs",7.0,7.0
+averaged,"few, forward, all, from 1.5: pairs",56.0,56.0
+averaged,"few, forward, all, from 1.5: fit",37.0,37.0
+averaged,"few, forward, all, from 2: recipe_pairs",6.0,6.0
+averaged,"few, forward, all, from 2: pairs",48.0,48.0
+averaged,"few, forward, all, from 2: fit",34.0,34.0
+averaged,"few, forward, all, from 3: recipe_pairs",6.0,6.0
+averaged,"few, forward, all, from 3: pairs",48.0,48.0
+averaged,"few, forward, all, from 3: fit",37.0,37.0
+averaged,"few, forward, same: below 1.25",3.0,3.0
+averaged,"few, forward, same, from 1.25: recipe_pairs",1.0,1.0
+averaged,"few, forward, same, from 1.25: pairs",8.0,8.0
+averaged,"few, forward, same, from 1.25: fit",6.0,6.0
+averaged,"few, forward, same, from 1.5: recipe_pairs",2.0,2.0
+averaged,"few, forward, same, from 1.5: pairs",16.0,16.0
+averaged,"few, forward, same, from 1.5: fit",10.0,10.0
+averaged,"few, forward, same, from 2: recipe_pairs",4.0,4.0
+averaged,"few, forward, same, from 2: pairs",32.0,32.0
+averaged,"few, forward, same, from 2: fit",18.0,18.0
+averaged,"few, forward, same, from 3: recipe_pairs",2.0,2.0
+averaged,"few, forward, same, from 3: pairs",16.0,16.0
+averaged,"few, forward, same, from 3: fit",8.0,8.0
+averaged,few: own family,0.6818036018755328,0.6818036018755329
+averaged,few: other family,0.6231756180733162,0.6231756180733162
+averaged,"few, pull: effect in small games",0.47835398640933835,0.4783539864093378
+averaged,"few, pull: effect in large games",0.6110863200784515,0.6110863200784518
+averaged,"few, pull: fits",6.0,6.0
+averaged,"few, passes: effect in small games",0.9087910384999538,0.908791038499954
+averaged,"few, passes: effect in large games",0.9270377832604499,0.92703778326045
+averaged,"few, passes: fits",4.0,4.0
+averaged,"few, rate: effect in small games",0.7625585841270192,0.7625585841270194
+averaged,"few, rate: effect in large games",1.0143001156610514,1.0143001156610516
+averaged,"few, rate: fits",6.0,6.0
+averaged,"few, share: effect in small games",0.56035704421824,0.5603570442182401
+averaged,"few, share: effect in large games",0.3576212267616406,0.35762122676164065
+averaged,"few, share: fits",8.0,8.0
+averaged,"few less many, all",-0.14621962915601022,-0.14621962915601028
+averaged,"band, few less many, all, 5%",-0.2264705882352941,-0.22443555520034106
+averaged,"band, few less many, all, 95%",0.010171568627450944,0.011667572463768143
+averaged,"few less many, same",0.0008793290043290044,0.0008793290043290769
+averaged,"band, few less many, same, 5%",-0.1470283189033188,-0.1473845598845598
+averaged,"band, few less many, same, 95%",0.12175324675324661,0.12283549783549785
