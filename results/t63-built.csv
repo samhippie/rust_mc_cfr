@@ -1,0 +1,5 @@
+built,lead,game,nodes,terminals,chance_nodes,infosets_p1,infosets_p2,actions,max_actions,depth,payoff_min,payoff_max,uniform_nash_conv
+settled3,0.006707898526544003,file:F:/claude-hdd-scratch/rust_mc_cfr-lab/t63/built/settled3.tree,2551,1458,729,91,91,546,3,7,-1,1,0.053663
+unsettled3,0.006707898526544003,file:F:/claude-hdd-scratch/rust_mc_cfr-lab/t63/built/unsettled3.tree,2551,1458,729,91,91,546,3,7,-1,1,0.000000
+settled1,0.006707898526544003,file:F:/claude-hdd-scratch/rust_mc_cfr-lab/t63/built/settled1.tree,31,18,9,1,1,6,3,3,-1,1,0.017888
+lopsided3,0.006707898526544003,file:F:/claude-hdd-scratch/rust_mc_cfr-lab/t63/built/lopsided3.tree,2551,1458,729,91,91,546,3,7,-1,1,0.020124

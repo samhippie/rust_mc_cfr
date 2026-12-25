@@ -1,0 +1,5 @@
+game,passes,answer_over_range,last_over_range,kept
+duel:seed=39,50,0e0,0e0,last
+duel:seed=73,50,0e0,0e0,last
+duel:seed=51,19500,3.7195167060430634e-14,3.9289703841399836e-14,last
+duel:seed=49,600,4.1939553155865385e-14,6.682064122962787e-14,last

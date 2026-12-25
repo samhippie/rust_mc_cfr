@@ -1,0 +1,10 @@
+game,of,without
+duel:seed=776+mistake:30:1:668,duel:seed=776+reveal:0.1+mistake:30:1:668,reveal:0.1
+duel:seed=776+reveal:0.1,duel:seed=776+reveal:0.1+mistake:30:1:668,mistake:30:1:668
+duel:seed=776,duel:seed=776+reveal:0.1+mistake:30:1:668,all
+liars-dice:4,liars-dice:4+mistake:100:0.5:258,mistake:100:0.5:258
+duel:seed=976,duel:seed=976+reveal:0.1,reveal:0.1
+signal:seed=600+reveal:0.1,signal:seed=600+depth:4+reveal:0.1,depth:4
+signal:seed=600+depth:4,signal:seed=600+depth:4+reveal:0.1,reveal:0.1
+signal:seed=600,signal:seed=600+depth:4+reveal:0.1,all
+liars-dice:4,liars-dice:4+mistake:30:1:896,mistake:30:1:896

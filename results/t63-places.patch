@@ -1,0 +1,468 @@
+diff --git a/orig/src/lab/solver.rs b/places/src/lab/solver.rs
+index fa86b0c..82c48d7 100644
+--- a/orig/src/lab/solver.rs
++++ b/places/src/lab/solver.rs
+@@ -2279,9 +2279,71 @@ fn grow_coin(seed: u64, infoset: usize, decided: u32) -> f64 {
+     (bits >> 11) as f64 / (1u64 << 53) as f64
+ }
+ 
++/// Topic 63: per infoset, the visits that enter its average (on the other player's traversals) and those that teach it regrets (on
++/// its own player's), with their weights. A `ratio` is what one path's visit counts for: one over the probability of the traverser's own draws
++pub struct Tally {
++    /// Per action: whether the solution plays it
++    pub right: Vec<bool>,
++    pub n: Vec<u64>,
++    /// Sums of the weights in the average (iteration times ratio), their squares and the largest; the largest ratio
++    pub sum: Vec<f64>,
++    pub square: Vec<f64>,
++    pub max: Vec<f64>,
++    pub max_ratio: Vec<f64>,
++    /// The part of `sum` that went to actions the solution doesn't play, and the last traversal that brought some (1-based, 0: none)
++    pub wrong: Vec<f64>,
++    pub last_wrong: Vec<u64>,
++    pub learn_n: Vec<u64>,
++    pub learn_sum: Vec<f64>,
++    pub learn_square: Vec<f64>,
++    pub learn_max: Vec<f64>,
++}
++
++impl Tally {
++    pub fn new(right: Vec<bool>, infosets: usize) -> Tally {
++        let (f, u) = (vec![0.0; infosets], vec![0; infosets]);
++        Tally {
++            right,
++            n: u.clone(),
++            sum: f.clone(),
++            square: f.clone(),
++            max: f.clone(),
++            max_ratio: f.clone(),
++            wrong: f.clone(),
++            last_wrong: u.clone(),
++            learn_n: u,
++            learn_sum: f.clone(),
++            learn_square: f.clone(),
++            learn_max: f,
++        }
++    }
++
++    fn averaged(&mut self, i: usize, start: usize, weight: f64, ratio: f64, steps: u64, sigma: &[f64]) {
++        self.n[i] += 1;
++        self.sum[i] += weight;
++        self.square[i] += weight * weight;
++        self.max[i] = self.max[i].max(weight);
++        self.max_ratio[i] = self.max_ratio[i].max(ratio);
++        let wrong: f64 = sigma.iter().enumerate().filter(|(k, _)| !self.right[start + k]).map(|(_, s)| s).sum();
++        if wrong > 1e-9 {
++            self.wrong[i] += weight * wrong;
++            self.last_wrong[i] = steps + 1;
++        }
++    }
++
++    fn learned(&mut self, i: usize, ratio: f64) {
++        self.learn_n[i] += 1;
++        self.learn_sum[i] += ratio;
++        self.learn_square[i] += ratio * ratio;
++        self.learn_max[i] = self.learn_max[i].max(ratio);
++    }
++}
++
+ pub struct Solver<'g> {
+     game: &'g GameTree,
+     algo: Algo,
++    /// Topic 63: what the sampled visits of each infoset brought (None: nothing is noted)
++    pub tally: Option<Box<Tally>>,
+     /// Accumulated regrets per action (`GameTree::actions`); under MMD, the strategy's
+     /// log-probabilities
+     pub regrets: Vec<f64>,
+@@ -2534,6 +2596,7 @@ impl<'g> Solver<'g> {
+         let infosets = game.infosets();
+         let holding = algo.hold != Hold::Fixed(1);
+         let mut solver = Solver {
++            tally: None,
+             game,
+             regrets: vec![0.0; actions],
+             strategy_sums: vec![0.0; actions],
+@@ -3627,6 +3690,9 @@ impl<'g> Solver<'g> {
+             for k in 0..count {
+                 self.strategy_sums[start + k] += w * ratio * self.scratch[base + k];
+             }
++            if let Some(tally) = &mut self.tally {
++                tally.averaged(infoset, start, w * ratio, ratio, self.steps, &self.scratch[base..base + count]);
++            }
+             if !self.sums_now.is_empty() {
+                 // with restarts: the average since the last, each iteration alike
+                 for k in 0..count {
+@@ -3693,6 +3759,9 @@ impl<'g> Solver<'g> {
+             self.reach_sum[infoset] += ratio;
+         } else {
+             self.start_regrets(infoset, t);
++            if let Some(tally) = &mut self.tally {
++                tally.learned(infoset, ratio);
++            }
+             for k in 0..count {
+                 let regret = ratio * sign * (self.scratch[now + k] - value);
+                 self.sampled_regret(start + k, regret);
+diff --git a/places/examples/t63_places.rs b/places/examples/t63_places.rs
+new file mode 100644
+index 0000000..b39a4bd
+--- /dev/null
++++ b/places/examples/t63_places.rs
+@@ -0,0 +1,199 @@
++//! Topic 63: at which places does a sampled run's error sit?
++//!
++//!     t63_places solve GAME OUT.f64
++//!     t63_places run GAME ESTIMATOR SEED SOLUTION.f64 OUT
++//!
++//! `solve` runs UC (full passes) until NashConv is under 1e-13 of the payoff range, 20,000 passes at most, and writes the last strategy if it is as
++//! good as UC's answer (it is right at places the player itself never goes to as well), else UC's answer. Prints NashConv over the range.
++//!
++//! `run` repeats `lab run`'s run of dcfr:2:0.5:1, batch 1000/hold:10, to 10^8 nodes and writes
++//! OUT.curve.csv  nodes, traversals, NashConv of the average and of the last strategy, four readings per factor of ten from 10^4 on
++//! OUT.places.csv at 10^7 and 10^8 nodes, per infoset: `fall`, by how much NashConv falls with the solution's answer put in there; `rise`, by how much the
++//!                solution's NashConv rises with the run's answer there; `off`, the probability of actions the solution doesn't play; how the solution
++//!                gets there: `own` and `others` (reach), `their_odd` and `my_odd` (fewest moves the solution doesn't play on a way there); visits and weights
++//! OUT.groups.csv the same fall with every infoset of a group replaced at once: by player and number of own decisions before, and by `their_odd`
++
++use rust_mc_cfr::fp_mode;
++use rust_mc_cfr::lab::games;
++use rust_mc_cfr::lab::solver::{Algo, Rule, Solver, Tally};
++use rust_mc_cfr::lab::tree::{Evaluator, GameTree, Kind};
++use std::collections::BTreeMap;
++use std::fmt::Write as _;
++
++const UC: &str = "pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
++const PLAYED: f64 = 1e-6;
++
++fn main() {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    let held_back = ["leduc:bets=2-2+noise:0.03:8029", "signal:seed=4448", "leduc:bets=2-2+mistake:30:0.25:6046", "signal:seed=3402"];
++    assert!(!held_back.contains(&args[1].as_str()));
++    let tree = games::build(&args[1], 1).unwrap();
++    std::thread::scope(|scope| {
++        let work = || fp_mode::solving(|| match args[0].as_str() {
++            "solve" => solve(&tree, &args[2]),
++            "run" => run(&tree, &args[2], args[3].parse().unwrap(), &read(&args[4]), &args[5]),
++            _ => panic!("solve or run"),
++        });
++        std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(scope, work).unwrap();
++    });
++}
++
++fn read(path: &str) -> Vec<f64> {
++    std::fs::read(path).unwrap().chunks_exact(8).map(|b| f64::from_le_bytes(b.try_into().unwrap())).collect()
++}
++
++fn solve(tree: &GameTree, out: &str) {
++    let (low, high) = tree.payoff_range();
++    let mut solver = Solver::new(tree, Algo::new(Rule::parse(UC).unwrap(), rust_mc_cfr::lab::solver::Estimator::Full, 1), 1);
++    let mut evaluator = Evaluator::precise(tree);
++    let (mut answer, mut last) = (vec![], vec![]);
++    let (mut a, mut b) = (f64::INFINITY, f64::INFINITY);
++    while solver.steps < 20_000 && a.min(b) > 1e-13 * (high - low) {
++        for _ in 0..50 {
++            solver.step();
++        }
++        solver.average_strategy(&mut answer);
++        a = evaluator.nash_conv(&answer);
++        if let Some(point) = solver.restart_point() {
++            let c = evaluator.nash_conv(point);
++            if c < a {
++                a = c;
++                answer = point.to_vec();
++            }
++        }
++        solver.current_strategy(&mut last);
++        b = evaluator.nash_conv(&last);
++    }
++    let which = if b <= a.max(1e-13 * (high - low)) { "last" } else { "answer" };
++    let chosen = if which == "last" { &last } else { &answer };
++    let bytes: Vec<u8> = chosen.iter().flat_map(|x| x.to_le_bytes()).collect();
++    std::fs::write(out, bytes).unwrap();
++    println!("{},{},{:e},{:e},{}", tree.name, solver.steps, a / (high - low), b / (high - low), which);
++}
++
++/// Per infoset: own reach, the others' reach summed over its histories, fewest odd moves of the other player and of its own on a way there,
++/// own decisions before, and how often a traversal of the other player comes there while both play the solution: one path, every move
++struct Ways {
++    own: Vec<f64>,
++    others: Vec<f64>,
++    their_odd: Vec<u32>,
++    my_odd: Vec<u32>,
++    stage: Vec<u32>,
++    one: Vec<f64>,
++    every: Vec<f64>,
++}
++
++fn ways(tree: &GameTree, solution: &[f64]) -> Ways {
++    let (n, m) = (tree.nodes.len(), tree.infosets());
++    // per node and player: reach of the solution, of one path's draws for that player as the traverser, odd moves, decisions; and chance's reach
++    let mut reach = vec![[1.0f64; 2]; n];
++    let mut drawn = vec![[1.0f64; 2]; n];
++    let mut odd = vec![[0u32; 2]; n];
++    let mut made = vec![[0u32; 2]; n];
++    let mut chance = vec![1.0f64; n];
++    let mut w = Ways { own: vec![0.0; m], others: vec![0.0; m], their_odd: vec![u32::MAX; m], my_odd: vec![u32::MAX; m], stage: vec![0; m], one: vec![0.0; m], every: vec![0.0; m] };
++    for i in 0..n {
++        let node = &tree.nodes[i];
++        if let Kind::Decision(p) = node.kind {
++            let (p, q, id) = (p as usize, 1 - p as usize, node.infoset as usize);
++            w.own[id] = reach[i][p];
++            w.others[id] += chance[i] * reach[i][q];
++            w.their_odd[id] = w.their_odd[id].min(odd[i][q]);
++            w.my_odd[id] = w.my_odd[id].min(odd[i][p]);
++            w.stage[id] = made[i][p];
++            w.one[id] += chance[i] * reach[i][p] * drawn[i][q];
++            w.every[id] += chance[i] * reach[i][p];
++        }
++        for (k, e) in tree.edges(i).enumerate() {
++            let c = tree.children[e] as usize;
++            (reach[c], drawn[c], odd[c], made[c], chance[c]) = (reach[i], drawn[i], odd[i], made[i], chance[i]);
++            match node.kind {
++                Kind::Chance => chance[c] *= tree.chance[e],
++                Kind::Decision(p) => {
++                    let (p, s) = (p as usize, solution[tree.info_offset[node.infoset as usize] as usize + k]);
++                    reach[c][p] *= s;
++                    drawn[c][p] *= 0.6 / node.num_edges as f64 + 0.4 * s;
++                    odd[c][p] += (s < PLAYED) as u32;
++                    made[c][p] += 1;
++                }
++                Kind::Terminal => unreachable!(),
++            }
++        }
++    }
++    w
++}
++
++fn run(tree: &GameTree, estimator: &str, seed: u64, solution: &[f64], out: &str) {
++    assert_eq!(solution.len(), tree.num_actions());
++    let (estimator, chance, baseline) = Algo::parse_sampling(estimator).unwrap();
++    let (batch, clock_nodes, stop, hold) = Algo::parse_clock("1000/hold:10").unwrap();
++    let algo = Algo { baseline, chance, clock_nodes, stop, hold, ..Algo::new(Rule::parse("dcfr:2:0.5:1").unwrap(), estimator, batch) };
++    let mut solver = Solver::new(tree, algo, seed);
++    solver.tally = Some(Box::new(Tally::new(solution.iter().map(|&s| s >= PLAYED).collect(), tree.infosets())));
++    let (mut precise, mut plain) = (Evaluator::precise(tree), Evaluator::new(tree));
++    let ways = ways(tree, solution);
++    let mut curve = String::from("nodes,traversals,average,last\n");
++    let mut places = String::from("budget,infoset,player,actions,stage,own,others,their_odd,my_odd,one_way,every_way,fall,rise,off,n,sum,square,max,max_ratio,wrong,last_wrong,learn_n,learn_sum,learn_square,learn_max\n");
++    let mut groups = String::from("budget,by,player,group,infosets,fall,rise\n");
++    let (mut sigma, mut last) = (vec![], vec![]);
++    let at_solution = [plain.best_response(0, solution), plain.best_response(1, solution)];
++    for quarter in 16..=32 {
++        let target = if quarter % 4 == 0 { 10u64.pow(quarter / 4) } else { 10f64.powf(quarter as f64 / 4.0).round() as u64 };
++        while solver.touches < target {
++            solver.step();
++        }
++        solver.average_strategy(&mut sigma);
++        solver.current_strategy(&mut last);
++        writeln!(curve, "{},{},{:e},{:e}", solver.touches, solver.steps, precise.nash_conv(&sigma), precise.nash_conv(&last)).unwrap();
++        if target != 10_000_000 && target != 100_000_000 {
++            continue;
++        }
++        let tally = solver.tally.as_ref().unwrap();
++        let now = [plain.best_response(0, &sigma), plain.best_response(1, &sigma)];
++        let mut swapped = sigma.clone();
++        let mut spoiled = solution.to_vec();
++        for i in 0..tree.infosets() {
++            let (range, other) = (tree.actions(i), 1 - tree.info_player[i]);
++            let off: f64 = range.clone().filter(|&a| !tally.right[a]).map(|a| sigma[a]).sum();
++            // a changed answer of one player changes only what the other can get
++            let (fall, rise) = if range.clone().all(|a| sigma[a] == solution[a]) {
++                (0.0, 0.0)
++            } else {
++                swapped[range.clone()].copy_from_slice(&solution[range.clone()]);
++                spoiled[range.clone()].copy_from_slice(&sigma[range.clone()]);
++                let x = (now[other as usize] - plain.best_response(other, &swapped), plain.best_response(other, &spoiled) - at_solution[other as usize]);
++                swapped[range.clone()].copy_from_slice(&sigma[range.clone()]);
++                spoiled[range.clone()].copy_from_slice(&solution[range.clone()]);
++                x
++            };
++            writeln!(places, "{},{},{},{},{},{:e},{:e},{},{},{:e},{:e},{:e},{:e},{:e},{},{:e},{:e},{:e},{:e},{:e},{},{},{:e},{:e},{:e}", target, i, tree.info_player[i], range.len(), ways.stage[i], ways.own[i], ways.others[i],
++                ways.their_odd[i], ways.my_odd[i], ways.one[i], ways.every[i], fall, rise, off, tally.n[i], tally.sum[i], tally.square[i], tally.max[i], tally.max_ratio[i], tally.wrong[i], tally.last_wrong[i],
++                tally.learn_n[i], tally.learn_sum[i], tally.learn_square[i], tally.learn_max[i]).unwrap();
++        }
++        for by in ["stage", "their_odd", "my_odd"] {
++            let mut members: BTreeMap<(u8, u32), Vec<usize>> = BTreeMap::new();
++            for i in 0..tree.infosets() {
++                let key = match by {
++                    "stage" => ways.stage[i],
++                    "my_odd" => ways.my_odd[i],
++                    _ => ways.their_odd[i],
++                };
++                members.entry((tree.info_player[i], key)).or_default().push(i);
++            }
++            for ((player, key), list) in members {
++                for &i in &list {
++                    swapped[tree.actions(i)].copy_from_slice(&solution[tree.actions(i)]);
++                    spoiled[tree.actions(i)].copy_from_slice(&sigma[tree.actions(i)]);
++                }
++                let other = 1 - player;
++                let (fall, rise) = (now[other as usize] - plain.best_response(other, &swapped), plain.best_response(other, &spoiled) - at_solution[other as usize]);
++                writeln!(groups, "{},{},{},{},{},{:e},{:e}", target, by, player, key, list.len(), fall, rise).unwrap();
++                swapped.copy_from_slice(&sigma);
++                spoiled.copy_from_slice(solution);
++            }
++        }
++    }
++    std::fs::write(format!("{out}.curve.csv"), curve).unwrap();
++    std::fs::write(format!("{out}.places.csv"), places).unwrap();
++    std::fs::write(format!("{out}.groups.csv"), groups).unwrap();
++}
+diff --git a/places/examples/t63_loss.rs b/places/examples/t63_loss.rs
+new file mode 100644
+index 0000000..09f179e
+--- /dev/null
++++ b/places/examples/t63_loss.rs
+@@ -0,0 +1,66 @@
++//! Topic 63: how much of a run's error is the added loss still being played in the average?
++//!
++//!     t63_loss GAME ESTIMATOR SEED
++//!
++//! Repeats `lab run`'s run of dcfr:2:0.5:1, batch 1000/hold:10. Prints at 10^6, 10^7 and 10^8 nodes: NashConv of the average, NashConv with the losing
++//! moves taken out of it (the rest scaled up to 1), the same for the last strategy, how many infosets have such a move, and in how many the average
++//! gives it more than 0.001. A losing move: at every history of the infoset it ends the game at the lowest payoff of the game for the player.
++
++use rust_mc_cfr::fp_mode;
++use rust_mc_cfr::lab::games;
++use rust_mc_cfr::lab::solver::{Algo, Rule, Solver};
++use rust_mc_cfr::lab::tree::{Evaluator, GameTree, Kind};
++
++fn main() {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    let tree = games::build(&args[0], 1).unwrap();
++    let (low, high) = tree.payoff_range();
++    assert!(low == -high, "the lowest payoff has to be the same for both");
++    let mut losing = vec![true; tree.num_actions()];
++    for (i, node) in tree.nodes.iter().enumerate() {
++        if let Kind::Decision(p) = node.kind {
++            for (k, e) in tree.edges(i).enumerate() {
++                let child = &tree.nodes[tree.children[e] as usize];
++                let mine = if p == 0 { child.value } else { -child.value };
++                losing[tree.info_offset[node.infoset as usize] as usize + k] &= child.kind == Kind::Terminal && mine == low;
++            }
++        }
++    }
++    std::thread::scope(|scope| {
++        let work = || fp_mode::solving(|| run(&tree, &args[0], &args[1], args[2].parse().unwrap(), &losing));
++        std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(scope, work).unwrap();
++    });
++}
++
++fn without(tree: &GameTree, sigma: &[f64], losing: &[bool]) -> Vec<f64> {
++    let mut out = sigma.to_vec();
++    for i in 0..tree.infosets() {
++        let range = tree.actions(i);
++        let kept: f64 = range.clone().filter(|&a| !losing[a]).map(|a| sigma[a]).sum();
++        let others = range.clone().filter(|&a| !losing[a]).count() as f64;
++        for a in range {
++            out[a] = if losing[a] { 0.0 } else if kept > 0.0 { sigma[a] / kept } else { 1.0 / others };
++        }
++    }
++    out
++}
++
++fn run(tree: &GameTree, name: &str, estimator: &str, seed: u64, losing: &[bool]) {
++    let (est, chance, baseline) = Algo::parse_sampling(estimator).unwrap();
++    let (batch, clock_nodes, stop, hold) = Algo::parse_clock("1000/hold:10").unwrap();
++    let algo = Algo { baseline, chance, clock_nodes, stop, hold, ..Algo::new(Rule::parse("dcfr:2:0.5:1").unwrap(), est, batch) };
++    let mut solver = Solver::new(tree, algo, seed);
++    let mut evaluator = Evaluator::precise(tree);
++    let places = (0..tree.infosets()).filter(|&i| tree.actions(i).any(|a| losing[a])).count();
++    let (mut sigma, mut last) = (vec![], vec![]);
++    for target in [1_000_000, 10_000_000, 100_000_000] {
++        while solver.touches < target {
++            solver.step();
++        }
++        solver.average_strategy(&mut sigma);
++        solver.current_strategy(&mut last);
++        let much = (0..tree.infosets()).filter(|&i| tree.actions(i).any(|a| losing[a] && sigma[a] > 1e-3)).count();
++        println!("{},{},{},{},{:e},{:e},{:e},{:e},{},{}", name, estimator, seed, solver.touches, evaluator.nash_conv(&sigma), evaluator.nash_conv(&without(tree, &sigma, losing)),
++            evaluator.nash_conv(&last), evaluator.nash_conv(&without(tree, &last, losing)), places, much);
++    }
++}
+diff --git a/places/examples/t63_look.rs b/places/examples/t63_look.rs
+new file mode 100644
+index 0000000..d1ded18
+--- /dev/null
++++ b/places/examples/t63_look.rs
+@@ -0,0 +1,48 @@
++//! Topic 63: the regrets at a few infosets during a run
++//!
++//!     t63_look GAME ESTIMATOR SEED SOLUTION.f64 INFOSET,INFOSET,...
++//!
++//! Repeats `lab run`'s run of dcfr:2:0.5:1, batch 1000/hold:10. At 10^6, 3.2 * 10^6, ... 10^8 nodes, per infoset and action: the regret, the strategy
++//! now, in the average and in the solution, and whether the action ends the game at the lowest payoff at once.
++
++use rust_mc_cfr::fp_mode;
++use rust_mc_cfr::lab::games;
++use rust_mc_cfr::lab::solver::{Algo, Rule, Solver, Tally};
++use rust_mc_cfr::lab::tree::Kind;
++
++fn main() {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    let tree = games::build(&args[0], 1).unwrap();
++    let solution: Vec<f64> = std::fs::read(&args[3]).unwrap().chunks_exact(8).map(|b| f64::from_le_bytes(b.try_into().unwrap())).collect();
++    let infosets: Vec<usize> = args[4].split(',').map(|x| x.parse().unwrap()).collect();
++    let (low, _) = tree.payoff_range();
++    std::thread::scope(|scope| {
++        let work = || fp_mode::solving(|| {
++            let (est, chance, baseline) = Algo::parse_sampling(&args[1]).unwrap();
++            let (batch, clock_nodes, stop, hold) = Algo::parse_clock("1000/hold:10").unwrap();
++            let algo = Algo { baseline, chance, clock_nodes, stop, hold, ..Algo::new(Rule::parse("dcfr:2:0.5:1").unwrap(), est, batch) };
++            let mut solver = Solver::new(&tree, algo, args[2].parse().unwrap());
++            solver.tally = Some(Box::new(Tally::new(solution.iter().map(|&s| s >= 1e-6).collect(), tree.infosets())));
++            let (mut now, mut average) = (vec![], vec![]);
++            for half in 12..=16 {
++                while solver.touches < 10f64.powf(half as f64 / 2.0).round() as u64 {
++                    solver.step();
++                }
++                solver.current_strategy(&mut now);
++                solver.average_strategy(&mut average);
++                for &i in &infosets {
++                    let tally = solver.tally.as_ref().unwrap();
++                    println!("nodes {} infoset {} learned from {} visits, together {:.4e}, effective {:.0}; entered the average {} times", solver.touches, i, tally.learn_n[i], tally.learn_sum[i],
++                        tally.learn_sum[i].powi(2) / tally.learn_square[i], tally.n[i]);
++                    for (k, a) in tree.actions(i).enumerate() {
++                        let h = tree.histories(i)[0] as usize;
++                        let child = &tree.nodes[tree.children[tree.nodes[h].first_edge as usize + k] as usize];
++                        let mine = if tree.info_player[i] == 0 { child.value } else { -child.value };
++                        println!("    move {} regret {:>12.4e} now {:.4} average {:.4} solution {:.4}{}", k, solver.regrets[a], now[a], average[a], solution[a], if child.kind == Kind::Terminal && mine == low { "  LOSS" } else { "" });
++                    }
++                }
++            }
++        });
++        std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(scope, work).unwrap();
++    });
++}
+diff --git a/places/examples/t63_dump.rs b/places/examples/t63_dump.rs
+new file mode 100644
+index 0000000..d2a2109
+--- /dev/null
++++ b/places/examples/t63_dump.rs
+@@ -0,0 +1,27 @@
++//! Topic 63: the averaged strategy of a run at 10^8 nodes, for a check in Python
++//!
++//!     t63_dump GAME ESTIMATOR SEED OUT.f64
++
++use rust_mc_cfr::fp_mode;
++use rust_mc_cfr::lab::games;
++use rust_mc_cfr::lab::solver::{Algo, Rule, Solver};
++
++fn main() {
++    let args: Vec<String> = std::env::args().skip(1).collect();
++    let tree = games::build(&args[0], 1).unwrap();
++    std::thread::scope(|scope| {
++        let work = || fp_mode::solving(|| {
++            let (est, chance, baseline) = Algo::parse_sampling(&args[1]).unwrap();
++            let (batch, clock_nodes, stop, hold) = Algo::parse_clock("1000/hold:10").unwrap();
++            let algo = Algo { baseline, chance, clock_nodes, stop, hold, ..Algo::new(Rule::parse("dcfr:2:0.5:1").unwrap(), est, batch) };
++            let mut solver = Solver::new(&tree, algo, args[2].parse().unwrap());
++            while solver.touches < 100_000_000 {
++                solver.step();
++            }
++            let mut sigma = vec![];
++            solver.average_strategy(&mut sigma);
++            std::fs::write(&args[3], sigma.iter().flat_map(|x| x.to_le_bytes()).collect::<Vec<u8>>()).unwrap();
++        });
++        std::thread::Builder::new().stack_size(256 << 20).spawn_scoped(scope, work).unwrap();
++    });
++}

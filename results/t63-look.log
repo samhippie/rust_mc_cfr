@@ -1,0 +1,418 @@
+== liars-dice:4+mistake:100:0.5:258 os:0.6+even:all/predict seed 1
+nodes 1000003 infoset 386 learned from 9 visits, together 1.4242e2, effective 5; entered the average 9 times
+    move 0 regret     5.1285e2 now 0.0450 average 0.2057 solution 0.0000
+    move 1 regret    -6.8473e2 now 0.0000 average 0.2554 solution 0.0000
+    move 2 regret     1.0324e4 now 0.9065 average 0.3116 solution 0.0000
+    move 3 regret     5.5163e2 now 0.0484 average 0.2057 solution 1.0000
+    move 4 regret    -5.2451e3 now 0.0000 average 0.0216 solution 0.0000  LOSS
+nodes 1000003 infoset 258 learned from 17 visits, together 2.2118e2, effective 15; entered the average 21 times
+    move 0 regret     1.3105e4 now 0.9930 average 0.9979 solution 0.0000
+    move 1 regret    -1.1268e2 now 0.0000 average 0.0005 solution 0.0000
+    move 2 regret    -2.3134e2 now 0.0000 average 0.0001 solution 0.0000
+    move 3 regret     9.2968e1 now 0.0070 average 0.0015 solution 1.0000
+    move 4 regret    -8.7064e3 now 0.0000 average 0.0001 solution 0.0000  LOSS
+nodes 3162281 infoset 386 learned from 237 visits, together 4.0847e3, effective 192; entered the average 142 times
+    move 0 regret     1.3669e4 now 0.3739 average 0.2716 solution 0.0000
+    move 1 regret     1.2770e4 now 0.3493 average 0.3941 solution 0.0000
+    move 2 regret     5.0373e3 now 0.1378 average 0.2308 solution 0.0000
+    move 3 regret     5.0790e3 now 0.1389 average 0.1024 solution 1.0000
+    move 4 regret    -5.2043e4 now 0.0000 average 0.0012 solution 0.0000  LOSS
+nodes 3162281 infoset 258 learned from 555 visits, together 4.0650e3, effective 477; entered the average 465 times
+    move 0 regret     1.2858e4 now 0.8352 average 0.9519 solution 0.0000
+    move 1 regret    -5.3481e2 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret    -6.3456e2 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     2.5376e3 now 0.1648 average 0.0481 solution 1.0000
+    move 4 regret    -5.3248e4 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 10000004 infoset 386 learned from 554 visits, together 8.8290e3, effective 493; entered the average 483 times
+    move 0 regret     1.2610e4 now 0.3620 average 0.3561 solution 0.0000
+    move 1 regret     1.1918e4 now 0.3421 average 0.3475 solution 0.0000
+    move 2 regret     3.9381e2 now 0.0113 average 0.0535 solution 0.0000
+    move 3 regret     9.9116e3 now 0.2845 average 0.2428 solution 1.0000
+    move 4 regret    -7.3303e3 now 0.0000 average 0.0001 solution 0.0000  LOSS
+nodes 10000004 infoset 258 learned from 1043 visits, together 8.7499e3, effective 957; entered the average 1053 times
+    move 0 regret     1.1854e4 now 0.6823 average 0.7466 solution 0.0000
+    move 1 regret    -5.1030e1 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret    -5.7939e1 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     5.5208e3 now 0.3177 average 0.2534 solution 1.0000
+    move 4 regret    -3.7867e3 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 31622779 infoset 386 learned from 920 visits, together 1.5202e4, effective 858; entered the average 1251 times
+    move 0 regret     7.7891e3 now 0.2343 average 0.3089 solution 0.0000
+    move 1 regret     1.0048e4 now 0.3022 average 0.3233 solution 0.0000
+    move 2 regret    -2.6015e2 now 0.0000 average 0.0064 solution 0.0000
+    move 3 regret     1.5411e4 now 0.4635 average 0.3613 solution 1.0000
+    move 4 regret    -2.0343e4 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 31622779 infoset 258 learned from 1481 visits, together 1.5159e4, effective 1285; entered the average 2018 times
+    move 0 regret     7.3883e3 now 0.4065 average 0.5925 solution 0.0000
+    move 1 regret    -2.4820e2 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret    -2.7718e2 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     1.0785e4 now 0.5935 average 0.4075 solution 1.0000
+    move 4 regret    -2.1087e4 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 100000003 infoset 386 learned from 1009 visits, together 1.6997e4, effective 945; entered the average 3374 times
+    move 0 regret     6.2113e3 now 0.1931 average 0.2143 solution 0.0000
+    move 1 regret     9.5564e3 now 0.2970 average 0.3007 solution 0.0000
+    move 2 regret   -3.8656e-3 now 0.0000 average 0.0008 solution 0.0000
+    move 3 regret     1.6404e4 now 0.5099 average 0.4841 solution 1.0000
+    move 4 regret   -2.8987e-1 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 100000003 infoset 258 learned from 1584 visits, together 1.6911e4, effective 1370; entered the average 5147 times
+    move 0 regret     5.8457e3 now 0.3333 average 0.3723 solution 0.0000
+    move 1 regret   -1.5592e-1 now 0.0000 average 0.0003 solution 0.0000
+    move 2 regret   -1.8641e-1 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     1.1692e4 now 0.6667 average 0.6274 solution 1.0000
+    move 4 regret    -1.3290e1 now 0.0000 average 0.0000 solution 0.0000  LOSS
+== liars-dice:4+mistake:100:0.5:258 es+even:opp/predict seed 1
+nodes 1000004 infoset 386 learned from 91 visits, together 9.1000e1, effective 91; entered the average 51 times
+    move 0 regret    -1.8488e1 now 0.0000 average 0.0004 solution 0.0000
+    move 1 regret     3.1839e1 now 0.4791 average 0.5112 solution 0.0000
+    move 2 regret    -3.6482e1 now 0.0000 average 0.0008 solution 0.0000
+    move 3 regret     3.4622e1 now 0.5209 average 0.4871 solution 1.0000
+    move 4 regret    -2.1666e3 now 0.0000 average 0.0004 solution 0.0000  LOSS
+nodes 1000004 infoset 258 learned from 91 visits, together 9.1000e1, effective 91; entered the average 256 times
+    move 0 regret    -2.2960e1 now 0.0000 average 0.0396 solution 0.0000
+    move 1 regret    -2.2889e1 now 0.0000 average 0.0577 solution 0.0000
+    move 2 regret    -4.1605e1 now 0.0000 average 0.0197 solution 0.0000
+    move 3 regret     2.5252e1 now 1.0000 average 0.8828 solution 1.0000
+    move 4 regret    -2.2135e3 now 0.0000 average 0.0002 solution 0.0000  LOSS
+nodes 3162347 infoset 386 learned from 94 visits, together 9.4000e1, effective 94; entered the average 159 times
+    move 0 regret   -3.4361e-1 now 0.0000 average 0.0001 solution 0.0000
+    move 1 regret     2.8997e1 now 0.4633 average 0.4778 solution 0.0000
+    move 2 regret   -5.7849e-1 now 0.0000 average 0.0001 solution 0.0000
+    move 3 regret     3.3596e1 now 0.5367 average 0.5219 solution 1.0000
+    move 4 regret    -3.9785e1 now 0.0000 average 0.0001 solution 0.0000  LOSS
+nodes 3162347 infoset 258 learned from 97 visits, together 9.7000e1, effective 97; entered the average 565 times
+    move 0 regret   -9.1363e-1 now 0.0000 average 0.0084 solution 0.0000
+    move 1 regret   -9.1137e-1 now 0.0000 average 0.0123 solution 0.0000
+    move 2 regret    -1.2270e0 now 0.0000 average 0.0042 solution 0.0000
+    move 3 regret     2.3814e1 now 1.0000 average 0.9751 solution 1.0000
+    move 4 regret    -6.3048e1 now 0.0000 average 0.0001 solution 0.0000  LOSS
+nodes 10000002 infoset 386 learned from 96 visits, together 9.6000e1, effective 96; entered the average 444 times
+    move 0 regret   -5.0849e-4 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     2.6291e1 now 0.4308 average 0.4368 solution 0.0000
+    move 2 regret   -5.3414e-4 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     3.4736e1 now 0.5692 average 0.5631 solution 1.0000
+    move 4 regret   -4.7560e-2 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 10000002 infoset 258 learned from 99 visits, together 9.9000e1, effective 99; entered the average 1289 times
+    move 0 regret   -1.1816e-3 now 0.0000 average 0.0010 solution 0.0000
+    move 1 regret   -1.1814e-3 now 0.0000 average 0.0015 solution 0.0000
+    move 2 regret   -1.2158e-3 now 0.0000 average 0.0005 solution 0.0000
+    move 3 regret     2.3353e1 now 1.0000 average 0.9970 solution 1.0000
+    move 4 regret   -6.1518e-2 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 31622835 infoset 386 learned from 96 visits, together 9.6000e1, effective 96; entered the average 1422 times
+    move 0 regret  -4.2126e-11 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     2.6137e1 now 0.4308 average 0.4314 solution 0.0000
+    move 2 regret  -4.4251e-11 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     3.4533e1 now 0.5692 average 0.5686 solution 1.0000
+    move 4 regret   -3.9401e-9 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 31622835 infoset 258 learned from 99 visits, together 9.9000e1, effective 99; entered the average 3303 times
+    move 0 regret  -9.7890e-11 now 0.0000 average 0.0001 solution 0.0000
+    move 1 regret  -9.7870e-11 now 0.0000 average 0.0002 solution 0.0000
+    move 2 regret  -1.0073e-10 now 0.0000 average 0.0001 solution 0.0000
+    move 3 regret     2.3216e1 now 1.0000 average 0.9997 solution 1.0000
+    move 4 regret   -5.0965e-9 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 100000061 infoset 386 learned from 96 visits, together 9.6000e1, effective 96; entered the average 4515 times
+    move 0 regret  -7.0504e-24 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     2.6089e1 now 0.4308 average 0.4309 solution 0.0000
+    move 2 regret  -7.4061e-24 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     3.4469e1 now 0.5692 average 0.5691 solution 1.0000
+    move 4 regret  -6.5944e-22 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 100000061 infoset 258 learned from 99 visits, together 9.9000e1, effective 99; entered the average 9660 times
+    move 0 regret  -1.6383e-23 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret  -1.6380e-23 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret  -1.6858e-23 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     2.3173e1 now 1.0000 average 1.0000 solution 1.0000
+    move 4 regret  -8.5297e-22 now 0.0000 average 0.0000 solution 0.0000  LOSS
+== liars-dice:4+mistake:30:1:896 os:0.6+even:all/predict seed 2
+nodes 1000001 infoset 386 learned from 24 visits, together 1.0269e3, effective 13; entered the average 10 times
+    move 0 regret    -1.5495e3 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     1.5742e2 now 0.2034 average 0.2564 solution 0.0000
+    move 2 regret    -1.9012e2 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     6.1640e2 now 0.7966 average 0.7436 solution 1.0000
+    move 4 regret    -7.4356e3 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 1000001 infoset 258 learned from 110 visits, together 9.2825e2, effective 52; entered the average 115 times
+    move 0 regret     2.8919e3 now 0.8335 average 0.8528 solution 0.0000
+    move 1 regret     9.2441e1 now 0.0266 average 0.0467 solution 0.0000
+    move 2 regret    -7.8701e1 now 0.0000 average 0.0102 solution 0.0000
+    move 3 regret     4.8522e2 now 0.1399 average 0.0879 solution 1.0000
+    move 4 regret    -3.8434e3 now 0.0000 average 0.0023 solution 0.0000  LOSS
+nodes 3162282 infoset 386 learned from 184 visits, together 4.2240e3, effective 115; entered the average 109 times
+    move 0 regret     4.8630e3 now 0.6614 average 0.5069 solution 0.0000
+    move 1 regret     5.6151e2 now 0.0764 average 0.0864 solution 0.0000
+    move 2 regret    -3.6172e2 now 0.0000 average 0.0027 solution 0.0000
+    move 3 regret     1.9279e3 now 0.2622 average 0.4040 solution 1.0000
+    move 4 regret    -9.4033e3 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 3162282 infoset 258 learned from 316 visits, together 4.1583e3, effective 236; entered the average 259 times
+    move 0 regret     1.7472e3 now 0.4253 average 0.6673 solution 0.0000
+    move 1 regret    -3.5919e2 now 0.0000 average 0.0497 solution 0.0000
+    move 2 regret    -6.3630e2 now 0.0000 average 0.0027 solution 0.0000
+    move 3 regret     2.3611e3 now 0.5747 average 0.2797 solution 1.0000
+    move 4 regret    -1.1101e4 now 0.0000 average 0.0006 solution 0.0000  LOSS
+nodes 10000003 infoset 386 learned from 311 visits, together 6.3216e3, effective 210; entered the average 270 times
+    move 0 regret     3.4351e3 now 0.4288 average 0.4619 solution 0.0000
+    move 1 regret     6.4917e2 now 0.0810 average 0.0858 solution 0.0000
+    move 2 regret    -3.7792e1 now 0.0000 average 0.0003 solution 0.0000
+    move 3 regret     3.9259e3 now 0.4901 average 0.4520 solution 1.0000
+    move 4 regret    -9.2861e2 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 10000003 infoset 258 learned from 407 visits, together 6.2063e3, effective 322; entered the average 360 times
+    move 0 regret     6.0190e2 now 0.1732 average 0.3056 solution 0.0000
+    move 1 regret    -8.4642e0 now 0.0000 average 0.0099 solution 0.0000
+    move 2 regret    -8.7209e0 now 0.0000 average 0.0005 solution 0.0000
+    move 3 regret     2.8740e3 now 0.8268 average 0.6838 solution 1.0000
+    move 4 regret    -1.6219e2 now 0.0000 average 0.0001 solution 0.0000  LOSS
+nodes 31622781 infoset 386 learned from 312 visits, together 6.3442e3, effective 211; entered the average 504 times
+    move 0 regret     3.4105e3 now 0.4272 average 0.4318 solution 0.0000
+    move 1 regret     6.2659e2 now 0.0785 average 0.0806 solution 0.0000
+    move 2 regret   -2.0560e-4 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     3.9460e3 now 0.4943 average 0.4875 solution 1.0000
+    move 4 regret   -6.2882e-3 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 31622781 infoset 258 learned from 409 visits, together 6.2534e3, effective 324; entered the average 561 times
+    move 0 regret     5.6313e2 now 0.1636 average 0.1826 solution 0.0000
+    move 1 regret   -5.2267e-4 now 0.0000 average 0.0010 solution 0.0000
+    move 2 regret   -7.0339e-4 now 0.0000 average 0.0001 solution 0.0000
+    move 3 regret     2.8800e3 now 0.8364 average 0.8164 solution 1.0000
+    move 4 regret   -1.2139e-2 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 100000001 infoset 386 learned from 312 visits, together 6.3442e3, effective 211; entered the average 1395 times
+    move 0 regret     3.4097e3 now 0.4272 average 0.4277 solution 0.0000
+    move 1 regret     6.2645e2 now 0.0785 average 0.0787 solution 0.0000
+    move 2 regret  -6.8550e-42 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     3.9451e3 now 0.4943 average 0.4936 solution 1.0000
+    move 4 regret  -2.0966e-40 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 100000001 infoset 258 learned from 409 visits, together 6.2534e3, effective 324; entered the average 1373 times
+    move 0 regret     5.6301e2 now 0.1636 average 0.1654 solution 0.0000
+    move 1 regret  -1.9406e-41 now 0.0000 average 0.0001 solution 0.0000
+    move 2 regret  -2.6116e-41 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     2.8793e3 now 0.8364 average 0.8345 solution 1.0000
+    move 4 regret  -4.5069e-40 now 0.0000 average 0.0000 solution 0.0000  LOSS
+== liars-dice:4+mistake:30:1:896 es+even:opp/predict seed 2
+nodes 1000001 infoset 386 learned from 22 visits, together 2.2000e1, effective 22; entered the average 68 times
+    move 0 regret     4.3574e0 now 0.1777 average 0.4893 solution 0.0000
+    move 1 regret     2.6461e0 now 0.1079 average 0.0615 solution 0.0000
+    move 2 regret    -4.0248e0 now 0.0000 average 0.0042 solution 0.0000
+    move 3 regret     1.7524e1 now 0.7145 average 0.4431 solution 1.0000
+    move 4 regret    -1.0910e2 now 0.0000 average 0.0018 solution 0.0000  LOSS
+nodes 1000001 infoset 258 learned from 21 visits, together 2.1000e1, effective 21; entered the average 86 times
+    move 0 regret    -2.9230e0 now 0.0000 average 0.0035 solution 0.0000
+    move 1 regret    -3.5213e0 now 0.0000 average 0.0041 solution 0.0000
+    move 2 regret    -5.8602e0 now 0.0000 average 0.0048 solution 0.0000
+    move 3 regret     1.0448e1 now 1.0000 average 0.9841 solution 1.0000
+    move 4 regret    -1.0414e2 now 0.0000 average 0.0035 solution 0.0000  LOSS
+nodes 3162350 infoset 386 learned from 23 visits, together 2.3000e1, effective 23; entered the average 114 times
+    move 0 regret     2.7083e0 now 0.1303 average 0.2144 solution 0.0000
+    move 1 regret     1.1049e0 now 0.0532 average 0.0572 solution 0.0000
+    move 2 regret   -8.0130e-2 now 0.0000 average 0.0010 solution 0.0000
+    move 3 regret     1.6968e1 now 0.8165 average 0.7271 solution 1.0000
+    move 4 regret    -1.9435e0 now 0.0000 average 0.0004 solution 0.0000  LOSS
+nodes 3162350 infoset 258 learned from 24 visits, together 2.4000e1, effective 24; entered the average 226 times
+    move 0 regret   -1.3972e-1 now 0.0000 average 0.0005 solution 0.0000
+    move 1 regret   -1.4579e-1 now 0.0000 average 0.0006 solution 0.0000
+    move 2 regret   -1.9589e-1 now 0.0000 average 0.0006 solution 0.0000
+    move 3 regret     9.7888e0 now 1.0000 average 0.9979 solution 1.0000
+    move 4 regret    -3.1711e0 now 0.0000 average 0.0005 solution 0.0000  LOSS
+nodes 10000045 infoset 386 learned from 23 visits, together 2.3000e1, effective 23; entered the average 268 times
+    move 0 regret     2.6532e0 now 0.1303 average 0.1400 solution 0.0000
+    move 1 regret     1.0825e0 now 0.0532 average 0.0536 solution 0.0000
+    move 2 regret   -1.4405e-5 now 0.0000 average 0.0001 solution 0.0000
+    move 3 regret     1.6623e1 now 0.8165 average 0.8062 solution 1.0000
+    move 4 regret   -3.4938e-4 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 10000045 infoset 258 learned from 24 visits, together 2.4000e1, effective 24; entered the average 729 times
+    move 0 regret   -2.5119e-5 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret   -2.6209e-5 now 0.0000 average 0.0001 solution 0.0000
+    move 2 regret   -3.5215e-5 now 0.0000 average 0.0001 solution 0.0000
+    move 3 regret     9.5897e0 now 1.0000 average 0.9998 solution 1.0000
+    move 4 regret   -5.7008e-4 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 31622834 infoset 386 learned from 23 visits, together 2.3000e1, effective 23; entered the average 766 times
+    move 0 regret     2.6364e0 now 0.1303 average 0.1313 solution 0.0000
+    move 1 regret     1.0756e0 now 0.0532 average 0.0532 solution 0.0000
+    move 2 regret  -2.3728e-12 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     1.6517e1 now 0.8165 average 0.8155 solution 1.0000
+    move 4 regret  -5.7549e-11 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 31622834 infoset 258 learned from 24 visits, together 2.4000e1, effective 24; entered the average 2309 times
+    move 0 regret  -4.1375e-12 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret  -4.3171e-12 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret  -5.8006e-12 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     9.5289e0 now 1.0000 average 1.0000 solution 1.0000
+    move 4 regret  -9.3902e-11 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 100000031 infoset 386 learned from 23 visits, together 2.3000e1, effective 23; entered the average 2331 times
+    move 0 regret     2.6311e0 now 0.1303 average 0.1304 solution 0.0000
+    move 1 regret     1.0734e0 now 0.0532 average 0.0532 solution 0.0000
+    move 2 regret  -1.3640e-24 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     1.6484e1 now 0.8165 average 0.8164 solution 1.0000
+    move 4 regret  -3.3083e-23 now 0.0000 average 0.0000 solution 0.0000  LOSS
+nodes 100000031 infoset 258 learned from 24 visits, together 2.4000e1, effective 24; entered the average 7318 times
+    move 0 regret  -2.3785e-24 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret  -2.4817e-24 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret  -3.3345e-24 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     9.5098e0 now 1.0000 average 1.0000 solution 1.0000
+    move 4 regret  -5.3981e-23 now 0.0000 average 0.0000 solution 0.0000  LOSS
+== signal:seed=600 os:0.6+even:all/predict seed 1
+nodes 1000002 infoset 220 learned from 280 visits, together 1.0857e3, effective 263; entered the average 177 times
+    move 0 regret    -2.5096e3 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     4.0625e2 now 0.4060 average 0.4700 solution 1.0000
+    move 2 regret     5.9444e2 now 0.5940 average 0.5300 solution 0.0000
+nodes 1000002 infoset 309 learned from 106 visits, together 9.8285e2, effective 81; entered the average 48 times
+    move 0 regret    -1.8325e2 now 0.0000 average 0.0117 solution 0.9993
+    move 1 regret     1.1647e3 now 1.0000 average 0.9883 solution 0.0007  LOSS
+nodes 3162282 infoset 220 learned from 946 visits, together 3.0689e3, effective 896; entered the average 811 times
+    move 0 regret    -2.8286e2 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     7.4102e2 now 1.0000 average 0.9445 solution 1.0000
+    move 2 regret    -4.4053e2 now 0.0000 average 0.0555 solution 0.0000
+nodes 3162282 infoset 309 learned from 269 visits, together 2.8251e3, effective 233; entered the average 121 times
+    move 0 regret     1.2816e3 now 1.0000 average 0.5181 solution 0.9993
+    move 1 regret    -8.5996e1 now 0.0000 average 0.4819 solution 0.0007  LOSS
+nodes 10000001 infoset 220 learned from 2313 visits, together 7.3891e3, effective 2251; entered the average 2397 times
+    move 0 regret    -1.5562e3 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     7.3842e2 now 1.0000 average 0.9939 solution 1.0000
+    move 2 regret    -8.6923e2 now 0.0000 average 0.0061 solution 0.0000
+nodes 10000001 infoset 309 learned from 570 visits, together 6.2179e3, effective 526; entered the average 273 times
+    move 0 regret     1.2778e3 now 1.0000 average 0.9359 solution 0.9993
+    move 1 regret    -9.5612e2 now 0.0000 average 0.0641 solution 0.0007  LOSS
+nodes 31622781 infoset 220 learned from 5841 visits, together 1.6914e4, effective 5689; entered the average 8246 times
+    move 0 regret    -2.8994e2 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     7.8943e2 now 1.0000 average 0.9938 solution 1.0000
+    move 2 regret    -1.6752e2 now 0.0000 average 0.0062 solution 0.0000
+nodes 31622781 infoset 309 learned from 1382 visits, together 1.3600e4, effective 1302; entered the average 1012 times
+    move 0 regret     1.2819e3 now 1.0000 average 0.9953 solution 0.9993
+    move 1 regret    -9.4655e1 now 0.0000 average 0.0047 solution 0.0007  LOSS
+nodes 100000002 infoset 220 learned from 6073 visits, together 1.7494e4, effective 5915; entered the average 17087 times
+    move 0 regret    -6.1258e1 now 0.0000 average 0.0101 solution 0.0000
+    move 1 regret     8.1667e2 now 1.0000 average 0.9892 solution 1.0000
+    move 2 regret    -9.7733e0 now 0.0000 average 0.0007 solution 0.0000
+nodes 100000002 infoset 309 learned from 1452 visits, together 1.4177e4, effective 1369; entered the average 2339 times
+    move 0 regret     1.2979e3 now 1.0000 average 0.9871 solution 0.9993
+    move 1 regret   -2.8578e-7 now 0.0000 average 0.0129 solution 0.0007  LOSS
+== signal:seed=600 es+even:opp/predict seed 1
+nodes 1000021 infoset 220 learned from 232 visits, together 2.3200e2, effective 232; entered the average 585 times
+    move 0 regret    -3.3180e2 now 0.0000 average 0.0016 solution 0.0000
+    move 1 regret     7.1084e0 now 1.0000 average 0.9983 solution 1.0000
+    move 2 regret    -1.8755e2 now 0.0000 average 0.0001 solution 0.0000
+nodes 1000021 infoset 309 learned from 270 visits, together 2.7000e2, effective 270; entered the average 173 times
+    move 0 regret     3.8251e0 now 1.0000 average 0.9717 solution 0.9993
+    move 1 regret    -2.2857e2 now 0.0000 average 0.0283 solution 0.0007  LOSS
+nodes 3162287 infoset 220 learned from 748 visits, together 7.4800e2, effective 748; entered the average 2505 times
+    move 0 regret    -7.3143e2 now 0.0000 average 0.0001 solution 0.0000
+    move 1 regret     6.8128e0 now 1.0000 average 0.9999 solution 1.0000
+    move 2 regret    -4.3395e2 now 0.0000 average 0.0000 solution 0.0000
+nodes 3162287 infoset 309 learned from 837 visits, together 8.3700e2, effective 837; entered the average 891 times
+    move 0 regret     3.6660e0 now 1.0000 average 0.9986 solution 0.9993
+    move 1 regret    -2.8102e2 now 0.0000 average 0.0014 solution 0.0007  LOSS
+nodes 10000033 infoset 220 learned from 1487 visits, together 1.4870e3, effective 1487; entered the average 10801 times
+    move 0 regret    -2.2727e2 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     6.7083e0 now 1.0000 average 1.0000 solution 1.0000
+    move 2 regret    -9.5968e1 now 0.0000 average 0.0000 solution 0.0000
+nodes 10000033 infoset 309 learned from 1649 visits, together 1.6490e3, effective 1649; entered the average 3879 times
+    move 0 regret     3.6098e0 now 1.0000 average 0.9999 solution 0.9993
+    move 1 regret    -1.0378e2 now 0.0000 average 0.0001 solution 0.0007  LOSS
+nodes 31622781 infoset 220 learned from 1969 visits, together 1.9690e3, effective 1969; entered the average 38610 times
+    move 0 regret    -3.1405e1 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret     6.6778e0 now 1.0000 average 1.0000 solution 1.0000
+    move 2 regret    -4.4815e1 now 0.0000 average 0.0000 solution 0.0000
+nodes 31622781 infoset 309 learned from 2214 visits, together 2.2140e3, effective 2214; entered the average 14247 times
+    move 0 regret     3.5934e0 now 1.0000 average 1.0000 solution 0.9993
+    move 1 regret    -4.4351e1 now 0.0000 average 0.0000 solution 0.0007  LOSS
+nodes 100000012 infoset 220 learned from 2790 visits, together 2.7900e3, effective 2790; entered the average 127903 times
+    move 0 regret    -1.7727e2 now 0.0000 average 0.0027 solution 0.0000
+    move 1 regret     6.4170e1 now 1.0000 average 0.9973 solution 1.0000
+    move 2 regret    -1.9134e1 now 0.0000 average 0.0000 solution 0.0000
+nodes 100000012 infoset 309 learned from 3173 visits, together 3.1730e3, effective 3173; entered the average 47741 times
+    move 0 regret     1.7511e1 now 1.0000 average 0.9987 solution 0.9993
+    move 1 regret    -3.3278e1 now 0.0000 average 0.0013 solution 0.0007  LOSS
+== liars-dice:4 os:0.6+even:all/predict seed 1
+nodes 1000005 infoset 386 learned from 3 visits, together 1.0526e2, effective 2; entered the average 6 times
+    move 0 regret    -4.6272e0 now 0.0000 average 0.0196 solution 0.0000
+    move 1 regret    -3.9709e0 now 0.0000 average 0.0866 solution 0.0000
+    move 2 regret    -4.4901e0 now 0.0000 average 0.0330 solution 0.0000
+    move 3 regret     1.3167e2 now 1.0000 average 0.8607 solution 1.0000
+nodes 1000005 infoset 258 learned from 1 visits, together 1.3333e2, effective 1; entered the average 5 times
+    move 0 regret     1.2871e2 now 0.3333 average 0.3132 solution 0.0000
+    move 1 regret     1.2871e2 now 0.3333 average 0.3132 solution 0.0000
+    move 2 regret   -4.9387e-2 now 0.0000 average 0.0604 solution 0.0000
+    move 3 regret     1.2871e2 now 0.3333 average 0.3132 solution 1.0000
+nodes 3162278 infoset 386 learned from 11 visits, together 2.4306e2, effective 7; entered the average 33 times
+    move 0 regret   -1.2620e-1 now 0.0000 average 0.0007 solution 0.0000
+    move 1 regret   -4.8998e-2 now 0.0000 average 0.0029 solution 0.0000
+    move 2 regret   -9.9574e-2 now 0.0000 average 0.0011 solution 0.0000
+    move 3 regret     1.3041e2 now 1.0000 average 0.9953 solution 1.0000
+nodes 3162278 infoset 258 learned from 16 visits, together 4.4011e2, effective 6; entered the average 44 times
+    move 0 regret     4.2433e2 now 0.6394 average 0.6385 solution 0.0000
+    move 1 regret   -2.3746e-2 now 0.0000 average 0.0020 solution 0.0000
+    move 2 regret   -6.6923e-2 now 0.0000 average 0.0069 solution 0.0000
+    move 3 regret     2.3927e2 now 0.3606 average 0.3526 solution 1.0000
+nodes 10000001 infoset 386 learned from 11 visits, together 2.4306e2, effective 7; entered the average 86 times
+    move 0 regret  -5.0676e-13 now 0.0000 average 0.0001 solution 0.0000
+    move 1 regret  -1.9675e-13 now 0.0000 average 0.0002 solution 0.0000
+    move 2 regret  -3.9984e-13 now 0.0000 average 0.0001 solution 0.0000
+    move 3 regret     1.3010e2 now 1.0000 average 0.9996 solution 1.0000
+nodes 10000001 infoset 258 learned from 17 visits, together 4.5308e2, effective 7; entered the average 127 times
+    move 0 regret     4.2336e2 now 0.5757 average 0.5819 solution 0.0000
+    move 1 regret     7.3341e1 now 0.0997 average 0.0900 solution 0.0000
+    move 2 regret  -3.8722e-10 now 0.0000 average 0.0006 solution 0.0000
+    move 3 regret     2.3872e2 now 0.3246 average 0.3275 solution 1.0000
+nodes 31622778 infoset 386 learned from 11 visits, together 2.4306e2, effective 7; entered the average 456 times
+    move 0 regret  -8.4513e-34 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret  -3.2812e-34 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret  -6.6682e-34 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     1.3000e2 now 1.0000 average 1.0000 solution 1.0000
+nodes 31622778 infoset 258 learned from 17 visits, together 4.5308e2, effective 7; entered the average 525 times
+    move 0 regret     4.2305e2 now 0.5757 average 0.5764 solution 0.0000
+    move 1 regret     7.3288e1 now 0.0997 average 0.0985 solution 0.0000
+    move 2 regret  -1.1820e-30 now 0.0000 average 0.0001 solution 0.0000
+    move 3 regret     2.3855e2 now 0.3246 average 0.3250 solution 1.0000
+nodes 100000002 infoset 386 learned from 11 visits, together 2.4306e2, effective 7; entered the average 1898 times
+    move 0 regret  -1.6541e-70 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret  -6.4220e-71 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret  -1.3051e-70 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     1.2997e2 now 1.0000 average 1.0000 solution 1.0000
+nodes 100000002 infoset 258 learned from 17 visits, together 4.5308e2, effective 7; entered the average 2104 times
+    move 0 regret     4.2295e2 now 0.5757 average 0.5757 solution 0.0000
+    move 1 regret     7.3271e1 now 0.0997 average 0.0996 solution 0.0000
+    move 2 regret  -2.0077e-67 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret     2.3849e2 now 0.3246 average 0.3246 solution 1.0000
+== liars-dice:4 es+even:opp/predict seed 1
+nodes 1000008 infoset 386 learned from 8 visits, together 8.0000e0, effective 8; entered the average 88 times
+    move 0 regret    -1.6079e0 now 0.0000 average 0.0008 solution 0.0000
+    move 1 regret    -1.4546e0 now 0.0000 average 0.0008 solution 0.0000
+    move 2 regret    -1.8073e0 now 0.0000 average 0.0008 solution 0.0000
+    move 3 regret    5.8625e-1 now 1.0000 average 0.9975 solution 1.0000
+nodes 1000008 infoset 258 learned from 7 visits, together 7.0000e0, effective 7; entered the average 158 times
+    move 0 regret   -4.9232e-1 now 0.0000 average 0.0008 solution 0.0000
+    move 1 regret   -4.7667e-1 now 0.0000 average 0.0008 solution 0.0000
+    move 2 regret   -5.5222e-1 now 0.0000 average 0.0008 solution 0.0000
+    move 3 regret    4.4197e-1 now 1.0000 average 0.9975 solution 1.0000
+nodes 3162303 infoset 386 learned from 10 visits, together 1.0000e1, effective 10; entered the average 169 times
+    move 0 regret   -3.1006e-1 now 0.0000 average 0.0001 solution 0.0000
+    move 1 regret   -3.0980e-1 now 0.0000 average 0.0001 solution 0.0000
+    move 2 regret   -3.1040e-1 now 0.0000 average 0.0001 solution 0.0000
+    move 3 regret    5.3410e-1 now 1.0000 average 0.9996 solution 1.0000
+nodes 3162303 infoset 258 learned from 9 visits, together 9.0000e0, effective 9; entered the average 256 times
+    move 0 regret   -1.8817e-1 now 0.0000 average 0.0003 solution 0.0000
+    move 1 regret   -1.8809e-1 now 0.0000 average 0.0003 solution 0.0000
+    move 2 regret   -1.8847e-1 now 0.0000 average 0.0003 solution 0.0000
+    move 3 regret    4.1799e-1 now 1.0000 average 0.9991 solution 1.0000
+nodes 10000007 infoset 386 learned from 11 visits, together 1.1000e1, effective 11; entered the average 483 times
+    move 0 regret   -5.4590e-3 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret   -5.4590e-3 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret   -5.4590e-3 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret    5.2543e-1 now 1.0000 average 0.9999 solution 1.0000
+nodes 10000007 infoset 258 learned from 11 visits, together 1.1000e1, effective 11; entered the average 683 times
+    move 0 regret   -2.4038e-2 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret   -1.1710e-1 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret   -1.1710e-1 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret    4.1139e-1 now 1.0000 average 0.9999 solution 1.0000
+nodes 31622839 infoset 386 learned from 14 visits, together 1.4000e1, effective 14; entered the average 1686 times
+    move 0 regret   -4.3354e-6 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret   -4.4405e-6 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret   -4.4405e-6 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret    5.2262e-1 now 1.0000 average 1.0000 solution 1.0000
+nodes 31622839 infoset 258 learned from 14 visits, together 1.4000e1, effective 14; entered the average 1443 times
+    move 0 regret   -4.3355e-6 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret   -4.4415e-6 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret   -4.4415e-6 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret    4.0901e-1 now 1.0000 average 1.0000 solution 1.0000
+nodes 100000002 infoset 386 learned from 16 visits, together 1.6000e1, effective 16; entered the average 11472 times
+    move 0 regret   -3.4058e-3 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret   -3.4058e-3 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret   -3.4058e-3 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret    5.2178e-1 now 1.0000 average 1.0000 solution 1.0000
+nodes 100000002 infoset 258 learned from 16 visits, together 1.6000e1, effective 16; entered the average 4992 times
+    move 0 regret   -6.5982e-7 now 0.0000 average 0.0000 solution 0.0000
+    move 1 regret   -6.5982e-7 now 0.0000 average 0.0000 solution 0.0000
+    move 2 regret   -6.5982e-7 now 0.0000 average 0.0000 solution 0.0000
+    move 3 regret    4.0835e-1 now 1.0000 average 1.0000 solution 1.0000
