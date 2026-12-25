@@ -1,0 +1,15 @@
+place,seed,game,nodes,sequences,tree,dropped,range,cfr_last,table,bets
+486,72685,signal:seed=72685:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,2ac46bf040859550,,50.0,0.013251360543183988,True,4
+487,40750,signal:seed=40750:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,e780135459d8bbce,,14.0,0.020882001237073226,True,1
+488,51528,signal:seed=51528:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,ee795164e9d128d6,,32.0,0.00803353631990247,True,4-1
+489,82793,signal:seed=82793:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,7a8ba70b52a84843,,38.0,0.01608780694388108,True,3
+490,92861,signal:seed=92861:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,169322a4c121f273,not new: tree of signal:seed=29423:ranks=5:cap=3:suits=1:rounds=2:independent=0,,,False,1-1
+491,14863,signal:seed=14863:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,186f35c4953d4044,,26.0,0.02541159889997471,True,2
+492,63711,signal:seed=63711:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,343a878abf3dd9ee,,26.0,0.02653931450335798,True,2-2
+493,35365,signal:seed=35365:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,169322a4c121f273,not new: tree of signal:seed=29423:ranks=5:cap=3:suits=1:rounds=2:independent=0,,,False,1-1
+494,17807,signal:seed=17807:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,dc0905b65310a1bd,,14.0,0.015826948986389918,True,1
+495,77580,signal:seed=77580:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,98d60f472e2fc1fd,not new: tree of signal:seed=84379:ranks=5:cap=3:suits=1:rounds=2:independent=0,,,False,3
+496,30519,signal:seed=30519:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,407f4228e3273aee,,26.0,0.013137476932677715,True,3-1
+497,21115,signal:seed=21115:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,509a0d5ccfec817e,,38.0,0.01695028217798749,True,4-2
+498,49215,signal:seed=49215:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,240b80b38af4c14f,not new: tree of signal:seed=32132,,,False,2
+499,98695,signal:seed=98695:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,5769e92de740e219,,20.0,0.007818856900140388,True,2-1
