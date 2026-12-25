@@ -1,0 +1,15 @@
+place,seed,game,nodes,sequences,tree,dropped,cfr_last,range,table,bets
+500,68386,signal:seed=68386:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,902caaa471d32c31,,0.022778806870015864,20.0,13774072398785167653,1-2
+501,58333,signal:seed=58333:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,169322a4c121f273,not new: tree of signal:seed=86787:ranks=5:cap=3:suits=1:rounds=2:independent=0,,,none,1
+502,78138,signal:seed=78138:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,e35b1c59946d4e5e,,0.014242796752015677,26.0,12285966768547592125,2-2
+503,48377,signal:seed=48377:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,240b80b38af4c14f,not new: tree of signal:seed=92550:ranks=5:cap=3:suits=1:rounds=2:independent=0,,,none,2
+504,68030,signal:seed=68030:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,8590862341967c5f,,0.027743123001154512,38.0,10784054560652058775,3-3
+505,86192,signal:seed=86192:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,53a78646296f703c,,0.012611177645724905,50.0,14953292257155622656,4
+506,34528,signal:seed=34528:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,900ed0502444f444,,0.01921976988171943,32.0,17472737940293008873,2-3
+507,89211,signal:seed=89211:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,380a6ab2039fcc37,,0.011223962393277189,50.0,4456193864679706897,4-4
+508,30801,signal:seed=30801:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,0786548745083daf,,0.021345101727440845,50.0,17397448300828963731,4
+509,57230,signal:seed=57230:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,432f6992b01202e8,not new: tree of signal:seed=75980:ranks=5:cap=3:suits=1:rounds=2:independent=0,,,none,3-4
+510,52560,signal:seed=52560:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,a83c1c1b52cdb8a4,,0.016967764529691405,38.0,6519189863660044370,3-3
+511,33981,signal:seed=33981:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,3d8f0c2a7889f476,,0.013302775579884484,38.0,9135404272273199812,4-2
+512,51797,signal:seed=51797:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,a227ce618d5a1598,not new: tree of signal:seed=77228:ranks=5:cap=3:suits=1:rounds=2:independent=0,,,none,3-2
+513,51655,signal:seed=51655:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1451,18646eb5861debd3,,0.0180046369092084,26.0,11028719190520405715,3-1
