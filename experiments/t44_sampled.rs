@@ -11,6 +11,8 @@
 //!     t44_sampled shares LEAVES STAGES SEEDS WORK,WORK,... MEMORY:SHARE...   a CSV row per arm, seed and work
 //!     t44_sampled apart LEAVES STAGES SEED STEPS,STEPS,... MEMORY        share 100, each pairing scored after STEPS of its own
 //!     t44_sampled mixed LEAVES STAGES SEED CYCLES MEMORY:SHARE POLICIES OUT  `probe` for the two with little memory
+//! and for the follow-up F3 (t44_follow.py), `shares` with SHARE late+new or 25+new, and
+//!     t44_sampled average LEAVES STAGES SEED WORK MEMORY:SHARE OUT       S1's and S2's average policy after WORK, as f64s
 //!
 //! A training is `MEMORY,MEMORY`: what player 1 and player 2 remember (all, counts, last2). LEAVES holds
 //! player 1's payoffs as f64s, [end history][player 1's type][player 2's].
@@ -39,6 +41,10 @@
 //! X1 = (S1, F2), X2 = (F1, S2). A pairing-step is one hold of player 1's traversals and then one of player 2's.
 //! Share 0 repeats C, 25 repeats C C C X1 X2, 100 repeats X1 X2, and `late` is 0 until the first pairing-step at
 //! or past a work of 1,000 and then 25.
+//!   * `late+new` is `late`, and `25+new` is 25, with one thing more: at that moment (between two pairing-steps, the
+//!     first time a work of 1,000 is reached) S1's and S2's averages are set to nothing. Regrets, discounts, the clock
+//!     and the weight t go on. With @WORK behind the share the moment comes at that work instead, @never not at all.
+//!     A mark that the last traversal before the moment reaches is still scored with the old average.
 //!   * A player's regrets, average and discounts are one table, whichever pairing it plays in. Baselines and draws
 //!     belong to the pairing, and each pairing's draws start as a training of its own with that seed would.
 //!   * One clock: an iteration is 1,000 traversals of S1 and of S2, in all pairings together. F1 and F2 use it too,
@@ -445,30 +451,53 @@ struct Schedule {
     at: usize,
     /// For `late`: the nodes visited at which the order changes to share 25
     change: Option<u64>,
+    /// For `+new`: the nodes visited at which the averages of S1 and S2 start again, and the order from there on
+    renew: Option<(u64, &'static [usize])>,
 }
 
 const QUARTER: &[usize] = &[0, 0, 0, 1, 2];
 
 impl Schedule {
     fn new(share: &str, change: u64) -> Schedule {
-        let (order, change): (&[usize], _) = match share {
-            "0" => (&[0], None),
-            "25" => (QUARTER, None),
-            "100" => (&[1, 2], None),
-            "late" => (&[0], Some(change)),
+        let (order, change, renew): (&[usize], _, _) = match share {
+            "0" => (&[0], None, None),
+            "25" => (QUARTER, None, None),
+            "100" => (&[1, 2], None, None),
+            "late" => (&[0], Some(change), None),
+            "25+new" => (QUARTER, None, Some((change, QUARTER))),
+            "late+new" => (&[0], None, Some((change, QUARTER))),
             _ => panic!("no such share: {share}"),
         };
-        Schedule { order, at: 0, change }
+        Schedule { order, at: 0, change, renew }
+    }
+
+    /// `+new`, before the first pairing-step that begins at or past its moment. `25+new` keeps its place in the order
+    fn renew(&mut self, solver: &mut Solver) {
+        if let Some((moment, order)) = self.renew
+            && solver.touches >= moment
+            && solver.pairings[self.order[self.at]].steps % (2 * HOLD) == 0
+        {
+            for table in &mut solver.tables[..2] {
+                for e in &mut table.entries {
+                    e.sums = [0.0; 2];
+                }
+            }
+            if self.order != order {
+                (self.order, self.at) = (order, 0);
+            }
+            self.renew = None;
+        }
     }
 
     /// One traversal
     fn step(&mut self, solver: &mut Solver) {
+        self.renew(solver);
         let c = self.order[self.at];
         solver.step(c);
         if solver.pairings[c].steps % (2 * HOLD) == 0 {
             self.at = (self.at + 1) % self.order.len();
             if self.change.is_some_and(|change| solver.touches >= change) {
-                *self = Schedule { order: QUARTER, at: 0, change: None };
+                *self = Schedule { order: QUARTER, at: 0, change: None, renew: None };
             }
         }
     }
@@ -571,6 +600,12 @@ fn command() {
     let pair = |training: &'static str| -> [&'static str; 2] { training.split(',').collect::<Vec<_>>().try_into().unwrap() };
     let kept = |i: usize| -> &'static str { args[i].clone().leak() };
     let a_step = 2 * game.stages as u64 + 2;
+    // MEMORY:SHARE or MEMORY:SHARE@WORK, the work at which `late` and `+new` change
+    let arm = |i: usize| {
+        let (memory, share) = arg(i).split_once(':').unwrap();
+        let (share, at) = share.split_once('@').unwrap_or((share, "1000"));
+        (memory, share, Schedule::new(share, if at == "never" { u64::MAX } else { target(at) }))
+    };
     match arg(0) {
         "run" => {
             let mut out = std::io::stdout().lock();
@@ -625,10 +660,9 @@ fn command() {
             writeln!(out, "memory,share,seed,target,steps_c,steps_x1,steps_x2,touches,average1,average2,last1,last2").unwrap();
             let works: Vec<&str> = arg(4).split(',').collect();
             for i in 5..args.len() {
-                let (memory, share) = arg(i).split_once(':').unwrap();
                 for seed in arg(3).split(',') {
+                    let (memory, share, mut schedule) = arm(i);
                     let mut solver = Solver::mixed(&game, memory, seed.parse().unwrap(), target(works[works.len() - 1]) / a_step + 1);
-                    let mut schedule = Schedule::new(share, target("1000"));
                     for work in &works {
                         while solver.touches < target(work) {
                             schedule.step(&mut solver);
@@ -667,6 +701,15 @@ fn command() {
             // S1 learns in C and X1, S2 in C and X2; each one's average grows while the other side traverses, as often
             let [c, x1, x2] = [0, 1, 2].map(|c| solver.pairings[c].steps as f64 / 2.0);
             save(arg(7), &means(&solver, [c + x1, c + x2], [c + x1, c + x2]));
+        }
+        "average" => {
+            let (memory, _, mut schedule) = arm(5);
+            let most = target(arg(4));
+            let mut solver = Solver::mixed(&game, memory, arg(3).parse().unwrap(), most / a_step + 1);
+            while solver.touches < most {
+                schedule.step(&mut solver);
+            }
+            save(arg(6), &solver.tables[..2].iter().flat_map(|t| t.spread(&t.policy(true))).collect::<Vec<_>>());
         }
         what => panic!("no such command: {what}"),
     }
