@@ -1,0 +1,239 @@
+what,form,measure,draw,ln
+"Five cards over three, both numbers of raises",old,lag,11829,-0.45318170574724037
+"Five cards over three, both numbers of raises",old,lag,35945,1.6402638444197262
+"Five cards over three, both numbers of raises",old,lag,46302,-1.00889538342178
+"Five cards over three, both numbers of raises",old,lag,59824,-1.0511936542539337
+"Five cards over three, both numbers of raises",old,lag,83994,2.170987201758316
+"Five cards over three, both numbers of raises",old,raw,11829,0.985167395069213
+"Five cards over three, both numbers of raises",old,raw,35945,2.1357805704834893
+"Five cards over three, both numbers of raises",old,raw,46302,0.9270361794565438
+"Five cards over three, both numbers of raises",old,raw,59824,1.3352979446942386
+"Five cards over three, both numbers of raises",old,raw,83994,2.6327554670612985
+"Five cards over three, both numbers of raises",new,lag,15010,0.12839804727825965
+"Five cards over three, both numbers of raises",new,lag,18858,0.12979007779494256
+"Five cards over three, both numbers of raises",new,lag,22507,-0.06314902205030437
+"Five cards over three, both numbers of raises",new,lag,23403,0.3163003121517053
+"Five cards over three, both numbers of raises",new,lag,25052,0.4086348478998484
+"Five cards over three, both numbers of raises",new,lag,55642,0.2805800966840053
+"Five cards over three, both numbers of raises",new,lag,69682,-0.32449053589754273
+"Five cards over three, both numbers of raises",new,lag,75489,0.42683734512652016
+"Five cards over three, both numbers of raises",new,lag,77904,0.2483062065677435
+"Five cards over three, both numbers of raises",new,lag,79730,-0.18069015997575621
+"Five cards over three, both numbers of raises",new,lag,80585,0.2805148362783454
+"Five cards over three, both numbers of raises",new,lag,95750,-0.1895136181969861
+"Five cards over three, both numbers of raises",new,raw,15010,0.4234690956871847
+"Five cards over three, both numbers of raises",new,raw,18858,0.2527129284506118
+"Five cards over three, both numbers of raises",new,raw,22507,-0.02406032054045415
+"Five cards over three, both numbers of raises",new,raw,23403,0.5713626394099593
+"Five cards over three, both numbers of raises",new,raw,25052,0.5171858024558484
+"Five cards over three, both numbers of raises",new,raw,55642,0.20738594961064072
+"Five cards over three, both numbers of raises",new,raw,69682,-0.036572672911237
+"Five cards over three, both numbers of raises",new,raw,75489,1.0019015826034634
+"Five cards over three, both numbers of raises",new,raw,77904,0.4401798942069206
+"Five cards over three, both numbers of raises",new,raw,79730,-0.014050058016316758
+"Five cards over three, both numbers of raises",new,raw,80585,0.55169247932171
+"Five cards over three, both numbers of raises",new,raw,95750,0.18700856316190295
+with one raise,old,lag,11829,-2.4552065368632707
+with one raise,old,lag,35945,0.4837877015683669
+with one raise,old,lag,46302,-1.6923690928076973
+with one raise,old,lag,59824,-2.802074700683071
+with one raise,old,lag,83994,1.5563759039595393
+with one raise,old,raw,11829,0.2456802471219639
+with one raise,old,raw,35945,1.0122361740820853
+with one raise,old,raw,46302,0.5985155922938397
+with one raise,old,raw,59824,0.7613591348505393
+with one raise,old,raw,83994,1.7361064474877228
+with one raise,new,lag,15010,0.4154580122360392
+with one raise,new,lag,18858,0.3892758235273961
+with one raise,new,lag,22507,0.10921342189247474
+with one raise,new,lag,23403,0.3466208362310583
+with one raise,new,lag,25052,0.6796634646461324
+with one raise,new,lag,55642,0.4857512060647724
+with one raise,new,lag,69682,-0.7261993985101298
+with one raise,new,lag,75489,0.6729970117820372
+with one raise,new,lag,77904,0.9400100994053382
+with one raise,new,lag,79730,-0.1284722524014712
+with one raise,new,lag,80585,0.6053590354653275
+with one raise,new,lag,95750,0.15578265113380985
+with one raise,new,raw,15010,0.9902395190529001
+with one raise,new,raw,18858,0.23679858748242566
+with one raise,new,raw,22507,-0.1498753845711338
+with one raise,new,raw,23403,0.7042292074912382
+with one raise,new,raw,25052,0.1828622477320554
+with one raise,new,raw,55642,-0.01026963994216512
+with one raise,new,raw,69682,-0.939085229598903
+with one raise,new,raw,75489,1.043995087257251
+with one raise,new,raw,77904,0.3175949114615495
+with one raise,new,raw,79730,-0.2092703295970022
+with one raise,new,raw,80585,0.8145471320112554
+with one raise,new,raw,95750,0.11693141007308139
+with three raises,old,lag,11829,1.54884312536879
+with three raises,old,lag,35945,2.7967399872710854
+with three raises,old,lag,46302,-0.32542167403586264
+with three raises,old,lag,59824,0.6996873921752034
+with three raises,old,lag,83994,2.785598499557093
+with three raises,old,raw,11829,1.7246545430164621
+with three raises,old,raw,35945,3.2593249668848934
+with three raises,old,raw,46302,1.255556766619248
+with three raises,old,raw,59824,1.9092367545379378
+with three raises,old,raw,83994,3.5294044866348737
+with three raises,new,lag,15010,-0.15866191767951987
+with three raises,new,lag,18858,-0.12969566793751097
+with three raises,new,lag,22507,-0.23551146599308348
+with three raises,new,lag,23403,0.28597978807235225
+with three raises,new,lag,25052,0.1376062311535644
+with three raises,new,lag,55642,0.0754089873032382
+with three raises,new,lag,69682,0.07721832671504436
+with three raises,new,lag,75489,0.18067767847100313
+with three raises,new,lag,77904,-0.4433976862698512
+with three raises,new,lag,79730,-0.23290806755004123
+with three raises,new,lag,80585,-0.04432936290863676
+with three raises,new,lag,95750,-0.534809887527782
+with three raises,new,raw,15010,-0.14330132767853065
+with three raises,new,raw,18858,0.2686272694187979
+with three raises,new,raw,22507,0.10175474349022551
+with three raises,new,raw,23403,0.4384960713286805
+with three raises,new,raw,25052,0.8515093571796415
+with three raises,new,raw,55642,0.42504153916344656
+with three raises,new,raw,69682,0.8659398837764289
+with three raises,new,raw,75489,0.9598080779496758
+with three raises,new,raw,77904,0.5627648769522917
+with three raises,new,raw,79730,0.1811702135643687
+with three raises,new,raw,80585,0.2888378266321645
+with three raises,new,raw,95750,0.2570857162507245
+the same with a table,old,lag,11829,-0.42515241786571356
+the same with a table,old,lag,35945,0.19676128960583905
+the same with a table,old,lag,46302,-0.3465861426556508
+the same with a table,old,lag,59824,-0.7083538522094946
+the same with a table,old,lag,83994,0.4590787059245969
+the same with a table,old,raw,11829,1.0131966829507402
+the same with a table,old,raw,35945,0.6922780156696025
+the same with a table,old,raw,46302,1.5893454202226729
+the same with a table,old,raw,59824,1.678137746738678
+the same with a table,old,raw,83994,0.9208469712275793
+the same with a table,new,lag,15010,-0.13012398404848424
+the same with a table,new,lag,18858,0.047261939520357066
+the same with a table,new,lag,22507,-0.07970824828883027
+the same with a table,new,lag,23403,0.014982732842617752
+the same with a table,new,lag,25052,0.19535467541728457
+the same with a table,new,lag,55642,0.061886212364499205
+the same with a table,new,lag,69682,-0.1921713804436621
+the same with a table,new,lag,75489,0.07266606157345779
+the same with a table,new,lag,77904,0.09045755924208154
+the same with a table,new,lag,79730,0.013732139172395241
+the same with a table,new,lag,80585,0.202127458352227
+the same with a table,new,lag,95750,-0.1488767333493075
+the same with a table,new,raw,15010,0.16494706436044115
+the same with a table,new,raw,18858,0.17018479017602584
+the same with a table,new,raw,22507,-0.040619546778980276
+the same with a table,new,raw,23403,0.2700450601008719
+the same with a table,new,raw,25052,0.30390562997328496
+the same with a table,new,raw,55642,-0.011307934708865819
+the same with a table,new,raw,69682,0.09574648254264417
+the same with a table,new,raw,75489,0.647730299050401
+the same with a table,new,raw,77904,0.28233124688125866
+the same with a table,new,raw,79730,0.18037224113183514
+the same with a table,new,raw,80585,0.47330510139559134
+the same with a table,new,raw,95750,0.22764544800958175
+network over table (P3's),old,lag,11829,-0.02802928788152681
+network over table (P3's),old,lag,35945,1.4435025548138871
+network over table (P3's),old,lag,46302,-0.6623092407661292
+network over table (P3's),old,lag,59824,-0.3428398020444391
+network over table (P3's),old,lag,83994,1.7119084958337192
+network over table (P3's),old,raw,11829,-0.028029287881527143
+network over table (P3's),old,raw,35945,1.443502554813887
+network over table (P3's),old,raw,46302,-0.6623092407661291
+network over table (P3's),old,raw,59824,-0.3428398020444394
+network over table (P3's),old,raw,83994,1.7119084958337192
+network over table (P3's),new,lag,15010,0.2585220313267439
+network over table (P3's),new,lag,18858,0.0825281382745855
+network over table (P3's),new,lag,22507,0.016559226238525904
+network over table (P3's),new,lag,23403,0.30131757930908754
+network over table (P3's),new,lag,25052,0.2132801724825638
+network over table (P3's),new,lag,55642,0.2186938843195061
+network over table (P3's),new,lag,69682,-0.13231915545388062
+network over table (P3's),new,lag,75489,0.3541712835530624
+network over table (P3's),new,lag,77904,0.15784864732566195
+network over table (P3's),new,lag,79730,-0.19442229914815146
+network over table (P3's),new,lag,80585,0.07838737792611838
+network over table (P3's),new,lag,95750,-0.04063688484767858
+network over table (P3's),new,raw,15010,0.25852203132674356
+network over table (P3's),new,raw,18858,0.08252813827458594
+network over table (P3's),new,raw,22507,0.016559226238526126
+network over table (P3's),new,raw,23403,0.3013175793090874
+network over table (P3's),new,raw,25052,0.21328017248256348
+network over table (P3's),new,raw,55642,0.21869388431950654
+network over table (P3's),new,raw,69682,-0.13231915545388118
+network over table (P3's),new,raw,75489,0.3541712835530624
+network over table (P3's),new,raw,77904,0.15784864732566195
+network over table (P3's),new,raw,79730,-0.1944222991481519
+network over table (P3's),new,raw,80585,0.0783873779261186
+network over table (P3's),new,raw,95750,-0.0406368848476788
+Three raises over one,old,lag,11829,-0.7999727992970034
+Three raises over one,old,lag,35945,0.5048531591227148
+Three raises over one,old,lag,46302,-1.2538521234712112
+Three raises over one,old,lag,59824,-2.0511065101603427
+Three raises over one,old,lag,83994,0.022357914678343693
+Three raises over one,old,raw,11829,0.9418286769346618
+Three raises over one,old,raw,35945,1.0626294998609707
+Three raises over one,old,raw,46302,1.615132555422664
+Three raises over one,old,raw,59824,-0.004110945628272855
+Three raises over one,old,raw,83994,0.8951037236413499
+Three raises over one,new,lag,15010,-0.5631830856224423
+Three raises over one,new,lag,18858,-0.4659378100661027
+Three raises over one,new,lag,22507,-0.39216348887051566
+Three raises over one,new,lag,23403,-0.48590697932260885
+Three raises over one,new,lag,25052,-0.34226973810133854
+Three raises over one,new,lag,55642,-0.6261687678318495
+Three raises over one,new,lag,69682,-0.9485012197534268
+Three raises over one,new,lag,75489,-0.5878579543183391
+Three raises over one,new,lag,77904,-0.5948426290422464
+Three raises over one,new,lag,79730,-0.531842513130403
+Three raises over one,new,lag,80585,-0.298616746298654
+Three raises over one,new,lag,95750,-0.5840370235213934
+Three raises over one,new,raw,15010,-0.4088641889129607
+Three raises over one,new,raw,18858,-0.0736034683607385
+Three raises over one,new,raw,22507,0.5107271132972651
+Three raises over one,new,raw,23403,0.7553147270829621
+Three raises over one,new,raw,25052,0.3800166883734639
+Three raises over one,new,raw,55642,0.627681967687566
+Three raises over one,new,raw,69682,0.35272330834176335
+Three raises over one,new,raw,75489,0.4065666616613477
+Three raises over one,new,raw,77904,0.27816863621816523
+Three raises over one,new,raw,79730,0.22625384822635075
+Three raises over one,new,raw,80585,-0.7528936958124652
+Three raises over one,new,raw,95750,0.15545626356532738
+"More games, smallest shape (old 13.8 times, new 12 times)",old,lag,11829,-0.7634863625622228
+"More games, smallest shape (old 13.8 times, new 12 times)",old,lag,35945,-0.19011223836090263
+"More games, smallest shape (old 13.8 times, new 12 times)",old,lag,46302,-0.2770546954983786
+"More games, smallest shape (old 13.8 times, new 12 times)",old,lag,59824,0.10922855059817582
+"More games, smallest shape (old 13.8 times, new 12 times)",old,lag,83994,0.07650841054229307
+"More games, smallest shape (old 13.8 times, new 12 times)",old,raw,11829,-0.7634863625622224
+"More games, smallest shape (old 13.8 times, new 12 times)",old,raw,35945,-0.19011223836090263
+"More games, smallest shape (old 13.8 times, new 12 times)",old,raw,46302,-0.2770546954983786
+"More games, smallest shape (old 13.8 times, new 12 times)",old,raw,59824,0.10922855059817493
+"More games, smallest shape (old 13.8 times, new 12 times)",old,raw,83994,0.07650841054229307
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,15010,-0.15548915127971963
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,18858,-0.3739438017697809
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,22507,-0.6145688214243035
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,23403,-0.5419019381419838
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,25052,-0.38063477187307404
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,55642,-0.2612623535515861
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,69682,-1.071791629375679
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,75489,-0.3063181408115856
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,77904,-0.12157298833809316
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,79730,-0.10758672376147382
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,80585,-0.03538479842663689
+"More games, smallest shape (old 13.8 times, new 12 times)",new,lag,95750,-0.47705324717350095
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,15010,-0.15548915127971963
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,18858,-0.37394380176978004
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,22507,-0.614568821424303
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,23403,-0.5419019381419838
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,25052,-0.3806347718730745
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,55642,-0.26126235355158567
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,69682,-1.0717916293756797
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,75489,-0.3063181408115856
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,77904,-0.12157298833809271
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,79730,-0.10758672376147427
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,80585,-0.03538479842663733
+"More games, smallest shape (old 13.8 times, new 12 times)",new,raw,95750,-0.47705324717350095

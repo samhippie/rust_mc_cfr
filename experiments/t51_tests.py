@@ -12,7 +12,7 @@ import t45_tests as T
 from t45_tests import DUEL, SHARP, far, load, reference_run, say
 
 L = new.L
-WORK = "F:/claude-hdd-scratch/rust_mc_cfr-lab/t51/tests/"
+WORK = "F:/claude-hdd-scratch/rust_mc_cfr-lab/t51/v2/tests/"
 T.WORK = WORK
 
 
@@ -76,13 +76,13 @@ def test_off():
 
 def test_games():
     exact, mixed = reference_run(SHARP, 7); levels = []
-    for n in (3612, 11180, 15480, 49880, 50000):
+    for n in (3612, 11180, 15480, 49880, 50000, 5160, 13760, 22704, 61920):
         with Watch() as w: rows, _ = go(SHARP, f"games:{n}", 7, exact, mixed)
         each = torch.tensor(w.games)                                        # pass, minibatch, run
         whole = (each[:, :16].sum(1) == n).all() and (each[:, 16:].sum(1) == n).all() and each.shape == (7, 32, 2)
         levels.append(rows[0][2])
         say(f"{n} games a pass", whole and each.min() >= n // 16 and each.max() <= -(-n // 16), f"both rounds over the batch have exactly {n} games, minibatches of {int(each.min())} to {int(each.max())}")
-    say("games change the run", len(set(levels)) == 5, "five different levels after 7 passes")
+    say("games change the run", len(set(levels)) == 9, "nine different levels after 7 passes")
 
 
 def test_share():

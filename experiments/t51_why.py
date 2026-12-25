@@ -9,6 +9,7 @@ import math
 import sys
 
 sys.dont_write_bytecode = True
+sys.argv.append("v1")                                                       # it is about the first version only
 
 import t51_runs as R                                                        # first
 import t51_tables as T

@@ -3,20 +3,21 @@
     python experiments/t51_runs.py time        one part of each kind on the first draw, one after the other: seconds, and a price for the whole. Prints no result
     python experiments/t51_runs.py first       the first five draws in all arms
     python experiments/t51_runs.py spreads     from them ONLY the spreads between draws that the plan asks for, and whether to go on
-    python experiments/t51_runs.py rest        the other fifteen; only if `spreads` said so
+    python experiments/t51_runs.py rest        the others; only if `spreads` said so
     python experiments/t51_runs.py holes       hole factors of all network runs (t51_learn.py)
     python experiments/t51_runs.py again       one part of each learner once more, compared bit for bit
     python experiments/t51_runs.py status
 
-Plan and amendments: research_topics_5/51-what-makes-a-game-hard-for-a-network.md in claude-scratch. Games: t51_games.py. Trainer: t45_learn.py through t51_learn.py, 1,000 passes,
+With `v1` behind the command it is the first, stopped version (t51_games.py). Plan and amendments: research_topics_5/51-what-makes-a-game-hard-for-a-network.md in claude-scratch. Games: t51_games.py. Trainer: t45_learn.py through t51_learn.py, 1,000 passes,
 seeds 1 and 2 side by side, averaged weights beside every run. Tables and verdicts: t51_tables.py. A part is one arm on one game: HOME/parts/SEED-CARDS-RAISES-ARM.csv
 (readings), .f64 and .json (policies after every 100th pass, of the network and of its averaged weights). Finished parts aren't made again, so every call can be ended and repeated.
 
-ARMS. `practice`: 43 games an infoset and pass (GAMES). `table`: the same with a table. `games`: 50,000 games on the three smaller shapes; on the largest `practice` stands for it.
+ARMS. `practice`: 43 games an infoset and pass (GAMES). `table`: the same with a table. `games`: 61,920 games (first version 50,000) on the three smaller shapes; on the largest
+`practice` stands for it.
 `plain` and `share`: the largest shape with a pull of 0.027, the second with 5% uniform play in the copy. The exact update for lag, holes and exact play always has the pull 0.1.
 
 PROCESSES. All at idle priority, one thread and one core each (without that two parts were each 40% slower than one alone), no graphics card. At most two until 03:25, then four, but two again while the ML session's training logs or something else on this
-machine uses more than two cores. A training without a level: nothing starts until ours have ended and it has done six more iterations, whose median is its level. If the median
+machine uses more than two cores, and while a Python process of the ML session is there (its command line names randbats9 or pokesim-learner), logging or not. A training without a level: nothing starts until ours have ended and it has done six more iterations, whose median is its level. If the median
 of its last six is more than 5% above that, the driver stops. It also stops if the next part would probably cross 4 core-hours.
 """
 
@@ -36,7 +37,7 @@ import pandas as pd
 
 G, HOME, RESULTS, SHAPES = S.G, S.HOME, S.RESULTS, S.SHAPES
 LEARN, PARTS, EXACT, HOLES, AGAIN = S.ROOT / "experiments/t51_learn.py", HOME / "parts", HOME / "exact", HOME / "holes", HOME / "again"
-GAMES = {(3, 1): 3612, (5, 1): 11180, (3, 3): 15480, (5, 3): 49880}
+GAMES = S.PRACTICE
 LARGEST, SMALLER, SEEDS, PASSES, FIRST = (5, 3), [(3, 1), (5, 1), (3, 3)], (1, 2), 1000, 5
 AVG = "avg:0.99,avg_from:200"
 ARMS = {"practice": SHAPES, "table": SHAPES, "games": SMALLER, "plain": [LARGEST], "share": [LARGEST]}
@@ -45,7 +46,7 @@ EARLY = (3, 25)                                                             # un
 
 
 def games_of(arm, shape):
-    return 50_000 if arm == "games" else GAMES[shape]
+    return S.EQUAL if arm == "games" else GAMES[shape]
 
 
 def settings(arm, shape):
@@ -87,11 +88,57 @@ def iterations(p):
     return [x["iter_s"] for x in map(json.loads, p.read_text().splitlines()) if "iter_s" in x]
 
 
+class Snapshot(ctypes.Structure):
+    _fields_ = [("size", wintypes.DWORD), ("usage", wintypes.DWORD), ("pid", wintypes.DWORD), ("heap", ctypes.c_size_t), ("module", wintypes.DWORD), ("threads", wintypes.DWORD), ("parent", wintypes.DWORD),
+                ("priority", wintypes.LONG), ("flags", wintypes.DWORD), ("name", ctypes.c_wchar * 260)]
+
+
+def processes():
+    """{pid: (parent, name)} of everything that runs; only a look"""
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.CreateToolhelp32Snapshot.restype, k.CreateToolhelp32Snapshot.argtypes = ctypes.c_void_p, [wintypes.DWORD, wintypes.DWORD]
+    k.Process32FirstW.argtypes = k.Process32NextW.argtypes = [ctypes.c_void_p, ctypes.POINTER(Snapshot)]
+    k.CloseHandle.argtypes = [ctypes.c_void_p]
+    h, x, out = k.CreateToolhelp32Snapshot(2, 0), Snapshot(size=ctypes.sizeof(Snapshot)), {}
+    more = k.Process32FirstW(h, ctypes.byref(x))
+    while more:
+        out[x.pid] = x.parent, x.name.lower()
+        more = k.Process32NextW(h, ctypes.byref(x))
+    k.CloseHandle(h)
+    assert os.getpid() in out
+    return out
+
+
+LINES, THEIRS = {}, ("randbats9", "pokesim-learner")                       # the second one covers pokesim-learner-recipes
+
+
+def trainers(match=THEIRS):
+    """Python processes that aren't this driver's and whose command line names the ML session's folders: {pid: command line}. A command line is asked for once a process"""
+    now = processes()
+
+    def ours(pid):
+        seen = set()
+        while pid in now and pid not in seen:
+            if pid == os.getpid():
+                return True
+            seen.add(pid)
+            pid = now[pid][0]
+        return False
+    others = [p for p, (_, name) in now.items() if name.startswith("py") and not ours(p)]
+    for p in [p for p in LINES if p not in others]:
+        del LINES[p]
+    if new := [p for p in others if p not in LINES]:
+        ask = "Get-CimInstance Win32_Process -Filter '" + " or ".join(f"ProcessId={p}" for p in new) + "' | ForEach-Object { \"$($_.ProcessId)`t$($_.CommandLine)\" }"
+        text = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ask], capture_output=True, text=True, creationflags=S.IDLE).stdout
+        LINES.update({int(a): b.replace("\\", "/").lower() for a, _, b in (x.partition("\t") for x in text.splitlines()) if a.strip().isdigit()})
+    return {p: LINES[p] for p in others if any(m in LINES.get(p, "") for m in match)}
+
+
 class Machine:
     """How many processes of ours may run now, and why none may"""
 
     def __init__(self, meter):
-        self.meter, self.stop, self.alone, self.said, self.others = meter, None, None, None, 0.0
+        self.meter, self.stop, self.alone, self.said, self.others, self.look, self.there = meter, None, None, None, 0.0, 0.0, {}
         self.mark = time.time(), self.busy(), meter.seconds()
 
     @staticmethod
@@ -111,6 +158,8 @@ class Machine:
         if now[0] - self.mark[0] > 30:                                      # what others use, over the last half minute
             self.others = ((now[1] - self.mark[1]) - (now[2] - self.mark[2])) / (now[0] - self.mark[0])
             self.mark = now
+        if now[0] - self.look > 25:
+            self.look, self.there = now[0], trainers()
         if (p := log()) is not None:
             file = HOME / "levels.json"
             levels, name, x = json.loads(file.read_text()) if file.exists() else {}, p.parent.name, iterations(p)
@@ -136,6 +185,9 @@ class Machine:
             return 2
         if time.localtime()[3:5] < EARLY:
             return 2
+        if self.there:
+            self.tell(f"a process of the ML session is there without a log yet ({', '.join(map(str, self.there))}): two processes")
+            return 2
         if self.others > 2:
             self.tell(f"others use {self.others:.1f} cores: two processes")
             return 2
@@ -156,7 +208,7 @@ def price(kind, d):
         return float(x.mean())
     if kind[0] == "holes":
         return 8
-    return {(3, 1): 3, (3, 3): 5, (5, 1): 5, (5, 3): 20}[kind[1]] if kind[0] == "exact" else {(3, 1): 40, (5, 1): 50, (3, 3): 55, (5, 3): 100}[kind[1]]
+    return {(3, 1): 3, (3, 3): 5, (5, 1): 5, (5, 3): 20}[kind[1]] if kind[0] == "exact" else {(3, 1): 40, (5, 1): 55, (3, 3): 60, (5, 3): 130}[kind[1]]
 
 
 def run(todo, meter, most=None):
@@ -217,7 +269,7 @@ def time_(meter):
     d = took()
     print(d.groupby(["kind", "cards", "raises"]).agg(cpu=("cpu", "mean"), wall=("wall", "mean"), n=("cpu", "size")).to_string())
     if done:
-        print(f"the other 19 draws would take {forecast(d, S.draws()) / 3600:.2f} core-hours, in all {(S.spent() + forecast(d, S.draws())) / 3600:.2f} with what is spent")
+        print(f"the other draws would take {forecast(d, S.draws()) / 3600:.2f} core-hours, in all {(S.spent() + forecast(d, S.draws())) / 3600:.2f} with what is spent")
 
 
 def first(meter):

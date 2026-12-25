@@ -5,7 +5,7 @@
     python experiments/t51_recount.py verdicts      lag, raw error, hole factors, effects, bands and verdicts, against results/t51-verdicts.json
 
 Written from the plan and shares no code with t51_tables.py, t51_learn.py or the trainer: plain Python and numpy, its own reading of the files, its own NashConv and visits, and other
-random numbers for the bands (so these agree only roughly).
+random numbers for the bands (so these agree only roughly). With `v1` behind the command it reads the first, stopped version.
 """
 import collections
 import csv
@@ -21,8 +21,10 @@ sys.dont_write_bytecode = True
 import numpy as np
 
 ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x40)
-HOME, RESULTS = "F:/claude-hdd-scratch/rust_mc_cfr-lab/t51/", __file__.replace("\\", "/").rsplit("/", 2)[0] + "/results/"
-PLAY = {"31": 3612, "51": 11180, "33": 15480, "53": 49880}                  # games a pass at equal practice
+OLD = "v1" in sys.argv
+sys.argv = [x for x in sys.argv if x != "v1"]
+HOME, RESULTS = "F:/claude-hdd-scratch/rust_mc_cfr-lab/t51/" + ("" if OLD else "v2/"), __file__.replace("\\", "/").rsplit("/", 2)[0] + "/results/" + ("t51-" if OLD else "t51b-")
+LARGE, EQUAL, DRAWS = (49880, 50000, 20) if OLD else (61920, 61920, 12)     # games a pass on the largest shape, on the others at equal games
 ALL = ["31", "51", "33", "53"]
 
 
@@ -30,7 +32,7 @@ class File:
     """One game, from the learner's file"""
 
     def __init__(self, seed, shape):
-        g = json.load(open(f"{HOME}games/signal_seed_{seed}_ranks_{shape[0]}_cap_{shape[1]}_suits_1_rounds_2_independent_0.json"))
+        g = json.load(open(f"{HOME}games/signal_seed_{seed}_ranks_{shape[0]}_cap_{shape[1]}_suits_1_rounds_2_independent_{0 if OLD else 1}.json"))
         self.A, self.who, self.chance, self.pay, self.own, self.legal, self.before = g["actions"], g["player"], g["chance"], g["value"], g["own"], g["legal"], g["before"]
         self.children = collections.defaultdict(list)                       # a slot (or -1) -> the infosets that come next for its player
         for i, b in enumerate(self.before):
@@ -80,7 +82,7 @@ def late(pairs):
 
 
 def seeds():
-    return [int(r["seed"]) for r in csv.DictReader(open(RESULTS + "t51-draws.csv")) if not r["dropped"]]
+    return [int(r["seed"]) for r in csv.DictReader(open(RESULTS + "draws.csv")) if not r["dropped"]]
 
 
 def nash():
@@ -143,7 +145,7 @@ def spreads():
     for r in json.load(open(HOME + "go.json"))["spreads"]:
         x = list(d[r["prediction"], r["measure"]].values())
         sd = statistics.stdev(x)
-        reach = math.exp(1.96 * sd / math.sqrt(20))
+        reach = math.exp(1.96 * sd / math.sqrt(DRAWS))
         same = round(sd, 3) == r["spread"] and round(reach, 3) == r["reach"] and (reach <= 1.5) == r["fine"] and len(x) == r["draws"]
         good &= same
         print(f"{'ok  ' if same else 'FAIL'} {r['prediction']} {r['measure']}: spread {sd:.3f}, chance reaches {reach:.3f}")
@@ -151,7 +153,7 @@ def spreads():
 
 
 def verdicts():
-    found, stored = gather(seeds()), json.load(open(RESULTS + "t51-verdicts.json"))
+    found, stored = gather(seeds()), json.load(open(RESULTS + "verdicts.json"))
     good = True
     for name, holds, against in (("P1", 1.5, 1.15), ("P2", 1.5, 1.15), ("P3", 1.3, 1.1), ("P4", 0.67, 0.87)):
         v = [math.exp(statistics.mean(found[name, m].values())) for m in ("lag", "raw")]
@@ -167,7 +169,7 @@ def verdicts():
     # hole factors, from the kept policies and the games' files
     hole, common = {}, {}
     for s in seeds():
-        for k, arm, games in [("53", "plain", 49880), ("53", "share", 49880), ("53", "practice", 49880), ("31", "games", 50000), ("51", "games", 50000), ("33", "games", 50000)]:
+        for k, arm, games in [("53", "plain", LARGE), ("53", "share", LARGE), ("53", "practice", LARGE), ("31", "games", EQUAL), ("51", "games", EQUAL), ("33", "games", EQUAL)]:
             g, x = File(s, k), kept(s, k, arm)
             seen = [g.visits(x["net", run, t], games) for run in (1, 2) for t in (800, 900, 1000)]
             rare = [statistics.median(v) < 1 for v in zip(*seen)]

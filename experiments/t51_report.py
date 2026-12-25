@@ -2,6 +2,7 @@
 
 import json
 import math
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -11,8 +12,8 @@ import t51_tables as T
 
 ARMS = ["practice", "table", "games", "plain", "share"]
 NAMES = {(3, 1): "3 cards, 1 raise", (5, 1): "5 cards, 1 raise", (3, 3): "3 cards, 3 raises", (5, 3): "5 cards, 3 raises"}
-SAYS = {"P1": "Five cards over three", "P2": "Three raises over one", "P3": "P1's ratio, network over table", "P4": "50,000 games over 3,612, smallest shape"}
-STORED = {"P1": "rank correlation with the lag +0.59; 2.1 times in one fit", "P2": "+0.18; 1.9 times in one fit", "P3": "", "P4": "5 times more games: 0.63 to 0.83, two games", "P5": "four picked games, pull 0.1: factors 1.7 to 4.8"}
+SAYS = {"P1": "Five cards over three", "P2": "Three raises over one", "P3": "P1's ratio, network over table", "P4": f"{R.S.EQUAL:,} games over {R.GAMES[3, 1]:,}, smallest shape"}
+STORED = {"P1": "rank correlation with the lag +0.59; 2.1 times in one fit", "P2": "+0.18; 1.9 times in one fit", "P3": "", "P4": "5 times more games a pass: 0.63 to 0.83, two games", "P5": "four picked games, pull 0.1: factors 1.7 to 4.8"}
 
 
 def grid(head, rows):
@@ -47,14 +48,15 @@ def tables():
     draws = R.S.draws()
     if missing := [j[0].stem for j in R.jobs(draws) if not j[0].exists()]:
         raise SystemExit(f"{len(missing)} parts are missing, nothing is opened")
-    runs, holes, traits = T.read(draws, ARMS), hole_rows(draws), pd.read_csv(R.RESULTS / "t51-traits.csv")
+    runs, holes, traits = T.read(draws, ARMS), hole_rows(draws), pd.read_csv(R.S.TRAITS)
     out, stored, by_draw = build(runs, holes, traits)
-    runs.to_csv(R.RESULTS / "t51-runs.csv.gz", index=False)
-    holes.to_csv(R.RESULTS / "t51-holes.csv.gz", index=False)
-    by_draw.to_csv(R.RESULTS / "t51-effects.csv.gz")
-    (R.RESULTS / "t51-verdicts.json").write_text(json.dumps(stored, indent=1))
+    here = R.RESULTS / R.S.PREFIX
+    runs.to_csv(f"{here}-runs.csv.gz", index=False)
+    holes.to_csv(f"{here}-holes.csv.gz", index=False)
+    by_draw.to_csv(f"{here}-effects.csv.gz")
+    Path(f"{here}-verdicts.json").write_text(json.dumps(stored, indent=1))
     out += [f"{R.S.spent() / 60:.1f} core-minutes in all."]
-    (R.RESULTS / "t51-tables.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    Path(f"{here}-tables.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print("\n".join(out))
 
 
@@ -82,6 +84,9 @@ def build(runs, holes, traits):
     out += grid(["", "Lag", "Raw error", "Holds, against", "Verdict", "Stored games"], rows)
     small = runs[(runs.arm == "practice") & (runs.seed == 1) & (runs.exact < T.FLOOR)]
     out += [f"Games without a lag, because the exact update is under 10⁻⁶ of the payoff range: {len(small)}" + (" (" + ", ".join(f"{r.draw} with {NAMES[r.cards, r.raises]}" for r in small.itertuples()) + ")" if len(small) else "") + ". P3 and P4 compare runs on the same game, so lag and raw error are one number there.", ""]
+    far = {n: [math.exp(1.96 * x[m].std(ddof=1) / math.sqrt(len(x[m]))) for m in ("lag", "raw")] for n, x in e.items()}
+    line = {n: max(T.LINES[n][0], 1 / T.LINES[n][0]) for n in e}
+    out += ["Chance's reach by the spread of all these draws (lag, raw error): " + ", ".join(f"{n} {a:.2f} and {b:.2f}{f', **over its line of {line[n]:.2f}: chance alone could have hidden it**' if max(a, b) > line[n] else ''}" for n, (a, b) in far.items()) + ".", ""]
     out += ["### With and without a random table, and by kind", "", "*By kind:* the band if whole kinds of three-card games are redrawn, not single draws (t51_traits.py). No verdict uses it.", ""]
     rows = []
     for n, x in e.items():
@@ -95,10 +100,10 @@ def build(runs, holes, traits):
         rows.append(["P5", f"hole factor, {a}", f"{ratio(y[t])}, {int(t.sum())}", " and ".join(f"{math.exp(v):.2f}" for v in y[~t]) or "none", "{:.2f} to {:.2f}".format(*map(math.exp, T.band_by(y, kinds.reindex(y.index)))), f"{int((y > 0).sum())} of {len(y)}", f"{math.exp(y.min()):.2f} to {math.exp(y.max()):.2f}", f"{y.std(ddof=1):.2f}"])
     out += grid(["", "", "With a table, draws", "Without, each draw", "Band by kind", "Draws above 1", "Lowest and highest draw", "Spread of ln between draws"], rows)
     k = traits[traits.raises == 1].groupby("cards").kind.nunique()
-    out += [f"Different games but for the cards' names: {k[3]} among the 20 with three cards, {k[5]} among the 20 with five (either number of raises).", ""]
+    out += [f"Different games but for the cards' names: {k[3]} among the {len(draws)} with three cards, {k[5]} among the {len(draws)} with five (either number of raises).", ""]
 
     # levels
-    out += ["## Errors by shape and arm", "", "Geometric means over 20 draws and two seeds.", ""]
+    out += ["## Errors by shape and arm", "", f"Geometric means over {len(draws)} draws and two seeds.", ""]
     rows, g = [], runs.assign(lag=runs.raw / runs.exact, gauge=runs.raw / runs.average)
     geo = lambda x: math.exp(np.log(x).mean())                              # noqa: E731
     for k in T.SHAPES:
@@ -109,7 +114,7 @@ def build(runs, holes, traits):
     out += grid(["Shape", "Arm", "Games a pass", "Exact update", "Raw error", "Averaged weights", "Lag", "Seconds a run"], rows)
 
     # holes
-    out += ["## How common are holes?", "", "50,000 games a pass on every shape (49,880 on the largest), pull 0.1. *Hole factor:* the error after pass 1,000 over that with exact play at the rare places.", ""]
+    out += ["## How common are holes?", "", f"{R.S.EQUAL:,} games a pass on every shape{' (49,880 on the largest)' if R.S.VERSION == 1 else ''}, pull 0.1. *Hole factor:* the error after pass 1,000 over that with exact play at the rare places.", ""]
     rows, stored["common"] = [], {}
     for who in ("net", "avg"):
         for k in T.SHAPES:
@@ -139,7 +144,7 @@ def build(runs, holes, traits):
     for name, x in (("network, equal practice", p), ("network, equal games", m), ("table, equal practice", t)):
         rows.append([name, ratio((x[5, 1] - x[3, 1] + x[5, 3] - x[3, 3]) / 2), ratio((x[3, 3] - x[3, 1] + x[5, 3] - x[5, 1]) / 2)])
     out += grid(["How the gauge changes", "Five cards over three", "Three raises over one"], rows)
-    out += ["More games (50,000 over equal practice): " + ", ".join(f"{NAMES[k]} {ratio(m[k] - p[k])}" for k in R.SMALLER) + ".", ""]
+    out += [f"More games ({R.S.EQUAL:,} over equal practice): " + ", ".join(f"{NAMES[k]} {ratio(m[k] - p[k])}" for k in R.SMALLER) + ".", ""]
 
     # exploring: mixing
     out += ["## Exploring: how often exact play mixes", "", f"Solutions with a NashConv of at most {traits.nash_conv.max():.0e} of the payoff range. *Share:* of play at places where no action has 98%.", ""]
@@ -162,5 +167,5 @@ def build(runs, holes, traits):
         lo, hi = np.nanquantile(z, (.05, .95), axis=0)
         one = both(wide, mix)
         rows.append([what, *(f"{one[c]:+.2f} ({lo[c]:+.2f} to {hi[c]:+.2f})" for c in (0, 1)), *(f"{T.ranks(wide[np.isfinite(wide[:, c]), c], mix[np.isfinite(wide[:, c]), c]):+.2f}" for c in range(4))])
-    out += ["Rank correlation of the share with what the network does at equal practice, bands over the draws:", ""] + grid(["", "All 80 games", "Mean of the four shapes", *NAMES.values()], rows)
+    out += ["Rank correlation of the share with what the network does at equal practice, bands over the draws:", ""] + grid(["", f"All {4 * len(draws)} games", "Mean of the four shapes", *NAMES.values()], rows)
     return out, stored, pd.DataFrame(by_draw).rename_axis("draw").join(table).join(kinds)

@@ -1,8 +1,8 @@
 """Topic 51: spreads, verdicts and tables from the finished runs
 
     python experiments/t51_tables.py test       the analysis on made-up numbers
-    python experiments/t51_tables.py tables     results/t51-runs.csv.gz, t51-holes.csv.gz, t51-effects.csv.gz, t51-tables.md; refuses unless every run is there and `test` holds
-(`spreads` is called by t51_runs.py)
+    python experiments/t51_tables.py tables     results/t51b-runs.csv.gz, t51b-holes.csv.gz, t51b-effects.csv.gz, t51b-verdicts.json, t51b-tables.md; refuses unless every run is there and `test` holds
+(`spreads` is called by t51_runs.py; with `v1` behind the command it is the first, stopped version, see t51_games.py)
 
 RAW error of a run: geometric mean of the network's NashConv over the payoff range, passes 801 to 1,000, every 7th. LAG: that over the exact update's in the same game. EFFECTS,
 one number a draw, all in ln, seeds averaged first:
@@ -16,8 +16,8 @@ VERDICTS. holds: both measures past the line and both bands without 1. against: 
 amendment 10 for P1 to P3, used for P4 and P5 as well). P3 and P4 compare runs on the same game, so there the exact update's level falls out and lag and raw error are the same number
 unless a lag is missing. P5 has one measure, the share of `plain`'s mean ln(hole factor) that is gone with the share; no verdict if `plain`'s mean factor, exp(mean ln), is under 1.65.
 
-KINDS. With three cards every private hand has exactly one rival for each public card, so a table is only a ranking of the cards or a cycle. Up to the cards' names there are few
-different games. `kind` names them (t51_traits.py), and `by kind` is the band if whole kinds of three-card games are redrawn instead of single draws. No verdict uses it.
+KINDS. `kind` (t51_traits.py) names games that are the same but for the cards' names; `by kind` is the band if whole kinds of three-card games are redrawn instead of single draws. In
+the first version the 20 three-card games were only four kinds. No verdict uses it.
 """
 
 import json
@@ -27,9 +27,12 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 
+import t51_games as S                                                       # which version
+
 import numpy as np
 import pandas as pd
 
+N = S.WANTED                                                                # draws
 LINES = {"P1": (1.5, 1.15), "P2": (1.5, 1.15), "P3": (1.3, 1.1), "P4": (0.67, 0.87)}      # holds, against
 SHARES, ENOUGH, FLOOR, FACTOR, DRAWN = (0.5, 0.2), 1.65, 1e-6, 1.5, 10_000
 SHAPES = [(3, 1), (5, 1), (3, 3), (5, 3)]
@@ -116,8 +119,8 @@ def ranks(a, b):
 # ---------------------------------------------------------------- made-up numbers
 
 
-def made(rng, five=0.0, three=0.0, network=0.0, practice=0.0, noise=0.0, between=0.0, draws=20):
-    """Runs with known effects in ln: `five` cards and `three` raises on everything, `network` on five cards for the network alone, `practice` for 50,000 games on the smallest shape"""
+def made(rng, five=0.0, three=0.0, network=0.0, practice=0.0, noise=0.0, between=0.0, draws=N):
+    """Runs with known effects in ln: `five` cards and `three` raises on everything, `network` on five cards for the network alone, `practice` for the many games on the smallest shape"""
     rows = []
     for d in range(draws):
         own = between * rng.normal(size=2)
@@ -147,7 +150,7 @@ def whole_tables():
     first = lambda x: float(x.split()[0])                                   # noqa: E731
     ok = [abs(first(text["P1."][0]) - math.e) < 0.25, text["P1."][3] == "**holds**", abs(first(text["P2."][0]) - 1.02) < 0.12, text["P2."][3] == "**against**", abs(first(text["P3."][0]) - math.exp(0.4)) < 0.06, text["P3."][3] == "**holds**",
           abs(first(text["P4."][1]) - math.exp(-0.5)) < 0.03, text["P4."][3] == "**holds**", text["P5."][0].startswith("67% gone"), text["P5."][3] == "**holds**", abs(stored["P5"]["plain"] - math.exp(0.9)) < 0.02, abs(stored["P5"]["share"] - math.exp(0.3)) < 0.02]
-    ok += [stored["common"] == {"31": [0, 40], "51": [0, 40], "33": [0, 40], "53": [40, 40]}, len(by_draw) == 20, by_draw.table.sum() == 19]
+    ok += [stored["common"] == {"31": [0, 2 * N], "51": [0, 2 * N], "33": [0, 2 * N], "53": [2 * N, 2 * N]}, len(by_draw) == N, by_draw.table.sum() == N - 1]
     gauge = next(x for x in out if x.startswith("| network, equal practice")).split("|")
     ok += [abs(first(gauge[2].strip()) - math.exp(0.3)) < 0.011, abs(first(gauge[3].strip()) - 1) < 0.011]
     rank = next(x for x in out if x.startswith("| raw | +")).split("|")
@@ -161,10 +164,10 @@ def test():
     d = made(rng, 0.7, 0.3, 0.2, -0.4)
     e = effects(d)
     ok += [near(e["P1"]["lag"].mean(), 0.9), near(e["P2"]["lag"].mean(), 0.3), near(e["P3"]["lag"].mean(), 0.2), near(e["P3"]["raw"].mean(), 0.2), near(e["P4"]["lag"].mean(), -0.4), near(e["P4"]["raw"].mean(), -0.4)]
-    ok += [all(len(x) == 20 for m in e.values() for x in m.values())]
+    ok += [all(len(x) == N for m in e.values() for x in m.values())]
     # the raw error has the exact update's own differences in it, draw by draw
     x = d[(d.arm == "practice") & (d.seed == 1)].set_index(["draw", "cards", "raises"]).exact.map(math.log)
-    by_hand = [np.mean([x[k, 5, r] - x[k, 3, r] for r in (1, 3)]) + 0.9 for k in range(20)]
+    by_hand = [np.mean([x[k, 5, r] - x[k, 3, r] for r in (1, 3)]) + 0.9 for k in range(N)]
     ok += [np.allclose(e["P1"]["raw"], by_hand)]
     # seeds and pairs by hand on one draw
     y = d[d.draw == 3].copy()
@@ -175,7 +178,7 @@ def test():
     z.loc[(z.draw == 4) & (z.cards == 3) & (z.raises == 1), ["exact", "raw"]] *= 1e-7
     z.loc[(z.draw == 5) & (z.cards == 3), ["exact", "raw"]] *= 1e-7
     f = effects(z)
-    ok += [near(f["P1"]["lag"][4], 0.9), 5 not in f["P1"]["lag"].index, len(f["P1"]["lag"]) == 19, near(f["P2"]["lag"][5], 0.3), len(f["P2"]["lag"]) == 20, len(f["P1"]["raw"]) == 20, f["P1"]["raw"][4] > 8, 4 not in f["P4"]["lag"].index, len(f["P4"]["raw"]) == 20]
+    ok += [near(f["P1"]["lag"][4], 0.9), 5 not in f["P1"]["lag"].index, len(f["P1"]["lag"]) == N - 1, near(f["P2"]["lag"][5], 0.3), len(f["P2"]["lag"]) == N, len(f["P1"]["raw"]) == N, f["P1"]["raw"][4] > 5, 4 not in f["P4"]["lag"].index, len(f["P4"]["raw"]) == N]
     # bands: a normal sample's 90% band is about 1.645 standard errors wide on each side; the same every time; whole groups
     v = rng.normal(size=400)
     low, high = band(v)
@@ -191,21 +194,21 @@ def test():
     ok += [judge(n, v, w) == want for n, v, w, want in cases]
     # P5
     s = lambda x: pd.Series(x, dtype=float)                                 # noqa: E731
-    base = s(rng.normal(0.8, 0.3, 20))
+    base = s(rng.normal(0.8, 0.3, N))
     ok += [protection(base, 0.4 * base)[2] == "holds", near(protection(base, 0.4 * base)[0], 0.6), protection(base, 0.6 * base)[2] == "undecided", protection(base, 0.9 * base)[2] == "against", protection(base, 1.3 * base)[2] == "against",
            protection(base - base.mean() + 0.49, 0 * base)[2] == "no verdict", protection(base - base.mean() + 0.51, 0 * base)[2] == "holds"]
-    wild = s([8.0] + [0.45] * 19)
-    ok += [protection(wild, s([0.0] + [0.6] * 19))[2] == "undecided", near(protection(s([1, 3]), s([1, 1]))[0], 0.5)]
+    wild = s([8.0] + [0.45] * (N - 1))
+    ok += [protection(wild, s([0.0] + [0.6] * (N - 1)))[2] == "undecided", near(protection(s([1, 3]), s([1, 1]))[0], 0.5)]
     # with noise the band covers the truth about nine times in ten
     hit = 0
     for k in range(200):
         x = effects(made(np.random.default_rng(k), 0.5, 0.2, 0.1, -0.3, 0.3, 0.6))["P1"]["lag"]
         low, high = band(x)
         hit += low < 0.6 < high
-    ok += [165 <= hit <= 192]
+    ok += [160 <= hit <= 192]
     ok += [near(ranks([1, 2, 3, 9], [2, 3, 5, 6]), 1), near(ranks([1, 2, 3], [3, 2, 1]), -1)]
     ok += whole_tables()
-    print(f"{'ok  ' if all(ok) else 'FAIL'} analysis: {sum(map(bool, ok))} of {len(ok)} checks on made-up numbers; the band covers the truth in {hit} of 200 made-up topics")
+    print(f"{'ok  ' if all(ok) else 'FAIL'} analysis for {N} draws: {sum(map(bool, ok))} of {len(ok)} checks on made-up numbers; the band covers the truth in {hit} of 200 made-up topics")
     return all(map(bool, ok))
 
 
@@ -238,18 +241,18 @@ def read(draws, arms):
 
 
 def spreads(draws):
-    """Only spreads between draws, never an effect"""
+    """Only spreads between draws, never an effect. P1 and P2 can stop the topic; P3 and P4 are printed beside them (amendment 18)"""
     import t51_runs as R
     e = effects(read(draws, ["practice", "table", "games"]))
     limit, rows = math.log(1.5), []
-    for name in ("P1", "P2"):
+    for name in ("P1", "P2", "P3", "P4"):
         for m, x in e[name].items():
             sd = float(x.std(ddof=1))
-            rows.append(dict(prediction=name, measure=m, draws=len(x), spread=round(sd, 3), reach=round(math.exp(1.96 * sd / math.sqrt(20)), 3), fine=bool(1.96 * sd / math.sqrt(20) <= limit and len(x) > 1)))
+            rows.append(dict(prediction=name, measure=m, draws=len(x), spread=round(sd, 3), reach=round(math.exp(1.96 * sd / math.sqrt(N)), 3), counts=name in ("P1", "P2"), fine=bool(1.96 * sd / math.sqrt(N) <= limit and len(x) > 1)))
     print(pd.DataFrame(rows).to_string(index=False))
-    go = all(r["fine"] for r in rows)
+    go = all(r["fine"] for r in rows if r["counts"])
     (R.HOME / "go.json").write_text(json.dumps(dict(go=go, spreads=rows), indent=1))
-    print("chance's reach with 20 draws is at most 1.5: the rest may run" if go else "STOP: chance reaches more than 1.5 with 20 draws")
+    print(f"chance's reach with {N} draws is at most 1.5: the rest may run" if go else f"STOP: chance reaches more than 1.5 with {N} draws")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 """Topic 51, exploring: how often exact play mixes in each game, and which games are the same but for the cards' names
 
-    python experiments/t51_traits.py          -> results/t51-traits.csv, one row for each of the 80 games
+    python experiments/t51_traits.py [v1]          -> results/t51b-traits.csv, one row a game
 
 Mixing: the game is solved with the lab's recommended exact rule (UC, as in t49_traits.py) until NashConv is at most 1e-12 of the payoff range or 20,000 passes. An equilibrium need not
 be the only one.
@@ -8,7 +8,8 @@ be the only one.
   mix_share           the share of play at places where no action has 98%: the chance of being reached in a game, summed over them, over the same sum over all places
   mix_places, places  how many such places are reached with a chance above 1e-6, and how many places are at all
 Kind, from the learner's file alone: who wins the showdown for every pair of private cards and public card. `kind` is the smallest such list over all renamings of the cards, with the bets;
-two games of one shape with the same kind are the same game with the cards' names exchanged. `ranking`: the showdowns follow one order of the cards (as without a table).
+two games of one shape with the same kind are the same game with the cards' names exchanged. `ranking`: the showdowns follow one order of the cards, whatever the public card; `usual`: one
+order, but a card that equals the public one beats all others, as without a table when cards are dealt with replacement.
 """
 
 import itertools
@@ -26,7 +27,7 @@ import t27_noise
 import numpy as np
 import pandas as pd
 
-RUN = S.HOME.parent / "t49" / "bin" / "t30_run-20261222.exe"               # only run, never written
+RUN = S.FIRST_HOME.parent / "t49" / "bin" / "t30_run-20261222.exe"               # only run, never written
 UC = "pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse"
 
 
@@ -81,12 +82,15 @@ def kind(path, bets):
         public = [x[3 + cards:3 + 2 * cards].index(1) for x in (a, b)]
         assert public[0] == public[1] and a[0] == 0 and b[0] == 1 and a[2] == b[2] == 1
         key = *one, public[0]
-        assert win.setdefault(key, value > 0) == (value > 0) and value != 0
-    assert len(win) == cards * (cards - 1) * (cards - 2)
+        sign = (value > 0) - (value < 0)
+        assert win.setdefault(key, sign) == sign and (sign != 0) == (one[0] != one[1])
+    assert len(win) == (cards ** 3 if S.INDEPENDENT else cards * (cards - 1) * (cards - 2))
     keys = sorted(win)
     best = min(tuple(win[p[a], p[b], p[c]] for a, b, c in keys) for p in itertools.permutations(range(cards)))
-    order = any(all(win[a, b, c] == (p[a] > p[b]) for a, b, c in keys) for p in itertools.permutations(range(cards)))
-    return f"{bets}|{int(''.join(map(str, map(int, best))), 2):x}", order
+    def follows(strength):
+        return any(all(win[a, b, c] == (strength(p, a, c) > strength(p, b, c)) - (strength(p, a, c) < strength(p, b, c)) for a, b, c in keys) for p in itertools.permutations(range(cards)))
+    order, usual = follows(lambda p, a, c: p[a]), follows(lambda p, a, c: p[a] + cards * (a == c))
+    return f"{bets}|{int(''.join(str(x + 1) for x in best), 3):x}", order, usual
 
 
 if __name__ == "__main__":
@@ -96,11 +100,11 @@ if __name__ == "__main__":
     for s in S.draws():
         for k in S.SHAPES:
             bets = d.bets[s] if "-" in str(d.bets[s]) else f"{d.bets[s]}-{d.bets[s]}"
-            what, order = kind(S.json_of(s, k), bets)
-            rows.append(dict(draw=s, cards=k[0], raises=k[1], table=d.table[s], bets=bets, kind=what, ranking=order) | mixing(S.name_of(s, k)))
+            what, order, usual = kind(S.json_of(s, k), bets)
+            rows.append(dict(draw=s, cards=k[0], raises=k[1], table=d.table[s], bets=bets, kind=what, ranking=order, usual=usual) | mixing(S.name_of(s, k)))
     t = pd.DataFrame(rows)
-    t.to_csv(S.RESULTS / "t51-traits.csv", index=False)
+    t.to_csv(S.TRAITS, index=False)
     meter.write()
-    print(t.groupby(["cards", "raises"]).agg(kinds=("kind", "nunique"), ranking=("ranking", "sum"), worst=("nash_conv", "max"), passes=("passes", "max"), mixing=("mix_places", lambda x: (x > 0).sum()), share=("mix_share", "median")).to_string())
-    print(t[(t.cards == 3) & (t.raises == 1)].groupby(["kind", "ranking"]).draw.apply(list).to_string())
+    print(t.groupby(["cards", "raises"]).agg(kinds=("kind", "nunique"), ranking=("ranking", "sum"), usual=("usual", "sum"), worst=("nash_conv", "max"), passes=("passes", "max"), mixing=("mix_places", lambda x: (x > 0).sum()), share=("mix_share", "median")).to_string())
+    print(t[(t.cards == 3) & (t.raises == 1)].groupby(["kind", "usual"]).draw.apply(list).to_string())
     print(f"{meter.seconds():.0f} core-seconds, {time.time() - begun:.0f} s")
