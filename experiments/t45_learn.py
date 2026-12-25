@@ -8,6 +8,7 @@ New here: `ref:ema` with `decay`, the guard for a game without a mixed infoset (
 with the processor time. t45_tests.py shows that everything else gives the same rows bit for bit.
 Topic 51 added `games` for noise:1, `alpha_end`, `share`, `share_end`, `fall`, `avg` and `avg_from`, and `learn` takes `kept_avg`, `start` and `end`. All of it is off
 by default, and off it changes no number (t51_tests.py).
+Topic 54 added `last_copy`, `odd` and `width`, and `learn` takes `keep_at`. The same holds for them (t54_tests.py).
 
 A VARIANT is NAME=key:value,key:value. Keys, with what the lab's program does in brackets:
   kind    table | net | own (one input per infoset)                               [net]
@@ -36,12 +37,20 @@ A VARIANT is NAME=key:value,key:value. Keys, with what the lab's program does in
           goes in a straight line and the share by a constant factor a pass       [0: no fall]
   avg     decay a pass of the weights averaged beside the network, 0 = none. Nothing in training sees them; their policy's level is one more column     [0]
   avg_from   the pass after which that average begins, as the weights of then; 0 = as the starting weights     [200]
+  last_copy  no new copy of the reference after this pass; the one it has then stays to the end. 0 = no such limit     [0]
+  width   of both hidden layers of a network                                      [64]
+  odd     share of a pass's games with an odd seat; only for noise 1 and noisy:all. See ODD OPPONENTS     [0]
 All seeds of a variant run side by side.
+
+ODD OPPONENTS. In a share `odd` of a pass's games one seat plays (its policy + uniform play over the legal actions) / 2 at every decision, player 1 in half of
+them and player 2 in the other half. They take the place of ordinary games. Only the other seat, which plays its policy, learns from such a game: the odd seat's
+decisions count neither in the loss (gain, pull and value, and the number of decisions these are divided by) nor in the advantages' mean and spread. The other
+seat's advantages and returns are those of the game as it was played. Each of the three kinds of games is shuffled on its own and dealt evenly over the minibatches, in every round.
 
 A KIND is what the exact update (alpha 0.1, every 100) copies: last | mean (of the last 50 policies) | logs:DECAY | probs:DECAY (the averaged
 log-probabilities or probabilities, which start as the uniform policy's and take 1 - DECAY of the new policy after each pass).
 """
-import ctypes, math, os, sys, time
+import ctypes, math, os, sys, time, types
 for k in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"): os.environ[k] = "1"
 os.environ["CUDA_VISIBLE_DEVICES"] = "-1"
 import torch
@@ -49,7 +58,7 @@ ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x40); torch.set_nu
 import t29_learn as L
 BATCH, M = 50_000, L.MINIBATCHES
 DEFAULTS = dict(kind="net", rate=None, end=0.1, noise=1, noisy="all", value="shared", layers="shared", games=50000, scale="each", norm=1.0, clip=0.2, ref="own", decay=0.99, window=50, double=0, alpha=0.1, every=100,
-                share=0.0, alpha_end=None, share_end=None, fall=0, avg=0.0, avg_from=200)
+                share=0.0, alpha_end=None, share_end=None, fall=0, avg=0.0, avg_from=200, last_copy=0, width=64, odd=0.0)
 COLUMNS = "game,variant,passes,seed,t,level,exact_at_mixed,exact_at_others,off_mixed,off_others,norm_bites,moved20,spread,step_mixed,seconds"
 
 
@@ -112,8 +121,9 @@ def with_share(game, copy, share):
     return torch.where(game.legal, ((1 - share) * copy.exp() + share * uniform).log(), copy)
 
 
-def learn(game, seeds, passes, o, exact_policies, mixed, keep=None, kept_avg=None, start=None, end=None):
+def learn(game, seeds, passes, o, exact_policies, mixed, keep=None, kept_avg=None, start=None, end=None, keep_at=None):
     """keep: a dict that gets every run's policy after every 100th pass (runs x infosets x actions); kept_avg: the same for the averaged weights, once there are any.
+    keep_at: the passes after which both get one, instead of every 100th.
     start: weights to begin with instead of the seeds' own, one tensor per parameter with the run as its first dimension. The optimizer and the average begin anew,
     and the first copy is the policy of these weights, as in topic 49's branches. The seeds still choose the games. end: a dict that gets the last weights
     (`weights`) and the averaged ones (`avg`), in the form `start` takes.
@@ -121,7 +131,9 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None, kept_avg=Non
     R, table = len(seeds), o["kind"] == "table"
     some, rest = bool(mixed.any()), bool((~mixed).any())
     real = torch.float64 if o["double"] else torch.float32
-    model = (L.Table if table else L.Network)(game, seeds)
+    usual, L.WIDTH = L.WIDTH, o["width"]
+    try: model = (L.Table if table else L.Network)(game, seeds)
+    finally: L.WIDTH = usual
     if o["double"]: model.double(); game.final = game.final.double()
     else: game.final = game.final.float()
     if not table: model.x = model.x.to(real)
@@ -149,6 +161,15 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None, kept_avg=Non
     reference = torch.log_softmax(torch.where(game.legal, 0.0, L.MASKED), 1).to(real).repeat(R, 1, 1)
     batch = o["games"] if o["noise"] == 1 else BATCH
     part = torch.arange(batch) * M // batch
+    odd = min(batch // 2, int(o["odd"] * batch / 2 + 0.5))                 # games in which player 1 is the odd one, and as many with player 2
+    seen = game
+    if odd:                                                                 # counts are then by row (leaf and seat), not by leaf: the seats learn from different games
+        seen = types.SimpleNamespace(NI=game.NI, A=game.A, d_leaf=game.d_row, d_slot=game.d_slot, d_infoset=game.d_infoset)
+        kinds = [batch - 2 * odd, odd, odd]                                 # ordinary games, player 1 odd, player 2 odd
+        part = torch.cat([torch.arange(c) * M // max(1, c) for c in kinds])
+        uniform = game.legal.double() / game.legal.sum(1, keepdim=True)
+        by_row = lambda n: torch.cat([n[0] + n[2], n[0] + n[1]])            # who learns: player 1 unless player 1 is odd, and so player 2
+    keep_at = set(range(100, passes + 1, 100) if keep_at is None else keep_at)
     def now():
         with torch.no_grad():
             logits, v = forward()
@@ -176,13 +197,19 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None, kept_avg=Non
         for r in range(R):
             chances = game.reach(plans[r])
             adv, ret = L.advantages(game, values[r])
-            if o["noise"] == 2: leaves, n = None, torch.poisson((chances * o["games"]).to(real), generator=draws[r])
+            if odd:
+                own, loose = plans[r], game.plan((old[r].double().exp() + uniform) / 2); a, b = game.last
+                ends = [(game.chance * x[a] * y[b]).cumsum(0) for x, y in ((own, own), (loose, own), (own, loose))]
+                u = torch.rand(batch, dtype=torch.float64, generator=draws[r]).split(kinds)
+                leaves = torch.cat([k * game.L + torch.searchsorted(e, x * e[-1], right=True).clamp_max(game.L - 1) for k, (e, x) in enumerate(zip(ends, u))])
+                n = by_row(torch.bincount(leaves, minlength=3 * game.L).view(3, game.L).to(real))
+            elif o["noise"] == 2: leaves, n = None, torch.poisson((chances * o["games"]).to(real), generator=draws[r])
             elif o["noise"]:
                 ends = chances.cumsum(0)
                 leaves = torch.searchsorted(ends, torch.rand(batch, dtype=torch.float64, generator=draws[r]) * ends[-1], right=True).clamp_max(game.L - 1)
                 n = torch.bincount(leaves, minlength=game.L).to(real)
             else: leaves, n = None, (chances * BATCH).to(real)
-            nd = n[game.d_leaf]; mean = (nd * adv).sum() / nd.sum()
+            nd = n[seen.d_leaf]; mean = (nd * adv).sum() / nd.sum()
             played.append((leaves, adv, ret, ((nd * (adv - mean) ** 2).sum() / nd.sum()).sqrt() + 1e-8, n))
         spread = torch.stack([x[3] for x in played])
         whole = None if o["noise"] else [torch.stack(x, 1)[0] for x in zip(*[sums(game, adv, ret, n[:, None], real) for _, adv, ret, _, n in played])]
@@ -190,11 +217,14 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None, kept_avg=Non
             if o["noise"]:
                 parts = []
                 for r, (leaves, adv, ret, _, n) in enumerate(played):
-                    if o["noise"] == 1:
+                    if odd:
+                        order = torch.cat([k + torch.randperm(c, generator=draws[r]) for k, c in zip((0, kinds[0], kinds[0] + odd), kinds)])
+                        weight = by_row(torch.bincount(part + M * leaves[order], minlength=3 * M * game.L).view(3, game.L, M).to(real))
+                    elif o["noise"] == 1:
                         order = torch.randperm(batch, generator=draws[r])
                         weight = torch.bincount(part + M * leaves[order], minlength=M * game.L).view(game.L, M).to(real)
                     else: weight = split(n, draws[r])
-                    parts.append(sums(game, adv, ret, weight, real))
+                    parts.append(sums(seen, adv, ret, weight, real))
                 parts = [torch.stack(x, 1) for x in zip(*parts)]               # minibatch, run, slot or infoset
                 if o["noisy"] != "all":
                     if whole is None: whole = [torch.stack(x, 1)[0] / M for x in zip(*[sums(game, adv, ret, (game.reach(plans[r]) * batch).to(real)[:, None], real) for r, (_, adv, ret, _, _) in enumerate(played)])]
@@ -237,7 +267,7 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None, kept_avg=Non
                 if beside is None: beside = [p.detach().clone() for p in everything]
                 else:
                     for a, p in zip(beside, everything): a.mul_(o["avg"]).add_(p, alpha=1 - o["avg"])
-        if t % o["every"] == 0:
+        if t % o["every"] == 0 and not 0 < o["last_copy"] < t:
             if o["ref"] == "own": reference = old.clone()
             elif o["ref"] == "mean": reference = torch.where(game.legal, gathered.clamp_min(1e-30).log(), old)
             elif o["ref"] == "ema": reference = policy_with(averaged)
@@ -245,10 +275,10 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None, kept_avg=Non
             elif o["ref"] == "exact": reference = exact_policies[t].clamp_min(1e-30).log().to(real).repeat(R, 1, 1)
             else: raise ValueError(o["ref"])
         policies = old.double().exp(); plans = [game.plan(x) for x in policies]
-        if keep is not None and t % 100 == 0: keep[t] = policies.clone()
-        if beside is not None and (t % 7 == 0 or t % 100 == 0):
+        if keep is not None and t in keep_at: keep[t] = policies.clone()
+        if beside is not None and (t % 7 == 0 or t % 100 == 0 or kept_avg is not None and t in keep_at):
             smooth = policy_with(beside).double().exp()
-            if kept_avg is not None and t % 100 == 0: kept_avg[t] = smooth.clone()
+            if kept_avg is not None and t in keep_at: kept_avg[t] = smooth.clone()
         if t % 7 == 0 or t % 100 == 0:
             e = exact_policies[t]
             for r in range(R):
@@ -317,6 +347,8 @@ def options(text):
         if o[k + "_end"] is None: o[k + "_end"] = o[k]
         elif not o["fall"]: raise ValueError(f"{k}_end needs fall")
     if not 0 <= o["share"] < 1 or not 0 <= o["share_end"] <= o["share"] or not 0 <= o["avg"] < 1: raise ValueError("share or avg")
+    if not 0 <= o["odd"] <= 1 or o["odd"] and (o["noise"] != 1 or o["noisy"] != "all"): raise ValueError("odd is a share, for noise:1 and noisy:all")
+    if o["last_copy"] < 0 or o["width"] < 1: raise ValueError("last_copy or width")
     return label, o
 
 
