@@ -1,0 +1,91 @@
+errors,what,recounted,in_the_tables
+decides,share,0.8578570342700778,0.8578570342700778
+decides,from 1 other games,0.7436950988969623,0.7436950988969622
+decides,from 2 other games,0.7836834473325156,0.7836834473325156
+decides,from 4 other games,0.8098785231331815,0.8098785231331815
+decides,from 7 other games,0.8578570342700778,0.8578570342700778
+decides,only from other shapes,0.8093194848629631,0.8093194848629632
+decides,ceiling,0.8918468946646363,0.8918468946646363
+decides,same pairs from other games,0.8286696017936902,0.8286696017936902
+decides,duel alone,0.8624308300395257,0.8624308300395256
+decides,signal alone,0.8633898709985667,0.8633898709985668
+decides,counting pairs of duel:seed=3035,25.0,25.0
+decides,counting pairs of duel:seed=8941,22.0,22.0
+decides,counting pairs of duel:seed=7036,23.0,23.0
+decides,counting pairs of duel:seed=1938,23.0,23.0
+decides,counting pairs of signal:seed=1938,26.0,26.0
+decides,counting pairs of signal:seed=3169,23.0,23.0
+decides,counting pairs of signal:seed=9566,21.0,21.0
+decides,counting pairs of signal:seed=1934,15.0,15.0
+decides,switch pull: games that fit,7.0,7.0
+decides,switch pull: effect,0.5519295748605874,0.5519295748605874
+decides,switch passes: games that fit,0.0,0.0
+decides,switch passes: effect,1.0139931925939112,1.013993192593911
+decides,switch rate: games that fit,4.0,4.0
+decides,switch rate: effect,1.0966243110231442,1.0966243110231433
+decides,switch share: games that fit,8.0,8.0
+decides,switch share: effect,0.3946196903439149,0.394619690343915
+decides,"band, 5%",0.7193194486672747,0.7168737060041408
+decides,"band, 95%",0.8627463478550436,0.8627639751552795
+decides,"only from other shapes: band, 5%",0.6945956217695348,0.6927348014304535
+decides,"only from other shapes: band, 95%",0.8415766841853798,0.8416977225672877
+early,share,0.7229010231441582,0.7229010231441582
+early,from 1 other games,0.6133097159188202,0.6133097159188202
+early,from 2 other games,0.6698428265280177,0.6698428265280177
+early,from 4 other games,0.706987374209097,0.7069873742090969
+early,from 7 other games,0.7229010231441582,0.7229010231441582
+early,only from other shapes,0.710072075775737,0.710072075775737
+early,ceiling,0.8021268376949428,0.8021268376949426
+early,same pairs from other games,0.713050654250148,0.713050654250148
+early,duel alone,0.4875541125541126,0.4875541125541125
+early,signal alone,0.8668001525553013,0.8668001525553013
+early,counting pairs of duel:seed=3035,22.0,22.0
+early,counting pairs of duel:seed=8941,6.0,6.0
+early,counting pairs of duel:seed=7036,18.0,18.0
+early,counting pairs of duel:seed=1938,21.0,21.0
+early,counting pairs of signal:seed=1938,23.0,23.0
+early,counting pairs of signal:seed=3169,15.0,15.0
+early,counting pairs of signal:seed=9566,20.0,20.0
+early,counting pairs of signal:seed=1934,19.0,19.0
+early,switch pull: games that fit,6.0,6.0
+early,switch pull: effect,0.7243390945034519,0.7243390945034517
+early,switch passes: games that fit,5.0,5.0
+early,switch passes: effect,0.8157423604613514,0.815742360461351
+early,switch rate: games that fit,2.0,2.0
+early,switch rate: effect,0.9892970771059735,0.9892970771059735
+early,switch share: games that fit,7.0,7.0
+early,switch share: effect,0.6521956338557068,0.6521956338557067
+early,"band, 5%",0.5664553140096619,0.5664553140096619
+early,"band, 95%",0.833567821067821,0.8332611832611833
+early,"only from other shapes: band, 5%",0.5393949093748865,0.5375313283208021
+early,"only from other shapes: band, 95%",0.8248917748917749,0.8248917748917749
+averaged,share,0.8230520034100597,0.8230520034100597
+averaged,from 1 other games,0.7312332541712337,0.7312332541712337
+averaged,from 2 other games,0.7680485527544351,0.7680485527544351
+averaged,from 4 other games,0.7928865546218488,0.7928865546218488
+averaged,from 7 other games,0.8230520034100597,0.8230520034100597
+averaged,only from other shapes,0.8054907289002557,0.8054907289002557
+averaged,ceiling,0.8742743565262154,0.8742743565262154
+averaged,same pairs from other games,0.7962276001715708,0.7962276001715707
+averaged,duel alone,0.8866666666666667,0.8866666666666667
+averaged,signal alone,0.9007246376811594,0.9007246376811594
+averaged,counting pairs of duel:seed=3035,24.0,24.0
+averaged,counting pairs of duel:seed=8941,24.0,24.0
+averaged,counting pairs of duel:seed=7036,17.0,17.0
+averaged,counting pairs of duel:seed=1938,25.0,25.0
+averaged,counting pairs of signal:seed=1938,24.0,24.0
+averaged,counting pairs of signal:seed=3169,20.0,20.0
+averaged,counting pairs of signal:seed=9566,23.0,23.0
+averaged,counting pairs of signal:seed=1934,20.0,20.0
+averaged,switch pull: games that fit,6.0,6.0
+averaged,switch pull: effect,0.6110863200784515,0.6110863200784518
+averaged,switch passes: games that fit,3.0,3.0
+averaged,switch passes: effect,0.9270377832604499,0.92703778326045
+averaged,switch rate: games that fit,0.0,0.0
+averaged,switch rate: effect,1.0143001156610514,1.0143001156610516
+averaged,switch share: games that fit,8.0,8.0
+averaged,switch share: effect,0.3576212267616406,0.35762122676164065
+averaged,"band, 5%",0.6854166666666667,0.684758631713555
+averaged,"band, 95%",0.8399270034100597,0.8399270034100597
+averaged,"only from other shapes: band, 5%",0.6513480392156863,0.649824168797954
+averaged,"only from other shapes: band, 95%",0.8279544970161978,0.8279544970161978
