@@ -1,0 +1,461 @@
+place,seed,dropped,table,bets
+1,18574,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-2
+2,57787,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4
+3,29429,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4
+4,47203,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2
+5,46302,,True,1
+6,11528,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+7,11829,,False,1-2
+8,19832,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-3
+9,40176,"settled: 3 cards, 1 raise; 3 cards, 3 raises",False,4
+10,75642,"3 cards, 1 raise: tree of signal:seed=29429:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=29429:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+11,76417,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+12,35945,,False,1-4
+13,83397,"3 cards, 1 raise: tree of signal:seed=11829:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=11829:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=11829:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=11829:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-2
+14,48672,"3 cards, 1 raise: tree of signal:seed=4527",False,2-3
+15,21922,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3
+16,28678,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+17,45140,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-4
+18,31988,"3 cards, 1 raise: tree of signal:seed=29429:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=29429:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+19,82932,"settled: 3 cards, 1 raise; 3 cards, 3 raises",False,2
+20,86787,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+21,91254,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+22,78862,"3 cards, 3 raises: tree of signal:seed=11336",True,1
+23,38695,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-1
+24,60441,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2
+25,85059,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2
+26,15060,"settled: 3 cards, 1 raise; 3 cards, 3 raises",False,3
+27,92027,"settled: 3 cards, 1 raise; 3 cards, 3 raises",False,3-4
+28,59277,"settled: 3 cards, 1 raise; 3 cards, 3 raises",False,4-1
+29,86698,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3
+30,30196,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4
+31,92280,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+32,92483,"3 cards, 1 raise: tree of signal:seed=60441:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60441:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+33,60494,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3
+34,83994,,True,1-4
+35,41092,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-4
+36,15691,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3
+37,34652,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+38,45538,"settled: 3 cards, 1 raise; 3 cards, 3 raises",False,2-1
+39,59824,,True,1
+40,10336,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4
+41,74632,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4
+42,69624,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-2
+43,11247,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+44,15697,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-2
+45,79987,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,1-4
+46,83073,,True,1-4
+47,96895,"3 cards, 1 raise: tree of signal:seed=15691:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15691:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+48,30156,"3 cards, 1 raise: tree of signal:seed=74632:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=74632:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+49,78389,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-2
+50,46070,,True,1-1
+51,20923,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2
+52,59774,"3 cards, 1 raise: tree of signal:seed=59277:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59277:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-1
+53,36072,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+54,85680,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-1
+55,72443,"3 cards, 1 raise: tree of signal:seed=86698:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=86698:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-3
+56,33718,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+57,53657,"3 cards, 1 raise: tree of signal:seed=46302:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46302:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+58,27422,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-4
+59,75337,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+60,46187,"3 cards, 1 raise: tree of signal:seed=69624:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=69624:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-2
+61,97476,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3
+62,57611,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+63,92952,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+64,49642,"3 cards, 1 raise: tree of signal:seed=97476:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=97476:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+65,92516,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-1
+66,25335,"3 cards, 1 raise: tree of signal:seed=69624:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=69624:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-2
+67,38629,"3 cards, 1 raise: tree of signal:seed=10336:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=10336:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+68,44185,"3 cards, 1 raise: tree of signal:seed=11829:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=11829:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=11829:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=11829:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-2
+69,32229,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+70,78255,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+71,28823,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-2
+72,99957,"5 cards, 3 raises: tree of signal:seed=61145",False,1-3
+73,91143,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-4
+74,49948,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+75,25215,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+76,45404,"3 cards, 1 raise: tree of signal:seed=59277:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=59277:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59277:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=59277:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-1
+77,36578,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-2
+78,57763,"3 cards, 1 raise: tree of signal:seed=15691:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15691:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+79,55287,"3 cards, 1 raise: tree of signal:seed=20923:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=20923:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+80,32813,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+81,71864,"3 cards, 1 raise: tree of signal:seed=59277:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=59277:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59277:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=59277:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-1
+82,69167,"settled: 3 cards, 3 raises",True,1-1
+83,49211,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+84,52777,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-4
+85,99383,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-4
+86,52965,"3 cards, 1 raise: tree of signal:seed=45538:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45538:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45538:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45538:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-1
+87,28057,"3 cards, 1 raise: tree of signal:seed=15697:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15697:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,4-2
+88,89699,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-1
+89,71536,"3 cards, 1 raise: tree of signal:seed=46302:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46302:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+90,95003,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-3
+91,50049,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+92,98351,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-3
+93,40179,"3 cards, 1 raise: tree of signal:seed=21922:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=21922:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+94,11963,"3 cards, 1 raise: tree of signal:seed=46302:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46302:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+95,32914,"3 cards, 1 raise: tree of signal:seed=11829:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=11829:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=11829:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=11829:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-2
+96,47446,"3 cards, 1 raise: tree of signal:seed=85059:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85059:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+97,31521,"3 cards, 1 raise: tree of signal:seed=52777:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=52777:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+98,50368,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-1
+99,42976,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-3
+100,99771,,True,1-3
+101,44728,"3 cards, 1 raise: tree of signal:seed=59277:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=59277:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59277:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=59277:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-1
+102,47927,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-3
+103,41048,"3 cards, 1 raise: tree of signal:seed=45538:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45538:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-1
+104,79474,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+105,81121,"3 cards, 1 raise: tree of signal:seed=85680:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85680:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,3-1
+106,90688,"3 cards, 1 raise: tree of signal:seed=85059:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85059:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+107,32231,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2
+108,73199,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+109,94177,"3 cards, 1 raise: tree of signal:seed=85059:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85059:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-2
+110,27022,,True,1-2
+111,77872,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-4
+112,57910,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4
+113,32958,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+114,30046,"3 cards, 1 raise: tree of signal:seed=41092:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=41092:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+115,45811,"settled: 3 cards, 1 raise; 3 cards, 3 raises",False,4-3
+116,55985,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-3
+117,67840,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+118,86830,,True,1-3
+119,79218,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+120,66644,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+121,43513,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-2
+122,92424,"3 cards, 1 raise: tree of signal:seed=60441:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60441:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+123,60725,"settled: 3 cards, 1 raise; 3 cards, 3 raises",False,3-2
+124,80771,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-4
+125,95532,"3 cards, 1 raise: tree of signal:seed=80771:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=80771:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-4
+126,16866,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3
+127,88396,"3 cards, 1 raise: tree of signal:seed=60494:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60494:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+128,95488,"3 cards, 1 raise: tree of signal:seed=15697:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15697:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,4-2
+129,91706,,True,1
+130,21049,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+131,21302,"3 cards, 1 raise: tree of signal:seed=92027:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=92027:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=92027:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=92027:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-4
+132,19611,"3 cards, 1 raise: tree of signal:seed=60441:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60441:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+133,32708,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-2
+134,15534,"3 cards, 1 raise: tree of signal:seed=85059:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85059:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+135,61337,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+136,70898,,True,1-2
+137,81084,"3 cards, 1 raise: tree of signal:seed=18574:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=18574:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+138,18578,"3 cards, 1 raise: tree of signal:seed=9217",True,1
+139,48382,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+140,57882,"3 cards, 1 raise: tree of signal:seed=9217",True,1
+141,43054,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+142,51820,"3 cards, 1 raise: tree of signal:seed=80771:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=80771:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-4
+143,65129,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+144,58879,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+145,37969,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+146,40985,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=60725:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=60725:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-2
+147,34929,"3 cards, 1 raise: tree of signal:seed=98351:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=98351:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-3
+148,41539,"3 cards, 1 raise: tree of signal:seed=4527",False,2-3
+149,36243,"3 cards, 1 raise: tree of signal:seed=57910:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=57910:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+150,25904,"3 cards, 1 raise: tree of signal:seed=57910:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=57910:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+151,27529,"3 cards, 1 raise: tree of signal:seed=16866:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=16866:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+152,21386,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1-1
+153,74437,"3 cards, 1 raise: tree of signal:seed=59824:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59824:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+154,54938,"3 cards, 1 raise: tree of signal:seed=10336:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=10336:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+155,82772,"settled: 3 cards, 3 raises",True,4-3
+156,33041,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+157,73149,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+158,55844,"3 cards, 1 raise: tree of signal:seed=91706:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=91706:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+159,45648,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=60725:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=60725:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-2
+160,60088,"3 cards, 1 raise: tree of signal:seed=9217",True,1
+161,25564,"3 cards, 1 raise: tree of signal:seed=4527",False,2-3
+162,24404,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+163,76201,"3 cards, 1 raise: tree of signal:seed=29429:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=29429:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+164,40572,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-1
+165,75240,"3 cards, 1 raise: tree of signal:seed=69167:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=69167:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+166,48764,"3 cards, 1 raise: tree of signal:seed=69167:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=69167:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-1
+167,77103,"3 cards, 1 raise: tree of signal:seed=74632:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=74632:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+168,22279,"3 cards, 1 raise: tree of signal:seed=4527",False,2-3
+169,34575,"3 cards, 1 raise: tree of signal:seed=85059:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85059:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+170,23359,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=60725:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=60725:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-2
+171,80887,"3 cards, 1 raise: tree of signal:seed=15697:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15697:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,4-2
+172,45777,"3 cards, 1 raise: tree of signal:seed=35945:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=35945:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-4
+173,43265,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-2
+174,68284,"3 cards, 1 raise: tree of signal:seed=11829:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=11829:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=11829:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=11829:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-2
+175,42179,"settled: 3 cards, 3 raises",True,1-2
+176,49856,"3 cards, 1 raise: tree of signal:seed=10336:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=10336:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+177,92652,"3 cards, 1 raise: tree of signal:seed=86698:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=86698:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-3
+178,87882,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-2
+179,77228,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=60725:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=60725:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-2
+180,23247,,True,1-4
+181,58207,"settled: 3 cards, 1 raise; 3 cards, 3 raises",False,2-4
+182,71411,"5 cards, 3 raises: tree of signal:seed=61145",False,1-3
+183,94660,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-1
+184,13022,"3 cards, 1 raise: tree of signal:seed=60494:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60494:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+185,22763,"3 cards, 1 raise: tree of signal:seed=99383:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=99383:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+186,51595,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+187,77081,"3 cards, 1 raise: tree of signal:seed=23247:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=23247:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-4
+188,27881,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-1
+189,78237,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+190,86481,"3 cards, 1 raise: tree of signal:seed=91706:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=91706:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+191,60002,"3 cards, 1 raise: tree of signal:seed=10336:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=10336:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+192,62736,"3 cards, 1 raise: tree of signal:seed=91706:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=91706:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+193,26287,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-1
+194,63303,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-1
+195,13162,"3 cards, 1 raise: tree of signal:seed=46302:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46302:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-1
+196,80588,"3 cards, 1 raise: tree of signal:seed=35945:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=35945:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=35945:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=35945:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-4
+197,23969,"3 cards, 1 raise: tree of signal:seed=45811:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45811:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45811:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45811:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-3
+198,19280,,True,1-2
+199,96628,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+200,58719,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+201,11744,"3 cards, 1 raise: tree of signal:seed=86698:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=86698:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+202,95638,"3 cards, 1 raise: tree of signal:seed=18574:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=18574:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+203,93097,"3 cards, 1 raise: tree of signal:seed=16866:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=16866:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+204,67913,"3 cards, 1 raise: tree of signal:seed=74632:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=74632:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+205,76421,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+206,94270,"3 cards, 1 raise: tree of signal:seed=16866:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=16866:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-3
+207,39904,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+208,81915,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+209,64480,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-3
+210,66871,"3 cards, 1 raise: tree of signal:seed=19832:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=19832:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+211,34736,"3 cards, 1 raise: tree of signal:seed=21922:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=21922:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+212,59437,"3 cards, 1 raise: tree of signal:seed=15691:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15691:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+213,33140,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4
+214,51651,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+215,44698,"3 cards, 1 raise: tree of signal:seed=15697:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15697:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,4-2
+216,90335,"3 cards, 3 raises: tree of signal:seed=11336",True,1
+217,48810,"3 cards, 1 raise: tree of signal:seed=86698:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=86698:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+218,79368,"3 cards, 1 raise: tree of signal:seed=45811:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45811:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45811:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45811:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-3
+219,87011,"3 cards, 1 raise: tree of signal:seed=5474",True,4-1
+220,71400,"3 cards, 1 raise: tree of signal:seed=33140:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=33140:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+221,86528,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+222,58280,"3 cards, 1 raise: tree of signal:seed=15691:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15691:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-3
+223,89389,"3 cards, 1 raise: tree of signal:seed=29429:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=29429:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+224,40346,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+225,29372,"3 cards, 1 raise: tree of signal:seed=59277:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59277:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-1
+226,20638,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1-1
+227,70340,"3 cards, 1 raise: tree of signal:seed=33140:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=33140:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+228,58839,"3 cards, 1 raise: tree of signal:seed=86830:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=86830:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-3
+229,69325,"3 cards, 1 raise: tree of signal:seed=46302:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46302:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+230,86256,"3 cards, 1 raise: tree of signal:seed=60494:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60494:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+231,92054,,True,1-4
+232,26565,,True,1-3
+233,31077,"3 cards, 1 raise: tree of signal:seed=21922:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=21922:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+234,28289,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-3
+235,23676,"3 cards, 1 raise: tree of signal:seed=91706:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=91706:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+236,87291,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-3
+237,40119,"3 cards, 1 raise: tree of signal:seed=45811:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45811:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45811:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45811:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-3
+238,38603,"3 cards, 1 raise: tree of signal:seed=58207:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=58207:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-4
+239,38813,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-4
+240,59728,"3 cards, 1 raise: tree of signal:seed=16866:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=16866:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-3
+241,15168,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+242,44337,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=60725:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=60725:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-2
+243,88847,"3 cards, 1 raise: tree of signal:seed=42976:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=42976:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-3
+244,48760,"3 cards, 3 raises: tree of signal:seed=11336",True,1
+245,64363,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-1
+246,19485,"3 cards, 1 raise: tree of signal:seed=74632:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=74632:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+247,51645,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+248,88507,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+249,11593,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+250,29010,"3 cards, 1 raise: tree of signal:seed=15697:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15697:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,4-2
+251,32979,"3 cards, 1 raise: tree of signal:seed=15691:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15691:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+252,42579,"3 cards, 1 raise: tree of signal:seed=91706:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=91706:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+253,18349,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-4
+254,63298,"3 cards, 3 raises: tree of signal:seed=11336",True,1
+255,34623,"3 cards, 1 raise: tree of signal:seed=45538:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45538:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45538:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45538:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-1
+256,43228,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+257,82377,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+258,55563,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+259,97302,"3 cards, 1 raise: tree of signal:seed=43513:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=43513:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-2
+260,85331,"3 cards, 1 raise: tree of signal:seed=32231:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=32231:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+261,45418,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-2
+262,65753,"3 cards, 1 raise: tree of signal:seed=85059:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85059:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-2
+263,75940,"3 cards, 1 raise: tree of signal:seed=59824:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59824:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-1
+264,70073,"3 cards, 1 raise: tree of signal:seed=69167:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=69167:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-1
+265,99762,"3 cards, 1 raise: tree of signal:seed=83073:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=83073:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-4
+266,10831,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+267,61848,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-1
+268,59061,"3 cards, 1 raise: tree of signal:seed=92516:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=92516:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-1
+269,24262,"5 cards, 3 raises: tree of signal:seed=61145",False,1-3
+270,42291,"3 cards, 1 raise: tree of signal:seed=91706:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=91706:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+271,97687,"3 cards, 1 raise: tree of signal:seed=32231:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=32231:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+272,82472,"3 cards, 1 raise: tree of signal:seed=33140:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=33140:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+273,42844,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+274,39208,"3 cards, 1 raise: tree of signal:seed=57910:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=57910:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+275,34837,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-3
+276,10778,"3 cards, 1 raise: tree of signal:seed=26565:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=26565:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-3
+277,59120,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+278,65453,"3 cards, 1 raise: tree of signal:seed=99771:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=99771:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-3
+279,58009,"3 cards, 1 raise: tree of signal:seed=91706:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=91706:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+280,39060,"3 cards, 1 raise: tree of signal:seed=46070:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46070:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+281,38314,"3 cards, 1 raise: tree of signal:seed=16866:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=16866:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-3
+282,67515,"3 cards, 1 raise: tree of signal:seed=35945:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=35945:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=35945:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=35945:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-4
+283,47238,"3 cards, 1 raise: tree of signal:seed=41092:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=41092:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+284,12770,"3 cards, 1 raise: tree of signal:seed=21922:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=21922:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+285,80596,"3 cards, 1 raise: tree of signal:seed=46302:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46302:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-1
+286,80909,"3 cards, 1 raise: tree of signal:seed=59277:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59277:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-1
+287,10720,"3 cards, 1 raise: tree of signal:seed=27422:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=27422:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+288,51011,,True,1-4
+289,80962,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+290,44533,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-1
+291,42614,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1-1
+292,53947,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+293,92782,"3 cards, 1 raise: tree of signal:seed=10336:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=10336:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+294,73683,"3 cards, 1 raise: tree of signal:seed=97476:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=97476:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+295,32094,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+296,27013,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-1
+297,39466,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+298,76231,"3 cards, 1 raise: tree of signal:seed=4527",False,2-3
+299,54691,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+300,23292,"3 cards, 1 raise: tree of signal:seed=19832:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=19832:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-3
+301,70717,"3 cards, 1 raise: tree of signal:seed=27013:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=27013:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-1
+302,81601,"3 cards, 1 raise: tree of signal:seed=33140:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=33140:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+303,70246,"3 cards, 1 raise: tree of signal:seed=4527",False,2-3
+304,37725,"3 cards, 1 raise: tree of signal:seed=46070:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46070:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-1
+305,20624,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,1-3
+306,67813,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+307,92473,,True,1-2
+308,43131,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2
+309,87779,"3 cards, 1 raise: tree of signal:seed=89699:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=89699:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-1
+310,85723,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-3
+311,21147,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+312,66851,"3 cards, 1 raise: tree of signal:seed=32708:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=32708:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-2
+313,24743,"3 cards, 1 raise: tree of signal:seed=27881:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=27881:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-1
+314,31824,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-3
+315,81343,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-3
+316,68849,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+317,38304,"3 cards, 1 raise: tree of signal:seed=15697:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15697:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-2
+318,35940,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+319,81309,"3 cards, 1 raise: tree of signal:seed=43513:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=43513:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-2
+320,99829,"3 cards, 1 raise: tree of signal:seed=57910:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=57910:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+321,13942,"3 cards, 1 raise: tree of signal:seed=38813:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=38813:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-4
+322,99754,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-2
+323,56441,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+324,50774,"3 cards, 1 raise: tree of signal:seed=27422:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=27422:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+325,27291,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+326,56051,"3 cards, 1 raise: tree of signal:seed=60441:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60441:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+327,84104,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+328,48356,"3 cards, 1 raise: tree of signal:seed=97476:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=97476:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+329,66945,"3 cards, 1 raise: tree of signal:seed=35945:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=35945:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=35945:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=35945:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-4
+330,13448,"3 cards, 1 raise: tree of signal:seed=55985:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=55985:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-3
+331,48939,"3 cards, 1 raise: tree of signal:seed=43131:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=43131:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+332,31483,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=40176:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=40176:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4
+333,19777,"3 cards, 1 raise: tree of signal:seed=27422:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=27422:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+334,34373,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+335,70872,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-1
+336,90387,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+337,26704,"3 cards, 1 raise: tree of signal:seed=27422:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=27422:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+338,17274,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1-1
+339,18057,"3 cards, 1 raise: tree of signal:seed=31824:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=31824:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-3
+340,92524,"3 cards, 1 raise: tree of signal:seed=97476:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=97476:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+341,22511,"3 cards, 1 raise: tree of signal:seed=16866:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=16866:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+342,18803,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+343,79204,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+344,90883,"3 cards, 1 raise: tree of signal:seed=11829:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=11829:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=11829:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=11829:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-2
+345,43581,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-2
+346,14765,"3 cards, 1 raise: tree of signal:seed=83994:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=83994:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-4
+347,79153,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+348,15297,"3 cards, 1 raise: tree of signal:seed=18349:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=18349:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+349,83379,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=60725:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=60725:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-2
+350,65682,"3 cards, 1 raise: tree of signal:seed=59824:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59824:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+351,91692,"3 cards, 1 raise: tree of signal:seed=15691:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15691:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+352,73824,"3 cards, 1 raise: tree of signal:seed=92027:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=92027:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=92027:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=92027:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-4
+353,12463,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1-1
+354,74810,"3 cards, 1 raise: tree of signal:seed=55985:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=55985:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-3
+355,74592,"3 cards, 1 raise: tree of signal:seed=58207:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=58207:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=58207:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=58207:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-4
+356,28168,"3 cards, 1 raise: tree of signal:seed=18349:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=18349:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+357,88827,"3 cards, 1 raise: tree of signal:seed=4527",False,2-3
+358,12732,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+359,16526,"3 cards, 1 raise: tree of signal:seed=15697:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15697:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,4-2
+360,65231,"3 cards, 1 raise: tree of signal:seed=4527",False,2-3
+361,22414,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+362,82916,"3 cards, 1 raise: tree of signal:seed=35945:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=35945:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=35945:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=35945:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-4
+363,30026,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+364,31516,"3 cards, 1 raise: tree of signal:seed=46302:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46302:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-1
+365,66158,"3 cards, 1 raise: tree of signal:seed=20624:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=20624:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-3
+366,90073,"3 cards, 1 raise: tree of signal:seed=33140:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=33140:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+367,19567,"3 cards, 1 raise: tree of signal:seed=11829:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=11829:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-2
+368,83029,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+369,12230,"3 cards, 1 raise: tree of signal:seed=60494:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60494:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+370,24909,"3 cards, 1 raise: tree of signal:seed=16866:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=16866:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+371,67629,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+372,97700,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-4
+373,43908,"3 cards, 1 raise: tree of signal:seed=44533:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=44533:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-1
+374,93888,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+375,75157,"3 cards, 1 raise: tree of signal:seed=59824:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59824:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+376,61957,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+377,67518,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+378,81613,"3 cards, 1 raise: tree of signal:seed=92473:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=92473:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-2
+379,48021,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+380,93901,"3 cards, 1 raise: tree of signal:seed=46070:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46070:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+381,39801,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+382,44256,"3 cards, 1 raise: tree of signal:seed=92027:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=92027:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=92027:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=92027:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-4
+383,65684,"3 cards, 1 raise: tree of signal:seed=28289:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=28289:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-3
+384,67441,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+385,10624,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+386,57827,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1-1
+387,21578,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+388,84551,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-2
+389,69527,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+390,61460,"3 cards, 1 raise: tree of signal:seed=70898:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=70898:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-2
+391,57835,"3 cards, 1 raise: tree of signal:seed=18574:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=18574:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+392,71747,"3 cards, 1 raise: tree of signal:seed=18574:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=18574:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+393,73139,"3 cards, 1 raise: tree of signal:seed=45538:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45538:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45538:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45538:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-1
+394,23538,"3 cards, 1 raise: tree of signal:seed=11829:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=11829:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=11829:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=11829:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-2
+395,14513,"3 cards, 1 raise: tree of signal:seed=59277:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=59277:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=59277:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=59277:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-1
+396,28506,"3 cards, 1 raise: tree of signal:seed=97476:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=97476:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+397,90099,"3 cards, 1 raise: tree of signal:seed=15697:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15697:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,4-2
+398,49735,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-3
+399,73454,"3 cards, 1 raise: tree of signal:seed=29429:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=29429:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+400,87166,"3 cards, 1 raise: tree of signal:seed=55985:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=55985:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-3
+401,28099,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+402,16861,"3 cards, 1 raise: tree of signal:seed=60494:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60494:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+403,42165,"3 cards, 1 raise: tree of signal:seed=10336:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=10336:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+404,92550,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+405,72784,"3 cards, 1 raise: tree of signal:seed=9717",True,1-2
+406,58748,"3 cards, 1 raise: tree of signal:seed=45811:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45811:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45811:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45811:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-3
+407,23612,"3 cards, 3 raises: tree of signal:seed=11336",True,1
+408,53089,"settled: 3 cards, 3 raises",True,1-1
+409,14321,"3 cards, 1 raise: tree of signal:seed=69167:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=69167:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-1
+410,14108,"3 cards, 1 raise: tree of signal:seed=85723:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85723:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2-3
+411,82566,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-2
+412,20104,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1-1
+413,72277,"3 cards, 1 raise: tree of signal:seed=42179:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=42179:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1-2
+414,50242,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+415,34636,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-3
+416,11449,"3 cards, 1 raise: tree of signal:seed=46070:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=46070:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,1
+417,44072,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+418,40613,"3 cards, 1 raise: tree of signal:seed=85680:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85680:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,3-1
+419,74976,"3 cards, 1 raise: tree of signal:seed=9217",True,1
+420,22875,"3 cards, 1 raise: tree of signal:seed=97476:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=97476:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+421,48309,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,4-2
+422,57732,,True,1-3
+423,25962,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+424,74955,"3 cards, 1 raise: tree of signal:seed=15691:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15691:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+425,21949,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+426,88527,"3 cards, 1 raise: tree of signal:seed=40176:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=40176:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+427,90922,"3 cards, 1 raise: tree of signal:seed=29429:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=29429:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+428,54046,"3 cards, 1 raise: tree of signal:seed=45538:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45538:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45538:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45538:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-1
+429,44449,"3 cards, 1 raise: tree of signal:seed=11829:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=11829:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=11829:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=11829:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,1-2
+430,23914,"3 cards, 1 raise: tree of signal:seed=60725:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=60725:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60725:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=60725:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-2
+431,39623,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1-1
+432,47670,"3 cards, 1 raise: tree of signal:seed=85680:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85680:ranks=3:cap=3:suits=1:rounds=2:independent=0",False,3-1
+433,90383,"3 cards, 1 raise: tree of signal:seed=47203:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=47203:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+434,95024,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-2
+435,99544,"3 cards, 1 raise: tree of signal:seed=45538:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45538:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45538:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45538:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-1
+436,16521,"3 cards, 1 raise: tree of signal:seed=27422:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=27422:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3-4
+437,34476,"3 cards, 1 raise: tree of signal:seed=10336:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=10336:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+438,16988,"3 cards, 1 raise: tree of signal:seed=57787:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=57787:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+439,35549,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+440,53977,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+441,38382,"3 cards, 1 raise: tree of signal:seed=29429:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=29429:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+442,77376,"3 cards, 1 raise: tree of signal:seed=60494:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=60494:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+443,47108,"3 cards, 1 raise: tree of signal:seed=58207:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=58207:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=58207:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=58207:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2-4
+444,75980,"3 cards, 1 raise: tree of signal:seed=92027:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=92027:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=92027:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=92027:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3-4
+445,20730,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-1
+446,84379,"3 cards, 1 raise: tree of signal:seed=15060:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=15060:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=15060:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=15060:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,3
+447,21841,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-4
+448,75574,"3 cards, 1 raise: tree of signal:seed=45811:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=45811:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=45811:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=45811:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,4-3
+449,55810,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,3-1
+450,27088,"3 cards, 1 raise: tree of signal:seed=21922:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=21922:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+451,99805,"3 cards, 3 raises: tree of signal:seed=11336",True,1
+452,85805,"3 cards, 1 raise: tree of signal:seed=82932:ranks=3:cap=1:suits=1:rounds=2:independent=0; 5 cards, 1 raise: tree of signal:seed=82932:ranks=5:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=82932:ranks=3:cap=3:suits=1:rounds=2:independent=0; 5 cards, 3 raises: tree of signal:seed=82932:ranks=5:cap=3:suits=1:rounds=2:independent=0",False,2
+453,34287,"3 cards, 1 raise: tree of signal:seed=85059:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=85059:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+454,49276,"3 cards, 1 raise: tree of signal:seed=86698:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=86698:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,3
+455,29423,"3 cards, 1 raise: tree of signal:seed=9217; 5 cards, 1 raise: tree of signal:seed=91737",False,1
+456,88903,"3 cards, 1 raise: tree of signal:seed=61848:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=61848:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4-1
+457,63063,"settled: 3 cards, 1 raise; 3 cards, 3 raises",True,2-3
+458,53152,"3 cards, 1 raise: tree of signal:seed=30196:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=30196:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,4
+459,34393,"3 cards, 1 raise: tree of signal:seed=18574:ranks=3:cap=1:suits=1:rounds=2:independent=0; 3 cards, 3 raises: tree of signal:seed=18574:ranks=3:cap=3:suits=1:rounds=2:independent=0",True,2
+460,47500,,True,1-2

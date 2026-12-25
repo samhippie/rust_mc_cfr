@@ -6,15 +6,17 @@
 COPIED from research_notes/network-lag/learn.py in claude-scratch (analysis session, 2026-12-24), with `values` and `run` from exact.py beside it.
 New here: `ref:ema` with `decay`, the guard for a game without a mixed infoset (or without any other), the command `exact`, and the last line
 with the processor time. t45_tests.py shows that everything else gives the same rows bit for bit.
+Topic 51 added `games` for noise:1, `alpha_end`, `share`, `share_end`, `fall`, `avg` and `avg_from`, and `learn` takes `kept_avg`, `start` and `end`. All of it is off
+by default, and off it changes no number (t51_tests.py).
 
 A VARIANT is NAME=key:value,key:value. Keys, with what the lab's program does in brackets:
   kind    table | net | own (one input per infoset)                               [net]
   rate    learning rate at the start                                              [0.001, table 0.003333]
   end     share of it left at the last pass                                       [0.1]
-  noise   1 = 50,000 sampled games a pass, 0 = the expected batch,                [1]
+  noise   1 = `games` sampled games a pass, 0 = the expected batch,               [1]
           2 = counts per leaf drawn directly (Poisson batch, binomial split into minibatches), `games` a pass
   noisy   all | mixed | others: where the sampled counts are used; the expected ones elsewhere   [all]
-  games   only for noise:2                                                        [50000]
+  games   for noise 1 and 2; it needn't divide by the number of minibatches       [50000]
   value   shared | table (a table of its own, trained as the lab's table)         [shared]
   layers  shared | apart (with `own`: a copy of the later layers per infoset) | players (one per player)     [shared]
   scale   each | common (Adam's second moment averaged over the policy table)     [each]
@@ -28,6 +30,12 @@ A VARIANT is NAME=key:value,key:value. Keys, with what the lab's program does in
   window  only for ref:weights                                                    [50]
   double  1 = double precision                                                    [0]
   alpha, every                                                                    [0.1, 100]
+  share   uniform play over the legal actions in the reference: (1 - share) * copy + share * uniform, made anew from the raw copy in every pass     [0]
+  alpha_end, share_end   what the pull and the share fall to                      [as alpha, share]
+  fall    how many passes the fall takes, as in topic 49: pass 1 has the first value, pass `fall` and all after it the end value; in between the pull
+          goes in a straight line and the share by a constant factor a pass       [0: no fall]
+  avg     decay a pass of the weights averaged beside the network, 0 = none. Nothing in training sees them; their policy's level is one more column     [0]
+  avg_from   the pass after which that average begins, as the weights of then; 0 = as the starting weights     [200]
 All seeds of a variant run side by side.
 
 A KIND is what the exact update (alpha 0.1, every 100) copies: last | mean (of the last 50 policies) | logs:DECAY | probs:DECAY (the averaged
@@ -40,7 +48,8 @@ import torch
 ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x40); torch.set_num_threads(1)
 import t29_learn as L
 BATCH, M = 50_000, L.MINIBATCHES
-DEFAULTS = dict(kind="net", rate=None, end=0.1, noise=1, noisy="all", value="shared", layers="shared", games=50000, scale="each", norm=1.0, clip=0.2, ref="own", decay=0.99, window=50, double=0, alpha=0.1, every=100)
+DEFAULTS = dict(kind="net", rate=None, end=0.1, noise=1, noisy="all", value="shared", layers="shared", games=50000, scale="each", norm=1.0, clip=0.2, ref="own", decay=0.99, window=50, double=0, alpha=0.1, every=100,
+                share=0.0, alpha_end=None, share_end=None, fall=0, avg=0.0, avg_from=200)
 COLUMNS = "game,variant,passes,seed,t,level,exact_at_mixed,exact_at_others,off_mixed,off_others,norm_bites,moved20,spread,step_mixed,seconds"
 
 
@@ -89,8 +98,26 @@ def run(game, eta=1., alpha=.1, every=100, passes=1000, keep=(), ref="last", dec
 # ---------------------------------------------------------------- from learn.py
 
 
-def learn(game, seeds, passes, o, exact_policies, mixed, keep=None):
-    """keep: a dict that gets every run's policy after every 100th pass (runs x infosets x actions)"""
+def eased(o, t):
+    """The pull and the share in pass t"""
+    if not o["fall"]: return o["alpha"], o["share"]
+    if t >= o["fall"]: return o["alpha_end"], o["share_end"]
+    f = (t - 1) / (o["fall"] - 1)
+    return o["alpha"] + (o["alpha_end"] - o["alpha"]) * f, o["share"] if o["share_end"] == o["share"] else o["share"] * (o["share_end"] / o["share"]) ** f
+
+
+def with_share(game, copy, share):
+    """The log of the copy (log-policies) with a share of uniform play over the legal actions"""
+    uniform = game.legal.to(copy.dtype) / game.legal.sum(1, keepdim=True)
+    return torch.where(game.legal, ((1 - share) * copy.exp() + share * uniform).log(), copy)
+
+
+def learn(game, seeds, passes, o, exact_policies, mixed, keep=None, kept_avg=None, start=None, end=None):
+    """keep: a dict that gets every run's policy after every 100th pass (runs x infosets x actions); kept_avg: the same for the averaged weights, once there are any.
+    start: weights to begin with instead of the seeds' own, one tensor per parameter with the run as its first dimension. The optimizer and the average begin anew,
+    and the first copy is the policy of these weights, as in topic 49's branches. The seeds still choose the games. end: a dict that gets the last weights
+    (`weights`) and the averaged ones (`avg`), in the form `start` takes.
+    With `avg` every row has one more entry at its end, the level of the averaged weights' policy, None before there are any"""
     R, table = len(seeds), o["kind"] == "table"
     some, rest = bool(mixed.any()), bool((~mixed).any())
     real = torch.float64 if o["double"] else torch.float32
@@ -112,10 +139,16 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None):
     everything = [p for g in groups for p in g["params"]]
     moments = [(torch.zeros_like(p), torch.zeros_like(p)) for p in everything]
     L.CLIP = o["clip"] if o["clip"] else 1e9
+    if start is not None:
+        with torch.no_grad():
+            for p, w in zip(everything, start, strict=True):
+                if p.shape != w.shape: raise ValueError("start")
+                p.copy_(w)
     draws = [torch.Generator().manual_seed(1000 + s) for s in seeds]
     alpha = torch.full((R,), o["alpha"], dtype=real)
     reference = torch.log_softmax(torch.where(game.legal, 0.0, L.MASKED), 1).to(real).repeat(R, 1, 1)
-    part = torch.arange(BATCH) * M // BATCH
+    batch = o["games"] if o["noise"] == 1 else BATCH
+    part = torch.arange(batch) * M // batch
     def now():
         with torch.no_grad():
             logits, v = forward()
@@ -131,9 +164,14 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None):
     averaged = [p.detach().clone() for p in everything] if o["ref"] == "ema" else None
     if o["ref"] == "weights" and not 1 <= o["window"] <= o["every"]: raise ValueError("window")
     old, values = now(); plans = [game.plan(x) for x in old.double().exp()]
+    if start is not None: reference = old.clone()
+    beside = [p.detach().clone() for p in everything] if o["avg"] and o["avg_from"] == 0 else None
     rows, steps, bites, moved, far = [], 0, torch.zeros(R), torch.zeros(R), torch.zeros(R)
     for t in range(1, passes + 1):
         for g in groups: g["lr"] = g["start"] * (1 - (1 - o["end"]) * (t - 1) / max(1, passes - 1))
+        pull, share = eased(o, t)
+        if o["fall"]: alpha = torch.full((R,), pull, dtype=real)
+        toward = with_share(game, reference, share) if share else reference
         played = []
         for r in range(R):
             chances = game.reach(plans[r])
@@ -141,7 +179,7 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None):
             if o["noise"] == 2: leaves, n = None, torch.poisson((chances * o["games"]).to(real), generator=draws[r])
             elif o["noise"]:
                 ends = chances.cumsum(0)
-                leaves = torch.searchsorted(ends, torch.rand(BATCH, dtype=torch.float64, generator=draws[r]) * ends[-1], right=True).clamp_max(game.L - 1)
+                leaves = torch.searchsorted(ends, torch.rand(batch, dtype=torch.float64, generator=draws[r]) * ends[-1], right=True).clamp_max(game.L - 1)
                 n = torch.bincount(leaves, minlength=game.L).to(real)
             else: leaves, n = None, (chances * BATCH).to(real)
             nd = n[game.d_leaf]; mean = (nd * adv).sum() / nd.sum()
@@ -153,19 +191,19 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None):
                 parts = []
                 for r, (leaves, adv, ret, _, n) in enumerate(played):
                     if o["noise"] == 1:
-                        order = torch.randperm(BATCH, generator=draws[r])
+                        order = torch.randperm(batch, generator=draws[r])
                         weight = torch.bincount(part + M * leaves[order], minlength=M * game.L).view(game.L, M).to(real)
                     else: weight = split(n, draws[r])
                     parts.append(sums(game, adv, ret, weight, real))
                 parts = [torch.stack(x, 1) for x in zip(*parts)]               # minibatch, run, slot or infoset
                 if o["noisy"] != "all":
-                    if whole is None: whole = [torch.stack(x, 1)[0] / M for x in zip(*[sums(game, adv, ret, (game.reach(plans[r]) * BATCH).to(real)[:, None], real) for r, (_, adv, ret, _, _) in enumerate(played)])]
-                    keep = mixed if o["noisy"] == "mixed" else ~mixed
-                    parts = [torch.where(keep.repeat_interleave(game.A) if x.shape[2] > game.NI else keep, x, w) for x, w in zip(parts, whole)]
+                    if whole is None: whole = [torch.stack(x, 1)[0] / M for x in zip(*[sums(game, adv, ret, (game.reach(plans[r]) * batch).to(real)[:, None], real) for r, (_, adv, ret, _, _) in enumerate(played)])]
+                    here = mixed if o["noisy"] == "mixed" else ~mixed
+                    parts = [torch.where(here.repeat_interleave(game.A) if x.shape[2] > game.NI else here, x, w) for x, w in zip(parts, whole)]
                 minibatches = list(zip(*parts))
             else: minibatches = [whole] * M
             for minibatch in minibatches:
-                loss = L.loss_of(game, both, old, reference, spread, alpha, *minibatch)
+                loss = L.loss_of(game, both, old, toward, spread, alpha, *minibatch)
                 grads = torch.autograd.grad(loss.sum(), everything)
                 norm = sum((g.flatten(1) ** 2).sum(1) for g in grads).sqrt()
                 shrink = (o["norm"] / (norm + 1e-6)).clamp_max(1.0) if o["norm"] else torch.ones(R, dtype=real)
@@ -194,6 +232,11 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None):
             with torch.no_grad():
                 if k == 0: total = [torch.zeros_like(p) for p in everything]
                 for a, p in zip(total, everything): a.add_(p)
+        if o["avg"] and t >= max(1, o["avg_from"]):
+            with torch.no_grad():
+                if beside is None: beside = [p.detach().clone() for p in everything]
+                else:
+                    for a, p in zip(beside, everything): a.mul_(o["avg"]).add_(p, alpha=1 - o["avg"])
         if t % o["every"] == 0:
             if o["ref"] == "own": reference = old.clone()
             elif o["ref"] == "mean": reference = torch.where(game.legal, gathered.clamp_min(1e-30).log(), old)
@@ -203,6 +246,9 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None):
             else: raise ValueError(o["ref"])
         policies = old.double().exp(); plans = [game.plan(x) for x in policies]
         if keep is not None and t % 100 == 0: keep[t] = policies.clone()
+        if beside is not None and (t % 7 == 0 or t % 100 == 0):
+            smooth = policy_with(beside).double().exp()
+            if kept_avg is not None and t % 100 == 0: kept_avg[t] = smooth.clone()
         if t % 7 == 0 or t % 100 == 0:
             e = exact_policies[t]
             for r in range(R):
@@ -210,7 +256,9 @@ def learn(game, seeds, passes, o, exact_policies, mixed, keep=None):
                 a, b = (torch.where(k[:, None], e, x) for k in (mixed, ~mixed))    # exact at the mixed infosets; exact at the others
                 gap = (x - e).abs().amax(1)
                 rows.append((seeds[r], t, game.nash_conv(x), game.nash_conv(a) if some else None, game.nash_conv(b), gap[mixed].max().item() if some else None, gap[~mixed].max().item() if rest else None,
-                             (bites[r] / steps).item(), (moved[r] / t).item(), spread[r].item(), (far[r] / t).item() if some else None))
+                             (bites[r] / steps).item(), (moved[r] / t).item(), spread[r].item(), (far[r] / t).item() if some else None)
+                            + ((game.nash_conv(smooth[r]) if beside is not None else None,) if o["avg"] else ()))
+    if end is not None: end.update(weights=[p.detach().clone() for p in everything], avg=beside)
     return rows, policies
 
 
@@ -265,6 +313,10 @@ def options(text):
     for x in filter(None, more.split(",")):
         k, w = x.split(":"); o[k] = type(o[k])(w) if o[k] is not None else float(w)
     if o["rate"] is None: o["rate"] = 0.003333 if o["kind"] == "table" else 0.001
+    for k in ("alpha", "share"):
+        if o[k + "_end"] is None: o[k + "_end"] = o[k]
+        elif not o["fall"]: raise ValueError(f"{k}_end needs fall")
+    if not 0 <= o["share"] < 1 or not 0 <= o["share_end"] <= o["share"] or not 0 <= o["avg"] < 1: raise ValueError("share or avg")
     return label, o
 
 
@@ -274,8 +326,11 @@ def main(out, path, seeds, passes, *variants):
     marks = [t for t in range(1, passes + 1) if t % 7 == 0 or t % 100 == 0]
     exact = {}
     new = not os.path.exists(out)
+    averages = any(options(v)[1]["avg"] for v in variants)                  # then the file has one more column, `average`
+    columns = COLUMNS.replace(",seconds", ",average,seconds") if averages else COLUMNS
+    if not new and open(out).readline().strip() != columns: raise ValueError("the file has other columns")
     with open(out, "a") as f:
-        if new: f.write(COLUMNS + "\n")
+        if new: f.write(columns + "\n")
         for v in variants:
             label, o = options(v)
             key = (o["alpha"], o["every"])
@@ -288,6 +343,7 @@ def main(out, path, seeds, passes, *variants):
             start = time.process_time()
             rows, _ = learn(game, seeds, passes, o, exact[key], mixed)
             sec = (time.process_time() - start) / len(seeds)
+            if averages and not o["avg"]: rows = [(*r, None) for r in rows]
             for r in rows: f.write(f"{name},{label},{passes}," + ",".join("" if x is None else f"{x:.6g}" for x in r) + f",{sec:.2f}\n")
             f.flush()
             fifth = [r for r in rows if r[1] > passes * 0.8 and r[1] % 7 == 0]
