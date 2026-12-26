@@ -65,4 +65,18 @@ if A[1:2] == ["lines"]:
         m = np.exp(band(e[arm] - e.P)); r = np.exp(band(e[arm] - better)); each = d.pivot_table(index=["game", "seed"], columns="arm", values="error"); harm = int((each[arm] > 2 * each.P).sum()); a = x.asked.unstack("arm"); sh = x.sunk.unstack("arm").sum() / a.sum(); ap = x.against_P.unstack("arm").groupby("family").mean(); loss, lossS = -ap[arm].mean(), -np.mean([ap.loc[k, S[k]] for k in ap.index])
         print(f"{arm:12s} over P {m[0]:.2f} ({m[1]:.2f} to {m[2]:.2f}) {'HELPS' if m[0] <= .6 and m[2] < 1 else 'no'} | over the better S {r[0]:.2f} ({r[1]:.2f} to {r[2]:.2f}) {'LEVEL' if r[0] <= 1.33 else 'no'} | loses to P {loss:.4f}, the better S {lossS:.4f}: {'CHEAPER' if lossS >= .0005 and loss <= lossS / 2 else 'nothing to save' if lossS < .0005 else 'no'} | harm {harm} of {len(each)} | asked {a[arm].sum() / a.P.sum():.2f} of P's, less in {int((a[arm] < a.P).sum())} of {len(a)}; sunk when asked {sh[arm]:.2f}, P {sh.P:.2f}")
 if A[1:2] == ["gate"]:
-    print("see the folder's index first:", [Path(f).name for f in glob.glob(A[2] + "/*")][:20])
+    # a stuck move at the start: ten visits a pass, 0.08 ahead, under a tenth of its rest (at 0.045, from the play itself). Back after 100 more passes: a tenth of its rest (the arm's usual pull, the reference in force) or more, and not worse
+    rows = []; games = {Path(f).stem: f for d in ("t79/games", "t79/trees", "t61/games", "t69/games", "t72/games") for f in glob.glob(str(H / d / "*.json"))}
+    for f in sorted(glob.glob(A[2] + "/*.f64")):
+        game, arm = re.match(r"(.+?)-(t?[A-Z].*)$", Path(f).stem).groups(); g = T.Game(games[game]); s = policies(g, f[:-4]); pull = {"S1": .1, "S2": .25}.get(arm, .045)
+        for seed in (1, 2):
+            q0 = s["last", seed, 0]; n, per, l = g.look(q0); stuck = g.two[:, None] & (n >= 10)[:, None] & (l > .08) & (q0 < T.rest(g, q0, per, .045) / 10); r = dict(family="dice" if "dice" in game else "cards", game=game, arm=arm, seed=seed, stuck=int(stuck.sum()), under_floor=int((stuck & (q0 < 1e-12)).sum()))
+            for t in (100, 200):
+                q = s["last", seed, t]; _, per, l = g.look(q); b = stuck & (q >= T.rest(g, s["last", seed, t - 100], per, pull) / 10) & (l > 0); r |= {f"back{t}": int(b.sum()), f"still{t}": int((stuck & ~b & (l > .08)).sum()), f"error{t}": O.best(g, q)}
+            rows.append(r | dict(error0=O.best(g, q0)))
+    d = pd.DataFrame(rows); d.to_csv(OUT.with_name("t79-own-gate.csv"), index=False); x = d.groupby(["family", "arm", "game"]).sum(numeric_only=True)
+    for t in (100, 200):
+        x["rate"] = x[f"back{t}"] / (x[f"back{t}"] + x[f"still{t}"]); m = x.rate.groupby(["family", "arm"]).mean(); y = x.groupby(["family", "arm"])[[f"back{t}", f"still{t}", "stuck"]].sum(); y["pooled"] = y[f"back{t}"] / (y[f"back{t}"] + y[f"still{t}"]); y["mean of games"] = m; y["by game"] = [np.round(x.rate.loc[k].values, 2).tolist() for k in y.index]
+        for k in y.index: p = (k[0], "P"); y.loc[k, "word"] = "-" if k[1] == "P" else " / ".join("way back" if y.loc[k, c] >= .5 and y.loc[k, c] >= 2 * y.loc[p, c] else "no" for c in ("mean of games", "pooled"))
+        print(f"after {t} passes"); print(y.round(2).to_string())
+    e = d.groupby(["family", "arm"])[["error0", "error100", "error200"]].mean(); print(e.round(3).to_string())
