@@ -1,0 +1,5 @@
+"""Topic 82, before any run: the analysis session's words82.py once more, with "at most twice the table's error" read as a geometric mean of the four games' ratios (amendment 11), and a win under 0.0001 counted as 0.0001 (amendment 2). Run from anywhere."""
+import os, sys
+F = "C:/Users/Sam/repos/claude-scratch/research_topics_11/candidates/f-scripts"; sys.path.insert(0, F); sys.dont_write_bytecode = True; s = open(F + "/words82.py", encoding="utf-8").read(); os.chdir("C:/Users/Sam/repos/claude-scratch")
+a, b = "e.mean() <= 2 * et.mean()", "np.exp(np.log(e / et).mean()) <= 2"; assert s.count(a) == 1; c, d = "r = np.exp(np.log(look / ref).mean())", "r = np.exp(np.log(np.maximum(look, 1e-4) / np.maximum(ref, 1e-4)).mean())"; assert s.count(c) == 1
+for name, text in (("as drawn before, plain means", s), ("geometric mean of ratios", s.replace(a, b).replace(c, d)), ("the same, another stream", s.replace(a, b).replace(c, d).replace("default_rng(2)", "default_rng(82)"))): print(name); exec(compile(text, "words82", "exec"), {"__name__": "x"})
