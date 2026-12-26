@@ -29,7 +29,8 @@ pub const GAMES: &[(&str, &str)] = &[
     ("leduc:KEY=V:..", "The poker family, from Leduc's rules: ranks, suits, rounds (1-3), bets (sizes as 2-4),"),
     ("", "  cap (raises a round), ante, independent=1 (cards dealt with replacement), table=SEED"),
     ("", "  (a seeded showdown table), hint1=A / hint2=A (P1 / P2 gets a signal of the other's rank,"),
-    ("", "  right with probability A). kuhn:KEY=V starts from Kuhn's rules."),
+    ("", "  right with probability A), turn=0 (a match with a public card doesn't count: the higher"),
+    ("", "  private card wins; not with a table). kuhn:KEY=V starts from Kuhn's rules."),
     ("liars-dice:N", "Liar's dice with N-sided dice; or liars-dice:sides=N:dice=A-B:wild=0|1:deal=joint|separate (separate: a die per chance node, P1's first)"),
     ("goofspiel:N", "Goofspiel with N cards; keys order=fixed|random, info=bids|winners,"),
     ("", "  payoff=winloss|points (defaults: fixed, bids, winloss)"),
@@ -98,7 +99,7 @@ impl Params {
     }
 }
 
-const POKER_KEYS: &[&str] = &["ranks", "suits", "rounds", "bets", "cap", "ante", "independent", "table", "hint1", "hint2"];
+const POKER_KEYS: &[&str] = &["ranks", "suits", "rounds", "bets", "cap", "ante", "independent", "table", "hint1", "hint2", "turn"];
 
 /// The tree of a game: a name in `GAMES`, parameters and all, then any transforms. The same
 /// tree for any `threads` and on any thread: it is built with `fp_mode::building`'s

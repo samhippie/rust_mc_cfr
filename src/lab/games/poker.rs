@@ -8,6 +8,8 @@
 //! first. At a showdown the stronger hand wins the pot: with the standard rule a private
 //! card matching more public cards is stronger, then a higher rank; with a seeded table
 //! every (private rank, public ranks) gets a random strength. P1 acts first every round.
+//! With `turn=0` (topic 71) a match doesn't count under the standard rule: the public card is
+//! dealt and shown as always, but the higher private card wins, so it can't turn the winner.
 //! Infosets see ranks only, so suits only change the deal's odds.
 //!
 //! Hints (topic 05's precision dial): with `hint2=A`, right after the deal a chance node
@@ -55,20 +57,22 @@ pub struct Rules {
     pub table: Option<u64>,
     /// The accuracy of the hint each player gets of the other's rank (`hint1`, `hint2`), if any
     pub hints: [Option<f64>; 2],
+    /// Whether a match with a public card counts at the showdown (`turn=0`: no)
+    pub turn: bool,
 }
 
 impl Rules {
     pub fn kuhn(ranks: u8) -> Rules {
-        Rules { ranks, suits: 1, rounds: 1, bets: vec![1], cap: 1, ante: 1, independent: false, table: None, hints: [None, None] }
+        Rules { ranks, suits: 1, rounds: 1, bets: vec![1], cap: 1, ante: 1, independent: false, table: None, hints: [None, None], turn: true }
     }
 
     pub fn leduc() -> Rules {
-        Rules { ranks: 3, suits: 2, rounds: 2, bets: vec![2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }
+        Rules { ranks: 3, suits: 2, rounds: 2, bets: vec![2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None], turn: true }
     }
 
     /// Changes the rules by `key=value` parameters: ranks, suits, rounds, bets (sizes
     /// joined by `-`; the last repeats), cap, ante, independent (0 or 1), table (a seed),
-    /// hint1 and hint2 (accuracies in [0, 1])
+    /// hint1 and hint2 (accuracies in [0, 1]), turn (0 or 1; 0 not with a table)
     pub fn with(mut self, params: &Params) -> Result<Rules, String> {
         self.ranks = params.number("ranks", self.ranks)?;
         self.suits = params.number("suits", self.suits)?;
@@ -81,6 +85,14 @@ impl Rules {
         self.independent = params.number("independent", self.independent as u8)? == 1;
         if params.text("table").is_some() {
             self.table = Some(params.number("table", 0)?);
+        }
+        self.turn = match params.number("turn", self.turn as u8)? {
+            0 => false,
+            1 => true,
+            other => return Err(format!("turn is 0 or 1, not {}", other)),
+        };
+        if !self.turn && self.table.is_some() {
+            return Err(String::from("turn=0 is for the standard showdown, not for a strength table"));
         }
         for (i, key) in ["hint1", "hint2"].into_iter().enumerate() {
             if params.text(key).is_some() {
@@ -190,7 +202,7 @@ impl Poker {
                 mix(&words)
             }
             None => {
-                let matches = public.iter().filter(|&&r| r == private).count() as u64;
+                let matches = if rules.turn { public.iter().filter(|&&r| r == private).count() as u64 } else { 0 };
                 matches * rules.ranks as u64 + private as u64
             }
         }
@@ -345,6 +357,7 @@ pub fn generate(params: &Params) -> Result<Rules, String> {
         independent: draw(5, 4) == 0,
         table: if draw(6, 3) < 2 { Some(mix(&[seed, 7])) } else { None },
         hints: [None, None],
+        turn: true,
     };
     let mut rules = rules;
     // two rounds need a public card: a 2-card deck dealt without replacement can't
@@ -437,5 +450,58 @@ mod tests {
         assert!(more("rounds=3").depth() > base.depth());
         assert!(more("table=4").payoff_range() == base.payoff_range());
         assert!(more("independent=1").nodes.len() > base.nodes.len());
+    }
+
+    /// `turn=0`: the same nodes, chances and infosets, and another payoff at exactly the
+    /// showdowns where the public card matches the lower private card
+    #[test]
+    fn turn_changes_only_the_showdowns_it_should() {
+        fn compare(real: &Poker, blank: &Poker, seen: &mut [usize; 3]) {
+            assert_eq!(real.get_reward().is_some(), blank.get_reward().is_some());
+            if let (Some(r), Some(b)) = (real.get_reward(), blank.get_reward()) {
+                let rank = |c: u8| real.rules.rank(c);
+                let (c1, c2) = real.cards.map(|(a, b)| (rank(a), rank(b))).unwrap();
+                let turns = real.folded.is_none() && c1 != c2 && real.public.iter().any(|&c| rank(c) == c1.min(c2));
+                if turns { assert_eq!(r, -b) } else { assert_eq!(r, b) }
+                if real.folded.is_none() {
+                    seen[0] += 1;
+                    seen[1] += turns as usize;
+                    seen[2] += (b == 0.0) as usize;
+                }
+            } else if let (Some(r), Some(b)) = (real.chance_outcomes(), blank.chance_outcomes()) {
+                assert_eq!(r.len(), b.len());
+                for ((r, p), (b, q)) in r.iter().zip(&b) {
+                    assert_eq!(p, q);
+                    compare(r, b, seen);
+                }
+            } else {
+                let (player, actions) = real.get_turn();
+                assert_eq!((player, &actions), (blank.get_turn().0, &blank.get_turn().1));
+                assert_eq!(real.get_infoset(player).hash, blank.get_infoset(player).hash);
+                for a in &actions {
+                    let (mut r, mut b) = (real.clone(), blank.clone());
+                    r.take_turn(player, a);
+                    b.take_turn(player, a);
+                    compare(&r, &b, seen);
+                }
+            }
+        }
+        for params in ["ranks=4:cap=1", "", "suits=3:cap=1"] {
+            let game = |more: &str| Poker::new(Rules::leduc().with(&Params::parse(&format!("{}{}", params, more)).unwrap()).unwrap());
+            let mut seen = [0; 3];
+            compare(&game(":turn=1"), &game(":turn=0"), &mut seen);
+            // with two suits an equal pair leaves no third card of its rank: a seventh of four ranks' showdowns are split, and a seventh turned
+            if params == "ranks=4:cap=1" {
+                assert_eq!((seen[0], seen[0]), (7 * seen[1], 7 * seen[2]));
+            }
+            assert!(seen[1] > 0);
+        }
+        let parse = |p: &str| Params::parse(p).unwrap();
+        assert_eq!(Rules::leduc().with(&parse("turn=1")).unwrap(), Rules::leduc());
+        for bad in ["turn=0:table=4", "turn=2", "turn=x"] {
+            assert!(Rules::leduc().with(&parse(bad)).is_err(), "{}", bad);
+        }
+        let tabled = (1..100).find(|s| generate(&parse(&format!("seed={}", s))).unwrap().table.is_some()).unwrap();
+        assert!(generate(&parse(&format!("seed={}:turn=0", tabled))).is_err());
     }
 }

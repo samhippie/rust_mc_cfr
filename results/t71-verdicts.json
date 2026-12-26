@@ -1,0 +1,250 @@
+{
+ "P1": {
+  "word": "costs",
+  "why": "",
+  "value": 2.021350462546173,
+  "band": [
+   1.4703098800730197,
+   2.7919999864334035
+  ],
+  "at_150000": 2.135490682801519,
+  "all_pairs": 2.021350462546173,
+  "pairs": 40,
+  "of": 40,
+  "open5000_real": 0.3,
+  "open5000_blank": 0.1,
+  "unsolved_real": 2,
+  "unsolved_blank": 1
+ },
+ "P2": {
+  "word": "costs",
+  "why": "",
+  "value": 1.533563770612834,
+  "band": [
+   1.4097241918916688,
+   1.6681231787763837
+  ],
+  "way": "every",
+  "level": {
+   "one": 0.0003213440706269121,
+   "every": 0.0002560044401316304
+  },
+  "other_way": 1.9024168920328492,
+  "other_band": [
+   1.703681007388169,
+   2.131069520350148
+  ],
+  "all_pairs": 1.533563770612834
+ },
+ "says": "A new trait: it matters whether fortunes can turn, not only what is seen",
+ "networks": {
+  "net avg err": {
+   "real": 0.014813094116387659,
+   "blank": 0.008017539659137268,
+   "ratio": 1.876407036014327,
+   "higher_in_real": 4,
+   "pairs": 4
+  },
+  "net avg open": {
+   "real": 0.011612457286537687,
+   "blank": 0.007271290930269625,
+   "ratio": 1.702572959447401,
+   "higher_in_real": 4,
+   "pairs": 4
+  },
+  "net avg hidden": {
+   "real": 0.003200636829849971,
+   "blank": 0.0007462487288676428,
+   "higher_in_real": 2,
+   "pairs": 4
+  },
+  "net avg moves": {
+   "real": 0.003200636829849971,
+   "blank": 0.0007462487288676428,
+   "higher_in_real": 2,
+   "pairs": 4
+  },
+  "net avg places": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "net avg drop": {
+   "real": 0.875,
+   "blank": 0.375,
+   "higher_in_real": 3,
+   "pairs": 4
+  },
+  "net avg lead": {
+   "real": 86.66666666666667,
+   "blank": 84.29166666666666,
+   "ratio": 1.0340095201470114,
+   "higher_in_real": 3,
+   "pairs": 4
+  },
+  "net avg rare": {
+   "real": 9.958333333333334,
+   "blank": 24.916666666666668,
+   "ratio": 0.3900451681658322,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "net net err": {
+   "real": 0.04037395746168615,
+   "blank": 0.01670122637231353,
+   "ratio": 2.710969004399941,
+   "higher_in_real": 4,
+   "pairs": 4
+  },
+  "net net open": {
+   "real": 0.037605792542791436,
+   "blank": 0.015788348042312394,
+   "ratio": 2.6687453640930108,
+   "higher_in_real": 4,
+   "pairs": 4
+  },
+  "net net hidden": {
+   "real": 0.0027681649188947117,
+   "blank": 0.0009128783300011374,
+   "higher_in_real": 3,
+   "pairs": 4
+  },
+  "net net moves": {
+   "real": 0.0027681649188947117,
+   "blank": 0.0009128783300011374,
+   "higher_in_real": 3,
+   "pairs": 4
+  },
+  "net net places": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "net net drop": {
+   "real": 0.7916666666666666,
+   "blank": 0.625,
+   "higher_in_real": 3,
+   "pairs": 4
+  },
+  "net net lead": {
+   "real": 95.5,
+   "blank": 86.91666666666667,
+   "ratio": 1.103866264102384,
+   "higher_in_real": 3,
+   "pairs": 4
+  },
+  "net net rare": {
+   "real": 10.375,
+   "blank": 24.75,
+   "ratio": 0.4136282056613791,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table avg err": {
+   "real": 0.003566360025109739,
+   "blank": 0.0035169980695390975,
+   "ratio": 1.0091948167600553,
+   "higher_in_real": 1,
+   "pairs": 4
+  },
+  "table avg open": {
+   "real": 0.003566360025109739,
+   "blank": 0.0035169980695390975,
+   "ratio": 1.0091948167600553,
+   "higher_in_real": 1,
+   "pairs": 4
+  },
+  "table avg hidden": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table avg moves": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table avg places": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table avg drop": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table avg lead": {
+   "real": 84.04166666666667,
+   "blank": 84.41666666666666,
+   "ratio": 1.0006328174377095,
+   "higher_in_real": 2,
+   "pairs": 4
+  },
+  "table avg rare": {
+   "real": 9.541666666666666,
+   "blank": 21.875,
+   "ratio": 0.4337955469896107,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table net err": {
+   "real": 0.004830402605243964,
+   "blank": 0.004155142087376106,
+   "ratio": 1.1689726353136494,
+   "higher_in_real": 3,
+   "pairs": 4
+  },
+  "table net open": {
+   "real": 0.004830402605243964,
+   "blank": 0.004155142087376106,
+   "ratio": 1.1689726353136494,
+   "higher_in_real": 3,
+   "pairs": 4
+  },
+  "table net hidden": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table net moves": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table net places": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table net drop": {
+   "real": 0.0,
+   "blank": 0.0,
+   "higher_in_real": 0,
+   "pairs": 4
+  },
+  "table net lead": {
+   "real": 84.5,
+   "blank": 83.70833333333333,
+   "ratio": 1.013397763447513,
+   "higher_in_real": 3,
+   "pairs": 4
+  },
+  "table net rare": {
+   "real": 9.791666666666666,
+   "blank": 22.083333333333332,
+   "ratio": 0.4469094839969481,
+   "higher_in_real": 0,
+   "pairs": 4
+  }
+ }
+}
