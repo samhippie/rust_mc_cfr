@@ -2,6 +2,9 @@
 
     python t80_run.py pin          t80_learn.py and what it calls -> t80/bin with their hashes, and all draws -> t80/draws.json. Refused once anything has been trained
     python t80_run.py first        two *New* runs without branches, timed; then `t80_read.py check`
+    python t80_run.py one          after the first check: seed 1 of *Four* (trunk) and of the table, which count for the gate later
+    python t80_run.py wide         the plan's next step with *New* over 0.35: seeds 1 and 2 of `wide` (256 units a layer), otherwise as `first`
+    python t80_run.py strong       a look at the pull 0.05, whatever width gives: *New* seeds 1 and 2, *Four* seed 1, all else as before (the plan, "After the first two runs")
     python t80_run.py gate         the rest of part 1, seed by seed: *Four* and *New* with both branches, four passes over each batch (seeds 1 to 5), the table (1 to 4)
     python t80_run.py part2        the other three pulls, seeds 1 to 4, no branches and no gauge. Only when the coordinator says so
     python t80_run.py status       what is there, what it took; computes nothing
@@ -26,7 +29,7 @@ from t80_machine import BIN, C, GATE_SHARE, HOME, PARTS, PULLS_SHARE
 FILES = ("t29_learn.py", "t45_learn.py", "t52_learn.py", "t80_core.py", "t80_learn.py")
 HERE, TOOK = Path(__file__).resolve().parent, HOME / "took.jsonl"
 PULL, OTHERS = 0.01, (0.022, 0.05, 0.0045)
-PRICE = {("new", "trunk"): 75, ("four", "trunk"): 45, ("new4", "trunk"): 85, ("table", "trunk"): 30, ("new", "keep"): 25, ("four", "keep"): 15}      # core-seconds, from short tries; replaced by the ones measured
+PRICE = {("new", "trunk"): 75, ("four", "trunk"): 45, ("new4", "trunk"): 85, ("table", "trunk"): 30, ("new", "keep"): 25, ("four", "keep"): 15, ("wide", "trunk"): 210}      # core-seconds, from short tries; replaced by the ones measured
 
 
 def sha(path):
@@ -72,6 +75,12 @@ def jobs(stage):
     """(arm, pull, seed, part) in their order"""
     if stage == "first":
         return [("new", PULL, s, "trunk") for s in (1, 2)]
+    if stage == "one":
+        return [("four", PULL, 1, "trunk"), ("table", PULL, 1, "trunk")]
+    if stage == "wide":
+        return [("wide", PULL, s, "trunk") for s in (1, 2)]
+    if stage == "strong":
+        return [("new", 0.05, 1, "trunk"), ("new", 0.05, 2, "trunk"), ("four", 0.05, 1, "trunk")]
     if stage == "gate":
         return [(arm, PULL, s, part) for s in range(1, 11) for arm, most, parts in (("four", 10, ("trunk", "keep", "eased")), ("new", 10, ("trunk", "keep", "eased")), ("new4", 5, ("trunk",)), ("table", 4, ("trunk",))) if s <= most for part in parts]
     return [(arm, pull, s, "trunk") for s in (1, 2, 3, 4) for pull in OTHERS for arm in ("four", "new")]
@@ -79,7 +88,7 @@ def jobs(stage):
 
 def make(stage):
     R, turn = learner(), C.Turn()
-    share, mine = (PULLS_SHARE, ("part2",)) if stage == "part2" else (GATE_SHARE, ("first", "gate"))
+    share, mine = (PULLS_SHARE, ("part2",)) if stage == "part2" else (GATE_SHARE, ("first", "one", "wide", "strong", "gate"))
     todo = [j for j in jobs(stage) if not (PARTS / f"{j[0]}-{j[1]:g}-{j[2]}" / f"{j[3]}.csv").exists()]
     print(f"{len(todo)} of {len(jobs(stage))} parts to make, about {sum(price(j[0], j[3]) for j in todo):.0f} core-seconds", flush=True)
     for n, (arm, pull, seed, part) in enumerate(todo, 1):
@@ -95,7 +104,7 @@ def make(stage):
                 turn.end()
                 turn.piece(30)
         if part == "trunk":
-            t = R.trunk(str(folder), arm, pull, seed, pause=pause, gauge=int(stage != "part2" and arm in ("new", "four")))
+            t = R.trunk(str(folder), arm, pull, seed, pause=pause, gauge=int(stage != "part2" and arm in ("new", "four", "wide")))
         else:
             t = R.branch(str(folder), part, arm, pull, seed)
         C.note(f"{folder.name} {part}")
@@ -114,7 +123,7 @@ def status():
         kinds.setdefault((r["run"].split("-")[0], r["part"]), []).append(r)
     for (arm, part), x in kinds.items():
         print(f"{arm:6}{part:6} {len(x):3} parts, the first {x[0]['all']:.0f} core-seconds, mean {sum(r['all'] for r in x) / len(x):.0f}" + (f" (gauge {sum(r['gauge'] for r in x) / len(x):.0f}, readings {sum(r['read'] for r in x) / len(x):.0f})" if part == "trunk" else ""))
-    for stage in ("first", "gate", "part2"):
+    for stage in ("first", "one", "wide", "strong", "gate", "part2"):
         there = sum((PARTS / f"{a}-{p:g}-{s}" / f"{k}.csv").exists() for a, p, s, k in jobs(stage))
         print(f"{stage}: {there} of {len(jobs(stage))} parts, {sum(r['all'] for r in took() if r['stage'] == stage):.0f} core-seconds")
     print(f"{C.spent():.0f} core-seconds in all but the tests")
@@ -126,7 +135,7 @@ if __name__ == "__main__":
         pin()
     elif what == "status":
         status()
-    elif what in ("first", "gate", "part2"):
+    elif what in ("first", "one", "wide", "strong", "gate", "part2"):
         t80_machine.begin(f"runs {what}")
         make(what)
     else:

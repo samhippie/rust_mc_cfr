@@ -3,6 +3,9 @@
     python t80_read.py test          every line from both sides on plain numbers, then whole made-up sets of runs with known answers, from the files to the verdict
     python t80_read.py floor PULL    what a pull alone leaves of the error on every scoring draw (exact update at rest, eight copies, 5% share) -> t80/floor-PULL.json. One pull a call
     python t80_read.py check         the first two *New* runs: over 0.35 of even play's error or not, its course over the passes, their time, the gauge's size
+    python t80_read.py course RUN ...   a look without a line, at runs by their folders' names: the error at every 100th pass, how pure the play is, the error of softened play, direct games against the solution
+    python t80_read.py sizes         the same way, from t80-look.csv: the look-ahead's readings of every trunk's averaged weights at the end, no verdict
+    python t80_read.py taught        the network of t80_taught.py: its error on the test draws and on 256 it was taught on
     python t80_read.py score         the finished parts -> results/t80-scores.csv, t80-look.csv, t80-gauge.csv
     python t80_read.py verdict       from these three files alone -> results/t80-verdicts.json, and the same in words
 
@@ -400,6 +403,55 @@ def check():
             print(f"  {x['run']}: {x['all']:.0f} core-seconds, {x['gauge']:.0f} of them the gauge, {x['read']:.0f} the readings; {'OVER' if x['all'] > 100 else 'under'} 100")
 
 
+def course(*names):
+    """The solution here is the exact update at rest after eight copies at the gate's pull (error under 0.01 of even play's)"""
+    for name in names:
+        r = Run(HOME / "parts" / name)
+        end = max(t for part, t, _ in r._where if part == "trunk")
+        for set_ in ("own", "test"):
+            if set_ not in r.sets:
+                continue
+            a, b = r.sets[set_]
+            M = r.M[a:b]
+            level, S = G.error(M, G.even(M)).mean(), G.rest(M, GATE_PULL)[-1]
+            print(f"{name}, {'its own four draws' if set_ == 'own' else 'the 256 test draws'} (even play's error {level:.4f}); middle of passes 600 to 800, averaged: {statistics.median(r.error['trunk', t, 'avg', set_] for t in LATE) / level:.3f}")
+            for who in ("last", "avg"):
+                print(f"  {who:4} weights, error over even play's at passes 100 to {end}: " + " ".join(f"{r.error['trunk', t, who, set_] / level:.3f}" if ("trunk", t, who, set_) in r.error else "  -  " for t in range(100, end + 1, 100)))
+
+            def pure(P):
+                v = G.visits(P)[:, None] * (P.max(3) > 0.9)
+                return " ".join(f"{v[:, :, x:y].sum() / (2 * len(P)):.2f}" for x, y in G.ROUNDS)
+            P = r.policy(("trunk", end, "avg"))[a:b]
+            soft = lambda k: (lambda z: z / z.sum(3, keepdims=True))(np.where(P > 0, np.maximum(P, 1e-300) ** k, 0))      # noqa: B023, E731
+            print(f"  averaged weights at {end}: over 90% on one move, rounds 1 to 3: {pure(P)} (solution {pure(S)}); error with every chance to the power " + ", ".join(f"{k:g}: {G.error(M, soft(k)).mean() / level:.3f}" for k in (1, 0.5, 0.25, 0.1)) + "; "
+                  f"wins a game from the solution {G.win(M, P, S).mean():+.4f}, from even play {G.win(M, P, G.even(M)).mean():+.4f} (the solution from even play {G.win(M, S, G.even(M)).mean():+.4f})", flush=True)
+
+
+def sizes():
+    for r in C.rows_of(RESULTS / "t80-look.csv"):
+        if r["final"] == "1" and r["part"] == "trunk":
+            v = {k: float(x) for k, x in r.items() if k not in ("arm", "part", "who", "set")}
+            parts = [v[f"win{k}"] / v["win"] if v["win"] else math.nan for k in (1, 2, 3)]
+            print(f"{r['arm']:5} pull {r['pull']:5} seed {r['seed']} {r['set']:4} bar {r['bar']:4}: jumps at {v['jumps']:.3f} of the decisions, wins {v['win']:.4f} a game ({2 * v['win'] / v['error']:.2f} of half the error); from sunk moves {v['sunk'] / v['win'] if v['win'] else math.nan:.2f}, "
+                  f"sank while poor {v['poor']:.2f} (led at the first reading {v['led_first']:.2f}); easier to beat {v['error_ahead'] / v['error']:.2f}; one round's jumps alone {', '.join(f'{x:.2f}' for x in parts)}")
+
+
+def taught(folder=None):
+    folder = Path(folder) if folder else HOME / "taught"
+    j, P = json.loads((folder / "teach.json").read_text()), np.fromfile(folder / "plays.f32", np.float32).reshape(2, 256, 2, 53, 4).astype(float)
+    P /= P.sum(4, keepdims=True)
+    print(f"{j['draws']} draws, {j['steps']} steps of {j['batch']} draws; {j['solving']:.0f} core-seconds of solving, {j['seconds']:.0f} of teaching; loss (KL) by tenths of the steps: " + " ".join(f"{x:.3f}" for x in j["loss"]))
+    first = np.fromfile(folder / "aims.f32", np.float32, 256 * 424).reshape(256, 2, 53, 4).astype(float)
+    for name, M, q in (("the test draws", np.array(G.draws(256, "test")), P[0]), ("256 it was taught on", np.array(G.draws(256, "taught", 0)), P[1])):
+        level, S = G.error(M, G.even(M)).mean(), G.rest(M, GATE_PULL)[-1]
+        if name != "the test draws":
+            assert abs(S - first).max() < 1e-6                              # the aims are the solutions of these draws
+        soft = lambda k: (lambda z: z / z.sum(3, keepdims=True))(np.where(q > 0, np.maximum(q, 1e-300) ** k, 0))      # noqa: B023, E731
+        kl = np.where(S > 0, S * (np.log(np.maximum(S, 1e-300)) - np.log(np.maximum(q, 1e-300))), 0).sum(3).mean()
+        print(f"  on {name}: error over even play's {G.error(M, q).mean() / level:.3f} (the aim itself {G.error(M, S).mean() / level:.3f}); to the power " + ", ".join(f"{k:g}: {G.error(M, soft(k)).mean() / level:.3f}" for k in (0.5, 0.25, 0.1)) + f"; KL {kl:.3f}; "
+              f"wins a game from the solution {G.win(M, q, S).mean():+.4f}, from even play {G.win(M, q, G.even(M)).mean():+.4f}")
+
+
 def floor(pull):
     M, pull = np.array(G.scored()), float(pull)
     assert pull in G.PULLS
@@ -534,7 +586,7 @@ def made_up(say):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:] or [""]
-    stages = dict(test=test, floor=floor, check=check, score=score, verdict=lambda: tell(verdict()))
+    stages = dict(test=test, floor=floor, check=check, course=course, sizes=sizes, taught=taught, score=score, verdict=lambda: tell(verdict()))
     if what not in stages:
         sys.exit(__doc__)
     t80_machine.begin(f"read {what} {' '.join(rest)}".strip(), tests=what == "test")
