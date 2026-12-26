@@ -1,0 +1,57 @@
+family,place,seed,game,dropped,nodes,infosets,tree,range,rules,cap,cfr_last,sure
+signal,51,98471,signal:seed=98471,size,541,198,3a8f90461902dd79,10.0,,,,
+signal,52,83291,signal:seed=83291,not new: tree of signal:seed=7199,841,24,f66c819d9538e815,18.0,,,,
+signal,53,87721,signal:seed=87721,size,75601,528,30050c9553f24536,26.0,,,,
+signal,54,43181,signal:seed=43181,size,9451,132,7e8099181e16c453,26.0,,,,
+signal,55,74015,signal:seed=74015,size,9241,1160,97dfe529da21cd90,32.0,,,,
+signal,56,98742,signal:seed=98742,size,37,8,22cffdc2f9bdd226,10.0,,,,
+signal,57,58353,signal:seed=58353,settled,1702,24,2602d690c0746d36,26.0,"Rules { ranks: 3, suits: 3, rounds: 1, bets: [4], cap: 3, ante: 1, independent: true, table: Some(6428497262705730054), hints: [None, None] }",3.0,0.0,
+signal,58,51320,signal:seed=51320,size,3781,240,690ebe851098e984,32.0,,,,
+signal,59,26256,signal:seed=26256,size,757,16,c9962e2ba343ebb3,8.0,,,,
+signal,60,52059,signal:seed=52059,settled,127,24,435d3f976995b350,26.0,"Rules { ranks: 3, suits: 1, rounds: 1, bets: [4], cap: 3, ante: 1, independent: false, table: Some(16871933094021685956), hints: [None, None] }",3.0,0.0,
+signal,61,48561,signal:seed=48561,size,100981,504,884a9cb7866698e6,26.0,,,,
+signal,62,69276,signal:seed=69276,not new: tree of signal:seed=77384,181,24,7de8f3aa090ae0ad,18.0,,,,
+signal,63,87766,signal:seed=87766,size,43,16,fd47412d4031d6fd,14.0,,,,
+signal,64,77066,signal:seed=77066,size,109,16,8d82d9484dd7509e,10.0,,,,
+signal,65,45320,signal:seed=45320,size,9451,288,dbb217a359616e40,18.0,,,,
+signal,66,85442,signal:seed=85442,size,1981,132,4df48b371222a97e,14.0,,,,
+signal,67,55066,signal:seed=55066,size,1981,132,09a54e1dcba985e9,18.0,,,,
+signal,68,19786,signal:seed=19786,raises,181,20,971bd25400e641f2,10.0,"Rules { ranks: 5, suits: 1, rounds: 1, bets: [4], cap: 1, ante: 1, independent: false, table: Some(3468636742218653645), hints: [None, None] }",1.0,,
+signal,69,67637,signal:seed=67637,size,405721,1440,17b9b41bc6a6a94a,32.0,,,,
+signal,70,48041,signal:seed=48041,size,18901,1440,063f5114d54325e5,38.0,,,,
+signal,71,13060,signal:seed=13060,size,75601,528,f0fd0605c87b37b1,20.0,,,,
+signal,72,18606,signal:seed=18606,size,145,16,a741cc958b51c123,8.0,,,,
+signal,73,14233,signal:seed=14233,size,181,12,ee5a2905ed6cd652,14.0,,,,
+signal,74,71114,signal:seed=71114,size,14257,120,71b6eb74fd9c3827,8.0,,,,
+signal,75,74365,signal:seed=74365,,3151,30,331f18638a91fb89,18.0,"Rules { ranks: 5, suits: 3, rounds: 1, bets: [4], cap: 2, ante: 1, independent: false, table: Some(3167468296454039394), hints: [None, None] }",2.0,0.001818176240828592,4.0
+signal,76,50580,signal:seed=50580,size,757,160,7ef87749f834a476,10.0,,,,
+signal,77,53637,signal:seed=53637,raises,1891,20,690d0ad313979df1,10.0,"Rules { ranks: 5, suits: 3, rounds: 1, bets: [4], cap: 1, ante: 1, independent: false, table: Some(13484951750864854562), hints: [None, None] }",1.0,,
+signal,78,49064,signal:seed=49064,,376,30,80d80d4812fa65c8,18.0,"Rules { ranks: 5, suits: 1, rounds: 1, bets: [4], cap: 2, ante: 1, independent: true, table: Some(10338889817366093765), hints: [None, None] }",2.0,0.003057986401332643,4.0
+signal,79,79191,signal:seed=79191,size,39361,504,ad1ca4445867e67f,18.0,,,,
+signal,80,36951,signal:seed=36951,size,3511,120,bf34a7653fb98da1,12.0,,,,
+signal,81,77709,signal:seed=77709,size,253,16,612c20244175370d,26.0,,,,
+signal,82,18139,signal:seed=18139,size,19,8,fbc2332b4b803451,10.0,,,,
+signal,83,60288,signal:seed=60288,size,43,16,45ead991e22ddee4,8.0,,,,
+signal,84,43278,signal:seed=43278,size,661,132,c35b56885e95a324,26.0,,,,
+signal,85,66442,signal:seed=66442,size,75601,320,4afa4c18035a26b9,8.0,,,,
+signal,86,15287,signal:seed=15287,,4411,40,3c3cd4d1de29f599,14.0,"Rules { ranks: 5, suits: 3, rounds: 1, bets: [2], cap: 3, ante: 1, independent: false, table: Some(5917411470799843220), hints: [None, None] }",3.0,0.01871295709994881,6.0
+signal,87,69449,signal:seed=69449,size,1981,132,b38ea96895f69ba2,30.0,,,,
+signal,88,21614,signal:seed=21614,size,100981,504,83698133c26f1d26,26.0,,,,
+signal,89,62420,signal:seed=62420,size,271,8,bc74f5efa10e9257,8.0,,,,
+signal,90,59055,signal:seed=59055,size,131761,504,eb02e51cbc0a40b1,26.0,,,,
+signal,91,91070,signal:seed=91070,,4411,40,9261d5ab1f308ee8,8.0,"Rules { ranks: 5, suits: 3, rounds: 1, bets: [1], cap: 3, ante: 1, independent: false, table: Some(9600223428180051432), hints: [None, None] }",3.0,0.015203149745680976,6.0
+signal,92,21059,signal:seed=21059,not new: tree of signal:seed=1686,253,32,06c266c3465b988d,26.0,,,,
+signal,93,40715,signal:seed=40715,,376,30,7648a9b9e63275d5,10.0,"Rules { ranks: 5, suits: 1, rounds: 1, bets: [2], cap: 2, ante: 1, independent: true, table: None, hints: [None, None] }",2.0,0.010726731921547333,4.0
+signal,94,63503,signal:seed=63503,size,18271,240,f3ac12bc0a959b3d,32.0,,,,
+signal,95,51394,signal:seed=51394,size,1801,260,6653013946468f34,14.0,,,,
+signal,96,30999,signal:seed=30999,not new: tree of signal:seed=5860,181,20,a45a0e671f085947,10.0,,,,
+signal,97,48937,signal:seed=48937,size,405721,1440,63edd7985646e5d2,26.0,,,,
+signal,98,35788,signal:seed=35788,size,811,120,5d3d0632773eb326,18.0,,,,
+signal,99,90313,signal:seed=90313,size,43,16,fd47412d4031d6fd,14.0,,,,
+signal,100,92502,signal:seed=92502,,421,40,740dc03f002c66ce,14.0,"Rules { ranks: 5, suits: 1, rounds: 1, bets: [2], cap: 3, ante: 1, independent: false, table: Some(4167006056852614905), hints: [None, None] }",3.0,0.010507092188498152,6.0
+leduc,1,10001,leduc:bets=2-4+noise:0.1:10001,,9451,288,de311c58b116a11d,26.492129073375217,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }",2.0,0.04603901313869441,60.0
+leduc,2,10002,leduc:bets=2-2+noise:0.1:10002,,9451,288,947e76ddb475e167,18.634079979242966,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }",2.0,0.04828024365539635,60.0
+leduc,3,10003,leduc:bets=1-3+noise:0.1:10003,,9451,288,efffc0cfc9452905,18.557381771272688,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }",2.0,0.04836275193635115,60.0
+leduc,4,10004,leduc:bets=2-4+noise:0.1:10004,,9451,288,ed710a3390486852,26.55849946831821,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 4], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }",2.0,0.04708626701714021,60.0
+leduc,5,10005,leduc:bets=2-2+noise:0.1:10005,,9451,288,3e83a7d1b0f2b477,18.511834357747148,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [2, 2], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }",2.0,0.03879452240331176,60.0
+leduc,6,10006,leduc:bets=1-3+noise:0.1:10006,,9451,288,24826ecd0ed688d9,18.562420226422475,"Rules { ranks: 3, suits: 2, rounds: 2, bets: [1, 3], cap: 2, ante: 1, independent: false, table: None, hints: [None, None] }",2.0,0.04285576811535922,60.0
