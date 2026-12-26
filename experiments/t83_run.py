@@ -5,7 +5,9 @@
     python experiments/t83_run.py 2               from beside the solution, share 0.7, no even play, 6 N passes: at once and mean from one start, in turn from three -> results/t83-drift.csv
     python experiments/t83_run.py 1               from even play, 5% even play in the reference, 6 N passes -> results/t83-even.csv
     python experiments/t83_run.py 3               duels, at once, share 0.03, 0.4 b, 12 N passes, without and with 5% even play, three starts each -> results/t83-drift.csv
-2, 1 and 3 refuse to start before the forecast is committed. t83_read.py gives the verdicts.
+    python experiments/t83_run.py slow            run 1 on the eleven games that were passed over because they weren't at rest (amendment 9; t83_games.py slow first) -> results/t83-even-slow.csv, HOME/slow
+    python experiments/t83_run.py dice            run 1 on the three dice games with the step from the chase at ALL places at run 1's rest point (amendment 10) -> results/t83-even-dice.csv, HOME/dice
+They refuse to start before the forecast is committed. t83_read.py gives the verdicts; its sha256 at the start of run 1 is in HOME/reader-before-run-1.txt.
 
 COLUMNS. `planned`: the hold in b as the plan names it; `hold` in passes; `really`: hold over b. t83-drift.csv: `start` 1 to 3; `drift_start`, `drift_end`, `ratio` of the two; `by_circles`: the plan's forecast; `by_kick`: exact linear steps from
 this start (t83-forecast-kicks.csv). t83-even.csv: `average`: whole error of the play averaged by reach over the passes after N; `last`: mean whole error of the last play at ten passes over the last N; `floor`: whole error at the rest point
@@ -58,6 +60,15 @@ class Case:
 
 
 def cases(which=None):
+    """The nine; or `used`, the rehearsal's; `slow`, those not at rest; `dice`, the three with their chase at all places"""
+    if which == "slow":
+        home = C.HOME / "slow"
+        return [Case(r["kind"], r["seed"], home / "games" / (C.file_of(r["game"]) + ".json"), home / "rest" / C.file_of(r["game"])) for r in C.rows_of(GAMES) if r["dropped"] == "not at rest"]
+    if which == "dice":
+        them = [c for c in cases() if c.kind == "dice"]
+        for c in them:
+            c.chase = float(np.linalg.eigvals(K.Linear(c.g, c.rest[K.EVEN], K.EVEN).J).imag.max())
+        return them
     if which == "used":
         return [Case(k, s, path, C.HOME / "rehearsal/rest" / C.file_of(path.stem)) for k, s, path in USED]
     return [Case(r["kind"], r["seed"], K.json_of(r["game"]), C.HOME / "rest" / C.file_of(r["game"])) for r in C.rows_of(GAMES) if r["dropped"] == ""]
@@ -164,7 +175,7 @@ def rehearse():
 
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) == 2 else ""
-    if what not in ("kicks", "rehearse", "1", "2", "3"):
+    if what not in ("kicks", "rehearse", "1", "2", "3", "slow", "dice"):
         sys.exit(__doc__)
     C.begin(f"run {what}")
     if what == "rehearse":
@@ -172,8 +183,14 @@ if __name__ == "__main__":
     elif what == "kicks":
         assert not (C.HOME / "runs").exists(), "an arm has run"
         kicks(cases(), KICKS)
+    elif what in ("slow", "dice"):
+        committed()
+        assert AVERAGED.exists(), "run 1 comes first"
+        do(1, cases(what), C.HOME / what, None, C.RESULTS / f"t83-even-{what}.csv", None)
     else:
         committed()
+        if what == "1":
+            C.write(C.HOME / "reader-before-run-1.txt", f"{time.strftime('%Y-%m-%d %H:%M:%S')} {C.sha(C.ROOT / 'experiments/t83_read.py')}\n")
         do(int(what), cases(), C.HOME, DRIFT, AVERAGED, KICKS)
     C.note(f"run {what}")
     print(f"{C.spent():.0f} core-seconds in all")

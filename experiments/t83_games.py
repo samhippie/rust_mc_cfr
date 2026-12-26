@@ -1,6 +1,7 @@
 """Topic 83: its nine fresh games, their solutions, and the forecast of the check runs            (C:/Users/Sam/.venvs/cfr-lab)
 
     python experiments/t83_games.py draw          -> results/t83-games.csv (every candidate and what became of it), HOME/games (the learner's files of the nine), HOME/rest (their rest points)
+    python experiments/t83_games.py slow          the eleven that weren't at rest, once more, for a list of their own (amendment 9) -> HOME/slow/games and HOME/slow/rest
     python experiments/t83_games.py forecast      -> HOME/circles.jsonl and results/t83-forecast.txt, by the plan's renew_forecast_83.py. Before any arm runs
 
 GAMES, three of each kind: `goofspiel:4:info=winners+noise:0.2:S`, `liars-dice:4+skew:0.5:S+noise:0.02:S` as in topic 72, `duel:seed=S` with 1,000 to 20,000 nodes as in follow-up F5. S from random.Random("t83 KIND").randrange(10000, 100000)
@@ -77,9 +78,9 @@ def draws(label):
             yield s
 
 
-def solve(kind, seed, game):
-    """The two rest points -> what the table says of them; writes HOME/rest"""
-    g, begun = K.Game(K.json_of(game)), time.process_time()
+def solve(seed, path):
+    """The two rest points -> what the table says of them, why the game doesn't count, the plays to keep, the eigenvalues"""
+    g, begun = K.Game(path), time.process_time()
     plays, out, good = {}, {}, True
     for even, tail in ((0.0, ""), (K.EVEN, "_even")):
         rest, passes, before, after, still = K.solution(g, seed, even)
@@ -100,10 +101,38 @@ def solve(kind, seed, game):
     return out, "chase" if out["chase"] < 5 else "" if good else "not at rest", plays, circles
 
 
+def prepare(kind, game, home):
+    """The learner's file -> home/games"""
+    if kind == "duel":
+        t29_views.HOME = home
+        with contextlib.redirect_stdout(io.StringIO()):
+            t29_views.prepare(game)
+    else:
+        t = V.prepare(game, home / "games" / (C.file_of(game) + ".json"), VIEWS)
+        assert (t.NI, int((t.nact > 1).sum())) == FULL[kind]
+
+
+def keep(home, game, plays, circles):
+    K.keep(home / "rest" / C.file_of(game), plays, game=game, pull=K.PULL, chase=float(circles.imag.max()), circles_real=circles.real.tolist(), circles=circles.imag.tolist())
+
+
+def slow():
+    home, turn, rows = C.HOME / "slow", C.Turn(), [r for r in C.rows_of(TABLE) if r["dropped"] == "not at rest"]
+    assert len(rows) == 11
+    for r in rows:
+        turn.piece(12)
+        prepare(r["kind"], r["game"], home)
+        new, why, plays, circles = solve(int(r["seed"]), home / "games" / (C.file_of(r["game"]) + ".json"))
+        assert why == "not at rest" and all(math.isclose(new[k], float(r[k]), rel_tol=1e-9) for k in ("chase", "before", "after", "error", "before_even", "after_even"))
+        keep(home, r["game"], plays, circles)
+        print(f"  {r['game']}: as in the table; chase {new['chase']:.2f} pulls, drift before over after {new['before'] / new['after']:.3f}, with 5% {new['before_even'] / new['after_even']:.3f}", flush=True)
+    turn.end()
+
+
 def draw():
     assert not TABLE.exists(), "the games are chosen"
     C.RESULTS.mkdir(exist_ok=True)
-    turn, rows, t29_views.HOME = C.Turn(), [], C.HOME
+    turn, rows = C.Turn(), []
     turn.piece(60)
     have, twins, names, off = used()
     print({k: len(s) for k, s in off.items()}, "seeds taken by family,", len(have), "trees known", flush=True)
@@ -144,21 +173,17 @@ def draw():
                 if kind == "duel":
                     rules = C.program(game, exe=t29_views.VIEWS).splitlines()[0]
                     r |= {k: re.search(rf"\b{k}: ([\w.]+)", rules)[1] for k in ("stages", "actions", "types", "see")}
-                    try:
-                        with contextlib.redirect_stdout(io.StringIO()):
-                            t29_views.prepare(game)
-                    except AssertionError as e:                             # its inputs can't tell two places apart: the lab's file can't hold it
-                        r["dropped"] = f"not read: {e}"
-                        continue
-                else:
-                    t = V.prepare(game, K.json_of(game), VIEWS)
-                    assert (t.NI, int((t.nact > 1).sum())) == FULL[kind]
-                more, r["dropped"], plays, circles = solve(kind, seed, game)
+                try:
+                    prepare(kind, game, C.HOME)
+                except AssertionError as e:                                 # its inputs can't tell two places apart: the lab's file can't hold it
+                    r["dropped"] = f"not read: {e}"
+                    continue
+                more, r["dropped"], plays, circles = solve(seed, K.json_of(game))
                 r |= more
                 if r["dropped"]:
                     K.json_of(game).unlink()
                 else:
-                    K.keep(C.HOME / "rest" / C.file_of(game), plays, game=game, pull=K.PULL, chase=r["chase"] * K.PULL, circles_real=circles.real.tolist(), circles=circles.imag.tolist())
+                    keep(C.HOME, game, plays, circles)
                 print(f"  {kind} draw {n}: {game}: {r['dropped'] or 'COUNTS'}; {nodes} nodes, chase {r['chase']:.2f} pulls, drift before over after {r['before'] / r['after']:.3f} at {r['passes']} passes"
                       + (f", with 5% {r['before_even'] / r['after_even']:.3f} at {r['passes_even']}" if "before_even" in r else ""), flush=True)
             got += r["dropped"] == ""
@@ -186,7 +211,7 @@ def forecast():
 
 
 if __name__ == "__main__":
-    stages = dict(draw=draw, forecast=forecast)
+    stages = dict(draw=draw, slow=slow, forecast=forecast)
     if len(sys.argv) != 2 or sys.argv[1] not in stages:
         sys.exit(__doc__)
     C.begin(f"games {sys.argv[1]}")

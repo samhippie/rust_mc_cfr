@@ -1,0 +1,651 @@
+{
+ "checks": {
+  "at once": {
+   "holds": true,
+   "games": 9,
+   "of": 9,
+   "needed": 8,
+   "by_line": {
+    "0.4 b, above 2": 9,
+    "1.6 b, below 1": 9
+   },
+   "missed": [],
+   "range": {
+    "0.15": [
+     15.1545,
+     39.0398
+    ],
+    "0.4": [
+     8.0985,
+     18.9042
+    ],
+    "0.8": [
+     2.0467,
+     4.7775
+    ],
+    "1.6": [
+     0.1967,
+     0.4819
+    ],
+    "4": [
+     0.1612,
+     0.338
+    ]
+   },
+   "largest_start": {
+    "0.4": 18.9042,
+    "1.6": 0.4819
+   }
+  },
+  "in turn": {
+   "holds": true,
+   "games": 9,
+   "of": 9,
+   "needed": 8,
+   "by_line": {
+    "0.15 b, at most 1.1": 9,
+    "0.4 b, at most 1.1": 9
+   },
+   "missed": [],
+   "range": {
+    "0.15": [
+     0.872,
+     0.9891
+    ],
+    "0.4": [
+     0.6142,
+     0.8585
+    ],
+    "0.8": [
+     0.2627,
+     0.6644
+    ],
+    "1.6": [
+     0.0442,
+     0.3335
+    ],
+    "4": [
+     0.0192,
+     0.1107
+    ]
+   },
+   "largest_start": {
+    "0.15": 1.0151,
+    "0.4": 0.9073
+   }
+  },
+  "mean": {
+   "holds": true,
+   "games": 9,
+   "of": 9,
+   "needed": 8,
+   "by_line": {
+    "0.4 b, above 2": 9,
+    "0.8 b, below 1": 9
+   },
+   "missed": [],
+   "range": {
+    "0.15": [
+     13.0345,
+     32.9811
+    ],
+    "0.4": [
+     3.2018,
+     7.5363
+    ],
+    "0.8": [
+     0.3549,
+     0.6052
+    ],
+    "1.6": [
+     0.022,
+     0.2266
+    ],
+    "4": [
+     0.0794,
+     0.172
+    ]
+   },
+   "largest_start": {
+    "0.4": 7.5363,
+    "0.8": 0.6052
+   }
+  },
+  "5%": {
+   "holds": true,
+   "games": 3,
+   "of": 3,
+   "needed": 3,
+   "by_line": {
+    "0 even play, above 1": 3,
+    "0.05 even play, below 0.9": 3
+   },
+   "missed": [],
+   "range": {
+    "0": [
+     1.1877,
+     1.3147
+    ],
+    "0.05": [
+     0.6208,
+     0.8154
+    ]
+   },
+   "largest_start": {
+    "0": 1.3397,
+    "0.05": 0.8228
+   }
+  }
+ },
+ "run1": {
+  "turns, 0.4 b": {
+   "word": "much",
+   "geometric_mean": 0.31884692958833416,
+   "band": [
+    0.21655506278290734,
+    0.46945734355711577
+   ],
+   "last_play": 0.22762228406761373,
+   "last_band": [
+    0.1632859350912116,
+    0.31730782063510427
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=38116": 0.5299050916944265,
+    "duel:seed=41677": 0.2578279680245837,
+    "duel:seed=71130": 0.09690544913908058,
+    "goofspiel:4:info=winners+noise:0.2:24950": 0.3127894822109203,
+    "goofspiel:4:info=winners+noise:0.2:28156": 0.5521700003729341,
+    "goofspiel:4:info=winners+noise:0.2:36417": 0.5446988446381413,
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.1453954802697744,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.4374732913356822,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.4299124111066234
+   }
+  },
+  "turns, 4 b": {
+   "word": "a little",
+   "geometric_mean": 0.8336206882299874,
+   "band": [
+    0.7763960131525687,
+    0.8950631379768293
+   ],
+   "last_play": 0.1521346436647135,
+   "last_band": [
+    0.07788908801566594,
+    0.29715266146567504
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=38116": 0.7700723287775634,
+    "duel:seed=41677": 0.7425627196848907,
+    "duel:seed=71130": 0.7242034616992818,
+    "goofspiel:4:info=winners+noise:0.2:24950": 0.9348549985027,
+    "goofspiel:4:info=winners+noise:0.2:28156": 0.9246111796803309,
+    "goofspiel:4:info=winners+noise:0.2:36417": 0.9692002448427072,
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.8102776897197626,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.7554630732726402,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.9154340637390102
+   }
+  },
+  "mean, 0.4 b": {
+   "word": "a little",
+   "geometric_mean": 0.7038628899588075,
+   "band": [
+    0.6070117901642953,
+    0.8161669606566818
+   ],
+   "last_play": 0.825776984855724,
+   "last_band": [
+    0.7700088295161375,
+    0.8855841681009187
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=38116": 0.5916231256809498,
+    "duel:seed=41677": 0.9833587417152507,
+    "duel:seed=71130": 0.741776243146996,
+    "goofspiel:4:info=winners+noise:0.2:24950": 0.6154145050805343,
+    "goofspiel:4:info=winners+noise:0.2:28156": 0.7110942262291848,
+    "goofspiel:4:info=winners+noise:0.2:36417": 0.7429825270906049,
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.44207958654175444,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.7438351645530009,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.918992405389097
+   }
+  },
+  "at once, 1.6 b over 0.4 b": {
+   "word": "much",
+   "geometric_mean": 0.31797906255198033,
+   "band": [
+    0.2029190855185842,
+    0.49828079977314943
+   ],
+   "last_play": 0.19041412859390835,
+   "last_band": [
+    0.1235729252492976,
+    0.2934100677396043
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=38116": 0.3857890919110885,
+    "duel:seed=41677": 0.18437450356354856,
+    "duel:seed=71130": 0.07278502932753649,
+    "goofspiel:4:info=winners+noise:0.2:24950": 0.6486029021937545,
+    "goofspiel:4:info=winners+noise:0.2:28156": 0.4175479426589709,
+    "goofspiel:4:info=winners+noise:0.2:36417": 0.6644853859814479,
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.18329390876510068,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.5159938769973915,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.3771643205079849
+   }
+  }
+ },
+ "turns_4b_without_dice": {
+  "word": "a little",
+  "geometric_mean": 0.8382502552634753,
+  "band": [
+   0.7525877897810587,
+   0.9336631553027176
+  ],
+  "last_play": 0.24823331872774557,
+  "last_band": [
+   0.13609383181030876,
+   0.45277423456250265
+  ],
+  "bad_cases": [],
+  "name_bad_cases": false,
+  "at_the_floor": [],
+  "games": {
+   "duel:seed=38116": 0.7700723287775634,
+   "duel:seed=41677": 0.7425627196848907,
+   "duel:seed=71130": 0.7242034616992818,
+   "goofspiel:4:info=winners+noise:0.2:24950": 0.9348549985027,
+   "goofspiel:4:info=winners+noise:0.2:28156": 0.9246111796803309,
+   "goofspiel:4:info=winners+noise:0.2:36417": 0.9692002448427072
+  }
+ },
+ "beside_turns": {
+  "at once, 1.6 b, over turns, 0.4 b": {
+   "geometric_mean": 0.9972781075939033,
+   "band": [
+    0.7973269286390824,
+    1.2473724242371298
+   ],
+   "last_play": 0.8365355324232973,
+   "last_band": [
+    0.42674476527908806,
+    1.6398366282221897
+   ],
+   "bad_cases": [
+    "goofspiel:4:info=winners+noise:0.2:24950"
+   ],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=38116": 0.7280343177633715,
+    "duel:seed=41677": 0.7151066851908348,
+    "duel:seed=71130": 0.7510932560982612,
+    "goofspiel:4:info=winners+noise:0.2:24950": 2.0736084142253493,
+    "goofspiel:4:info=winners+noise:0.2:28156": 0.7561945458408826,
+    "goofspiel:4:info=winners+noise:0.2:36417": 1.2199133383932257,
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 1.2606575419332675,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 1.1794865817338753,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.8773050294992382
+   }
+  },
+  "mean, 0.4 b, over turns, 0.4 b": {
+   "geometric_mean": 2.2075260090086823,
+   "band": [
+    1.5086552814742333,
+    3.2301421937076418
+   ],
+   "last_play": 3.627838936061428,
+   "last_band": [
+    2.6110429740232535,
+    5.040596986316053
+   ],
+   "bad_cases": [
+    "duel:seed=41677",
+    "duel:seed=71130",
+    "goofspiel:4:info=winners+noise:0.2:24950",
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288",
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467",
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288"
+   ],
+   "name_bad_cases": true,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=38116": 1.11646997727305,
+    "duel:seed=41677": 3.81401113792856,
+    "duel:seed=71130": 7.654639132649644,
+    "goofspiel:4:info=winners+noise:0.2:24950": 1.9675038327073537,
+    "goofspiel:4:info=winners+noise:0.2:28156": 1.2878175665988985,
+    "goofspiel:4:info=winners+noise:0.2:36417": 1.3640244226774318,
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 3.0405318358005133,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 1.700298462294561,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 2.137627064600319
+   }
+  },
+  "turns, 4 b, over turns, 0.4 b": {
+   "geometric_mean": 0.7274061146860457,
+   "band": [
+    0.5154633394424151,
+    1.0264932832177855
+   ],
+   "last_play": 0.09043423103433913,
+   "last_band": [
+    0.06359273006587969,
+    0.12860511153239942
+   ],
+   "bad_cases": [
+    "goofspiel:4:info=winners+noise:0.2:36417"
+   ],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=38116": 0.29594115949940575,
+    "duel:seed=41677": 0.3942318280852217,
+    "duel:seed=71130": 0.7348064618881879,
+    "goofspiel:4:info=winners+noise:0.2:24950": 1.3412188299356658,
+    "goofspiel:4:info=winners+noise:0.2:28156": 0.46794987199450666,
+    "goofspiel:4:info=winners+noise:0.2:36417": 1.5266047866512198,
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 1.0606083555462307,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.8384348857788786,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.7805712054063613
+   }
+  }
+ },
+ "slow": {
+  "turns, 0.4 b": {
+   "word": "much",
+   "geometric_mean": 0.4789007417997977,
+   "band": [
+    0.3196653305573131,
+    0.7174563475386858
+   ],
+   "last_play": 0.16727327302200173,
+   "last_band": [
+    0.11238627087458572,
+    0.2489658892474243
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=72649": 0.6327496752026566,
+    "goofspiel:4:info=winners+noise:0.2:25321": 0.6222305089583043,
+    "goofspiel:4:info=winners+noise:0.2:52438": 0.552898258447049,
+    "goofspiel:4:info=winners+noise:0.2:73466": 0.9414778486602208,
+    "goofspiel:4:info=winners+noise:0.2:73729": 0.6309377628336826,
+    "goofspiel:4:info=winners+noise:0.2:93315": 0.5519429701850848,
+    "liars-dice:4+skew:0.5:54575+noise:0.02:54575": 0.06620039322347517,
+    "liars-dice:4+skew:0.5:60306+noise:0.02:60306": 0.6915880683897795,
+    "liars-dice:4+skew:0.5:90309+noise:0.02:90309": 0.503189486108351,
+    "liars-dice:4+skew:0.5:93869+noise:0.02:93869": 0.7685206941064369,
+    "liars-dice:4+skew:0.5:97349+noise:0.02:97349": 0.24048397020033754
+   }
+  },
+  "turns, 4 b": {
+   "word": "a little",
+   "geometric_mean": 0.7440967055359156,
+   "band": [
+    0.5793787298475211,
+    0.9556441730871248
+   ],
+   "last_play": 0.12266577667074112,
+   "last_band": [
+    0.05027327181839912,
+    0.299302039075349
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=72649": 0.9453478280730044,
+    "goofspiel:4:info=winners+noise:0.2:25321": 0.8792941130849599,
+    "goofspiel:4:info=winners+noise:0.2:52438": 1.006211961208216,
+    "goofspiel:4:info=winners+noise:0.2:73466": 0.9342478109446117,
+    "goofspiel:4:info=winners+noise:0.2:73729": 0.7201871384769836,
+    "goofspiel:4:info=winners+noise:0.2:93315": 0.9070041676731427,
+    "liars-dice:4+skew:0.5:54575+noise:0.02:54575": 0.2008326335437627,
+    "liars-dice:4+skew:0.5:60306+noise:0.02:60306": 0.9005081379368829,
+    "liars-dice:4+skew:0.5:90309+noise:0.02:90309": 0.760276196449535,
+    "liars-dice:4+skew:0.5:93869+noise:0.02:93869": 0.9025765153551276,
+    "liars-dice:4+skew:0.5:97349+noise:0.02:97349": 0.6112429266680572
+   }
+  },
+  "mean, 0.4 b": {
+   "word": "not shown",
+   "geometric_mean": 0.8567203198753114,
+   "band": [
+    0.7215042380351958,
+    1.0172770550676267
+   ],
+   "last_play": 0.7696556909787297,
+   "last_band": [
+    0.6990015617367287,
+    0.8474514437194569
+   ],
+   "bad_cases": [
+    "goofspiel:4:info=winners+noise:0.2:73466"
+   ],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=72649": 0.8352076656388872,
+    "goofspiel:4:info=winners+noise:0.2:25321": 0.6231800828568124,
+    "goofspiel:4:info=winners+noise:0.2:52438": 0.47526654415377884,
+    "goofspiel:4:info=winners+noise:0.2:73466": 1.5925642316332187,
+    "goofspiel:4:info=winners+noise:0.2:73729": 1.0679510109993824,
+    "goofspiel:4:info=winners+noise:0.2:93315": 0.9500894044899565,
+    "liars-dice:4+skew:0.5:54575+noise:0.02:54575": 0.9923948018112321,
+    "liars-dice:4+skew:0.5:60306+noise:0.02:60306": 1.0103322867388855,
+    "liars-dice:4+skew:0.5:90309+noise:0.02:90309": 0.7151991174936004,
+    "liars-dice:4+skew:0.5:93869+noise:0.02:93869": 0.7643494602414656,
+    "liars-dice:4+skew:0.5:97349+noise:0.02:97349": 0.8329214676976385
+   }
+  },
+  "at once, 1.6 b over 0.4 b": {
+   "word": "much",
+   "geometric_mean": 0.5815760468876059,
+   "band": [
+    0.46752332754304055,
+    0.7234520255725143
+   ],
+   "last_play": 0.23708396979538413,
+   "last_band": [
+    0.1784274030159312,
+    0.31502340887021657
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "duel:seed=72649": 0.5538399119433483,
+    "goofspiel:4:info=winners+noise:0.2:25321": 0.38208475303900286,
+    "goofspiel:4:info=winners+noise:0.2:52438": 0.49341795642826464,
+    "goofspiel:4:info=winners+noise:0.2:73466": 0.8959713541883347,
+    "goofspiel:4:info=winners+noise:0.2:73729": 0.5993225199462393,
+    "goofspiel:4:info=winners+noise:0.2:93315": 0.8654210459991813,
+    "liars-dice:4+skew:0.5:54575+noise:0.02:54575": 0.32413006748150136,
+    "liars-dice:4+skew:0.5:60306+noise:0.02:60306": 0.916577920294839,
+    "liars-dice:4+skew:0.5:90309+noise:0.02:90309": 0.7756261907262556,
+    "liars-dice:4+skew:0.5:93869+noise:0.02:93869": 0.7240558455531912,
+    "liars-dice:4+skew:0.5:97349+noise:0.02:97349": 0.3179928098983472
+   }
+  }
+ },
+ "dice_step_from_all_places": {
+  "turns, 0.4 b": {
+   "geometric_mean": 0.812587297323035,
+   "band": [
+    0.6157046206873751,
+    1.072426766967568
+   ],
+   "last_play": 0.5124525496292647,
+   "last_band": [
+    0.40253449731088053,
+    0.6523853666601898
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.8330634359186723,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.9447701895451494,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.6817196812505348
+   }
+  },
+  "turns, 4 b": {
+   "geometric_mean": 0.9823810244757898,
+   "band": [
+    0.9446645654531937,
+    1.0216033421208282
+   ],
+   "last_play": 0.9282265188298187,
+   "last_band": [
+    0.894490620236233,
+    0.9632347738105691
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 1.0067448263156829,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.9613015608239481,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.9796272143114689
+   }
+  },
+  "mean, 0.4 b": {
+   "geometric_mean": 0.9770971911018462,
+   "band": [
+    0.9331996223018858,
+    1.0230596948851645
+   ],
+   "last_play": 0.7905550008027767,
+   "last_band": [
+    0.7217476348419414,
+    0.8659220745921041
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.9687477010011566,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 1.0073827470771402,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.9558904019518055
+   }
+  },
+  "at once, 1.6 b over 0.4 b": {
+   "geometric_mean": 0.8081010664457563,
+   "band": [
+    0.547861010223497,
+    1.191958035714879
+   ],
+   "last_play": 0.2731501275082709,
+   "last_band": [
+    0.20144579910430552,
+    0.3703775034750276
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.8146341769612235,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 1.0134349246042815,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.6392026202466423
+   }
+  }
+ },
+ "dice_as_planned": {
+  "turns, 0.4 b": {
+   "geometric_mean": 0.3012734154453352,
+   "band": [
+    0.1039825696436424,
+    0.8728931316581199
+   ],
+   "last_play": 0.15059587996117574,
+   "last_band": [
+    0.04429486160986023,
+    0.5120033845242308
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.1453954802697744,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.4374732913356822,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.4299124111066234
+   }
+  },
+  "turns, 4 b": {
+   "geometric_mean": 0.8244381187697885,
+   "band": [
+    0.6998312046922212,
+    0.9712316443214222
+   ],
+   "last_play": 0.05714315534434592,
+   "last_band": [
+    0.009194927661343829,
+    0.35512407742322816
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.8102776897197626,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.7554630732726402,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.9154340637390102
+   }
+  },
+  "mean, 0.4 b": {
+   "geometric_mean": 0.67106259169589,
+   "band": [
+    0.35565725475799664,
+    1.2661769047281881
+   ],
+   "last_play": 0.7934582947425107,
+   "last_band": [
+    0.6653289418892425,
+    0.946262857148485
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.44207958654175444,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.7438351645530009,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.918992405389097
+   }
+  },
+  "at once, 1.6 b over 0.4 b": {
+   "geometric_mean": 0.3291857757899184,
+   "band": [
+    0.1345398195031033,
+    0.8054364528109906
+   ],
+   "last_play": 0.35208081922846374,
+   "last_band": [
+    0.1186778623180718,
+    1.04451580814925
+   ],
+   "bad_cases": [],
+   "name_bad_cases": false,
+   "at_the_floor": [],
+   "games": {
+    "liars-dice:4+skew:0.5:70288+noise:0.02:70288": 0.18329390876510068,
+    "liars-dice:4+skew:0.5:95467+noise:0.02:95467": 0.5159938769973915,
+    "liars-dice:4+skew:0.5:97288+noise:0.02:97288": 0.3771643205079849
+   }
+  }
+ },
+ "we_write": "Turns help when copies come about as often as b. Beyond, averaging nearly suffices",
+ "reader": "274ff09a7a5443b864218d40a6debcdb2ac68cb3a7a87880e3f57cd05f1afc5e"
+}
