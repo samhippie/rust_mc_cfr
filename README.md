@@ -398,15 +398,37 @@ baseline. `--batch` sets the discount clock: traversals per iteration, `nodes:N`
 independent ones: chance's, with `+even:all` the players' too. `/hold:H` after a batch adds
 up the regrets of H traversals before the strategies move; the batch is only the clock.
 
-**The recommended rule for sampled runs since 2026-12-23** (tables only) is
+**Sample or take full passes?** If the tree fits in memory, take full passes: half prediction
+(`--algos pdcfr+/guess:cur:1:0.5 --est full`) for a rough answer, UC (above) for an exact one.
+Sampling is ahead while there is time for fewer than about five full passes, about ten from
+100,000 nodes on. It stays ahead longer only where a pass is dear for its size and a sampled
+node isn't, as in our long chains. These borders were read off after the runs, from few games.
+
+**The recommended rule for sampled runs since 2026-12-26** (tables only) tries every move of the
+learning player and samples the rest:
 
 ```
-lab run --algos dcfr:2:0.5:1 --est os:0.6+even:all/predict --batch 1000/hold:10
+lab run --algos dcfr:2:0.5:1 --est es+even:opp/predict --batch 1000/hold:10
 ```
 
-Before that it was `dcfr:2:0.5:1/predict` with `os:0.6/predict` and batch 1,000; result files
-and scripts up to topic 35 mean that one by "recommended". Against it, the new rule has
-(`results/t35-tables.md`, 10^7 nodes unless stated):
+It replaces the same rule following one path, `--est os:0.6+even:all/predict`, recommended from
+2026-12-23 until then. That one stays the fallback for games in which a traversal that tries
+every move doesn't finish. Every move against one path (topic 70, `results/t70-tables.md`,
+NashConv of the average, 123 games not used before, 125 to 2.1 million nodes):
+
+- At equal time it is ahead in 308 of 309 comparisons, with 0.21 of the error (geometric mean).
+- At equal work (nodes visited over nodes in the tree, here 10) it has 0.47 of the error in
+  games of 1,000 to 60,000 nodes and 0.27 in games of 100,000 to 500,000.
+- At equal work it can fall behind late: in chains of four stages it has 1.2 times the error at
+  a work of 100.
+
+Not known: runs beyond about 100 visits a node, games with many moves over many turns, and trees
+too large for memory, where neither the draws nor the baseline can be kept for every node.
+
+**The figures below were measured with one path,** against the rule before it:
+`dcfr:2:0.5:1/predict` with `os:0.6/predict` and batch 1,000, which result files and scripts up to
+topic 35 mean by "recommended" (from then until topic 70 they mean one path). Against that rule,
+one path has (`results/t35-tables.md`, 10^7 nodes unless stated):
 
 - 3.3 times less NashConv in the geometric mean over 180 games no rule had been chosen on, and
   2.7 times on the median game. It is behind on 10 of them, by 3.2 times at worst.
