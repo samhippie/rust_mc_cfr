@@ -57,9 +57,11 @@ if A[1:2] == ["parts"]:
         for seed in sorted({k[1] for k in s}): rows.append(dict(game=game, family="dice" if "dice" in game else "cards", arm=arm, seed=seed, **one(g, s, seed, pull, P.get(("avg", seed, 1000)))))
     pd.DataFrame(rows).to_csv(OUT, index=False); print(len(rows), "runs")
 if A[1:2] == ["lines"]:
-    d = pd.read_csv(OUT); x = d.groupby(["family", "game", "arm"]).mean(numeric_only=True); print(d.groupby(["family", "arm"]).mean(numeric_only=True).round(4).to_string()); e = np.log(x.error.unstack("arm")); f = e.index.get_level_values("family"); fam = e.groupby("family").mean(); S = {k: min(("S1", "S2"), key=lambda a: fam.loc[k, a]) for k in fam.index}; better = np.array([e.loc[i, S[i[0]]] for i in e.index]); print("the better S:", S)
+    d = pd.read_csv(OUT); x = d.groupby(["family", "game", "arm"]).mean(numeric_only=True); print(d.groupby(["family", "arm"]).mean(numeric_only=True).round(4).to_string()); e = np.log(x.error.unstack("arm")); f = e.index.get_level_values("family"); fam = e.groupby("family").mean(); S = {k: min((a for a in ("S1", "S2") if a in fam and np.isfinite(fam.loc[k, a])), key=lambda a: fam.loc[k, a]) for k in fam.index}; better = np.array([e.loc[i, S[i[0]]] for i in e.index]); print("the better S that ran:", S)
+    for k in fam.index:                                                     # amendment 10 and its answer: does the family's second pull have to run?
+        if "F" in fam: r = np.exp(fam.loc[k, "F"] - fam.loc[k, S[k]]); print(f"  {k}: F over {S[k]} {r:.2f}" + (", at most 0.75: the other pull must run" if r <= .75 else ""))
     for arm in e.columns:
-        if arm == "P" or arm.startswith("t"): continue
+        if arm == "P" or arm.startswith("t") or e[arm].isna().any(): continue
         m = np.exp(band(e[arm] - e.P)); r = np.exp(band(e[arm] - better)); each = d.pivot_table(index=["game", "seed"], columns="arm", values="error"); harm = int((each[arm] > 2 * each.P).sum()); a = x.asked.unstack("arm"); sh = x.sunk.unstack("arm").sum() / a.sum(); ap = x.against_P.unstack("arm").groupby("family").mean(); loss, lossS = -ap[arm].mean(), -np.mean([ap.loc[k, S[k]] for k in ap.index])
         print(f"{arm:12s} over P {m[0]:.2f} ({m[1]:.2f} to {m[2]:.2f}) {'HELPS' if m[0] <= .6 and m[2] < 1 else 'no'} | over the better S {r[0]:.2f} ({r[1]:.2f} to {r[2]:.2f}) {'LEVEL' if r[0] <= 1.33 else 'no'} | loses to P {loss:.4f}, the better S {lossS:.4f}: {'CHEAPER' if lossS >= .0005 and loss <= lossS / 2 else 'nothing to save' if lossS < .0005 else 'no'} | harm {harm} of {len(each)} | asked {a[arm].sum() / a.P.sum():.2f} of P's, less in {int((a[arm] < a.P).sum())} of {len(a)}; sunk when asked {sh[arm]:.2f}, P {sh.P:.2f}")
 if A[1:2] == ["gate"]:
