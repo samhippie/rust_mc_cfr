@@ -284,7 +284,10 @@ def kinds():
             far.sort()
             apart[kind, which] = (far[(len(far) - 1) // 2] + far[len(far) // 2]) / 2
         print(f"{'ok  ' if ok[-1] else 'FAIL'} {kind}: {fails} fail, {unclear} unclear, {few} of {len(keys)} with a seldom place; tables {apart[kind, 'choice']:.4f} apart, over all places {apart[kind, 'all']:.4f}")
-    ok += [abs(apart[r["kind"], w] - float(r[c])) < 1e-9 for r in lines_of(C.RESULTS / "t72-apart.csv") for w, c in (("choice", "apart"), ("all", "all_places"))]
+    # the kept chances of a place come from single precision and sum to 1 but for 1e-7; half the summed difference (first count) and the sum of the positive ones (here) agree only so far
+    off = [abs(apart[r["kind"], w] - float(r[c])) for r in lines_of(C.RESULTS / "t72-apart.csv") for w, c in (("choice", "apart"), ("all", "all_places"))]
+    print(f"the distances differ by {max(off):.0e} at most")
+    ok += [x < 1e-6 for x in off]
     ok.append((apart["G", "choice"] < apart["K3", "choice"] / 2) == said["G"]["alike"])
     print(f"{'ok  ' if all(ok) else 'FAIL'} {sum(ok)} of {len(ok)} as in the first count")
     return all(ok)
