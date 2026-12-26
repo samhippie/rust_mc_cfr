@@ -1,5 +1,5 @@
 """Topic 80, the coordinator's own code: the game "four against four" written anew from the plan's words (states by who is left, both choose at once), exact worths, visits and errors. No line of a80_game.py is used.
-    python experiments/t80_own.py pull [DRAWS] [SEED]      before any run: what is a move worth here? The solution of each draw, the best move's worth over an even draw, over the mix and by round, the play's spread; and what a pull of 0.0045 to 0.05 costs at rest"""
+    python experiments/t80_own.py pull [DRAWS] [SEED]      before any run: what is a move worth here? The solution of each draw, the best move's worth over an even draw, over the mix and by round, the play's spread; and what a pull of 0.0045 to 0.1 costs at rest (until 17:00 this stopped after 2 / pull rounds a copy, before it rested, and gave 0.15 in place of 0.03 to 0.05 at pull 0.05: found by the helper of topic 80)"""
 import itertools, sys
 import numpy as np
 SETS = {k: list(itertools.combinations(range(4), k)) for k in (4, 3, 2, 1)}
@@ -77,4 +77,4 @@ if __name__ == "__main__" and sys.argv[1] == "pull":
             while len(a) > 1: q = Q[a, b][d]; i, j = g.choice(len(a), p=x[a, b][d]), g.choice(len(a), p=y[a, b][d]); adv.append((V[a, b][d], s)); s += M[d, a[i], b[j]] / 3; a, b = without(a, i), without(b, j)
             P += [s - before - val for val, before in adv]
     print(f"spread of a decision's result less its worth: {np.std(P):.3f}")
-    for pull in (.0045, .01, .022, .05, .1): a, b = solved(M, pull, 1, int(4 / pull)); c, d = solved(M, pull, 8, int(2 / pull)); print(f"pull {pull}: error over even play's at rest from an even copy {error(M, a, b).mean() / E.mean():.2f}, after 8 copies {error(M, c, d).mean() / E.mean():.3f}")
+    for pull in (.0045, .01, .022, .05, .1): a, b = solved(M, pull, 1, int(24 / pull)); c, d = solved(M, pull, 8, int(24 / pull)); print(f"pull {pull}: error over even play's at rest from an even copy {error(M, a, b).mean() / E.mean():.2f}, after 8 copies {error(M, c, d).mean() / E.mean():.3f}")
