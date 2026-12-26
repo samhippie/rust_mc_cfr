@@ -1,0 +1,90 @@
+where,seed,game,types1,types2,nodes,places,range,tree,dropped,passes,cfr_last
+draw 1,82388,duel:seed=82388:stages=4:see=1,0,0,699476,37964,2.0,48dd0476a32306c4,size,0,
+draw 2,71523,duel:seed=71523:stages=4:see=1,1,1,33420,3770,2.0,594a864bf0127830,one type,0,
+draw 3,57400,duel:seed=57400:stages=4:see=1,1,1,18988,2426,2.0,ff526b9f927f9fea,one type,0,
+draw 4,39212,duel:seed=39212:stages=4:see=1,0,0,3940606,77928,2.0,84fcd2dca9262507,size,0,
+draw 5,15066,duel:seed=15066:stages=4:see=1,1,1,29964,3514,2.0,c1b6baf9fa6a8bc0,one type,0,
+draw 6,32944,duel:seed=32944:stages=4:see=1,2,2,126765,7284,2.0,a615ef2c4d1c1087,,1000,0.027789284772874675
+draw 7,57407,duel:seed=57407:stages=4:see=1,1,1,8192,1170,2.0,0bec198e0493e273,one type,0,
+draw 8,38459,duel:seed=38459:stages=4:see=1,0,0,2797901,75928,2.0,d72a0dfd338e227a,size,0,
+draw 9,51136,duel:seed=51136:stages=4:see=1,0,0,1667260,37050,2.0,35cf50bf6e2936fe,size,0,
+draw 10,51104,duel:seed=51104:stages=4:see=1,0,0,741005,24700,2.0,84f215f4b65cad96,size,0,
+draw 11,74995,duel:seed=74995:stages=4:see=1,2,2,119853,7028,2.0,e29ea6fae48db747,settled,1000,0.0
+draw 12,40491,duel:seed=40491:stages=4:see=1,1,1,33420,3770,2.0,d1fc88ce808e40ce,one type,0,
+draw 13,48631,duel:seed=48631:stages=4:see=1,0,0,437846,25976,2.0,909e53240d4a7299,size,0,
+draw 14,63914,duel:seed=63914:stages=4:see=1,0,0,5117941,95910,2.0,cf06c8270c0d001b,size,0,
+draw 15,46118,duel:seed=46118:stages=4:see=1,0,0,2274641,63940,2.0,e53b3ea668106923,size,0,
+draw 16,58492,duel:seed=58492:stages=4:see=1,2,2,32765,2340,2.0,95781756297d57f6,settled,5000,0.0
+draw 17,91464,duel:seed=91464:stages=4:see=1,2,2,133677,7540,2.0,7340d31bfad71a05,settled,1000,0.0
+draw 18,31441,duel:seed=31441:stages=4:see=1,2,2,133677,7540,2.0,291eaf899a7c9706,,1000,0.00034175033027064936
+draw 19,87013,duel:seed=87013:stages=4:see=1,1,1,18988,2426,2.0,4cac285a065c7f74,one type,0,
+draw 20,86531,duel:seed=86531:stages=4:see=1,2,2,97901,5940,2.0,ecfc32c0401a6449,settled,1000,0.0
+draw 21,80559,duel:seed=80559:stages=4:see=1,0,0,784040,40880,2.0,e59d8ac94b44516f,size,0,
+draw 22,76551,duel:seed=76551:stages=4:see=1,2,2,133677,7540,2.0,4798dd133a0e5461,settled,1000,0.0
+draw 23,90389,duel:seed=90389:stages=4:see=1,1,1,18988,2426,2.0,7fbe354c03072228,one type,0,
+draw 24,75625,duel:seed=75625:stages=4:see=1,3,3,170884,7278,2.0,af21cb129cf14a96,,1000,0.020498855718311497
+draw 25,64299,duel:seed=64299:stages=4:see=1,0,0,285220,10926,2.0,bd057be016172452,size,0,
+draw 26,78391,duel:seed=78391:stages=4:see=1,0,0,699476,37964,2.0,8bc128c7bf3646fc,size,0,
+draw 27,88244,duel:seed=88244:stages=4:see=1,1,1,24476,2970,2.0,6a38ad152d4850ae,one type,0,
+draw 28,54010,duel:seed=54010:stages=4:see=1,1,1,8192,1170,2.0,911e4dea73fcf0b2,one type,0,
+draw 29,49032,duel:seed=49032:stages=4:see=1,1,1,8192,1170,2.0,12512673d15f150c,one type,0,
+draw 30,38102,duel:seed=38102:stages=4:see=1,0,0,6295276,113892,2.0,c803fd7982f53a07,size,0,
+draw 31,94391,duel:seed=94391:stages=4:see=1,0,0,1751381,51952,2.0,581ce57c0f317b55,size,0,
+draw 32,75960,duel:seed=75960:stages=4:see=1,0,0,2797901,75928,2.0,ed0bd0ba27eb11e4,size,0,
+draw 33,83047,duel:seed=83047:stages=4:see=1,1,1,8192,1170,2.0,bac5fc4b6390e606,one type,0,
+draw 34,98665,duel:seed=98665:stages=4:see=1,2,2,119853,7028,2.0,faeecfe6aa1c6b27,settled,1000,0.0
+draw 35,21647,duel:seed=21647:stages=4:see=1,0,0,7056352,122640,2.0,447c0e8e03438875,size,0,
+draw 36,81572,duel:seed=81572:stages=4:see=1,0,0,220276,8910,2.0,4e18f6523cb9d775,size,0,
+draw 37,89702,duel:seed=89702:stages=4:see=1,0,0,220276,8910,2.0,414f056a08b62cf5,size,0,
+draw 38,35593,duel:seed=35593:stages=4:see=1,2,2,75949,4852,2.0,2c090bc67282e356,settled,1000,0.0
+draw 39,42465,duel:seed=42465:stages=4:see=1,0,0,3136157,81760,2.0,920b2ff9ffadb950,size,0,
+draw 40,30892,duel:seed=30892:stages=4:see=1,0,0,5117941,95910,2.0,630bb2e0e1da629a,size,0,
+draw 41,63673,duel:seed=63673:stages=4:see=1,2,2,32765,2340,2.0,eb166c90e87cd286,settled,5000,0.0
+draw 42,87825,duel:seed=87825:stages=4:see=1,0,0,3940606,77928,2.0,f2b66aeabb5ea801,size,0,
+draw 43,55176,duel:seed=55176:stages=4:see=1,0,0,285220,10926,2.0,edbd2e79c72d31b1,size,0,
+draw 44,81136,duel:seed=81136:stages=4:see=1,0,0,1751381,51952,2.0,7d19d43815f39681,size,0,
+draw 45,61553,duel:seed=61553:stages=4:see=1,0,0,699476,37964,2.0,09b43e06f4be5d0b,size,0,
+draw 46,20612,duel:seed=20612:stages=4:see=1,1,1,24476,2970,2.0,a03b446ed6c52e1b,one type,0,
+draw 47,59872,duel:seed=59872:stages=4:see=1,1,1,29964,3514,2.0,062df2aa88afabce,one type,0,
+draw 48,52777,duel:seed=52777:stages=4:see=1,1,1,29964,3514,2.0,38d878f7831eb62b,one type,0,
+draw 49,20374,duel:seed=20374:stages=4:see=1,3,3,170884,7278,2.0,17e5c60d28e6be5a,,1000,1.7475604027768274e-06
+draw 50,26546,duel:seed=26546:stages=4:see=1,2,2,75949,4852,2.0,cb5474d67e1c64d6,settled,1000,0.0
+draw 51,36327,duel:seed=36327:stages=4:see=1,3,3,170884,7278,2.0,b1b81428c5318f1d,settled,1000,0.0
+draw 52,58474,duel:seed=58474:stages=4:see=1,2,2,32765,2340,2.0,b6cb32a0313cbbfa,,5000,0.04416617762382719
+draw 53,81545,duel:seed=81545:stages=4:see=1,2,2,119853,7028,2.0,110a63618a7da047,settled,1000,0.0
+draw 54,55370,duel:seed=55370:stages=4:see=1,0,0,568661,31970,2.0,5a4baf520b3e8f78,size,0,
+draw 55,24785,duel:seed=24785:stages=4:see=1,1,1,18988,2426,2.0,30b2bd21f4917cf1,one type,0,
+draw 56,38831,duel:seed=38831:stages=4:see=1,2,2,75949,4852,2.0,e375b7114731514a,settled,1000,0.0
+draw 57,87687,duel:seed=87687:stages=4:see=1,0,0,741758,39422,2.0,31070a2ddd87dfdf,size,0,
+draw 58,99839,duel:seed=99839:stages=4:see=1,1,1,33420,3770,2.0,b0e468af4d0ba023,one type,0,
+draw 59,99878,duel:seed=99878:stages=4:see=1,0,0,3940606,77928,2.0,c5df1f0bdf3522ee,size,0,
+draw 60,20964,duel:seed=20964:stages=4:see=1,0,0,300772,11310,2.0,9effc13da308db6c,size,0,
+draw 61,91028,duel:seed=91028:stages=4:see=1,0,0,741005,24700,2.0,9945d3fd777f8423,size,0,
+draw 62,63751,duel:seed=63751:stages=4:see=1,2,2,119853,7028,2.0,660639861a35e996,settled,1000,0.0
+draw 63,59091,duel:seed=59091:stages=4:see=1,0,0,437846,25976,2.0,7f0d8d181775955f,size,0,
+draw 64,29684,duel:seed=29684:stages=4:see=1,1,1,31692,3642,2.0,8d7e03915e3f6e3a,one type,0,
+draw 65,16519,duel:seed=16519:stages=4:see=1,0,0,3136157,81760,2.0,75b9d0e28895ed40,size,0,
+draw 66,68773,duel:seed=68773:stages=4:see=1,0,0,3136157,81760,2.0,3e3f9663d9cfe1e6,size,0,
+draw 67,78977,duel:seed=78977:stages=4:see=1,2,2,97901,5940,2.0,da8b534bcc538d3e,settled,1000,0.0
+draw 68,74483,duel:seed=74483:stages=4:see=1,0,0,5117941,95910,2.0,1f161eab4d1e2415,size,0,
+draw 69,85438,duel:seed=85438:stages=4:see=1,2,2,32765,2340,2.0,35e003788c9a5a89,,5000,0.013128928049901935
+draw 70,32654,duel:seed=32654:stages=4:see=1,2,2,133677,7540,2.0,4d73c1362a952908,settled,1000,0.0
+draw 71,76225,duel:seed=76225:stages=4:see=1,2,2,97901,5940,2.0,8ad5421a982fe002,settled,1000,0.0
+draw 72,86371,duel:seed=86371:stages=4:see=1,0,0,741758,39422,2.0,ec149c10b8403c85,size,0,
+draw 73,89553,duel:seed=89553:stages=4:see=1,2,2,126765,7284,2.0,202d6a3062b4cb5d,,1000,0.06628844899615567
+draw 74,51634,duel:seed=51634:stages=4:see=1,1,1,18988,2426,2.0,140024050e2a262c,one type,0,
+draw 75,14569,duel:seed=14569:stages=4:see=1,0,0,2967029,78844,2.0,1cb6b13b53355b1a,size,0,
+draw 76,24821,duel:seed=24821:stages=4:see=1,1,1,24476,2970,2.0,6563a16cc37d92cc,one type,0,
+draw 77,22955,duel:seed=22955:stages=4:see=1,0,0,285220,10926,2.0,f570edbcbc47ca4d,size,0,
+draw 78,71348,duel:seed=71348:stages=4:see=1,2,2,126765,7284,2.0,58b037eeb02f4808,,1000,0.007771278446734328
+draw 79,79906,duel:seed=79906:stages=4:see=1,3,3,73720,3510,2.0,b3d5f1a81819a40d,settled,1000,0.0
+draw 80,82181,duel:seed=82181:stages=4:see=1,1,1,29964,3514,2.0,e07ff17f54112cce,one type,0,
+draw 81,48267,duel:seed=48267:stages=4:see=1,2,2,97901,5940,2.0,4fe89b04a6c08642,settled,1000,0.0
+draw 82,12165,duel:seed=12165:stages=4:see=1,0,0,2967029,78844,2.0,ac3587af36d5fc03,size,0,
+draw 83,33248,duel:seed=33248:stages=4:see=1,2,2,97901,5940,2.0,e6b92dc3a8128351,settled,1000,0.0
+draw 84,88921,duel:seed=88921:stages=4:see=1,2,2,133677,7540,2.0,1f7c1f1ad97c1c6c,settled,1000,0.0
+draw 85,72922,duel:seed=72922:stages=4:see=1,2,2,133677,7540,2.0,a314f5004d2a8c5d,,1000,0.03568415645455754
+draw 86,43565,duel:seed=43565:stages=4:see=1,1,1,24476,2970,2.0,14330093804396b0,one type,0,
+draw 87,63065,duel:seed=63065:stages=4:see=1,0,0,269668,10542,2.0,ff30bc51f0f2e33d,size,0,
+draw 88,20230,duel:seed=20230:stages=4:see=1,0,0,0,0,0.0,,name,0,
+draw 89,74331,duel:seed=74331:stages=4:see=1,2,2,133677,7540,2.0,60f6c24499d9eebe,,1000,0.01521588730875349
