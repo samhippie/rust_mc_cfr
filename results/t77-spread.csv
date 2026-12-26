@@ -1,0 +1,5 @@
+arm,kind,seed,game,pull,table,added1,added2,places,endings,even_error,chase,best_play_pure
+S3L,A,86943,duel:seed=86943:stages=3:actions=3:types=1:levels=3:see=0:draw=0:stay=0:edge=0:spread=0.3,0.00115,+-+/-+-/---,1 2 3,1+3 2,86,5832,0.15934125211199626,0.025613813327056666,0.5
+S3L,B,97170,duel:seed=97170:stages=3:actions=3:types=1:levels=3:see=0:draw=0:stay=0:edge=0:spread=0.3,0.00294,+-+/-++/---,1 2 3,1 2 3,86,5832,0.18048655629547372,0.06523970666379095,0.5000000000000001
+S3L,C,30197,duel:seed=30197:stages=3:actions=3:types=1:levels=3:see=0:draw=0:stay=0:edge=0:spread=0.3,0.00548,+--/-++/+--,1+3 2,1 2+3,86,5832,0.06471646986410956,0.12167839484992676,0.0
+S3L,D,59079,duel:seed=59079:stages=3:actions=3:types=1:levels=3:see=0:draw=0:stay=0:edge=0:spread=0.3,0.00772,++-/-+-/--+,1 2 3,1+2 3,86,5832,0.16919064671570877,0.17155117337945447,0.0
