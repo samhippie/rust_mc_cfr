@@ -1,0 +1,69 @@
+{
+ "says": {
+  "under 0.01": "for the fault",
+  "0.01 to 0.13": "nothing",
+  "0.13 or more": "against the fault"
+ },
+ "own first choice": {
+  "loss": 0.15332697072966175,
+  "half": 0.041345991076820195,
+  "fitted_first_read_second": [
+   0.1748435247431858,
+   0.05761448599125576
+  ],
+  "fitted_second_read_first": [
+   0.13181041671613772,
+   0.05931723962273847
+  ],
+  "pairs": 60239,
+  "rows": [
+   3576,
+   3419
+  ],
+  "games": [
+   2235,
+   2211
+  ],
+  "weight": [
+   0.099935613319119,
+   0.09999948317576479
+  ],
+  "range": "0.13 or more",
+  "says": "against the fault",
+  "then": "this line of work ends for the bot, until an attack says otherwise",
+  "crossed": [
+   0.13
+  ]
+ },
+ "best matchup": {
+  "loss": 0.15010563760875306,
+  "half": 0.04032682238885059,
+  "fitted_first_read_second": [
+   0.17650956168904655,
+   0.05539769116218432
+  ],
+  "fitted_second_read_first": [
+   0.12370171352845954,
+   0.05861830968073755
+  ],
+  "pairs": 60239,
+  "rows": [
+   3750,
+   3491
+  ],
+  "games": [
+   2365,
+   2269
+  ],
+  "weight": [
+   0.09993204922777792,
+   0.09992391509164482
+  ],
+  "range": "0.13 or more",
+  "says": "against the fault",
+  "then": "this line of work ends for the bot, until an attack says otherwise",
+  "crossed": [
+   0.13
+  ]
+ }
+}
