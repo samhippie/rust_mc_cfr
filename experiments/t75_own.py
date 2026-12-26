@@ -54,3 +54,12 @@ for (kind, fam), x in c.groupby(["kind", "family"]):
     for rule in ("UC", "half"):
         y = x[x.rule == rule]; k = y[y.reached == 1]; print(f"{kind} {fam} {rule}: reached", med(k.share) if len(k) else "none", "| all ten", med(y.share), "| by game", " ".join(f"{a:.3f}{'' if b else '*'}" for a, b in sorted(zip(y.share, y.reached))))
         z = y[(y.share >= .02)]; w = z[(z.reached == 1) & (z.control_reached == 1)]; print("   P: reached", med(w.p) if len(w) else "none", "| all over the floor", med(z.p) if len(z) else "none", "| control over even play", med(y.control_error / y.even_error))
+print("\nShorter"); h = pd.read_csv(R / "t75-shorter.csv"); ty, bad = {}, 0.0
+for full in h.game.unique():
+    P = pd.read_csv(T / "places" / name(full) / "full.csv", dtype=str).fillna(""); ty[full] = tuple(P[P.player == p].type.nunique() for p in ("1", "2"))
+    for r in h[h.game == full].itertuples(): bad = max(bad, abs(G[full].error(np.fromfile(T / "translated" / name(full) / f"shorter-{r.rule}.f64")) - r.error))
+h["share"] = h.error / h.even_error; h["types"] = h.game.map(ty); h["one"] = h.types.map(max) == 1; print("largest difference", bad); print(h[h.rule == "UC"][["game", "types", "share", "reached"]].sort_values("share").round(4).to_string(index=False))
+for rule in ("UC", "half"):
+    y = h[h.rule == rule]; print(rule, "at 1e-9", med(y[y.reached == 1].share), "| all", med(y.share), "| more than one type", med(y[~y.one].share))
+x = c[(c.kind == "less") & (c.family == "duel")].copy(); x["one"] = x.game.map(ty).map(max) == 1
+for rule in ("UC", "half"): print("seen less, duels", rule, "one type", med(x[(x.rule == rule) & x.one].share), "| more", med(x[(x.rule == rule) & ~x.one].share), "| control over even play, more than one type", med((x.control_error / x.even_error)[(x.rule == rule) & ~x.one]))
