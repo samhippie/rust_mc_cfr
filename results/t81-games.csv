@@ -1,0 +1,233 @@
+kind,draw,seed,game,dropped,nodes,places,types1,types2,range,tree,passes,cfr_last
+goofspiel,1,38808,goofspiel:4:info=winners+noise:0.2:38808,,2966,738,,,3.1128757744110667,c91a6784ea5e84d8,5000,0.17920280934904687
+goofspiel,2,14297,goofspiel:4:info=winners+noise:0.2:14297,,2966,738,,,3.167826945391382,d63b119570e5c532,5000,0.08783477670790449
+goofspiel,3,22855,goofspiel:4:info=winners+noise:0.2:22855,,2966,738,,,3.237385132390498,98e1e70f78dee6f5,5000,0.07795657063856332
+goofspiel,4,71625,goofspiel:4:info=winners+noise:0.2:71625,,2966,738,,,3.0291831512381453,c8f7ff2e95e226b8,5000,0.12895945070357842
+goofspiel,5,72792,goofspiel:4:info=winners+noise:0.2:72792,,2966,738,,,3.130813919573409,660364421bb25996,5000,0.09085781276766305
+goofspiel,6,52062,goofspiel:4:info=winners+noise:0.2:52062,,2966,738,,,3.0130166424034712,a5bb2c947e14f88a,5000,0.1310852345983906
+goofspiel,7,15063,goofspiel:4:info=winners+noise:0.2:15063,,2966,738,,,3.357181275138451,534422b5a7f81c9e,5000,0.002978965193801639
+goofspiel,8,40192,goofspiel:4:info=winners+noise:0.2:40192,,2966,738,,,2.9463948466780328,1b6e3735a1b37952,5000,0.0909965146200072
+duel,1,30170,duel:seed=30170:stages=4:see=1,size,3940606,77928,,,2.0,9dca341f049a32c9,,
+duel,2,62018,duel:seed=62018:stages=4:see=1,one type,18988,2426,1,1,2.0,d115d903aca5887f,,
+duel,3,80779,duel:seed=80779:stages=4:see=1,,170884,7278,3,3,2.0,21a806de0cd4b831,1000,0.012085050932210867
+duel,4,85395,duel:seed=85395:stages=4:see=1,size,2274641,63940,,,2.0,f6ac11bb1c71b617,,
+duel,5,75262,duel:seed=75262:stages=4:see=1,size,2967029,78844,,,2.0,4f3d77b979f8f3ca,,
+duel,6,66943,duel:seed=66943:stages=4:see=1,size,437846,25976,,,2.0,8ffc333026cdb213,,
+duel,7,57248,duel:seed=57248:stages=4:see=1,size,220276,8910,,,2.0,9786bc289a197b1d,,
+duel,8,42706,duel:seed=42706:stages=4:see=1,one type,29964,3514,1,1,2.0,d5c888624966cac2,,
+duel,9,85670,duel:seed=85670:stages=4:see=1,one type,29964,3514,1,1,2.0,fb90eb5392566227,,
+duel,10,29714,duel:seed=29714:stages=4:see=1,one type,33420,3770,1,1,2.0,51c7e7c61876d4d8,,
+duel,11,79588,duel:seed=79588:stages=4:see=1,size,2274641,63940,,,2.0,514448a6d783ae10,,
+duel,12,70578,duel:seed=70578:stages=4:see=1,size,437846,25976,,,2.0,01806a8bc00ceaf7,,
+duel,13,21783,duel:seed=21783:stages=4:see=1,size,437846,25976,,,2.0,186154f2731ae350,,
+duel,14,25320,duel:seed=25320:stages=4:see=1,one type,31692,3642,1,1,2.0,f3ff8a4a09a9fc08,,
+duel,15,79907,duel:seed=79907:stages=4:see=1,size,784040,40880,,,2.0,a3648fd1c0a81329,,
+duel,16,90702,duel:seed=90702:stages=4:see=1,,119853,7028,2,2,2.0,0397dc403393940c,1000,0.008684758998455697
+duel,17,48733,duel:seed=48733:stages=4:see=1,size,6295276,113892,,,2.0,2c365840e40e3f17,,
+duel,18,17519,duel:seed=17519:stages=4:see=1,size,269668,10542,,,2.0,10898844d7c21892,,
+duel,19,98024,duel:seed=98024:stages=4:see=1,size,6675814,118266,,,2.0,726e3dc5d781a7dd,,
+duel,20,71331,duel:seed=71331:stages=4:see=1,settled,119853,7028,2,2,2.0,d84bdca538fd3b97,1000,0.0
+duel,21,27430,duel:seed=27430:stages=4:see=1,,126765,7284,2,2,2.0,a266eb83cb76e230,1000,0.00363759710608308
+duel,22,38999,duel:seed=38999:stages=4:see=1,one type,8192,1170,1,1,2.0,c95e2537fa6312a1,,
+duel,23,62564,duel:seed=62564:stages=4:see=1,size,285220,10926,,,2.0,f92ac1d26feee128,,
+duel,24,60596,duel:seed=60596:stages=4:see=1,size,3136157,81760,,,2.0,dc67eea523d7dc31,,
+duel,25,29877,duel:seed=29877:stages=4:see=1,size,220276,8910,,,2.0,523a5ac9f3195a4c,,
+duel,26,25122,duel:seed=25122:stages=4:see=1,size,741758,39422,,,2.0,0ea3cbf09af6627b,,
+duel,27,49122,duel:seed=49122:stages=4:see=1,settled,170884,7278,3,3,2.0,c737cd88c0a4146a,1000,0.0
+duel,28,60665,duel:seed=60665:stages=4:see=1,size,699476,37964,,,2.0,0af09b58c07e47cd,,
+duel,29,45012,duel:seed=45012:stages=4:see=1,size,741758,39422,,,2.0,e68ba21efae89ebb,,
+duel,30,94991,duel:seed=94991:stages=4:see=1,size,285220,10926,,,2.0,a7dc23279c481075,,
+duel,31,20265,duel:seed=20265:stages=4:see=1,name,,,,,,,,
+duel,32,90246,duel:seed=90246:stages=4:see=1,size,699476,37964,,,2.0,765ba2fe978e1ebc,,
+duel,33,55691,duel:seed=55691:stages=4:see=1,name,,,,,,,,
+duel,34,19305,duel:seed=19305:stages=4:see=1,size,6295276,113892,,,2.0,d745752e2902ef92,,
+duel,35,91494,duel:seed=91494:stages=4:see=1,size,1751381,51952,,,2.0,f5ad13a1c2255790,,
+duel,36,68638,duel:seed=68638:stages=4:see=1,settled,75949,4852,2,2,2.0,140ea64fb75e79e9,1000,0.0
+duel,37,11767,duel:seed=11767:stages=4:see=1,size,784040,40880,,,2.0,24ea81e6296a274f,,
+duel,38,48570,duel:seed=48570:stages=4:see=1,size,1667260,37050,,,2.0,08e0a46291866584,,
+duel,39,44609,duel:seed=44609:stages=4:see=1,one type,33420,3770,1,1,2.0,1281c08d2a3bfef4,,
+duel,40,90563,duel:seed=90563:stages=4:see=1,size,5117941,95910,,,2.0,daf1ea7b5c35cd9d,,
+duel,41,99731,duel:seed=99731:stages=4:see=1,one type,31692,3642,1,1,2.0,ef2b599b20947582,,
+duel,42,52082,duel:seed=52082:stages=4:see=1,size,3940606,77928,,,2.0,cb8629305fd27ca9,,
+duel,43,38522,duel:seed=38522:stages=4:see=1,size,7056352,122640,,,2.0,2f3d854275c3549c,,
+duel,44,17290,duel:seed=17290:stages=4:see=1,settled,126765,7284,2,2,2.0,46b944bdeb3017b9,1000,0.0
+duel,45,14617,duel:seed=14617:stages=4:see=1,size,6295276,113892,,,2.0,5d1418c25be56a50,,
+duel,46,78890,duel:seed=78890:stages=4:see=1,one type,8192,1170,1,1,2.0,362369ec61d11e93,,
+duel,47,71058,duel:seed=71058:stages=4:see=1,one type,33420,3770,1,1,2.0,73fd5fd350398c30,,
+duel,48,64962,duel:seed=64962:stages=4:see=1,size,285220,10926,,,2.0,d58dde6775e88ba8,,
+duel,49,37920,duel:seed=37920:stages=4:see=1,one type,33420,3770,1,1,2.0,b4ca2b1beaf8d751,,
+duel,50,98956,duel:seed=98956:stages=4:see=1,one type,24476,2970,1,1,2.0,ea35e6a610fedad9,,
+duel,51,57315,duel:seed=57315:stages=4:see=1,name,,,,,,,,
+duel,52,66048,duel:seed=66048:stages=4:see=1,one type,33420,3770,1,1,2.0,9c54bccd01e9acb8,,
+duel,53,31455,duel:seed=31455:stages=4:see=1,size,437846,25976,,,2.0,6d01056802ea202c,,
+duel,54,70458,duel:seed=70458:stages=4:see=1,size,7056352,122640,,,2.0,ee05f1397331df8b,,
+duel,55,26762,duel:seed=26762:stages=4:see=1,size,6295276,113892,,,2.0,b5a85f5ec72b96b8,,
+duel,56,60509,duel:seed=60509:stages=4:see=1,size,3940606,77928,,,2.0,f37be0406584c47b,,
+duel,57,51692,duel:seed=51692:stages=4:see=1,size,5117941,95910,,,2.0,db2cc236ac8e5372,,
+duel,58,23648,duel:seed=23648:stages=4:see=1,size,285220,10926,,,2.0,b7175e792c217b48,,
+duel,59,31251,duel:seed=31251:stages=4:see=1,size,285220,10926,,,2.0,20d932370b28fec1,,
+duel,60,40690,duel:seed=40690:stages=4:see=1,size,1751381,51952,,,2.0,c3e386d497328a34,,
+duel,61,76002,duel:seed=76002:stages=4:see=1,name,,,,,,,,
+duel,62,54027,duel:seed=54027:stages=4:see=1,size,6295276,113892,,,2.0,e7bc27ec1329dd21,,
+duel,63,37588,duel:seed=37588:stages=4:see=1,settled,133677,7540,2,2,2.0,7935c3bd6f38d02e,1000,0.0
+duel,64,82360,duel:seed=82360:stages=4:see=1,size,1751381,51952,,,2.0,42394d73ca9b34ae,,
+duel,65,66140,duel:seed=66140:stages=4:see=1,size,2967029,78844,,,2.0,252b9ff18eadb7bf,,
+duel,66,98983,duel:seed=98983:stages=4:see=1,settled,73720,3510,3,3,2.0,0dea46338f0b5c40,1000,0.0
+duel,67,81178,duel:seed=81178:stages=4:see=1,settled,133677,7540,2,2,2.0,d2cae9143fd167ab,1000,0.0
+duel,68,39800,duel:seed=39800:stages=4:see=1,size,285220,10926,,,2.0,fc00e1c48df6378d,,
+duel,69,71297,duel:seed=71297:stages=4:see=1,size,285220,10926,,,2.0,91f6255e3677d81a,,
+duel,70,68121,duel:seed=68121:stages=4:see=1,size,2274641,63940,,,2.0,90bbbfc508c5d4a2,,
+duel,71,31716,duel:seed=31716:stages=4:see=1,size,2274641,63940,,,2.0,57646a0d7530aca2,,
+duel,72,57711,duel:seed=57711:stages=4:see=1,size,2967029,78844,,,2.0,d296d06df1a88d19,,
+duel,73,11178,duel:seed=11178:stages=4:see=1,settled,97901,5940,2,2,2.0,c29cc98099f38d78,1000,0.0
+duel,74,12801,duel:seed=12801:stages=4:see=1,one type,29964,3514,1,1,2.0,6e74418efd58621e,,
+duel,75,51490,duel:seed=51490:stages=4:see=1,size,1751381,51952,,,2.0,410106560755041f,,
+duel,76,35951,duel:seed=35951:stages=4:see=1,settled,75949,4852,2,2,2.0,11554623874d5ff3,1000,0.0
+duel,77,50546,duel:seed=50546:stages=4:see=1,one type,29964,3514,1,1,2.0,5d16533d603950a8,,
+duel,78,41061,duel:seed=41061:stages=4:see=1,settled,170884,7278,3,3,2.0,7d485617d012c717,1000,0.0
+duel,79,35103,duel:seed=35103:stages=4:see=1,size,2274641,63940,,,2.0,bfbadc40dc4a19c1,,
+duel,80,51958,duel:seed=51958:stages=4:see=1,size,2967029,78844,,,2.0,633c2b2cf8880b7a,,
+duel,81,89058,duel:seed=89058:stages=4:see=1,size,568661,31970,,,2.0,365b3b822e0f97bf,,
+duel,82,71280,duel:seed=71280:stages=4:see=1,one type,29964,3514,1,1,2.0,28b1d02519f56196,,
+duel,83,65160,duel:seed=65160:stages=4:see=1,size,269668,10542,,,2.0,b957e6a4b7dc8cd2,,
+duel,84,90444,duel:seed=90444:stages=4:see=1,size,1751381,51952,,,2.0,d2da368c7227aded,,
+duel,85,62521,duel:seed=62521:stages=4:see=1,settled,126765,7284,2,2,2.0,83f7757059d2a4f3,1000,0.0
+duel,86,79317,duel:seed=79317:stages=4:see=1,one type,18988,2426,1,1,2.0,8cb083ec9ab946f2,,
+duel,87,60464,duel:seed=60464:stages=4:see=1,settled,126765,7284,2,2,2.0,46bb75bcb0db198c,1000,0.0
+duel,88,73687,duel:seed=73687:stages=4:see=1,size,285220,10926,,,2.0,672ad570c7918269,,
+duel,89,36219,duel:seed=36219:stages=4:see=1,size,2797901,75928,,,2.0,150087df0173a1e3,,
+duel,90,46483,duel:seed=46483:stages=4:see=1,size,269668,10542,,,2.0,6b79baf09d1c3072,,
+duel,91,50144,duel:seed=50144:stages=4:see=1,one type,29964,3514,1,1,2.0,5fb06852759459fd,,
+duel,92,59070,duel:seed=59070:stages=4:see=1,size,2797901,75928,,,2.0,4c1b9361290c5030,,
+duel,93,93601,duel:seed=93601:stages=4:see=1,one type,24476,2970,1,1,2.0,86095487d0b5e15f,,
+duel,94,68302,duel:seed=68302:stages=4:see=1,size,269668,10542,,,2.0,9f12ac7186d24373,,
+duel,95,45652,duel:seed=45652:stages=4:see=1,size,1751381,51952,,,2.0,178e7b93942f19e1,,
+duel,96,68187,duel:seed=68187:stages=4:see=1,size,784040,40880,,,2.0,64c8754cef7b6f52,,
+duel,97,50666,duel:seed=50666:stages=4:see=1,settled,133677,7540,2,2,2.0,bcbbd13d55b73f5c,1000,0.0
+duel,98,41078,duel:seed=41078:stages=4:see=1,,73720,3510,3,3,2.0,871a4b0f759498c9,1000,0.0037851783225523257
+duel,99,36196,duel:seed=36196:stages=4:see=1,size,1751381,51952,,,2.0,1e2ec29c33e7cdbb,,
+duel,100,83101,duel:seed=83101:stages=4:see=1,size,1751381,51952,,,2.0,f685273fc13bf9cd,,
+duel,101,53421,duel:seed=53421:stages=4:see=1,size,3136157,81760,,,2.0,e685eae869c83602,,
+duel,102,26331,duel:seed=26331:stages=4:see=1,one type,29964,3514,1,1,2.0,02a0e77072c737f6,,
+duel,103,69704,duel:seed=69704:stages=4:see=1,size,1667260,37050,,,2.0,77c39ed8db34ab78,,
+duel,104,21719,duel:seed=21719:stages=4:see=1,size,2967029,78844,,,2.0,e6aef1a406bfc914,,
+duel,105,85378,duel:seed=85378:stages=4:see=1,size,5117941,95910,,,2.0,72fd114d25b2d411,,
+duel,106,42453,duel:seed=42453:stages=4:see=1,one type,31692,3642,1,1,2.0,f09b68da641e47b5,,
+duel,107,67287,duel:seed=67287:stages=4:see=1,size,285220,10926,,,2.0,6cb87100766de9cf,,
+duel,108,38310,duel:seed=38310:stages=4:see=1,size,2797901,75928,,,2.0,59a7a58b62721ad0,,
+duel,109,75844,duel:seed=75844:stages=4:see=1,size,568661,31970,,,2.0,6ac017d8ce58bde5,,
+duel,110,72349,duel:seed=72349:stages=4:see=1,,126765,7284,2,2,2.0,6b8e5179488b078b,1000,0.042069116736366305
+duel,111,16975,duel:seed=16975:stages=4:see=1,settled,133677,7540,2,2,2.0,b6a0220bf58bb084,1000,0.0
+duel,112,42380,duel:seed=42380:stages=4:see=1,size,2797901,75928,,,2.0,d89f1d570d97a75f,,
+duel,113,23008,duel:seed=23008:stages=4:see=1,settled,170884,7278,3,3,2.0,4d360e946a36df16,1000,0.0
+duel,114,47241,duel:seed=47241:stages=4:see=1,size,3136157,81760,,,2.0,559df285f5cc3f8d,,
+duel,115,35804,duel:seed=35804:stages=4:see=1,settled,73720,3510,3,3,2.0,7e96da07df3ee913,1000,0.0
+duel,116,82687,duel:seed=82687:stages=4:see=1,one type,185252,12350,1,1,2.0,441ead15c834b2a2,,
+duel,117,15480,duel:seed=15480:stages=4:see=1,,170884,7278,3,3,2.0,ac4b022c7d35a56e,1000,0.016327794845861957
+duel,118,29571,duel:seed=29571:stages=4:see=1,size,6675814,118266,,,2.0,2f2b29256ea03ac5,,
+duel,119,40044,duel:seed=40044:stages=4:see=1,name,,,,,,,,
+duel,120,65657,duel:seed=65657:stages=4:see=1,one type,33420,3770,1,1,2.0,616268b84c806b22,,
+duel,121,55124,duel:seed=55124:stages=4:see=1,size,1751381,51952,,,2.0,ef35f9190df25132,,
+duel,122,47647,duel:seed=47647:stages=4:see=1,size,220276,8910,,,2.0,cd7903baac27cb96,,
+duel,123,10306,duel:seed=10306:stages=4:see=1,size,6675814,118266,,,2.0,922841c13faaeb76,,
+duel,124,89866,duel:seed=89866:stages=4:see=1,size,741758,39422,,,2.0,9abffbfcb0cdb269,,
+duel,125,45575,duel:seed=45575:stages=4:see=1,,97901,5940,2,2,2.0,ecafb46bb120c5b6,1000,0.008830767233687201
+duel,126,78397,duel:seed=78397:stages=4:see=1,settled,126765,7284,2,2,2.0,c7fe3bda9318bd49,1000,0.0
+duel,127,10610,duel:seed=10610:stages=4:see=1,size,2797901,75928,,,2.0,06383e9f96c1f3fa,,
+duel,128,18852,duel:seed=18852:stages=4:see=1,,133677,7540,2,2,2.0,240ca519c473e245,1000,0.03432491220478684
+duel,129,20157,duel:seed=20157:stages=4:see=1,name,,,,,,,,
+duel,130,92580,duel:seed=92580:stages=4:see=1,,119853,7028,2,2,2.0,259610519ec66d43,1000,0.10420511106973226
+duel,131,59622,duel:seed=59622:stages=4:see=1,one type,185252,12350,1,1,2.0,a01397b6b570b7fa,,
+duel,132,41088,duel:seed=41088:stages=4:see=1,one type,185252,12350,1,1,2.0,7abf3b662cf0b7f8,,
+duel,133,19724,duel:seed=19724:stages=4:see=1,size,784040,40880,,,2.0,53ffc683faabd867,,
+duel,134,83130,duel:seed=83130:stages=4:see=1,settled,126765,7284,2,2,2.0,1a4afe11fa759e06,1000,0.0
+duel,135,22704,duel:seed=22704:stages=4:see=1,one type,185252,12350,1,1,2.0,b1a0797bb77c1914,,
+duel,136,96040,duel:seed=96040:stages=4:see=1,,75949,4852,2,2,2.0,61384a3884e263db,1000,0.01862090927813039
+duel,137,22413,duel:seed=22413:stages=4:see=1,size,220276,8910,,,2.0,12b2814cd6dcda72,,
+duel,138,35611,duel:seed=35611:stages=4:see=1,size,3940606,77928,,,2.0,579ad185887c1a85,,
+duel,139,15963,duel:seed=15963:stages=4:see=1,size,6295276,113892,,,2.0,aceddd49c6a4fce4,,
+duel,140,67227,duel:seed=67227:stages=4:see=1,size,285220,10926,,,2.0,f65724af750c241e,,
+duel,141,13472,duel:seed=13472:stages=4:see=1,size,7056352,122640,,,2.0,2fcc62a96a78c987,,
+duel,142,97473,duel:seed=97473:stages=4:see=1,size,3940606,77928,,,2.0,ce996c9c97a7c378,,
+duel,143,48399,duel:seed=48399:stages=4:see=1,name,,,,,,,,
+duel,144,68958,duel:seed=68958:stages=4:see=1,size,7056352,122640,,,2.0,e10a0e4ebdb214a3,,
+duel,145,65633,duel:seed=65633:stages=4:see=1,size,5117941,95910,,,2.0,53c3d04b51199434,,
+duel,146,28173,duel:seed=28173:stages=4:see=1,one type,33420,3770,1,1,2.0,e3f4d8455ccf4c27,,
+duel,147,76750,duel:seed=76750:stages=4:see=1,one type,24476,2970,1,1,2.0,f0ce5c763382989f,,
+duel,148,76490,duel:seed=76490:stages=4:see=1,size,269668,10542,,,2.0,e673ad9f856bb41f,,
+duel,149,92705,duel:seed=92705:stages=4:see=1,size,437846,25976,,,2.0,516bfc0171761050,,
+duel,150,82878,duel:seed=82878:stages=4:see=1,size,568661,31970,,,2.0,2e5718f3f2f91d1e,,
+duel,151,92334,duel:seed=92334:stages=4:see=1,size,741758,39422,,,2.0,a94f74a26ed1655c,,
+duel,152,89604,duel:seed=89604:stages=4:see=1,size,699476,37964,,,2.0,a0486b3c1c9c7638,,
+duel,153,42394,duel:seed=42394:stages=4:see=1,size,7056352,122640,,,2.0,fdbeb269e862188d,,
+duel,154,42533,duel:seed=42533:stages=4:see=1,size,5117941,95910,,,2.0,ce36847ae1b36f61,,
+duel,155,85668,duel:seed=85668:stages=4:see=1,size,1751381,51952,,,2.0,3a81a8f3dfd84fbc,,
+duel,156,25757,duel:seed=25757:stages=4:see=1,one type,24476,2970,1,1,2.0,f69c1b5afa01c308,,
+duel,157,83728,duel:seed=83728:stages=4:see=1,size,1751381,51952,,,2.0,36b048d708067712,,
+duel,158,82405,duel:seed=82405:stages=4:see=1,,75949,4852,2,2,2.0,cedcc337f157e18e,1000,0.030275641668006583
+duel,159,30985,duel:seed=30985:stages=4:see=1,size,437846,25976,,,2.0,f14e747fa6847723,,
+duel,160,55366,duel:seed=55366:stages=4:see=1,size,699476,37964,,,2.0,696a79b0d0b373d6,,
+duel,161,61085,duel:seed=61085:stages=4:see=1,size,300772,11310,,,2.0,6bf67ef9cd854f6b,,
+duel,162,43657,duel:seed=43657:stages=4:see=1,size,3940606,77928,,,2.0,625d03cfaf1c8797,,
+duel,163,66191,duel:seed=66191:stages=4:see=1,size,741005,24700,,,2.0,5767bfb3559df665,,
+duel,164,14838,duel:seed=14838:stages=4:see=1,size,7056352,122640,,,2.0,13d1a6b2ed8dfcc4,,
+duel,165,23043,duel:seed=23043:stages=4:see=1,one type,18988,2426,1,1,2.0,8220be73949fa445,,
+duel,166,98776,duel:seed=98776:stages=4:see=1,,170884,7278,3,3,2.0,2916322d75e4c801,1000,0.019663198468368486
+duel,167,32675,duel:seed=32675:stages=4:see=1,settled,75949,4852,2,2,2.0,1160e6a796994fa9,1000,0.0
+duel,168,49225,duel:seed=49225:stages=4:see=1,size,5117941,95910,,,2.0,b5a45fba6cfeb3b6,,
+duel,169,13504,duel:seed=13504:stages=4:see=1,size,2274641,63940,,,2.0,535d9c34f82db252,,
+duel,170,48396,duel:seed=48396:stages=4:see=1,size,741758,39422,,,2.0,7ac0189c00cce124,,
+duel,171,85373,duel:seed=85373:stages=4:see=1,settled,32765,2340,2,2,2.0,7c418819b1ac8992,5000,0.0
+duel,172,94530,duel:seed=94530:stages=4:see=1,settled,97901,5940,2,2,2.0,0bd91a213abe603e,1000,0.0
+duel,173,24198,duel:seed=24198:stages=4:see=1,settled,126765,7284,2,2,2.0,3f9d221ed277a4ac,1000,0.0
+duel,174,24322,duel:seed=24322:stages=4:see=1,size,285220,10926,,,2.0,bbaf3ea25dec27ab,,
+duel,175,51951,duel:seed=51951:stages=4:see=1,size,285220,10926,,,2.0,9b7604d0fecfc1a4,,
+duel,176,34374,duel:seed=34374:stages=4:see=1,one type,31692,3642,1,1,2.0,5ad20fd952b61ac9,,
+duel,177,85806,duel:seed=85806:stages=4:see=1,one type,185252,12350,1,1,2.0,b60c43c67c471f02,,
+duel,178,75839,duel:seed=75839:stages=4:see=1,size,741758,39422,,,2.0,b2aefacb3362d577,,
+duel,179,73434,duel:seed=73434:stages=4:see=1,one type,18988,2426,1,1,2.0,25b977dc45cd9bdf,,
+duel,180,78077,duel:seed=78077:stages=4:see=1,size,3136157,81760,,,2.0,24314428562672e3,,
+duel,181,96297,duel:seed=96297:stages=4:see=1,size,437846,25976,,,2.0,210fd88bf54e6445,,
+duel,182,78868,duel:seed=78868:stages=4:see=1,size,784040,40880,,,2.0,51f40ecb4564333b,,
+duel,183,79071,duel:seed=79071:stages=4:see=1,size,220276,8910,,,2.0,e4e010ceb25b6601,,
+duel,184,34588,duel:seed=34588:stages=4:see=1,size,2274641,63940,,,2.0,1ad983d147973a73,,
+duel,185,22364,duel:seed=22364:stages=4:see=1,size,2797901,75928,,,2.0,743e4a2dbd304737,,
+duel,186,76180,duel:seed=76180:stages=4:see=1,settled,97901,5940,2,2,2.0,f4ae30ca4eb2f059,1000,0.0
+duel,187,20375,duel:seed=20375:stages=4:see=1,,126765,7284,2,2,2.0,1ea6782e62812496,1000,0.10768482620819853
+duel,188,81498,duel:seed=81498:stages=4:see=1,one type,18988,2426,1,1,2.0,558addaad5624ecb,,
+duel,189,21094,duel:seed=21094:stages=4:see=1,size,3136157,81760,,,2.0,7459e92d6fffb43d,,
+duel,190,84481,duel:seed=84481:stages=4:see=1,size,741758,39422,,,2.0,e7270c65e705db52,,
+duel,191,36582,duel:seed=36582:stages=4:see=1,one type,33420,3770,1,1,2.0,ade3a5ddd379befc,,
+duel,192,76194,duel:seed=76194:stages=4:see=1,size,6295276,113892,,,2.0,eeeca14805953c84,,
+duel,193,15662,duel:seed=15662:stages=4:see=1,size,741005,24700,,,2.0,ea7965a87272582a,,
+duel,194,13675,duel:seed=13675:stages=4:see=1,size,2274641,63940,,,2.0,5b711b0a5ff287c6,,
+duel,195,87852,duel:seed=87852:stages=4:see=1,size,3136157,81760,,,2.0,fa83c1eef9ade6e3,,
+duel,196,99955,duel:seed=99955:stages=4:see=1,size,3940606,77928,,,2.0,591614494d56e0e4,,
+duel,197,43997,duel:seed=43997:stages=4:see=1,size,300772,11310,,,2.0,db12def400d1a355,,
+duel,198,68094,duel:seed=68094:stages=4:see=1,one type,24476,2970,1,1,2.0,15bee7c7948ced6e,,
+duel,199,40135,duel:seed=40135:stages=4:see=1,name,,,,,,,,
+duel,200,21066,duel:seed=21066:stages=4:see=1,settled,170884,7278,3,3,2.0,8d155acde1c60fe5,1000,0.0
+duel,201,75539,duel:seed=75539:stages=4:see=1,size,220276,8910,,,2.0,72bff92998a1c716,,
+duel,202,14008,duel:seed=14008:stages=4:see=1,size,1667260,37050,,,2.0,68c140d1e266e84d,,
+duel,203,64920,duel:seed=64920:stages=4:see=1,size,437846,25976,,,2.0,013613d413c57cd0,,
+duel,204,36260,duel:seed=36260:stages=4:see=1,size,269668,10542,,,2.0,ec0add30c4806e73,,
+duel,205,61711,duel:seed=61711:stages=4:see=1,size,6675814,118266,,,2.0,694dd5db430491de,,
+duel,206,74381,duel:seed=74381:stages=4:see=1,size,3136157,81760,,,2.0,48354f073d905f27,,
+duel,207,98490,duel:seed=98490:stages=4:see=1,settled,126765,7284,2,2,2.0,fc7c13756d414314,1000,0.0
+duel,208,97750,duel:seed=97750:stages=4:see=1,settled,133677,7540,2,2,2.0,d1525f3c0503c485,1000,0.0
+duel,209,80953,duel:seed=80953:stages=4:see=1,,32765,2340,2,2,2.0,aa124c11e3218210,5000,0.016344789538123083
+duel,210,85410,duel:seed=85410:stages=4:see=1,one type,24476,2970,1,1,2.0,6cff35fe72d648e0,,
+duel,211,88476,duel:seed=88476:stages=4:see=1,one type,31692,3642,1,1,2.0,0dd962ff1e71e5b6,,
+duel,212,80423,duel:seed=80423:stages=4:see=1,size,300772,11310,,,2.0,bcc1bbbba8be5fde,,
+duel,213,17580,duel:seed=17580:stages=4:see=1,,126765,7284,2,2,2.0,69fde09ad37221e7,1000,0.06824784459925759
+duel,214,39120,duel:seed=39120:stages=4:see=1,size,784040,40880,,,2.0,961362efadb66367,,
+duel,215,22082,duel:seed=22082:stages=4:see=1,one type,31692,3642,1,1,2.0,603407f317fbd68a,,
+duel,216,17560,duel:seed=17560:stages=4:see=1,one type,31692,3642,1,1,2.0,d05c4a63acea57f0,,
+duel,217,93531,duel:seed=93531:stages=4:see=1,one type,31692,3642,1,1,2.0,750c5e021ee1ad3c,,
+duel,218,31308,duel:seed=31308:stages=4:see=1,size,437846,25976,,,2.0,5112d95205eccd56,,
+duel,219,65464,duel:seed=65464:stages=4:see=1,settled,97901,5940,2,2,2.0,ec68160b5db0861e,1000,0.0
+duel,220,90781,duel:seed=90781:stages=4:see=1,settled,133677,7540,2,2,2.0,eccf1ae29e4532fc,1000,0.0
+duel,221,95671,duel:seed=95671:stages=4:see=1,settled,170884,7278,3,3,2.0,f9ce8e85ab56bce0,1000,0.0
+duel,222,22269,duel:seed=22269:stages=4:see=1,one type,18988,2426,1,1,2.0,08225fdc849a4552,,
+duel,223,48095,duel:seed=48095:stages=4:see=1,settled,73720,3510,3,3,2.0,341a66363299340a,1000,0.0
+duel,224,92851,duel:seed=92851:stages=4:see=1,,73720,3510,3,3,2.0,30018014037a716e,1000,0.022849915041916507
