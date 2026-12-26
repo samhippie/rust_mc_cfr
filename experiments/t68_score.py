@@ -1,6 +1,6 @@
 """Topic 68: the errors of kept policies, open and hidden            (C:/Users/Sam/.venvs/cfr-lab)
 
-    python t68_score.py all                               every kept policy of every part -> HOME/scores, then results/t68-scores.csv; what is scored isn't scored again
+    python t68_score.py all                               every kept policy of every part with a network, and of the tables that are there -> HOME/scores, then results/t68-scores.csv; what is scored isn't scored again
     python t68_score.py old OUT.csv                       topic 52's stored networks, last round, last and averaged weights: the old result through the new measure, and where 0.079 and 0.082 come from
     python t68_score.py check                             this file against the critic's k_lib.py and against dropped_moves.py, on a few of these stored policies
 
@@ -161,7 +161,7 @@ def all_():
     folder = K.HOME / "scores"
     folder.mkdir(exist_ok=True)
     turns, files = K.C.Turns(), []
-    for g, w, p in K.parts():
+    for g, w, p in K.networks() + [x for x in K.tables() if K.there(*x)]:   # all networks have to be there; tables come last and may be missing
         stem = K.stem(g, w, p)
         files.append(((g, K.family(g), w, p), folder / f"{stem.name}.csv"))
         assert os.path.exists(f"{stem}.csv"), f"{stem.name} isn't there"

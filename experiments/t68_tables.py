@@ -25,11 +25,12 @@ LINES = dict(p1=(0.02, 0.005), strict=0.01, base=0.01, p2=(0.25, 0.6))
 LAST, FAULT = K.ROUNDS, 0.02
 
 
-def by_game(d, wear, pull, column="hidden", who="avg", where="own", t=LAST):
-    """One number a game, the mean of its seeds, signal first"""
+def by_game(d, wear, pull, column="hidden", who="avg", where="own", t=LAST, only=None):
+    """One number a game, the mean of its seeds, signal first. only: these games instead of all twelve (for what stands beside the tables)"""
     x = d[(d.wear == wear) & (d.pull == pull) & (d.who == who) & (d.set == where) & (d.t == t)]
+    x = x if only is None else x[x.game.isin(only)]
     n = x.groupby(["family", "game"], sort=False).agg(v=(column, "mean"), seeds=("seed", "nunique"), rows=("seed", "size"))
-    assert len(n) == K.WANTED * 2 and (n.seeds == 2).all() and (n.rows == 2).all(), (wear, pull, who, where, t, len(n))
+    assert len(n) == (K.WANTED * 2 if only is None else len(only)) and (n.seeds == 2).all() and (n.rows == 2).all(), (wear, pull, who, where, t, len(n))
     return n.v.sort_index(ascending=False)
 
 
@@ -159,7 +160,8 @@ def test():
 
 def scores():
     d = pd.read_csv(K.SCORES, dtype={"pull": str, "wear": str})
-    assert set(d.game) == set(K.games()) and len(d.groupby(["game", "wear", "pull"])) == len(K.parts()), "not every part is there"
+    have = set(d[["game", "wear", "pull"]].itertuples(index=False, name=None))
+    assert have >= set(K.networks()) and have - set(K.networks()) <= set(K.tables()), "not every network is there"
     return d
 
 
@@ -186,15 +188,19 @@ def tables():
     d, out = scores(), ["# Topic 68: tables", "", "Made by `experiments/t68_tables.py tables`. Errors in payoffs of range 2, both seats together. Only P1 and P2 have lines; everything below them was looked at afterwards.", ""]
     v = json.loads(K.VERDICTS.read_text())
     out += ["## The lines", "", "```", text(v["avg"]), "```", "", "Last weights:", "", "```", text(v["last"]), "```", ""]
-    f, sets = "{:.4f}".format, [("one", "own"), ("64", "own"), ("64", "unseen"), ("new", "own"), ("table", "own")]
+    have = set(d[["game", "wear", "pull"]].itertuples(index=False, name=None))
+    tabled = [g for g in K.games() if all((g, "table", p) in have for p in K.PULLS)]
+    out += [f"**Tables** beside `one`: {len(tabled)} of 12 games ({', '.join(tabled) or 'none'}). Where a table stands, networks and tables are compared on these games only.", ""]
+    f, sets = "{:.4f}".format, [("one", "own"), ("64", "own"), ("64", "unseen"), ("new", "own")]
+    lines = [(w, s, None) for w, s in sets] + ([("one", "own", tabled), ("table", "own", tabled)] if tabled else [])
     name = lambda w, s: {"one": "one", "new": "new", "table": "table, one"}.get(w, "64, its own" if s == "own" else "64, unseen")      # noqa: E731
     for who in ("avg", "last"):
         rows = []
-        for w, s in sets:
+        for w, s, only in lines:
             for p in K.PULLS:
-                x = {c: by_game(d, w, p, c, who, s) for c in ("err", "open", "hidden", "strict", "always", "nofold", "fold", "folded", "drop", "lead", "drop4", "lead4", "mean_hidden")}
-                h = d[(d.wear == w) & (d.pull == p) & (d.set == s) & (d.who == who) & (d.t == LAST)]
-                rows.append([name(w, s), K.PULLS[p], f(x["err"].mean()), f(x["open"].mean()), f(x["hidden"].mean()), f(x["strict"].mean()), f"{x['always'].mean() / max(x['hidden'].mean(), 1e-12):.2f}", f(x["mean_hidden"].mean()), f"{(h.hidden > FAULT).sum()} of {len(h)}",
+                x = {c: by_game(d, w, p, c, who, s, only=only) for c in ("err", "open", "hidden", "strict", "always", "nofold", "fold", "folded", "drop", "lead", "drop4", "lead4", "mean_hidden")}
+                h = d[(d.wear == w) & (d.pull == p) & (d.set == s) & (d.who == who) & (d.t == LAST) & (d.game.isin(only) if only else True)]
+                rows.append([name(w, s) + (f" ({len(only)} games)" if only else ""), K.PULLS[p], f(x["err"].mean()), f(x["open"].mean()), f(x["hidden"].mean()), f(x["strict"].mean()), f"{x['always'].mean() / max(x['hidden'].mean(), 1e-12):.2f}", f(x["mean_hidden"].mean()), f"{(h.hidden > FAULT).sum()} of {len(h)}",
                              f(x["nofold"].mean()), f"{100 * x['fold'].mean():.1f}%", f"{x['folded'].mean():.2f}", f"{x['drop'].mean():.2f} of {x['lead'].mean():.1f}", f"{x['drop4'].mean():.2f} of {x['lead4'].mean():.1f}"])
         out += [f"## Round 800, {'averaged' if who == 'avg' else 'last'} weights, mean of twelve games", ""]
         out += md(["Disguises", "Pull", "Whole error", "Open", "**Hidden**", "Stricter", "Given up under all: share of the hidden error", "Hidden, policy averaged over the disguises", "Runs over 0.02", "Error without folded sure wins", "Chance of folding a sure win", "Such places folded",
@@ -202,21 +208,26 @@ def tables():
     out += ["## Differences by family, hidden error, averaged weights", ""]
     rows = []
     for what, a, b in (("new - 64", ("new", "045"), ("64", "045")), ("new - 64, pull 0.1", ("new", "100"), ("64", "100")), ("64 - one", ("64", "045"), ("one", "045")), ("64 - one, pull 0.1", ("64", "100"), ("one", "100")), ("new, 0.1 - 0.045", ("new", "100"), ("new", "045")),
-                       ("64, 0.1 - 0.045", ("64", "100"), ("64", "045")), ("one, 0.1 - 0.045", ("one", "100"), ("one", "045")), ("one - table", ("one", "045"), ("table", "045"))):
+                       ("64, 0.1 - 0.045", ("64", "100"), ("64", "045")), ("one, 0.1 - 0.045", ("one", "100"), ("one", "045")), *((f"one - table, pull {K.PULLS[p]} ({len(tabled)} games)", ("one", p), ("table", p)) for p in K.PULLS if tabled)):
+        only = tabled if "table" in b else None
         for column in ("hidden", "open"):
-            x = by_game(d, *a, column) - by_game(d, *b, column)
+            x = by_game(d, *a, column, only=only) - by_game(d, *b, column, only=only)
             line = [what, column]
             for fam in (None, *K.FAMILIES):
                 y = x if fam is None else x[x.index.get_level_values("family") == fam]
+                if not len(y):
+                    line.append("-")
+                    continue
                 lo, hi = band(redrawn(y)[0])
                 line.append(f"{y.mean():.4f} ({lo:.4f} to {hi:.4f})")
             top = x.abs().sort_values(ascending=False)
             keep = x.drop(top.index[0])
-            rows.append(line + [int((x >= FAULT).sum()), int((x <= -FAULT).sum()), f(keep.mean())])
+            rows.append(line + [int((x >= FAULT).sum()), int((x <= -FAULT).sum()), f(keep.mean()) if len(keep) else "-"])
     out += md(["Difference", "Error", "All (90% band)", "signal", "leduc", "Games at +0.02 or more", "at -0.02 or less", "Without the largest game"], rows)
     out += ["## Every game, averaged weights, round 800: hidden error (open error)", ""]
     t, rows, wide = pd.read_csv(K.TABLE).set_index("game"), [], []
-    cells = {(w, p, s): (by_game(d, w, p, "hidden", "avg", s), by_game(d, w, p, "open", "avg", s)) for w, s in sets for p in K.PULLS}
+    sets += [("table", "own")] if tabled else []
+    cells = {(w, p, s): tuple(by_game(d, w, p, c, "avg", s, only=tabled if w == "table" else None).reindex([(K.family(g), g) for g in K.games()]) for c in ("hidden", "open")) for w, s in sets for p in K.PULLS}
     for g in sorted(K.games(), key=lambda g: g.split(":")[0], reverse=True):
         key = (K.family(g), g)
         rows.append([g, t.infosets[g], t.cap[g], t.sure[g], *(f"{cells[w, p, s][0][key]:.3f} ({cells[w, p, s][1][key]:.3f})" for p in K.PULLS for w, s in sets if s == "own")])
@@ -233,7 +244,7 @@ def tables():
         y = r[(r.who == "last") & (r.set == "own")].pivot_table(index=["wear", "pull"], columns="t", values=column, sort=False)
         out += md(["Disguises", "Pull", *map(str, y.columns)], [[w, K.PULLS[p], *(f"{v:.2f}" if column == "drop" else f"{v:.4f}" for v in z)] for (w, p), z in zip(y.index, y.to_numpy())])
     s = []
-    for g, w, p in K.parts():
+    for g, w, p in [x for x in K.parts() if x in have]:
         e = pd.read_csv(str(K.stem(g, w, p)) + ".csv")
         s.append(dict(wear=w, pull=p, family=K.family(g), spread=e[(e.what == "spread") & (e.t > LAST - 100)].value.mean(), strength=e[e.what == "spread"].second.unique().tolist()))
     s = pd.DataFrame(s)

@@ -4,10 +4,12 @@
     python experiments/t68_runs.py tests [NAME ...]   t68_tests.py on the frozen trainer, and the scorer against two others (`scorer`, t68_score.py check)
     python experiments/t68_runs.py old       topic 52's stored networks through this topic's scorer -> results/t68-old.csv, and whether they give 0.027 and 0.082
     python experiments/t68_runs.py time      a few rounds of every setting on the first game of each family: the price of everything. Prints no result
-    python experiments/t68_runs.py all       the parts, game by game. Prints no result. Refuses unless tests, old and t68_tables.py test have passed. If both processors are free it may be started
-                                             twice, with T68_CORE=20 and T68_CORE=22: a part belongs to the first that locks its claim, and the lock ends with its process
-    python experiments/t68_runs.py scores    every kept policy scored -> results/t68-scores.csv
-    python experiments/t68_runs.py again     one part of each disguise and one table once more, compared bit for bit
+    python experiments/t68_runs.py networks  the 144 networks, game by game. Prints no result. Refuses unless tests, old and t68_tables.py test have passed. If both processors are free it may be started
+                                             twice, with T68_CORE=20 and T68_CORE=22: a part belongs to the first that locks its claim, and the lock ends with its process. Once four games are
+                                             done it begins no other game if the networks would come to more than 1.1 core-hours
+    python experiments/t68_runs.py scores    every kept policy scored -> results/t68-scores.csv. Refuses unless all networks are there; takes the tables that are there
+    python experiments/t68_runs.py again     one part of each disguise once more, compared bit for bit
+    python experiments/t68_runs.py tables    last, after `again`: the tables beside `one`, game by game, a game only if both its pulls still fit under 1.5 core-hours; then `scores` and t68_tables.py tables once more
     python experiments/t68_runs.py status
 
 A part is HOME/parts/GAME-DISGUISE-PULL.csv (written last), .f64, .json and .pt. What is there isn't made again, so every call can be ended and repeated. One process works at a time on a processor, under its lock, which is
@@ -33,7 +35,9 @@ CFR = "C:/Users/Sam/.venvs/cfr-lab/Scripts/python.exe"
 PINNED = ("t29_learn.py", "t45_learn.py", "t52_learn.py", "t68_learn.py")
 TOOK, PRICE, CLAIMS = K.HOME / "took", K.HOME / "price.json", K.HOME / "claims"
 STRETCH = (20, 80)                                                         # rounds of the time test: what the longer one takes more is 60 rounds
-AGAIN = ((2, "one", "045"), (3, "64", "100"), (4, "new", "045"), (5, "table", "100"))      # game (from 0), disguise, pull
+AGAIN = ((2, "one", "045"), (3, "64", "100"), (4, "new", "045"))            # game (from 0), disguise, pull
+FIRST, BRAKE = 4, 1.1 * 3600                                               # after this many games the networks' price is looked at
+AFTER = 60                                                                 # core-seconds kept free behind the tables: their scores and the tables' file
 
 
 def digest(path):
@@ -141,14 +145,32 @@ def time_():
 
 
 def prices():
-    left = sum(price(g, w) for g, w, p in K.parts() if not done(g, w, p))
-    again = sum(price(K.games()[n], w) for n, w, _ in AGAIN)
-    rest = 250                                                              # scores, tables, recount
-    print(f"spent {C.spent() / 3600:.2f} core-hours, parts left {left / 3600:.2f}, four parts again {again / 3600:.2f}, scores and recount {rest / 3600:.2f}: together {(C.spent() + left + again + rest) / 3600:.2f}")
+    left = sum(price(g, w) for g, w, p in K.networks() if not done(g, w, p))
+    tables = sum(price(g, w) for g, w, p in K.tables() if not done(g, w, p))
+    again = sum(price(K.games()[n], w) for n, w, p in AGAIN if not done(K.games()[n], w, p, K.AGAIN))
+    print(f"spent {C.spent() / 3600:.3f} core-hours, networks left {left / 3600:.3f} (all networks {projected() / 3600:.3f}), three parts again {again / 3600:.3f}, tables left {tables / 3600:.3f}")
 
 
-def done(g, w, p, folder=K.PARTS):
-    return os.path.exists(str(K.stem(g, w, p, folder)) + ".csv")
+done = K.there
+
+
+def projected():
+    """Core-seconds of all networks: what the finished parts took and what the others will probably take"""
+    return sum(float((TOOK / K.stem(*x).name).read_text()) if (TOOK / K.stem(*x).name).exists() else price(*x[:2]) for x in K.networks())
+
+
+def runaway(g):
+    """Before a part of game g: the first four games are done, g hasn't begun, and the networks would cost more than 1.1 core-hours"""
+    first = K.games()[:FIRST]
+    begun = any((CLAIMS / K.stem(*x).name).exists() for x in K.networks() if x[0] == g)
+    return all(done(*x) for x in K.networks() if x[0] in first) and not begun and projected() > BRAKE
+
+
+def took(name, cpu):
+    """Written in one step, as another driver may read it"""
+    new = K.HOME / f"took-{os.getpid()}"
+    new.write_text(str(cpu))
+    os.replace(new, TOOK / name)
 
 
 @contextlib.contextmanager
@@ -169,22 +191,43 @@ def claim(name):
             msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
 
-def all_():
+def networks():
     for n in ("tests", "old", "tables-test"):
         if not K.said(n):
             raise SystemExit(f"`{n}` hasn't passed")
     TOOK.mkdir(parents=True, exist_ok=True)
-    for g, w, p in K.parts():
+    for g, w, p in K.networks():
         name = K.stem(g, w, p).name
         if done(g, w, p):
             continue
+        if runaway(g):
+            raise SystemExit(f"STOP before {g}: the networks would come to {projected() / 3600:.2f} core-hours")
         with claim(name) as mine:
             if not mine or done(g, w, p):
                 continue
             begun = time.time()
             cpu = learn(K.stem(g, w, p), g, K.SEEDS, K.settings(w, p), 0, price(g, w), name)
-            (TOOK / name).write_text(str(cpu))
+            took(name, cpu)
             print(f"{time.strftime('%H:%M:%S')} {name}: {cpu:.0f} core-seconds, {time.time() - begun:.0f} s", flush=True)
+    status()
+
+
+def tables():
+    """After the verdicts and `again`; one process is enough"""
+    if not K.VERDICTS.exists() or not all(done(K.games()[n], w, p, K.AGAIN) for n, w, p in AGAIN):
+        raise SystemExit("verdicts and `again` come first")
+    for g in K.games():
+        left = [(g, "table", p) for p in K.PULLS if not done(g, "table", p)]
+        need = sum(price(*x[:2]) for x in left)
+        if left and C.spent() + 1.1 * need + AFTER > K.MOST:
+            print(f"no table for {g} and the games after it: {C.spent():.0f} core-seconds are spent, two parts take about {need:.0f}, {AFTER} stay free for the scores")
+            break
+        for x in left:
+            name = K.stem(*x).name
+            cpu = learn(K.stem(*x), g, K.SEEDS, K.settings("table", x[2]), 0, price(g, "table"), name)
+            took(name, cpu)
+            print(f"{time.strftime('%H:%M:%S')} {name}: {cpu:.0f} core-seconds", flush=True)
+    print(f"{len(K.tabled())} of {len(K.games())} games have a table")
     status()
 
 
@@ -209,14 +252,14 @@ def again():
 
 
 def status():
-    print(f"{sum(done(*x) for x in K.parts())} of {len(K.parts())} parts, {C.spent() / 3600:.2f} of {K.MOST / 3600:g} core-hours")
+    print(f"{sum(done(*x) for x in K.networks())} of {len(K.networks())} parts with networks, {sum(done(*x) for x in K.tables())} of {len(K.tables())} with tables, {C.spent() / 3600:.2f} of {K.MOST / 3600:g} core-hours")
     if PRICE.exists():
         prices()
 
 
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) == 2 or sys.argv[1:2] == ["tests"] else ""
-    stages = dict(freeze=freeze, tests=tests, old=old, time=time_, all=all_, scores=scores, again=again, status=status)
+    stages = dict(freeze=freeze, tests=tests, old=old, time=time_, networks=networks, scores=scores, again=again, tables=tables, status=status)
     if what not in stages:
         sys.exit(__doc__)
     C.settle()

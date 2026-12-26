@@ -2,6 +2,7 @@
 
     python experiments/t68_recount.py test     on Kuhn poker and on policies whose errors are known by hand
     python experiments/t68_recount.py          P1 and P2 from the kept policies and the game files; compared with results/t68-scores.csv and t68-verdicts.json
+    python experiments/t68_recount.py tables   only the errors of the tables that are there
 
 Shares no code with t68_score.py and t68_tables.py. It walks the game's tree node by node depth (`tree` and `value` of the file); the other one works on sequences (`own`, `before`, `chance`) and never looks at the tree. The
 lines are written out again from the plan.
@@ -133,11 +134,13 @@ def test():
     return all(o[1] for o in ok)
 
 
-def main():
-    games = K.games()
+def main(tables=False):
+    games = K.tabled() if tables else K.games()
     fam = [g.split(":")[0] for g in games]
     print("   ", len(games), "games")
-    found, wanted = {}, [("new", "045"), ("64", "045"), ("new", "100"), ("one", "045"), ("64", "100"), ("one", "100"), ("table", "045"), ("table", "100")]
+    found, wanted = {}, [("new", "045"), ("64", "045"), ("new", "100"), ("one", "045"), ("64", "100"), ("one", "100")]
+    if tables:
+        wanted = [("table", "045"), ("table", "100")]
     turns = K.C.Turns()
     for g in games:
         t = Tree(K.json_of(g))
@@ -155,10 +158,12 @@ def main():
     turns.end()
     # against the other scorer, number by number
     import csv
-    theirs = {(r["game"], r["wear"], r["pull"], r["who"], int(r["seed"])): (float(r["err"]), float(r["hidden"]), float(r["strict"])) for r in csv.DictReader(open(K.SCORES)) if r["set"] == "own" and r["t"] == "800"}
+    theirs = {(r["game"], r["wear"], r["pull"], r["who"], int(r["seed"])): (float(r["err"]), float(r["hidden"]), float(r["strict"])) for r in csv.DictReader(open(K.SCORES)) if r["set"] == "own" and r["t"] == "800" and (r["wear"], r["pull"]) in wanted}
     off = max(abs(a - b) for k in found for a, b in zip(found[k], theirs[k]))
     print(f"{'ok  ' if off < 1e-10 and set(found) == set(theirs) else 'FAIL'} whole, hidden and stricter hidden error of {len(found)} policy sets at round 800 against t68-scores.csv: off by at most {off:.0e}")
     good = off < 1e-10 and set(found) == set(theirs)
+    if tables:
+        return good
     told = json.loads(K.VERDICTS.read_text())
     for who in ("avg", "last"):
         mean = lambda wear, pull, col: [(found[g, wear, pull, who, 1][col] + found[g, wear, pull, who, 2][col]) / 2 for g in games]      # noqa: E731
@@ -183,7 +188,7 @@ if __name__ == "__main__":
         with K.C.turn(5):
             good = test()
     else:
-        good = main()
+        good = main(sys.argv[1:] == ["tables"])
     meter.write()
     print(f"{meter.seconds():.0f} core-seconds")
     sys.exit(not good)

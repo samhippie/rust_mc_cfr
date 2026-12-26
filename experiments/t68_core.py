@@ -85,7 +85,20 @@ def turn(seconds=60):
     time.sleep(2)                                                           # so that the other topics, which look every half second, get their turn
 
 
-C.turn, C.leave_if_quiet = turn, leave_if_quiet                             # t61_core.Turns looks both up when it is called
+_spent = C.spent
+
+
+def spent():
+    """t61_core's sum of all core-seconds; another driver may be writing one of the files just now"""
+    for _ in range(40):
+        try:
+            return _spent()
+        except ValueError:
+            time.sleep(0.05)
+    return _spent()
+
+
+C.turn, C.leave_if_quiet, C.spent = turn, leave_if_quiet, spent             # t61_core.Turns looks the first two up when it is called
 pin(CORES[0])
 
 
@@ -117,9 +130,27 @@ def stem(game, wear, pull, folder=PARTS):
     return folder / f"{file_of(game)}-{wear}-{pull}"
 
 
+def networks():
+    """The 72 parts with networks (144 runs), game by game, so that a stop leaves whole games"""
+    return [(g, w, p) for g in games() for w in WEARS if w != "table" for p in PULLS]
+
+
+def tables():
+    """The 24 parts with tables, which come last and only as far as the core-hours reach (the coordinator's word of 2026-12-26, before any run)"""
+    return [(g, "table", p) for g in games() for p in PULLS]
+
+
 def parts():
-    """Game by game, so that a stop leaves whole games"""
-    return [(g, w, p) for g in games() for w in WEARS for p in PULLS]
+    return networks() + tables()
+
+
+def there(g, w, p, folder=None):
+    return os.path.exists(f"{stem(g, w, p, folder or PARTS)}.csv")
+
+
+def tabled():
+    """The games that have a table at both pulls, in their order"""
+    return [g for g in games() if all(there(g, "table", p) for p in PULLS)]
 
 
 def sure_places(g):
