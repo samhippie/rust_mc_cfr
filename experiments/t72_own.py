@@ -56,45 +56,46 @@ def policies(stem, n, A):
     j = json.loads(Path(f"{stem}.json").read_text()); x = np.fromfile(f"{stem}.f64").reshape(-1, n, A); return {tuple(i): p for i, p in zip(j["index"], x)}
 
 
-if sys.argv[1:] == ["check"]:
-    s = pd.read_csv(R / "t71-learned.csv"); s = s[s.who == "avg"]; worst = dict(err=0, open=0, seldom=0)
-    for (g, pl), x in s.groupby(["game", "player"]):
-        T = Tree(D / "t71/games" / f"{flat(g)}.json"); q = policies(D / "t71/parts" / f"{flat(g)}-{pl}", T.n, T.A)
-        for r in x.itertuples():
-            p = q[("avg", int(r.seed), int(r.t))]; a, b = T.errors(p); worst["err"] = max(worst["err"], abs(a - r.err)); worst["open"] = max(worst["open"], abs(b - r.open)); w = np.sort(T.worth(p), axis=1)
-            worst["seldom"] = max(worst["seldom"], abs(int(((T.ok.sum(1) > 1) & (T.visits(p) < 10) & (w[:, -1] - w[:, -2] >= 0.1)).sum()) - r.seldom))
-    print(len(s), "policies, largest differences", worst); sys.exit()
+if __name__ == "__main__":                                                  # f8_own.py takes Tree and policies from here
+    if sys.argv[1:] == ["check"]:
+        s = pd.read_csv(R / "t71-learned.csv"); s = s[s.who == "avg"]; worst = dict(err=0, open=0, seldom=0)
+        for (g, pl), x in s.groupby(["game", "player"]):
+            T = Tree(D / "t71/games" / f"{flat(g)}.json"); q = policies(D / "t71/parts" / f"{flat(g)}-{pl}", T.n, T.A)
+            for r in x.itertuples():
+                p = q[("avg", int(r.seed), int(r.t))]; a, b = T.errors(p); worst["err"] = max(worst["err"], abs(a - r.err)); worst["open"] = max(worst["open"], abs(b - r.open)); w = np.sort(T.worth(p), axis=1)
+                worst["seldom"] = max(worst["seldom"], abs(int(((T.ok.sum(1) > 1) & (T.visits(p) < 10) & (w[:, -1] - w[:, -2] >= 0.1)).sum()) - r.seldom))
+        print(len(s), "policies, largest differences", worst); sys.exit()
 
-g = pd.read_csv(R / "t72-games.csv"); g = g[g.dropped.isna()]; rows, tables = [], {}
-if sys.argv[1:] == ["look"]:
-    course = {}
+    g = pd.read_csv(R / "t72-games.csv"); g = g[g.dropped.isna()]; rows, tables = [], {}
+    if sys.argv[1:] == ["look"]:
+        course = {}
+        for x in g.itertuples():
+            T = Tree(D / "t72/games" / f"{flat(x.game)}.json"); start = (T.before < 0)[:, None]
+            for pl in ("net", "table"):
+                q = policies(D / "t72/parts" / f"{flat(x.game)}-{pl}", T.n, T.A)
+                for s in (1, 2):
+                    course.setdefault((x.kind, pl), []).append([T.errors(q[("avg", s, t)])[0] for t in range(200, 1001, 100)]); r = np.zeros(5)
+                    for t in (800, 900, 1000):
+                        p = q[("avg", s, t)]; low = T.ok & (p < 1e-3); base = T.ok & ~low; often = (T.visits(p) >= 1000)[:, None]; won = lambda allowed: sum(T.answer(p, a, allowed) for a in (0, 1))
+                        r += (np.array([won(T.ok), won(base | low & often), won(base | low & ~often), won(base | low & start), won(base | low & ~start)]) - won(base)) / 3
+                    rows.append(dict(kind=x.kind, player=pl, game=x.game, seed=s, **dict(zip(("hidden", "common", "rare", "first", "later"), r))))
+        d = pd.DataFrame(rows); out = ["Hidden error, and what of it is won if moves under 0.1% are given back only at places with 1,000 visits a pass or more (common) or fewer (rare); only at first own moves (first) or later ones", ""]
+        out += [d.groupby(["kind", "player"])[["hidden", "common", "rare", "first", "later"]].mean().round(4).to_string(), "", d[(d.player == "net") & d.kind.isin(["D3", "D4", "G", "G1", "K3"])].drop(columns="player").round(3).to_string(index=False), ""]
+        out += ["Whole error, passes 200 to 1,000, mean of the runs; and the runs whose mean of the last three is over 0.1 and over twice their lowest"]
+        for (k, pl), c in course.items(): c = np.array(c); e = c[:, -3:].mean(1); out.append(f"{k:3} {pl:5} " + " ".join(f"{v:.3f}" for v in c.mean(0)) + f"   {int(((e > 2 * c.min(1)) & (e > .1)).sum())} of {len(c)}")
+        (R / "t72-own-look.md").write_text("\n".join(out) + "\n", encoding="utf-8"); print("\n".join(out)); sys.exit()
+
     for x in g.itertuples():
-        T = Tree(D / "t72/games" / f"{flat(x.game)}.json"); start = (T.before < 0)[:, None]
+        T = Tree(D / "t72/games" / f"{flat(x.game)}.json")
         for pl in ("net", "table"):
-            q = policies(D / "t72/parts" / f"{flat(x.game)}-{pl}", T.n, T.A)
+            q = policies(D / "t72/parts" / f"{flat(x.game)}-{pl}", T.n, T.A); e = np.array([[T.errors(q[("avg", s, t)]) for t in (800, 900, 1000)] for s in (1, 2)]); sel = []
             for s in (1, 2):
-                course.setdefault((x.kind, pl), []).append([T.errors(q[("avg", s, t)])[0] for t in range(200, 1001, 100)]); r = np.zeros(5)
-                for t in (800, 900, 1000):
-                    p = q[("avg", s, t)]; low = T.ok & (p < 1e-3); base = T.ok & ~low; often = (T.visits(p) >= 1000)[:, None]; won = lambda allowed: sum(T.answer(p, a, allowed) for a in (0, 1))
-                    r += (np.array([won(T.ok), won(base | low & often), won(base | low & ~often), won(base | low & start), won(base | low & ~start)]) - won(base)) / 3
-                rows.append(dict(kind=x.kind, player=pl, game=x.game, seed=s, **dict(zip(("hidden", "common", "rare", "first", "later"), r))))
-    d = pd.DataFrame(rows); out = ["Hidden error, and what of it is won if moves under 0.1% are given back only at places with 1,000 visits a pass or more (common) or fewer (rare); only at first own moves (first) or later ones", ""]
-    out += [d.groupby(["kind", "player"])[["hidden", "common", "rare", "first", "later"]].mean().round(4).to_string(), "", d[(d.player == "net") & d.kind.isin(["D3", "D4", "G", "G1", "K3"])].drop(columns="player").round(3).to_string(index=False), ""]
-    out += ["Whole error, passes 200 to 1,000, mean of the runs; and the runs whose mean of the last three is over 0.1 and over twice their lowest"]
-    for (k, pl), c in course.items(): c = np.array(c); e = c[:, -3:].mean(1); out.append(f"{k:3} {pl:5} " + " ".join(f"{v:.3f}" for v in c.mean(0)) + f"   {int(((e > 2 * c.min(1)) & (e > .1)).sum())} of {len(c)}")
-    (R / "t72-own-look.md").write_text("\n".join(out) + "\n", encoding="utf-8"); print("\n".join(out)); sys.exit()
-
-for x in g.itertuples():
-    T = Tree(D / "t72/games" / f"{flat(x.game)}.json")
-    for pl in ("net", "table"):
-        q = policies(D / "t72/parts" / f"{flat(x.game)}-{pl}", T.n, T.A); e = np.array([[T.errors(q[("avg", s, t)]) for t in (800, 900, 1000)] for s in (1, 2)]); sel = []
-        for s in (1, 2):
-            p = q[("avg", s, 1000)]; w = np.sort(T.worth(p), axis=1); sel.append(int(((T.ok.sum(1) > 1) & (T.visits(p) < 10) & (w[:, -1] - w[:, -2] >= 0.1)).sum()))
-        rows.append(dict(kind=x.kind, game=x.game, player=pl, whole=e[..., 0].mean(), open=e[..., 1].mean(), hidden=(e[..., 0] - e[..., 1]).mean(), seed1=(e[0, :, 0] - e[0, :, 1]).mean(), seed2=(e[1, :, 0] - e[1, :, 1]).mean(), seldom=min(sel)))
-    m = np.mean([q[("avg", s, 1000)] for s in (1, 2)], axis=0); tables.setdefault(x.kind, []).append((np.where(T.ok, m, 0), T.visits(m), T.ok.sum(1) > 1))
-d = pd.DataFrame(rows).pivot(index=["kind", "game"], columns="player"); d["fails"] = (d.hidden.net >= .02) & (d.hidden.table < .005); d["unclear"] = (d.hidden.net >= .02) & (d.hidden.table >= .005); d["could"] = d.seldom.table > 0
-print(d.drop(columns=[("seldom", "net"), ("seed1", "table"), ("seed2", "table")]).round(4).to_string())
-for k, x in d.groupby(level=0):
-    if k == "G1": continue
-    f, u = int(x.fails.sum()), int(x.unclear.sum()); t = tables[k]; a = [np.average(np.abs(t[i][0] - t[j][0]).sum(1)[t[i][2]] / 2, weights=(t[i][1] + t[j][1])[t[i][2]]) for i in range(len(t)) for j in range(i)]
-    print(f"{k:4} fails {f}, unclear {u} of {len(x)}: {'HAS the fault' if f >= 5 else 'clean' if f + u <= 1 else 'some'}; could have shown in {int(x.could.sum())}; open error over the table's {np.exp(np.log(x.open.net / x.open.table).mean()):.2f}; tables apart {np.median(a):.3f}")
+                p = q[("avg", s, 1000)]; w = np.sort(T.worth(p), axis=1); sel.append(int(((T.ok.sum(1) > 1) & (T.visits(p) < 10) & (w[:, -1] - w[:, -2] >= 0.1)).sum()))
+            rows.append(dict(kind=x.kind, game=x.game, player=pl, whole=e[..., 0].mean(), open=e[..., 1].mean(), hidden=(e[..., 0] - e[..., 1]).mean(), seed1=(e[0, :, 0] - e[0, :, 1]).mean(), seed2=(e[1, :, 0] - e[1, :, 1]).mean(), seldom=min(sel)))
+        m = np.mean([q[("avg", s, 1000)] for s in (1, 2)], axis=0); tables.setdefault(x.kind, []).append((np.where(T.ok, m, 0), T.visits(m), T.ok.sum(1) > 1))
+    d = pd.DataFrame(rows).pivot(index=["kind", "game"], columns="player"); d["fails"] = (d.hidden.net >= .02) & (d.hidden.table < .005); d["unclear"] = (d.hidden.net >= .02) & (d.hidden.table >= .005); d["could"] = d.seldom.table > 0
+    print(d.drop(columns=[("seldom", "net"), ("seed1", "table"), ("seed2", "table")]).round(4).to_string())
+    for k, x in d.groupby(level=0):
+        if k == "G1": continue
+        f, u = int(x.fails.sum()), int(x.unclear.sum()); t = tables[k]; a = [np.average(np.abs(t[i][0] - t[j][0]).sum(1)[t[i][2]] / 2, weights=(t[i][1] + t[j][1])[t[i][2]]) for i in range(len(t)) for j in range(i)]
+        print(f"{k:4} fails {f}, unclear {u} of {len(x)}: {'HAS the fault' if f >= 5 else 'clean' if f + u <= 1 else 'some'}; could have shown in {int(x.could.sum())}; open error over the table's {np.exp(np.log(x.open.net / x.open.table).mean()):.2f}; tables apart {np.median(a):.3f}")
