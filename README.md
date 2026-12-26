@@ -41,7 +41,7 @@ time), with a last report then.
 |---|---|---|---|
 | `kuhn` | Kuhn poker: 3 cards, one bet | 12 | -1/18 ≈ -0.0556 |
 | `leduc` | Leduc hold'em: 6 cards, 2 rounds, public card | 288 | ≈ -0.0856 |
-| `liars-dice` | Liar's dice, one six-sided die each, sixes wild | 24,576 | ≈ -0.027 (from our runs) |
+| `liars-dice` | Liar's dice, one six-sided die each, sixes wild | 24,576 | -0.0271318 (OpenSpiel's) |
 | `ocp` | Gordon's One Card Poker, 13 cards, random dealer | 104 | 0 (by symmetry) |
 | `rps`, `matrix`, `double-matrix` | Matrix games | | |
 | `tictactoe` | Perfect information | | 0 |
@@ -52,7 +52,8 @@ The tests check the exact best response against OpenSpiel's reference values
 (NashConv of the uniform random policy: 0.91667 in Kuhn, 4.74722 in Leduc)
 and against Kuhn's known equilibrium.
 
-Typical results on a 32-thread machine with the default settings:
+Typical results on a 32-thread machine with the default settings (the trainer on all 32
+threads, not means over seeds, so Leduc's differs a little from the next table's 0.0048):
 
 | Game | Traversals | Seconds | Exploitability |
 |---|---|---|---|
@@ -102,7 +103,7 @@ explores uniformly with probability `--epsilon` (default 0.6), and updates are i
 weighted. A traversal costs one path, so it scales to long games where external sampling's
 cost grows exponentially with the updating player's decisions, but it's noisier per
 traversal: on Leduc it reaches about 0.016 after 20M traversals, against external sampling's
-0.0036.
+0.0048.
 
 `--full-width` runs CFR without sampling: the game tree is walked once into flat arrays, and
 each iteration is a forward and a backward pass over them per player. It needs the whole tree
@@ -291,13 +292,16 @@ lab cycle --games leduc --algos pdcfr+ --steps 30000 --window 40 --out c.csv
 
 `lab run` does every combination of what it's given. With `--out`, curves are appended to a
 CSV file and runs the file already holds are skipped, so a sweep can be stopped, resumed or
-widened. It runs at below-normal priority.
+widened. It runs at below-normal priority. A run is known by its settings alone, not by the
+code's version or by what a signal file (`--pace-signal`) or a tree file holds: use a new `--out`
+file after any change to the code, a generator or such a file.
 
 - `tree.rs`: `GameTree`, a game as flat arrays with infosets numbered densely, built from
   any `Game` or read from a file, and `Evaluator`, exact best responses on it.
 - `solver.rs`: the update rules under full passes, external sampling or outcome sampling.
-  Full passes match `full_width` bit for bit; sampling is `cfr`'s algorithm, about 10
-  times faster on arrays.
+  Full passes match `full_width` bit for bit, except `pdcfr+`: `full_width` holds its α of 2.3 as
+  an f32, so don't compare single runs of the two (Leduc after 100 passes: 3.97e-2 there, 4.10e-2
+  here). Sampling is `cfr`'s algorithm, about 10 times faster on arrays.
 - `games/`: the games by name, with their rules as parameters, and the generators.
 - `transform.rs`: changes to any game's tree, written after a `+`.
 - `features.rs`: `lab features`, a game's features in three tiers by cost: the tree alone,
@@ -425,6 +429,16 @@ NashConv of the average, 123 games not used before, 125 to 2.1 million nodes):
   games of 1,000 to 60,000 nodes and 0.27 in games of 100,000 to 500,000.
 - At equal work it can fall behind late: in chains of four stages it has 1.2 times the error at
   a work of 100.
+
+Two things its words don't show (numbers from follow-up F10 on 34 other games,
+`results/f10-verdicts.json`):
+
+- With a hold above 1, `/predict` keeps the last value sampled below a move, the same as
+  `/learned:1`. The baseline as published needs `hold:1`, and had 1.14 times the error.
+- The batch counts traversals, not nodes, and one that tries every move visits many. So the
+  discounts' clock may tick only a few times in a run: about 200 times in 10^7 nodes there, 7
+  times in topic 70's longer games (medians). A hint, seen only afterwards: for a long game or
+  a short run `--batch 100/hold:10` is worth a try.
 
 Not known: runs beyond about 100 visits a node, games with many moves over many turns, and trees
 too large for memory, where neither the draws nor the baseline can be kept for every node.

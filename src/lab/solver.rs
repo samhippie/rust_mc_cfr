@@ -5707,6 +5707,22 @@ mod tests {
         }
     }
 
+    /// NashConv of the average after 100 passes on Leduc, against values from outside: an
+    /// independent rewrite in Python (see `full_width`'s test of the same name) has 2.683e-2,
+    /// 1.550e-2 and 4.104e-2
+    #[test]
+    fn leduc_after_100_iterations_as_an_independent_rewrite_has_it() {
+        let game = tree_of("leduc");
+        for (rule, want) in [("plus", 2.683e-2), ("dcfr", 1.550e-2), ("pdcfr+", 4.104e-2)] {
+            let mut solver = Solver::new(&game, Algo::new(Rule::parse(rule).unwrap(), Estimator::Full, 1), 0);
+            for _ in 0..100 {
+                solver.step();
+            }
+            let got = 2.0 * exploitability(&game, &solver);
+            assert!((got / want - 1.0).abs() < 2e-3, "{}: {:e}, not {:e}", rule, got, want);
+        }
+    }
+
     /// Topic 09's modifiers parse back, and are refused where they don't apply
     #[test]
     fn topic_09_labels() {

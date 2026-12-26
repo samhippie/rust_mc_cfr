@@ -2,7 +2,8 @@
 //!
 //! This needs every chance event exposed through `Game::chance_outcomes` (dice rolled inside
 //! `take_turn` are invisible here) and perfect recall, so it's for the small benchmark games:
-//! Kuhn, Leduc, Liar's dice, One Card Poker, matrix games.
+//! Kuhn, Leduc, Liar's dice, One Card Poker, matrix games. It panics on a game whose chance
+//! doesn't sum to 1 or that lacks perfect recall, and on a strategy that isn't one.
 //!
 //! Values are in the game's own units (chips for the poker games).
 //! NashConv is the sum of both players' best response values; for a two-player zero-sum game
@@ -15,6 +16,23 @@ use crate::game::{Game, Infoset, Player};
 
 /// A strategy profile: (player, infoset, number of actions) -> action probabilities
 pub type Strategy<'a> = dyn FnMut(Player, &Infoset, usize) -> Vec<f32> + 'a;
+
+/// How far from 1 an infoset's probabilities may sum: rounded to `f32`, and worked out in
+/// `f64`. Rounded ones are off by up to 1e-7 or so, and regret matching sums as `f32`, too.
+pub(crate) const F32_SUM: f64 = 1e-5;
+pub(crate) const F64_SUM: f64 = 1e-9;
+
+/// What keeps `probs` from being probabilities that sum to 1 within `tolerance`, if anything
+pub(crate) fn fault(probs: impl Iterator<Item = f64>, tolerance: f64) -> Option<String> {
+    let mut sum = 0.0;
+    for (i, p) in probs.enumerate() {
+        if !(p.is_finite() && p >= 0.0) {
+            return Some(format!("probability {} is {}", i, p));
+        }
+        sum += p;
+    }
+    ((sum - 1.0).abs() > tolerance).then(|| format!("the probabilities sum to {}", sum))
+}
 
 pub struct Exploitability {
     /// What each player gets by best responding to the other's strategy
@@ -149,7 +167,11 @@ impl<'s, 'a> StrategyCache<'s, 'a> {
             .or_insert_with(|| {
                 let probs = strategy(player, infoset, num_actions);
                 assert_eq!(probs.len(), num_actions, "Strategy has the wrong number of actions");
-                probs.into_iter().map(|p| p as f64).collect()
+                let probs: Vec<f64> = probs.into_iter().map(|p| p as f64).collect();
+                if let Some(fault) = fault(probs.iter().copied(), F32_SUM) {
+                    panic!("Not a strategy at {}'s infoset {:#018x}: {}", player, infoset.hash, fault);
+                }
+                probs
             })
     }
 }
@@ -257,8 +279,67 @@ impl Tree {
     /// The walk runs with `fp_mode::building`'s precision on every thread: games that call
     /// `f64::exp` or `powf` (the lab's duel) would otherwise get different numbers on the
     /// calling thread and the workers, so a different tree for each thread count
+    ///
+    /// # Panics
+    /// If a chance node's probabilities don't sum to 1, or the game lacks perfect recall
     fn build_parallel_with<G: Game + Clone + Send>(root: &G, threads: usize, labelled: bool) -> Tree {
-        crate::fp_mode::building(|| Tree::build_parallel_inner(root, threads, labelled))
+        let tree = crate::fp_mode::building(|| Tree::build_parallel_inner(root, threads, labelled));
+        if let Err(message) = tree.check() {
+            panic!("{}", message);
+        }
+        tree
+    }
+
+    /// Checks what evaluation relies on: that chance's probabilities sum to 1, and perfect
+    /// recall, as the lab's `GameTree::check_perfect_recall` does: every history of an infoset
+    /// has the same last own action, at the same infoset
+    fn check(&self) -> Result<(), String> {
+        struct Seen {
+            node: usize,
+            last: u32,
+            actions: u32,
+            first: u32,
+        }
+        // Each action of each infoset has a number, from 1. Per node, each player's last one on
+        // the way down, 0 for none; parents come before children
+        let mut last = vec![[0u32; 2]; self.nodes.len()];
+        let mut seen: HashMap<(bool, u64), Seen> = HashMap::new();
+        let mut next = 1;
+        for (i, n) in self.nodes.iter().enumerate() {
+            let here = last[i];
+            match n.kind {
+                Kind::Terminal => {}
+                Kind::Chance => {
+                    if let Some(fault) = fault(self.edges(i).iter().map(|e| e.prob), F64_SUM) {
+                        return Err(format!("Not a chance node at node {}: {}", i, fault));
+                    }
+                    for e in self.edges(i) {
+                        last[e.child as usize] = here;
+                    }
+                }
+                Kind::Decision(p) => {
+                    let side = (p == Player::P2) as usize;
+                    let s = seen.entry((p == Player::P1, n.infoset)).or_insert_with(|| {
+                        let first = next;
+                        next += n.num_edges;
+                        Seen { node: i, last: here[side], actions: n.num_edges, first }
+                    });
+                    if s.last != here[side] {
+                        return Err(format!("The game doesn't have perfect recall: {}'s infoset {:#018x} is reached by node {} and by node {} after different own moves",
+                            p, n.infoset, s.node, i));
+                    }
+                    if s.actions != n.num_edges {
+                        return Err(format!("Histories in an infoset have different actions: {} at node {} and {} at node {}", s.actions, s.node, n.num_edges, i));
+                    }
+                    for (k, e) in self.edges(i).iter().enumerate() {
+                        let mut below = here;
+                        below[side] = s.first + k as u32;
+                        last[e.child as usize] = below;
+                    }
+                }
+            }
+        }
+        Ok(())
     }
 
     fn build_parallel_inner<G: Game + Clone + Send>(root: &G, threads: usize, labelled: bool) -> Tree {
@@ -592,6 +673,19 @@ mod tests {
         assert_close(result.nash_conv(), 4.7472222222222);
     }
 
+    /// OpenSpiel publishes no value for this one. It is from experiments/review_liars_dice.py,
+    /// a separate evaluator written from OpenSpiel's rules, which has OpenSpiel's number of
+    /// histories and its game value. Here both dice are rolled at once, which saves the six
+    /// histories after the first roll.
+    #[test]
+    fn liars_dice_uniform() {
+        let mut evaluator = ExactEvaluator::new(&crate::game::LiarsDice::new());
+        assert_eq!(evaluator.nodes(), 294_883 - 6);
+        let result = evaluator.exploitability(&mut uniform);
+        assert_close(result.best_response_values.0, 0.795491622575);
+        assert_close(result.best_response_values.1, 0.765997023810);
+    }
+
     #[test]
     fn kuhn_nash_equilibrium() {
         // The alpha = 0 member of Kuhn's equilibrium family: (card, history) -> P(bet)
@@ -815,6 +909,84 @@ mod tests {
         }
     }
 
+    }
+
+    /// Chance with these probabilities, then P1 picks twice; it may forget the first pick
+    #[derive(Clone)]
+    struct Toy {
+        chance: Vec<f64>,
+        forgets: bool,
+        rolled: bool,
+        picks: Vec<u8>,
+    }
+
+    impl std::fmt::Display for Toy {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(f, "{:?}", self.picks)
+        }
+    }
+
+    impl Game for Toy {
+        type Action = u8;
+
+        fn get_turn(&self) -> (Player, Vec<u8>) {
+            (Player::P1, vec![0, 1])
+        }
+
+        fn take_turn(&mut self, _: Player, action: &u8) {
+            self.picks.push(*action);
+        }
+
+        fn get_reward(&self) -> Option<f32> {
+            (self.picks.len() == 2).then(|| self.picks[0] as f32 - self.picks[1] as f32)
+        }
+
+        fn get_infoset(&self, _: Player) -> Infoset {
+            Infoset::new((self.picks.len(), if self.forgets { None } else { self.picks.first() }))
+        }
+
+        fn chance_outcomes(&self) -> Option<Vec<(Toy, f64)>> {
+            (!self.rolled).then(|| self.chance.iter().map(|&p| (Toy { rolled: true, ..self.clone() }, p)).collect())
+        }
+    }
+
+    /// The message evaluating `Toy` panics with, if it does
+    fn refusal(chance: Vec<f64>, forgets: bool, threads: usize) -> Option<String> {
+        let toy = Toy { chance, forgets, rolled: false, picks: vec![] };
+        std::panic::catch_unwind(|| ExactEvaluator::with_threads(&toy, threads).exploitability(&mut uniform))
+            .err().map(|e| e.downcast_ref::<String>().expect("a message").clone())
+    }
+
+    #[test]
+    fn refuses_chance_that_is_none() {
+        assert_eq!(refusal(vec![0.5, 0.5], false, 1), None);
+        for (chance, says) in [(vec![0.5, 0.49], "the probabilities sum to 0.99"), (vec![1.5, -0.5], "probability 1 is -0.5"),
+            (vec![f64::NAN, 1.0], "probability 0 is NaN"), (vec![], "the probabilities sum to 0")] {
+            assert_eq!(refusal(chance, false, 1).unwrap(), format!("Not a chance node at node 0: {}", says));
+        }
+    }
+
+    /// Forty outcomes are enough for two threads to walk the subtrees and graft them
+    #[test]
+    fn refuses_imperfect_recall() {
+        let chance = vec![1.0 / 40.0; 40];
+        for threads in [1, 2] {
+            assert_eq!(refusal(chance.clone(), false, threads), None);
+            let message = refusal(chance.clone(), true, threads).unwrap();
+            let infoset = format!("P1's infoset {:#018x} is reached by node ", Infoset::new((1usize, None::<&u8>)).hash);
+            assert!(message.starts_with("The game doesn't have perfect recall") && message.contains(&infoset), "{}", message);
+        }
+    }
+
+    #[test]
+    fn refuses_what_is_no_strategy() {
+        for (row, says) in [([f32::NAN, 1.0], "probability 0 is NaN"), ([1.5, -0.5], "probability 1 is -0.5"), ([0.5, 0.4], "the probabilities sum to 0.9")] {
+            let infoset = Infoset::new((2u8, vec![Pass, Bet])).hash;
+            let mut strategy = |_: Player, at: &Infoset, _: usize| if at.hash == infoset { row.to_vec() } else { vec![0.5; 2] };
+            let e = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| exploitability(&KuhnPoker::new(), &mut strategy))).err().expect("refused");
+            let message = e.downcast_ref::<String>().expect("a message");
+            assert!(message.starts_with(&format!("Not a strategy at P1's infoset {:#018x}: {}", infoset, says)), "{}", message);
+        }
     }
 
     /// Some fixed, uneven strategy

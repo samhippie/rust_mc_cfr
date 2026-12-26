@@ -22,7 +22,7 @@
 
 use std::collections::HashMap;
 
-use crate::best_response::{Exploitability, Kind, Tree};
+use crate::best_response::{self, Exploitability, Kind, Tree};
 use crate::extrapolation::Snapshots;
 use crate::game::{Game, Player};
 use crate::regret::RegretConfig;
@@ -1163,7 +1163,22 @@ impl FullWidth {
     }
 
     /// The exact exploitability of a strategy given per action, as this solver numbers them
+    ///
+    /// # Panics
+    /// If an infoset's probabilities aren't finite, at least 0 and sum to 1, within what a
+    /// strategy saved as `f32`s may be off by
     pub fn exploitability_of(&mut self, strategy: &[f64]) -> Exploitability {
+        self.exploitability_within(strategy, best_response::F32_SUM)
+    }
+
+    /// `exploitability_of`, with each infoset's probabilities summing to 1 within `tolerance`
+    fn exploitability_within(&mut self, strategy: &[f64], tolerance: f64) -> Exploitability {
+        for i in 0..self.players.len() {
+            if let Some(fault) = best_response::fault(strategy[self.actions(i)].iter().copied(), tolerance) {
+                let node = self.infoset_of.iter().position(|&x| x == i as u32).expect("each infoset has a history");
+                panic!("Not a strategy at {}'s infoset {} ({:#018x}): {}", self.players[i], i, self.tree.nodes[node].infoset, fault);
+            }
+        }
         for i in 0..self.tree.nodes.len() {
             let n = self.tree.nodes[i];
             if let Kind::Decision(_) = n.kind {
@@ -1178,13 +1193,13 @@ impl FullWidth {
     }
 
     fn nash_conv_of(&mut self, strategy: &[f64]) -> f64 {
-        self.exploitability_of(strategy).nash_conv()
+        self.exploitability_within(strategy, best_response::F64_SUM).nash_conv()
     }
 
     /// The average strategy's exact exploitability
     pub fn exploitability(&mut self) -> Exploitability {
         let average = self.average_strategy();
-        self.exploitability_of(&average)
+        self.exploitability_within(&average, best_response::F64_SUM)
     }
 
     /// The lowest exact exploitability among the strategies the run can answer with: its
@@ -1201,7 +1216,7 @@ impl FullWidth {
     /// evaluated exactly, which costs about an iteration's work apiece.
     pub fn best_strategy(&mut self) -> (Vec<f64>, Exploitability) {
         let mut best = self.average_strategy();
-        let mut result = self.exploitability_of(&best);
+        let mut result = self.exploitability_within(&best, best_response::F64_SUM);
         let mut others = vec![self.current_strategy()];
         if let Some(state) = &self.renewal
             && !state.answer.is_empty()
@@ -1209,7 +1224,7 @@ impl FullWidth {
             others.push(state.answer.clone());
         }
         for strategy in others {
-            let other = self.exploitability_of(&strategy);
+            let other = self.exploitability_within(&strategy, best_response::F64_SUM);
             if other.nash_conv() < result.nash_conv() {
                 (best, result) = (strategy, other);
             }
@@ -1250,6 +1265,32 @@ mod tests {
         assert_eq!(solver.best_exploitability().nash_conv(), result.nash_conv());
         assert_eq!(solver.exploitability_of(&best).nash_conv(), result.nash_conv());
         assert!(result.nash_conv() <= solver.exploitability().nash_conv());
+    }
+
+    /// A strategy saved as `f32`s is still one; a NaN, a negative probability or a row that
+    /// sums to 0.9 is refused, at the infoset it stands at
+    #[test]
+    fn refuses_what_is_no_strategy() {
+        for mut solver in [FullWidth::new(&KuhnPoker::new(), RegretConfig::vanilla()), FullWidth::new(&Leduc::new(), RegretConfig::vanilla())] {
+            for _ in 0..20 {
+                solver.iterate();
+            }
+            let average = solver.average_strategy();
+            let rounded: Vec<f64> = average.iter().map(|&p| p as f32 as f64).collect();
+            let (a, b) = (solver.exploitability().nash_conv(), solver.exploitability_of(&rounded).nash_conv());
+            assert!((a - b).abs() < 1e-5, "{} {}", a, b);
+        }
+        for (row, says) in [([f64::NAN, 1.0], "probability 0 is NaN"), ([1.5, -0.5], "probability 1 is -0.5"), ([0.5, 0.4], "the probabilities sum to 0.9"), ([0.5, 0.500001], "")] {
+            let refused = std::panic::catch_unwind(|| {
+                let mut solver = FullWidth::new(&KuhnPoker::new(), RegretConfig::vanilla());
+                let mut strategy = solver.average_strategy();
+                let entry = &solver.infoset_entries()[3];
+                strategy[entry.actions.clone()].copy_from_slice(&row);
+                solver.exploitability_of(&strategy);
+            });
+            let message = refused.err().map(|e| e.downcast_ref::<String>().expect("a message").clone()).unwrap_or_default();
+            assert!(message.contains(says) && message.contains("infoset 3 ") != says.is_empty(), "{:?}: {}", row, message);
+        }
     }
 
     fn converges(config: RegretConfig, iterations: usize, below: f64) {
@@ -1553,5 +1594,43 @@ mod tests {
         converges(RegretConfig::linear(), 1000, 0.01);
         converges(RegretConfig::discounted(), 1000, 0.005);
         converges(RegretConfig::plus(), 1000, 0.005);
+    }
+
+    /// NashConv of the average after 100 iterations on Leduc, against values from outside: a
+    /// rewrite in Python of the game, the rules and the best response, made by a reviewer who
+    /// ran none of this code (2026-12-26), has 2.683e-2, 1.550e-2 and 3.972e-2. The tolerance
+    /// leaves room for the order sums are added up in, not for another exponent. The last one
+    /// is with PDCFR+'s alpha rounded to f32, as `RegretConfig` holds it; with 2.3 in f64 the
+    /// rewrite and the lab have 4.104e-2 (the lab's test of the same name).
+    #[test]
+    fn leduc_after_100_iterations_as_an_independent_rewrite_has_it() {
+        for (config, predict, want) in [
+            (RegretConfig::plus(), false, 2.683e-2),
+            (RegretConfig::discounted(), false, 1.550e-2),
+            (RegretConfig::predictive_discounted_plus(), true, 3.972e-2),
+        ] {
+            let name = format!("{:?}", config);
+            let mut solver = FullWidth::with_threads(&Leduc::new(), config, 1);
+            if predict {
+                solver = solver.predictive();
+            }
+            for _ in 0..100 {
+                solver.iterate();
+            }
+            let got = solver.exploitability().nash_conv();
+            assert!((got / want - 1.0).abs() < 2e-3, "{}: {:e}, not {:e}", name, got, want);
+        }
+    }
+
+    /// Liar's dice is OpenSpiel's: its game value there (sequence_form_lp_test.py; also in
+    /// Neller & Lanctot 2013) lies between what the two best responses leave the players
+    #[test]
+    fn liars_dice_has_openspiels_game_value() {
+        let mut solver = FullWidth::with_threads(&crate::game::LiarsDice::new(), RegretConfig::discounted(), 1);
+        for _ in 0..100 {
+            solver.iterate();
+        }
+        let (p1, p2) = solver.exploitability().best_response_values;
+        assert!(-p2 <= -0.027131782945736 && -0.027131782945736 <= p1 && p1 + p2 < 5e-3, "{} {}", -p2, p1);
     }
 }

@@ -190,7 +190,8 @@ lab run options:
                    cs: chance sampling (default es)
                    A sampling scheme can take a baseline after a slash: es/predict.
                    Baselines: zero, learned[:ALPHA] (decaying average, 0.5), mean,
-                   predict (the predictive baseline)
+                   predict (the predictive baseline; with a hold above 1, where the
+                   strategies stand still, the same as learned:1)
                    +even after es, os or cs (before the baseline: es+even/predict)
                    spreads each chance node's outcomes evenly over its visits, in place
                    of independent draws; +even:each does so over each traverser's visits
@@ -204,6 +205,8 @@ lab run options:
                    in one iteration, the unit the discounts and average weights advance
                    by; or nodes:N, an iteration per N nodes visited. /stop:T after
                    either stops the clock at iteration T (no discounting after it).
+                   A batch counts traversals, not nodes: where one visits many nodes (es
+                   in a long game) the clock may tick only a few times in a run.
                    /hold:H after a batch, which it must divide: H traversals of a player
                    in a row, their regrets added together after the last, so that the
                    strategies stand still in between. /hold:sqrt:C instead grows with the
@@ -262,6 +265,9 @@ lab run options:
                    from before the nc_mode column holds plain scores: it takes only runs
                    with --nc plain given explicitly, appended in its old layout, and
                    anything else into it is refused (use a new file).
+                   A run is known by its settings, not by the code's version or by what
+                   a --pace-signal or tree file holds: use a new FILE after any change to
+                   the code, a generator or such a file.
   --pace-signal FILE  Topic 11: the static signal /pacepun reads (or the gate /pacegate
                    reads, the guess scales /guessat reads or the regret sums /sumat
                    holds), as tab-separated lines GAME, INFOSET (the tree's number),
