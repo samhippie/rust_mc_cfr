@@ -11,7 +11,7 @@ import datetime, pathlib, sys
 RUN = pathlib.Path("D:/claud-ssd-scratch/randbats9/learn/runs/diag-switch")
 _at = lambda h, m: datetime.datetime(2026, 12, 26, h, m)
 WINDOWS = [(("ckpt_005300.pt",), "check_005300.txt", _at(6, 35), _at(7, 50)),
-           (("ckpt_007000.pt", "final.pt"), "check_007000.txt", _at(12, 55), _at(14, 10))]
+           (("ckpt_007000.pt", "final.pt"), "check_007000.txt", _at(11, 55), _at(13, 10))]
 
 
 def verdict(name, run=RUN):
