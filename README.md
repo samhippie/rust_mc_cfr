@@ -356,6 +356,10 @@ full passes only:
 | `RULE/restart-avg:F/.../mass:K[:R]` | A restart multiplies each infoset's regret sum by K, so what the run adds next moves the strategy a Kth as much; with R, only a restart whose candidate has at most 1/R of the current iterate's NashConv (the sign of a cycling last iterate), which needs exact checks; full passes only (new; E12) |
 | `RULE/restart-avg:F/.../trigger:bound`, `.../trigger:double[:N]` | Restarts without exact checks. `bound` restarts when the regret bound on the average's NashConv (each infoset's largest total of instantaneous regrets since the restart, summed over infosets, over the iterations: Zinkevich et al. 2007; exact for `/sim`) has fallen to F times its value at the last restart; `double` restarts after N (10) iterations, then doubles the stretch after every restart. Neither goes with `/extrapolate`, `/observe` or `/rollback`; under sampling, only `double` (new; E12) |
 
+For rules with a gain (`/gain`, `/gainp`: UC, UCF) the last iterate the lab reports differs slightly from
+the strategy the next pass plays: the report sizes the guess before the discounts still owed, the pass
+after them. The reported NashConv belongs to the reported strategy.
+
 NashConv after 10,000 iterations, the average strategy and then the last iterate
 (`results/phase2-full-width.csv` has the curves):
 
