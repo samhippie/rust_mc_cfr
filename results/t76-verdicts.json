@@ -1,0 +1,230 @@
+{
+ "goofspiel": {
+  "arms": {
+   "P25": {
+    "ratio": 0.08400848778959642,
+    "band": [
+     0.06906635804042076,
+     0.10085199146068853
+    ],
+    "games": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 0.05176324625867847,
+     "goofspiel:4:info=winners+noise:0.2:28346": 0.11822372245157317,
+     "goofspiel:4:info=winners+noise:0.2:34155": 0.0703663940159342,
+     "goofspiel:4:info=winners+noise:0.2:14054": 0.10511349705714672,
+     "goofspiel:4:info=winners+noise:0.2:91957": 0.09977502373764383,
+     "goofspiel:4:info=winners+noise:0.2:25510": 0.0778336233015243
+    },
+    "word": "cures",
+    "near": false,
+    "counts": "cures"
+   },
+   "V": {
+    "ratio": 0.006215213825902964,
+    "band": [
+     0.0035215549401036344,
+     0.010800694713313335
+    ],
+    "games": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 0.0022517776825965816,
+     "goofspiel:4:info=winners+noise:0.2:28346": 0.008304289699045444,
+     "goofspiel:4:info=winners+noise:0.2:34155": 0.0019248222394539544,
+     "goofspiel:4:info=winners+noise:0.2:14054": 0.013416152372338369,
+     "goofspiel:4:info=winners+noise:0.2:91957": 0.006468620428847756,
+     "goofspiel:4:info=winners+noise:0.2:25510": 0.018453475282230902
+    },
+    "word": "cures",
+    "near": false,
+    "counts": "cures",
+    "P25_over_it": 13.516588510515405,
+    "P25_does_as_well": false,
+    "softened_P_over_it": 90.8777801484501,
+    "only_softer": false
+   },
+   "PT": {
+    "ratio": 0.19150428384582538,
+    "band": [
+     0.14869079545583905,
+     0.24665775643920268
+    ],
+    "games": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 0.10876163125280516,
+     "goofspiel:4:info=winners+noise:0.2:28346": 0.21381888844657906,
+     "goofspiel:4:info=winners+noise:0.2:34155": 0.16506959079937783,
+     "goofspiel:4:info=winners+noise:0.2:14054": 0.15680967930933382,
+     "goofspiel:4:info=winners+noise:0.2:91957": 0.36416668536314734,
+     "goofspiel:4:info=winners+noise:0.2:25510": 0.22501373330800342
+    },
+    "word": "cures",
+    "near": false,
+    "counts": "cures",
+    "P25_over_it": 0.4386768071320496,
+    "P25_does_as_well": true,
+    "softened_P_over_it": 3.1768109392405735,
+    "only_softer": false
+   }
+  },
+  "says": "Both seats learning at once was the cause",
+  "locked": {
+   "P@0.001": 5,
+   "P@0.003": 2,
+   "P25@0.003": 0,
+   "V@0.01": 0,
+   "PT@0.003": 0,
+   "P@0.01": 1,
+   "PL@0.003": 3
+  },
+  "P_again": false,
+  "rates": {
+   "P": 0.003,
+   "P25": 0.003,
+   "V": 0.01,
+   "PT": 0.003
+  },
+  "aim": 0.0043086650194589056,
+  "k1": {},
+  "moved": 0.4718609337575732,
+  "P_error": 1.0398282775423986,
+  "other_P": {
+   "P@0.001": {
+    "ratio": 0.8189137016689451,
+    "band": [
+     0.6158869324364891,
+     1.0615522003264497
+    ],
+    "games": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 0.9576314372481929,
+     "goofspiel:4:info=winners+noise:0.2:28346": 0.36379782549087664,
+     "goofspiel:4:info=winners+noise:0.2:34155": 0.7637385127039507,
+     "goofspiel:4:info=winners+noise:0.2:14054": 1.5160794139935152,
+     "goofspiel:4:info=winners+noise:0.2:91957": 0.8695651837028541,
+     "goofspiel:4:info=winners+noise:0.2:25510": 0.8598081298367831
+    },
+    "word": "doesn't"
+   },
+   "P@0.01": {
+    "ratio": 1.4744100147833779,
+    "band": [
+     1.1410655921577126,
+     1.9214266806529934
+    ],
+    "games": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 3.124006153726514,
+     "goofspiel:4:info=winners+noise:0.2:28346": 0.8238347876863036,
+     "goofspiel:4:info=winners+noise:0.2:34155": 1.3650195758506551,
+     "goofspiel:4:info=winners+noise:0.2:14054": 1.3553344283654798,
+     "goofspiel:4:info=winners+noise:0.2:91957": 1.2970346688684613,
+     "goofspiel:4:info=winners+noise:0.2:25510": 1.6634919000132018
+    },
+    "word": "doesn't"
+   }
+  },
+  "controls": {
+   "best_P": "P@0.01",
+   "PT_over_PL": {
+    "ratio": 0.17701973425265224,
+    "band": [
+     0.13753594349644058,
+     0.22854247718648643
+    ],
+    "games": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 0.13856847308129647,
+     "goofspiel:4:info=winners+noise:0.2:28346": 0.12655763447124635,
+     "goofspiel:4:info=winners+noise:0.2:34155": 0.11034314093775925,
+     "goofspiel:4:info=winners+noise:0.2:14054": 0.20893600574763896,
+     "goofspiel:4:info=winners+noise:0.2:91957": 0.30952225350296764,
+     "goofspiel:4:info=winners+noise:0.2:25510": 0.2458820457544602
+    },
+    "word": "cures"
+   },
+   "PT_over_best_P": {
+    "ratio": 0.2823558339762036,
+    "band": [
+     0.22319747577209637,
+     0.3575439517870273
+    ],
+    "games": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 0.3397720053230972,
+     "goofspiel:4:info=winners+noise:0.2:28346": 0.17615143856670892,
+     "goofspiel:4:info=winners+noise:0.2:34155": 0.22532322281880793,
+     "goofspiel:4:info=winners+noise:0.2:14054": 0.21252955706889018,
+     "goofspiel:4:info=winners+noise:0.2:91957": 0.47233681616291495,
+     "goofspiel:4:info=winners+noise:0.2:25510": 0.3743085227495945
+    },
+    "word": "cures"
+   },
+   "PL_over_best_P": {
+    "ratio": 1.5950528632768701,
+    "band": [
+     1.3122163560810904,
+     1.9324385903474774
+    ],
+    "games": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 2.4520152222775597,
+     "goofspiel:4:info=winners+noise:0.2:28346": 1.391867344097129,
+     "goofspiel:4:info=winners+noise:0.2:34155": 2.042022919629458,
+     "goofspiel:4:info=winners+noise:0.2:14054": 1.0171992917563077,
+     "goofspiel:4:info=winners+noise:0.2:91957": 1.526018923735919,
+     "goofspiel:4:info=winners+noise:0.2:25510": 1.5223092910304725
+    },
+    "word": "doesn't"
+   },
+   "best_P_over_first": {
+    "ratio": 0.6782373898531346,
+    "band": [
+     0.520446608798079,
+     0.8763738095976036
+    ],
+    "games": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 0.3201018022346519,
+     "goofspiel:4:info=winners+noise:0.2:28346": 1.2138356075111214,
+     "goofspiel:4:info=winners+noise:0.2:34155": 0.7325902263173173,
+     "goofspiel:4:info=winners+noise:0.2:14054": 0.7378252769731455,
+     "goofspiel:4:info=winners+noise:0.2:91957": 0.770989414548498,
+     "goofspiel:4:info=winners+noise:0.2:25510": 0.6011450972451767
+    },
+    "word": "between"
+   },
+   "says": "Both seats at once is the main cause in Goofspiel"
+  }
+ },
+ "cards": {
+  "arms": {
+   "V": {
+    "ratio": 0.14466018088608312,
+    "band": [
+     0.0752964979101705,
+     0.2760074930693221
+    ],
+    "games": {
+     "signal:seed=68386:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.095556723911149,
+     "signal:seed=25566:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.15657737979706704,
+     "signal:seed=38385:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.028532121120567223,
+     "signal:seed=63022:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.11675888442364545,
+     "signal:seed=83384:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.29066857331946844,
+     "signal:seed=93803:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.6325307962049728
+    },
+    "word": "cures",
+    "near": false,
+    "counts": "cures",
+    "softened_P_over_it": 6.9476278377498675,
+    "only_softer": false
+   }
+  },
+  "says": "V cures: nothing about the weighting. PPO's own parts, or both seats at once",
+  "locked": {
+   "P@0.001": 0,
+   "V@0.01": 0
+  },
+  "P_again": false,
+  "rates": {
+   "P": 0.001,
+   "V": 0.01
+  },
+  "aim": 0.00441759409697854,
+  "k1": {},
+  "moved": null,
+  "P_error": 0.038696450906586834,
+  "other_P": {}
+ }
+}
