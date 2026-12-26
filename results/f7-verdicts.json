@@ -1,0 +1,206 @@
+{
+ "last": {
+  "reading": "against, the game is dropped",
+  "P3": "against",
+  "ratio": 0.5316634695812623,
+  "band": [
+   0.44790887257398404,
+   0.6313385242541795
+  ],
+  "low": {
+   "error": 0.00881461660168019,
+   "band": [
+    0.00760869228575594,
+    0.010211089690783538
+   ],
+   "seeds": [
+    0.004787069549856615,
+    0.020681295978284244
+   ],
+   "common_share": 0.7116783987639048
+  },
+  "alike": {
+   "error": 0.01657931587555296,
+   "band": [
+    0.015216914125352081,
+    0.018109209260188854
+   ],
+   "seeds": [
+    0.01225321505260575,
+    0.02616573407258545
+   ],
+   "common_share": 0.9601058355489962
+  }
+ },
+ "avg": {
+  "reading": "against, the game is dropped",
+  "P3": "against",
+  "ratio": 0.2940398718109187,
+  "band": [
+   0.22439077996231138,
+   0.3813211748542612
+  ],
+  "low": {
+   "error": 0.0011690906037164544,
+   "band": [
+    0.0009187262701660834,
+    0.0014628198574835564
+   ],
+   "seeds": [
+    0.0005356985044925291,
+    0.00382138957769403
+   ],
+   "common_share": 0.9968442252557492
+  },
+  "alike": {
+   "error": 0.003975959438821393,
+   "band": [
+    0.003497027487991855,
+    0.004505478578405852
+   ],
+   "seeds": [
+    0.0023829789681685232,
+    0.007681252821601418
+   ],
+   "common_share": 0.9971058916778064
+  }
+ },
+ "when": {
+  "low": {
+   "first": [
+    null,
+    958,
+    null,
+    460,
+    null,
+    null,
+    null,
+    753,
+    500,
+    null,
+    null,
+    null,
+    null,
+    559,
+    833,
+    null,
+    257,
+    554,
+    876,
+    701
+   ],
+   "since": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "late": [
+    0,
+    28,
+    0,
+    3,
+    0,
+    0,
+    0,
+    2,
+    9,
+    0,
+    0,
+    0,
+    0,
+    3,
+    12,
+    0,
+    6,
+    1,
+    13,
+    1
+   ]
+  },
+  "alike": {
+   "first": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    550,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "since": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "late": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ }
+}

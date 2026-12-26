@@ -23,7 +23,7 @@ class H(G):
         return N * start * any_move, np.where(s.ok[:, :, None] & (mass > 0), mine / np.where(mass > 0, mass, 1), np.nan)
 def part(seed, arm, folder=None, home=None):
     stem = str(folder / f"{seed}-{arm}") if folder else str(K.source(seed, arm)); j = json.load(open(stem + ".json")); g = H(K.C.json_of(seed, home=home or (K.T61 if seed == K.OLD else K.HOME)))
-    x = np.fromfile(stem + ".f64").reshape(-1, g.n, g.A); at = {tuple(i): k for k, i in enumerate(j["index"])}; assert len(at) == len(x) and f"seed={seed}:" in j["game"].replace("_seed_", ":seed=").replace("_", ":") and (arm in ("ta", "a") or j["inputs"] == (g.n if arm == "own" else 33))
+    x = np.fromfile(stem + ".f64").reshape(-1, g.n, g.A); at = {tuple(i): k for k, i in enumerate(j["index"])}; assert len(at) == len(x) and f"seed={seed}:" in j["game"].replace("_seed_", ":seed=").replace("_", ":") and (arm in ("ta", "a") or arm.startswith(("common-", "each-")) or j["inputs"] == (g.n if arm == "own" else 33))
     q = np.where(g.ok, x, 0).transpose(1, 2, 0); full = np.repeat(g.ok[:, :, None], len(x), 2); e, o = g.gains(q, full, full & (q >= 1e-3)); visits, worth = g.look(x); rows, tally = [], []
     top = np.sort(np.nan_to_num(worth, nan=-9), 1); lead = (visits >= 10) & (top[:, -2] > -9) & (top[:, -1] - top[:, -2] >= .1); best = np.nan_to_num(worth, nan=-9).argmax(1); there = np.arange(g.n)
     for (who, s, t), k in at.items():
