@@ -1,0 +1,93 @@
+{
+ "cells": {
+  "V-once goofspiel": {
+   "word": "lost",
+   "averaged": [
+    1.701441560174581,
+    1.174791895288082,
+    2.4641839923311903
+   ],
+   "last": [
+    1.4258264294231333,
+    1.1392858110565804,
+    1.7844345879776409
+   ],
+   "near": false,
+   "over_V": {
+    "avg": [
+     185.67040733997598,
+     115.80318942553681,
+     297.69042055581366
+    ],
+    "net": [
+     288.3722957985715,
+     161.4302384329071,
+     515.1363325198879
+    ]
+   },
+   "errors": {
+    "avg": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 1.0800363568567861,
+     "goofspiel:4:info=winners+noise:0.2:28346": 0.793079555106803,
+     "goofspiel:4:info=winners+noise:0.2:34155": 0.9640993150121692,
+     "goofspiel:4:info=winners+noise:0.2:14054": 0.9470021486550686,
+     "goofspiel:4:info=winners+noise:0.2:91957": 1.3138633013957377,
+     "goofspiel:4:info=winners+noise:0.2:25510": 1.7330942242373277
+    },
+    "net": {
+     "goofspiel:4:info=winners+noise:0.2:25129": 1.739929746565832,
+     "goofspiel:4:info=winners+noise:0.2:28346": 1.2786505799343146,
+     "goofspiel:4:info=winners+noise:0.2:34155": 1.7537902184834275,
+     "goofspiel:4:info=winners+noise:0.2:14054": 1.4837944429223995,
+     "goofspiel:4:info=winners+noise:0.2:91957": 2.009501084762967,
+     "goofspiel:4:info=winners+noise:0.2:25510": 2.0572453226327174
+    }
+   }
+  },
+  "V-nofloor cards": {
+   "word": "cures",
+   "averaged": [
+    0.1777154744594427,
+    0.07648179757466533,
+    0.41294518256467677
+   ],
+   "last": [
+    0.14779867897807183,
+    0.06913604981773003,
+    0.31596322852193237
+   ],
+   "near": false,
+   "over_V": {
+    "avg": [
+     1.2285030571017321,
+     0.8831898351290942,
+     1.7088282736946374
+    ],
+    "net": [
+     1.2238751797954288,
+     0.8658161620260082,
+     1.730009812030165
+    ]
+   },
+   "errors": {
+    "avg": {
+     "signal:seed=68386:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.012733582199942984,
+     "signal:seed=25566:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.003771342334227261,
+     "signal:seed=38385:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.0032334320480381373,
+     "signal:seed=63022:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.004709794111704323,
+     "signal:seed=83384:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.0035578514162366713,
+     "signal:seed=93803:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.003493597771581425
+    },
+    "net": {
+     "signal:seed=68386:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.01272541586729326,
+     "signal:seed=25566:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.003703981718995441,
+     "signal:seed=38385:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.003010332212407749,
+     "signal:seed=63022:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.004294372211867914,
+     "signal:seed=83384:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.003425803954132676,
+     "signal:seed=93803:ranks=5:cap=3:suits=1:rounds=2:independent=0": 0.0033452494356194322
+    }
+   }
+  }
+ },
+ "says": "On cards neither the floor nor the turns are the cure: exact worths are. In Goofspiel turns are needed. For no floor in Goofspiel and for at once on cards this is the word of the aim as a table, not of a network"
+}
