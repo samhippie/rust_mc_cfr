@@ -1,0 +1,19 @@
+family,split,range,runs_with,runs_without,of_with,of_without,share_with,share_without,odds,side,says
+55 and 61,place,under 0.01,27.5,2.0,70,70,0.39285714285714285,0.02857142857142857,13.75,for the fault,for the fault
+55 and 61,place,0.01 to 0.13,22.25,7.0,70,70,0.31785714285714284,0.1,3.1785714285714284,for the fault,nothing
+55 and 61,place,0.13 or more,20.250000000000004,61.0,70,70,0.2892857142857143,0.8714285714285714,0.33196721311475413,against the fault,against the fault
+55 and 61,pair,under 0.01,51.0,7.0,70,70,0.7285714285714285,0.1,7.285714285714285,for the fault,
+55 and 61,pair,0.01 to 0.13,13.0,19.0,70,70,0.18571428571428572,0.2714285714285714,0.6842105263157896,nothing,
+55 and 61,pair,0.13 or more,6.0,44.0,70,70,0.08571428571428572,0.6285714285714286,0.13636363636363638,against the fault,
+53,place,under 0.01,1.0,0.0,12,40,0.08333333333333333,0.0,inf,for the fault,
+53,place,0.01 to 0.13,3.5,1.0,12,40,0.2916666666666667,0.025,11.666666666666666,for the fault,
+53,place,0.13 or more,7.5,39.0,12,40,0.625,0.975,0.6410256410256411,nothing,
+53,pair,under 0.01,11.0,1.0,12,40,0.9166666666666666,0.025,36.666666666666664,for the fault,
+53,pair,0.01 to 0.13,1.0,2.0,12,40,0.08333333333333333,0.05,1.6666666666666665,nothing,
+53,pair,0.13 or more,0.0,37.0,12,40,0.0,0.925,0.0,against the fault,
+"53, its 12 chosen games",place,under 0.01,0.5,0.0,4,16,0.125,0.0,inf,for the fault,
+"53, its 12 chosen games",place,0.01 to 0.13,2.5,0.25,4,16,0.625,0.015625,40.0,for the fault,
+"53, its 12 chosen games",place,0.13 or more,1.0,15.75,4,16,0.25,0.984375,0.25396825396825395,against the fault,
+"53, its 12 chosen games",pair,under 0.01,3.0,0.0,4,16,0.75,0.0,inf,for the fault,
+"53, its 12 chosen games",pair,0.01 to 0.13,1.0,2.0,4,16,0.25,0.125,2.0,for the fault,
+"53, its 12 chosen games",pair,0.13 or more,0.0,14.0,4,16,0.0,0.875,0.0,against the fault,
