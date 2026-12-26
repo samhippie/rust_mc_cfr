@@ -1,0 +1,69 @@
+family,where,seed,game,nodes,places,range,tree,dropped,passes,cfr_last
+signal,place 521,84835,signal:seed=84835:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,38.0,98d60f472e2fc1fd,tree of signal:seed=96628:ranks=5:cap=3:suits=1:rounds=2:independent=0,0,
+signal,place 522,48399,signal:seed=48399:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,32.0,c9ee7b6cfb4fad04,,5000,0.01520284696945655
+signal,place 523,98677,signal:seed=98677:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,32.0,4b63735cbfacdd06,,5000,0.015095075041563513
+signal,place 524,57684,signal:seed=57684:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,20.0,0c164d00f93a7776,tree of signal:seed=73139:ranks=5:cap=3:suits=1:rounds=2:independent=0,0,
+signal,place 525,57497,signal:seed=57497:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,26.0,4b3cc54d34a25498,,5000,0.02071231499410871
+signal,place 526,32180,signal:seed=32180:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,38.0,f95ea4351d268cc5,,5000,0.005819217414063063
+signal,place 527,97844,signal:seed=97844:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,38.0,98d60f472e2fc1fd,tree of signal:seed=96628:ranks=5:cap=3:suits=1:rounds=2:independent=0,0,
+signal,place 528,65136,signal:seed=65136:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,50.0,5e174d7573b2408f,,5000,0.016684146516068935
+signal,place 529,66369,signal:seed=66369:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,26.0,1fd106f39c54ea2f,,5000,0.01773606248037741
+signal,place 530,68790,signal:seed=68790:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,38.0,c3be15f6526b577f,,5000,0.0118667285143044
+signal,place 531,77794,signal:seed=77794:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,32.0,60d431760ae42ddc,,5000,0.01332484027510548
+signal,place 532,54537,signal:seed=54537:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,38.0,07977aa25a2f1c9b,tree of signal:seed=95488:ranks=5:cap=3:suits=1:rounds=2:independent=0,0,
+signal,place 533,71692,signal:seed=71692:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,38.0,7916aeb6ce627c93,,5000,0.022435220124857488
+signal,place 534,88839,signal:seed=88839:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,50.0,3c2c2b711616a7b9,tree of signal:seed=92952:ranks=5:cap=3:suits=1:rounds=2:independent=0,0,
+signal,place 535,51475,signal:seed=51475:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,38.0,07977aa25a2f1c9b,tree of signal:seed=95488:ranks=5:cap=3:suits=1:rounds=2:independent=0,0,
+signal,place 536,91555,signal:seed=91555:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,14.0,169322a4c121f273,tree of signal:seed=92861:ranks=5:cap=3:suits=1:rounds=2:independent=0,0,
+signal,place 537,63270,signal:seed=63270:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,38.0,98d60f472e2fc1fd,tree of signal:seed=96628:ranks=5:cap=3:suits=1:rounds=2:independent=0,0,
+signal,place 538,48663,signal:seed=48663:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,38.0,98d60f472e2fc1fd,tree of signal:seed=96628:ranks=5:cap=3:suits=1:rounds=2:independent=0,0,
+signal,place 539,10398,signal:seed=10398:ranks=5:cap=3:suits=1:rounds=2:independent=0,9241,1160,32.0,8fec161197462f1f,,5000,0.019011542570528304
+duel,draw 1,79093,duel:seed=79093:stages=4:see=1,300772,11310,2.0,aff2a7bfd0cc2f0a,size,0,
+duel,draw 2,97060,duel:seed=97060:stages=4:see=1,119853,7028,2.0,4ae9d1736b4e27b7,settled,1000,0.0
+duel,draw 3,32853,duel:seed=32853:stages=4:see=1,2274641,63940,2.0,c25afb2f0947547d,size,0,
+duel,draw 4,71548,duel:seed=71548:stages=4:see=1,29964,3514,2.0,48825f8d47c790ce,,5000,0.03301546725501948
+duel,draw 5,54391,duel:seed=54391:stages=4:see=1,269668,10542,2.0,cc6f3cd4d45dcc70,size,0,
+duel,draw 6,67981,duel:seed=67981:stages=4:see=1,699476,37964,2.0,692665e786d061b9,size,0,
+duel,draw 7,74538,duel:seed=74538:stages=4:see=1,6295276,113892,2.0,7bda3b383526cd7c,size,0,
+duel,draw 8,68009,duel:seed=68009:stages=4:see=1,2274641,63940,2.0,236c06aacbf99a66,size,0,
+duel,draw 9,91225,duel:seed=91225:stages=4:see=1,1667260,37050,2.0,63fe703bafd707d4,size,0,
+duel,draw 10,14642,duel:seed=14642:stages=4:see=1,220276,8910,2.0,1b89ccdbc47a68d9,size,0,
+duel,draw 11,91510,duel:seed=91510:stages=4:see=1,18988,2426,2.0,bb848ee2fb6d5a2f,,5000,0.014097573483478183
+duel,draw 12,87107,duel:seed=87107:stages=4:see=1,741758,39422,2.0,1ad15d4f48044778,size,0,
+duel,draw 13,26346,duel:seed=26346:stages=4:see=1,1667260,37050,2.0,c9db6a48e62b75d8,size,0,
+duel,draw 14,47776,duel:seed=47776:stages=4:see=1,5117941,95910,2.0,4386af35850065bf,size,0,
+duel,draw 15,99292,duel:seed=99292:stages=4:see=1,437846,25976,2.0,b7486880ce87dfa5,size,0,
+duel,draw 16,94061,duel:seed=94061:stages=4:see=1,97901,5940,2.0,c15ae148bddd4606,,1000,0.02446118960345203
+duel,draw 17,43754,duel:seed=43754:stages=4:see=1,2967029,78844,2.0,f3d36a537495e150,size,0,
+duel,draw 18,54942,duel:seed=54942:stages=4:see=1,24476,2970,2.0,6289f980fa30b70e,settled,5000,0.0
+duel,draw 19,26031,duel:seed=26031:stages=4:see=1,126765,7284,2.0,ff3f17fb0f21ad60,,1000,0.008963055880535623
+duel,draw 20,43915,duel:seed=43915:stages=4:see=1,269668,10542,2.0,b6d26706c19e3b77,size,0,
+duel,draw 21,66156,duel:seed=66156:stages=4:see=1,119853,7028,2.0,54457d78bb82c6d4,,1000,0.06971080102581804
+duel,draw 22,37665,duel:seed=37665:stages=4:see=1,6295276,113892,2.0,9a96ad1150fcbf7b,size,0,
+duel,draw 23,36398,duel:seed=36398:stages=4:see=1,97901,5940,2.0,439bc19f4c41d8f1,settled,1000,0.0
+duel,draw 24,56120,duel:seed=56120:stages=4:see=1,6295276,113892,2.0,c1099439923106dc,size,0,
+duel,draw 25,33143,duel:seed=33143:stages=4:see=1,170884,7278,2.0,6a8cbc7bfc7d423e,settled,1000,0.0
+duel,draw 26,48995,duel:seed=48995:stages=4:see=1,784040,40880,2.0,bdefff0fcbd78338,size,0,
+duel,draw 27,77542,duel:seed=77542:stages=4:see=1,31692,3642,2.0,f507a8990ca1479a,settled,5000,0.0
+duel,draw 28,59712,duel:seed=59712:stages=4:see=1,6675814,118266,2.0,8b0d847bf88089a9,size,0,
+duel,draw 29,35087,duel:seed=35087:stages=4:see=1,32765,2340,2.0,9666018e2f601001,settled,5000,0.0
+duel,draw 30,22326,duel:seed=22326:stages=4:see=1,75949,4852,2.0,d805461f504b2f91,,1000,0.0884526868164276
+duel,draw 31,61475,duel:seed=61475:stages=4:see=1,784040,40880,2.0,b12712597cfee17b,size,0,
+duel,draw 32,68752,duel:seed=68752:stages=4:see=1,5117941,95910,2.0,20d46b23362f0c74,size,0,
+duel,draw 33,42646,duel:seed=42646:stages=4:see=1,1751381,51952,2.0,56e8fe47d3f2a584,size,0,
+duel,draw 34,65072,duel:seed=65072:stages=4:see=1,784040,40880,2.0,f1bb6a91f0f1f7f0,size,0,
+duel,draw 35,61537,duel:seed=61537:stages=4:see=1,18988,2426,2.0,1c62afe95ef57adc,settled,5000,0.0
+duel,draw 36,97077,duel:seed=97077:stages=4:see=1,741005,24700,2.0,d86c8f8e8435a5e4,size,0,
+duel,draw 37,69766,duel:seed=69766:stages=4:see=1,6675814,118266,2.0,9b15abc865512556,size,0,
+duel,draw 38,25527,duel:seed=25527:stages=4:see=1,6675814,118266,2.0,811b7a9355445753,size,0,
+duel,draw 39,52870,duel:seed=52870:stages=4:see=1,1751381,51952,2.0,57350e3e5fc34151,size,0,
+duel,draw 40,94316,duel:seed=94316:stages=4:see=1,7056352,122640,2.0,9278d30023b115c2,size,0,
+duel,draw 41,45098,duel:seed=45098:stages=4:see=1,185252,12350,2.0,67bc5ef27f90df2d,,1000,0.14072617347248617
+duel,draw 42,75568,duel:seed=75568:stages=4:see=1,133677,7540,2.0,8a1509726a84f6d6,,1000,0.0646381890166598
+duel,draw 43,57623,duel:seed=57623:stages=4:see=1,185252,12350,2.0,cd73e823f099c9b7,,1000,0.08284351410745704
+duel,draw 44,41368,duel:seed=41368:stages=4:see=1,1667260,37050,2.0,4394c991354a73a8,size,0,
+duel,draw 45,76727,duel:seed=76727:stages=4:see=1,18988,2426,2.0,27f297ed397e7430,settled,5000,0.0
+duel,draw 46,97557,duel:seed=97557:stages=4:see=1,269668,10542,2.0,614139f50fd30be6,size,0,
+duel,draw 47,56870,duel:seed=56870:stages=4:see=1,741005,24700,2.0,12c033e1dc415563,size,0,
+duel,draw 48,89173,duel:seed=89173:stages=4:see=1,2967029,78844,2.0,4c760c2db5401280,size,0,
+duel,draw 49,81067,duel:seed=81067:stages=4:see=1,75949,4852,2.0,cb38fff03fb23bd2,,1000,0.10878236334831952
