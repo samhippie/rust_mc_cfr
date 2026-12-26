@@ -1,0 +1,36 @@
+{
+ "P1": {
+  "says": "between",
+  "crossed": [
+   0.3
+  ]
+ },
+ "P2": {
+  "says": "holds",
+  "crossed": [
+   0.2
+  ]
+ },
+ "then": "how widely play is spread: size and band go on the page as undecided, no place in the table of traits, no further test; luck in the payoffs joins the table",
+ "undecided": [
+  "P1"
+ ],
+ "errors_of_0_or_below": 0,
+ "runs": 2744,
+ "seeds": [
+  8,
+  16
+ ],
+ "bases": {
+  "duel": 56,
+  "leduc": 10,
+  "liars-dice": 5,
+  "signal": 89
+ },
+ "games": {
+  "duel": 56,
+  "leduc": 69,
+  "liars-dice": 9,
+  "signal": 89
+ }
+}
