@@ -1,7 +1,7 @@
 """Topic 69: everything the lines need, counted a second time            (C:/Users/Sam/.venvs/cfr-lab)
 
     python experiments/t69_recount.py test     topic 61's arm a on three of its games, against what t69_score.py wrote for them (HOME/known), and a game of one decision worked out by hand
-    python experiments/t69_recount.py          P1 to P4, the table and the outcome's words from the kept policies, against results/t69-scores.csv, t69-moves.csv and t69-verdicts.json
+    python experiments/t69_recount.py          P1 to P4, the table and the outcome's words from the kept policies, against results/t69-scores.csv, t69-moves.csv.gz and t69-verdicts.json
 
 Shares no reader, scorer or verdict code with t69_score.py, t68_score.py, dropped_moves.py and t69_verdict.py: plain Python, without numpy. Where things lie comes from t69_core.py. The rules are written out again from the plan.
 It walks each player's own decisions backwards: what a move brings is the sum over the ends right after it plus what the player's next places bring, weighed by chance and the opponent.
@@ -137,7 +137,8 @@ def against(run, scores, moves, key):
 
 
 def table(path):
-    return list(csv.DictReader(open(path)))
+    import gzip
+    return list(csv.DictReader(gzip.open(path, "rt") if str(path).endswith(".gz") else open(path)))
 
 
 def test():
