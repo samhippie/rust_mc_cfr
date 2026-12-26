@@ -11,7 +11,7 @@ import time
 sys.dont_write_bytecode = True
 import t71_core as C                                                        # sets one thread, before numpy or torch is there
 
-C.BUDGET |= {"t80": 1.4 * 3600, "t80/tests": 0.4 * 3600}
+C.BUDGET |= {"t80": 1.3 * 3600, "t80/tests": 0.4 * 3600}
 C.use("t80")
 HOME, PARTS, BIN = C.HOME, C.HOME / "parts", C.HOME / "bin"
 GATE_SHARE, PULLS_SHARE = 0.9 * 3600, 0.4 * 3600                           # core-seconds of the plan's two parts; a report is due before either is passed by a third

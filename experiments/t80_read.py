@@ -2,7 +2,7 @@
 
     python t80_read.py test          every line from both sides on plain numbers, then whole made-up sets of runs with known answers, from the files to the verdict
     python t80_read.py floor PULL    what a pull alone leaves of the error on every scoring draw (exact update at rest, eight copies, 5% share) -> t80/floor-PULL.json. One pull a call
-    python t80_read.py check         the first two *New* runs: over 0.35 of even play's error or not, their time, the gauge's size
+    python t80_read.py check         the first two *New* runs: over 0.35 of even play's error or not, its course over the passes, their time, the gauge's size
     python t80_read.py score         the finished parts -> results/t80-scores.csv, t80-look.csv, t80-gauge.csv
     python t80_read.py verdict       from these three files alone -> results/t80-verdicts.json, and the same in words
 
@@ -210,6 +210,7 @@ class Run:
             for k, (part, t, who) in enumerate(j["index"]):
                 self._where[*key(part, t), who] = name, k, j["shape"]
             self.sets = j["sets"]
+        assert self._where, f"nothing in {self.folder}"
         self.M = np.array(G.draws(4, "four", self.seed) if self.arm == "table" else G.scored())
 
     def policy(self, key):
@@ -391,6 +392,8 @@ def check():
         g = {q: {c: sum(float(x[c]) for x in r.gauge() if x["step"] == q) for c in ("own", "fresh")} for q in ("small", "large")}
         own.append(g)
         print(f"New, seed {k}: {level[-1]:.3f} of even play's error (last weights at 800: {r.error['trunk', 800, 'last', 'test'] / even:.3f}); gauge, sums over 8 readings: " + "; ".join(f"{q} step own {v['own']:.4f}, fresh {v['fresh']:.4f}" for q, v in g.items()))
+        for who in ("last", "avg"):
+            print(f"  {who:4} weights at passes 100, 200, ... 800: " + " ".join(f"{r.error['trunk', t, who, 'test'] / even:.3f}" if ("trunk", t, who, "test") in r.error else "  -  " for t in range(100, 801, 100)))
     print(f"mean {mean(level):.3f}: {'at or under' if mean(level) <= LEARNED else 'OVER'} 0.35")
     for x in map(json.loads, (HOME / "took.jsonl").read_text().splitlines()):
         if x["run"] in ("new-0.01-1", "new-0.01-2") and x["part"] == "trunk":
