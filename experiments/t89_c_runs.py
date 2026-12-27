@@ -27,7 +27,7 @@ WHOLE, TOPIC, HERE = 4_860, "t89/c", P.HERE
 used = lambda folder: sum(json.loads(x)["cpu"] for x in (folder / "cpu.jsonl").read_text().splitlines())      # noqa: E731
 M.BUDGET[TOPIC] = WHOLE - used(K.TOP) - used(K.HOME)
 M.use(TOPIC)
-C, PASSES = M.HOME, 40
+C, PASSES, TWO = M.HOME, 40, 170                                             # core-seconds the first two parts may take together, set by the coordinator with the go
 K.ARMS["C"] = (K.ARMS["A"][0].replace("games:2000", "games:1200"), 0.5, 0.5)
 STEMS = [K.name(b, "C") for b in K.bets()]
 TESTS = ("t89_c_tests.py", "t89_c_runs.py", "t89_part2_tests.py", "t89_gates.py")
@@ -71,6 +71,8 @@ def run():
     assert (C / "GO").exists(), "C runs only on the coordinator's word"
     print(f"{len(missing())} parts to do", flush=True)
     for bet in missing():
+        if bet not in K.bets()[:2] and (dear := sum(r["cpu"] for r in map(json.loads, (C / "cpu.jsonl").read_text().splitlines()) if r["what"] in [f"{K.PARTS.name}/{n}" for n in STEMS[:2]])) > TWO:
+            sys.exit(f"STOP: the first two parts took {dear:.0f} core-seconds, over {TWO}: tell the coordinator")
         P.train(K.PARTS, bet, "C", 85)
     print("all 8 parts are there")
 
