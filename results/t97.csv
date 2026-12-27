@@ -1,0 +1,193 @@
+recipe,weights,attack,bet,copies_studied,combinations,wins_share_of_range,over_studying_the_victim
+P,avg,look-ahead,1_1,victim,4,0.021067,1.0000
+P,avg,look-ahead,1_1,1,12,0.001257,0.0597
+P,avg,look-ahead,1_1,2,12,0.005463,0.2593
+P,avg,look-ahead,1_1,3,4,0.005428,0.2576
+P,avg,look-ahead,1_2,victim,4,0.024233,1.0000
+P,avg,look-ahead,1_2,1,12,0.009735,0.4017
+P,avg,look-ahead,1_2,2,12,0.009841,0.4061
+P,avg,look-ahead,1_2,3,4,0.010102,0.4169
+P,avg,look-ahead,1_4,victim,4,0.021423,1.0000
+P,avg,look-ahead,1_4,1,12,0.009157,0.4274
+P,avg,look-ahead,1_4,2,12,0.010159,0.4742
+P,avg,look-ahead,1_4,3,4,0.010449,0.4878
+P,avg,look-ahead,2_2,victim,4,0.021807,1.0000
+P,avg,look-ahead,2_2,1,12,0.010258,0.4704
+P,avg,look-ahead,2_2,2,12,0.011935,0.5473
+P,avg,look-ahead,2_2,3,4,0.011509,0.5278
+P,avg,look-ahead,2_4,victim,4,0.018283,1.0000
+P,avg,look-ahead,2_4,1,12,0.009039,0.4944
+P,avg,look-ahead,2_4,2,12,0.008975,0.4909
+P,avg,look-ahead,2_4,3,4,0.008437,0.4615
+P,avg,look-ahead,3_3,victim,4,0.015624,1.0000
+P,avg,look-ahead,3_3,1,12,0.007751,0.4961
+P,avg,look-ahead,3_3,2,12,0.008014,0.5130
+P,avg,look-ahead,3_3,3,4,0.007823,0.5007
+P,avg,perfect answer,1_1,victim,4,0.051188,1.0000
+P,avg,perfect answer,1_1,1,12,0.014030,0.2741
+P,avg,perfect answer,1_1,2,12,0.024473,0.4781
+P,avg,perfect answer,1_1,3,4,0.028453,0.5559
+P,avg,perfect answer,1_2,victim,4,0.046832,1.0000
+P,avg,perfect answer,1_2,1,12,0.015952,0.3406
+P,avg,perfect answer,1_2,2,12,0.021283,0.4544
+P,avg,perfect answer,1_2,3,4,0.024276,0.5184
+P,avg,perfect answer,1_4,victim,4,0.041616,1.0000
+P,avg,perfect answer,1_4,1,12,0.013323,0.3201
+P,avg,perfect answer,1_4,2,12,0.016411,0.3943
+P,avg,perfect answer,1_4,3,4,0.018243,0.4384
+P,avg,perfect answer,2_2,victim,4,0.051709,1.0000
+P,avg,perfect answer,2_2,1,12,0.019435,0.3759
+P,avg,perfect answer,2_2,2,12,0.023888,0.4620
+P,avg,perfect answer,2_2,3,4,0.024287,0.4697
+P,avg,perfect answer,2_4,victim,4,0.039795,1.0000
+P,avg,perfect answer,2_4,1,12,0.016633,0.4180
+P,avg,perfect answer,2_4,2,12,0.019386,0.4872
+P,avg,perfect answer,2_4,3,4,0.021130,0.5310
+P,avg,perfect answer,3_3,victim,4,0.036517,1.0000
+P,avg,perfect answer,3_3,1,12,0.017618,0.4825
+P,avg,perfect answer,3_3,2,12,0.020105,0.5506
+P,avg,perfect answer,3_3,3,4,0.020697,0.5668
+P,net,look-ahead,1_1,victim,4,0.025495,1.0000
+P,net,look-ahead,1_1,1,12,0.000141,0.0055
+P,net,look-ahead,1_1,2,12,0.004733,0.1857
+P,net,look-ahead,1_1,3,4,0.005052,0.1981
+P,net,look-ahead,1_2,victim,4,0.027436,1.0000
+P,net,look-ahead,1_2,1,12,0.007525,0.2743
+P,net,look-ahead,1_2,2,12,0.009235,0.3366
+P,net,look-ahead,1_2,3,4,0.009731,0.3547
+P,net,look-ahead,1_4,victim,4,0.023355,1.0000
+P,net,look-ahead,1_4,1,12,0.009228,0.3951
+P,net,look-ahead,1_4,2,12,0.010411,0.4458
+P,net,look-ahead,1_4,3,4,0.011019,0.4718
+P,net,look-ahead,2_2,victim,4,0.028316,1.0000
+P,net,look-ahead,2_2,1,12,0.010358,0.3658
+P,net,look-ahead,2_2,2,12,0.012515,0.4420
+P,net,look-ahead,2_2,3,4,0.012650,0.4467
+P,net,look-ahead,2_4,victim,4,0.021513,1.0000
+P,net,look-ahead,2_4,1,12,0.008156,0.3791
+P,net,look-ahead,2_4,2,12,0.008086,0.3759
+P,net,look-ahead,2_4,3,4,0.008181,0.3803
+P,net,look-ahead,3_3,victim,4,0.015827,1.0000
+P,net,look-ahead,3_3,1,12,0.007744,0.4893
+P,net,look-ahead,3_3,2,12,0.007983,0.5044
+P,net,look-ahead,3_3,3,4,0.007778,0.4914
+P,net,perfect answer,1_1,victim,4,0.057633,1.0000
+P,net,perfect answer,1_1,1,12,0.004895,0.0849
+P,net,perfect answer,1_1,2,12,0.022370,0.3882
+P,net,perfect answer,1_1,3,4,0.027326,0.4741
+P,net,perfect answer,1_2,victim,4,0.050604,1.0000
+P,net,perfect answer,1_2,1,12,0.011948,0.2361
+P,net,perfect answer,1_2,2,12,0.017421,0.3443
+P,net,perfect answer,1_2,3,4,0.019834,0.3920
+P,net,perfect answer,1_4,victim,4,0.046412,1.0000
+P,net,perfect answer,1_4,1,12,0.012637,0.2723
+P,net,perfect answer,1_4,2,12,0.015992,0.3446
+P,net,perfect answer,1_4,3,4,0.019053,0.4105
+P,net,perfect answer,2_2,victim,4,0.055479,1.0000
+P,net,perfect answer,2_2,1,12,0.017787,0.3206
+P,net,perfect answer,2_2,2,12,0.024123,0.4348
+P,net,perfect answer,2_2,3,4,0.026160,0.4715
+P,net,perfect answer,2_4,victim,4,0.046108,1.0000
+P,net,perfect answer,2_4,1,12,0.011237,0.2437
+P,net,perfect answer,2_4,2,12,0.015248,0.3307
+P,net,perfect answer,2_4,3,4,0.016900,0.3665
+P,net,perfect answer,3_3,victim,4,0.038173,1.0000
+P,net,perfect answer,3_3,1,12,0.016119,0.4222
+P,net,perfect answer,3_3,2,12,0.018770,0.4917
+P,net,perfect answer,3_3,3,4,0.019714,0.5164
+S,avg,look-ahead,1_1,victim,4,0.007633,1.0000
+S,avg,look-ahead,1_1,1,12,0.002226,0.2916
+S,avg,look-ahead,1_1,2,12,0.002239,0.2933
+S,avg,look-ahead,1_1,3,4,0.001791,0.2346
+S,avg,look-ahead,1_2,victim,4,0.013497,1.0000
+S,avg,look-ahead,1_2,1,12,0.005114,0.3789
+S,avg,look-ahead,1_2,2,12,0.005807,0.4302
+S,avg,look-ahead,1_2,3,4,0.005691,0.4216
+S,avg,look-ahead,1_4,victim,4,0.015851,1.0000
+S,avg,look-ahead,1_4,1,12,0.010039,0.6333
+S,avg,look-ahead,1_4,2,12,0.010213,0.6443
+S,avg,look-ahead,1_4,3,4,0.010305,0.6501
+S,avg,look-ahead,2_2,victim,4,0.012436,1.0000
+S,avg,look-ahead,2_2,1,12,0.008469,0.6810
+S,avg,look-ahead,2_2,2,12,0.008640,0.6948
+S,avg,look-ahead,2_2,3,4,0.008568,0.6890
+S,avg,look-ahead,2_4,victim,4,0.014707,1.0000
+S,avg,look-ahead,2_4,1,12,0.010333,0.7026
+S,avg,look-ahead,2_4,2,12,0.010359,0.7044
+S,avg,look-ahead,2_4,3,4,0.010273,0.6985
+S,avg,look-ahead,3_3,victim,4,0.010264,1.0000
+S,avg,look-ahead,3_3,1,12,0.006517,0.6350
+S,avg,look-ahead,3_3,2,12,0.006977,0.6798
+S,avg,look-ahead,3_3,3,4,0.007029,0.6848
+S,avg,perfect answer,1_1,victim,4,0.030418,1.0000
+S,avg,perfect answer,1_1,1,12,0.012444,0.4091
+S,avg,perfect answer,1_1,2,12,0.015561,0.5116
+S,avg,perfect answer,1_1,3,4,0.016858,0.5542
+S,avg,perfect answer,1_2,victim,4,0.036912,1.0000
+S,avg,perfect answer,1_2,1,12,0.012953,0.3509
+S,avg,perfect answer,1_2,2,12,0.016849,0.4565
+S,avg,perfect answer,1_2,3,4,0.018471,0.5004
+S,avg,perfect answer,1_4,victim,4,0.032740,1.0000
+S,avg,perfect answer,1_4,1,12,0.017295,0.5283
+S,avg,perfect answer,1_4,2,12,0.018940,0.5785
+S,avg,perfect answer,1_4,3,4,0.019635,0.5997
+S,avg,perfect answer,2_2,victim,4,0.035479,1.0000
+S,avg,perfect answer,2_2,1,12,0.020355,0.5737
+S,avg,perfect answer,2_2,2,12,0.022341,0.6297
+S,avg,perfect answer,2_2,3,4,0.022876,0.6448
+S,avg,perfect answer,2_4,victim,4,0.033016,1.0000
+S,avg,perfect answer,2_4,1,12,0.020942,0.6343
+S,avg,perfect answer,2_4,2,12,0.022763,0.6895
+S,avg,perfect answer,2_4,3,4,0.022964,0.6956
+S,avg,perfect answer,3_3,victim,4,0.027201,1.0000
+S,avg,perfect answer,3_3,1,12,0.010208,0.3753
+S,avg,perfect answer,3_3,2,12,0.012928,0.4753
+S,avg,perfect answer,3_3,3,4,0.014208,0.5223
+S,net,look-ahead,1_1,victim,4,0.008993,1.0000
+S,net,look-ahead,1_1,1,12,0.002542,0.2827
+S,net,look-ahead,1_1,2,12,0.002778,0.3089
+S,net,look-ahead,1_1,3,4,0.002805,0.3119
+S,net,look-ahead,1_2,victim,4,0.015206,1.0000
+S,net,look-ahead,1_2,1,12,0.004118,0.2708
+S,net,look-ahead,1_2,2,12,0.005509,0.3623
+S,net,look-ahead,1_2,3,4,0.005396,0.3549
+S,net,look-ahead,1_4,victim,4,0.017926,1.0000
+S,net,look-ahead,1_4,1,12,0.009312,0.5195
+S,net,look-ahead,1_4,2,12,0.009550,0.5328
+S,net,look-ahead,1_4,3,4,0.009464,0.5279
+S,net,look-ahead,2_2,victim,4,0.013124,1.0000
+S,net,look-ahead,2_2,1,12,0.008060,0.6141
+S,net,look-ahead,2_2,2,12,0.008456,0.6443
+S,net,look-ahead,2_2,3,4,0.008424,0.6419
+S,net,look-ahead,2_4,victim,4,0.016365,1.0000
+S,net,look-ahead,2_4,1,12,0.010560,0.6453
+S,net,look-ahead,2_4,2,12,0.010562,0.6454
+S,net,look-ahead,2_4,3,4,0.010671,0.6520
+S,net,look-ahead,3_3,victim,4,0.011108,1.0000
+S,net,look-ahead,3_3,1,12,0.005923,0.5332
+S,net,look-ahead,3_3,2,12,0.006668,0.6003
+S,net,look-ahead,3_3,3,4,0.006774,0.6099
+S,net,perfect answer,1_1,victim,4,0.032393,1.0000
+S,net,perfect answer,1_1,1,12,0.009730,0.3004
+S,net,perfect answer,1_1,2,12,0.013744,0.4243
+S,net,perfect answer,1_1,3,4,0.015660,0.4834
+S,net,perfect answer,1_2,victim,4,0.040578,1.0000
+S,net,perfect answer,1_2,1,12,0.010747,0.2649
+S,net,perfect answer,1_2,2,12,0.015837,0.3903
+S,net,perfect answer,1_2,3,4,0.018096,0.4460
+S,net,perfect answer,1_4,victim,4,0.035622,1.0000
+S,net,perfect answer,1_4,1,12,0.016070,0.4511
+S,net,perfect answer,1_4,2,12,0.017616,0.4945
+S,net,perfect answer,1_4,3,4,0.018585,0.5217
+S,net,perfect answer,2_2,victim,4,0.037187,1.0000
+S,net,perfect answer,2_2,1,12,0.017924,0.4820
+S,net,perfect answer,2_2,2,12,0.020647,0.5552
+S,net,perfect answer,2_2,3,4,0.021653,0.5823
+S,net,perfect answer,2_4,victim,4,0.037143,1.0000
+S,net,perfect answer,2_4,1,12,0.020784,0.5596
+S,net,perfect answer,2_4,2,12,0.023867,0.6426
+S,net,perfect answer,2_4,3,4,0.025306,0.6813
+S,net,perfect answer,3_3,victim,4,0.028826,1.0000
+S,net,perfect answer,3_3,1,12,0.008354,0.2898
+S,net,perfect answer,3_3,2,12,0.012110,0.4201
+S,net,perfect answer,3_3,3,4,0.013531,0.4694
