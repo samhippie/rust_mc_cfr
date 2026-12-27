@@ -16,7 +16,7 @@ WHAT THE PLAN LEFT OPEN, fixed here before any fresh game was scored:
     with neither. Exact worths stand beside.
   - "S fails only if the foe knows my hand": S is harder to beat with some learned worths, and S-known with the same ones isn't. If S fails with all learned worths, the row is read with exact worths and says so.
   - The extra run (only if "taught" fails) teaches exact worths in two ways: `caught`, all states alike, and `met`, each state as often as the games meet it. One run a game, so four a family, or two if the budget is short
-    (HOME/cause.json; the text says so): at most 0.8, and at most one run over 1.25. A way passes if it does in two families; each way by itself. Only met: the luck of the games was the trouble. Only caught: the rare states were.
+    (HOME/cause.json; the text says so): at most 0.8, and at most one run over 1.25, with two runs none. A way passes if it does in two families; each way by itself. Only met: the luck of the games was the trouble. Only caught: the rare states were.
     If the two seats pass, the extra run says something about the taught value alone, and the solve doesn't stay out.
   - "How far": S with the worths that passed, on the networks with the stronger pull: a geometric mean over 1.5 in two families or more.
 A family with a piece missing has no word. Bands beside: t with 3 degrees over the games' means of the logs, 90%; no line reads them.
@@ -81,7 +81,8 @@ class Table:
 
     def harder(s, family, worths, player="S"):
         x = s.cell(family, worths, player)
-        return None if x is None else x["ratio"] <= HARDER and x["over"] <= 1
+        most = 0 if worths in R.CAUSES and s.extra == 2 else 1              # with two runs none may be over: one would be half of them
+        return None if x is None else x["ratio"] <= HARDER and x["over"] <= most
 
     def free(s, family, worths, player):
         x = s.cell(family, worths, player)
@@ -311,6 +312,11 @@ def test():
     says(made(t(ex, fail, q, {("caught", "S"): (0.7, 0.9, 0.9), ("met", "S"): (0.9, 0.7, 0.9)})), "why taught fails", "Taught in two ways")      # one family each isn't two families
     for more, why in (({}, "Taught in two ways"), ({("caught", "S"): pass_}, "Too few games. Only 'all")):                                          # the two seats carry the solve, whatever the extra run says
         assert says(made(t(ex, fail, q, {("seats", "S"): low}, more)), "why taught fails", why)["which worths"].startswith("The bot's own value")
+    bad = {("met", "S", f): 1 for f in K.FAMILIES}
+    x = made(t(ex, fail, q, {("met", "S"): pass_}), bad=bad, extra=2)       # one run of two over 1.25: doesn't pass; one of four does
+    assert dict(then(Table(x, 2)))["why taught fails"].startswith("Taught in two ways") and dict(then(Table(made(t(ex, fail, q, {("met", "S"): pass_}), bad=bad))))["why taught fails"].startswith("Too few games. Only 'as often")
+    assert dict(then(Table(made(t(ex, fail, q, {("met", "S"): pass_}), extra=2), 2)))["why taught fails"].startswith("Too few games. Only 'as often")
+    n += 3
     two = dict(then(Table(made(t(ex, fail, q), extra=2), 2)))
     assert two["why taught fails"].endswith("(two games a family)") and dict(then(Table(made(t(ex, fail, q), extra=2))))["why taught fails"].startswith("not run")
     n += 2

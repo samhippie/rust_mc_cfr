@@ -31,7 +31,7 @@ if __name__ == "__main__":
             if path != last: g, last = G.Game(path), path
             N = nets[m["game"], m["arm"], m["seed"]]; foe = nets.get((m["game"], m["arm"], 3 - m["seed"])); assert (P[m["index"].index("N")] == N).all(); e = O.best(g, np.where(g.ok, N, 0)); w = None if foe is None else win(g, N, foe)
             for who, q in zip(m["index"], P):
-                q = np.where(g.ok, q, 0); assert np.abs(q.sum(1) - 1).max() < 1e-6, (m, who); rows.append(dict(family=m["family"], arm=m["arm"][-1], game=m["game"], seed=m["seed"], worths=m["worths"], who=who, net=e, error=O.best(g, q), gain=np.nan if foe is None else win(g, q, foe) - w))
+                q = np.where(g.ok, q, 0); assert np.abs(q.sum(1) - 1).max() < 1e-6, (m, who); rows.append(dict(family=m["family"], arm="P" if m["arm"].endswith("P") else "S", game=m["game"], seed=m["seed"], worths=m["worths"], who=who, net=e, error=O.best(g, q), gain=np.nan if foe is None else win(g, q, foe) - w))
         d = pd.DataFrame(rows); d["ratio"] = d.error / d.net; d.to_csv(OUT, index=False); d["log"] = np.log(d.ratio); d = d[d.who != "N"]
         t = d.groupby(["arm", "worths", "who", "family"]).agg(runs=("log", "size"), times=("log", lambda x: np.exp(x.mean())), over125=("ratio", lambda x: (x > 1.25).sum()), worst=("ratio", "max"), wins_more=("gain", lambda x: (x > 0).sum()), gain=("gain", "mean"))
         t["harder"] = (t.times <= .8) & (t.over125 <= 1); t["free win"] = (t.times <= 1) & (t.over125 <= 1) & (t.wins_more >= 6); print(t.round(3).to_string())
