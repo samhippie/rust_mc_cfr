@@ -1,0 +1,46 @@
+first 1 102 {'lr': 0.0003, 'lr_final': 3e-05, 'epochs': 4} lr 0.0003 0.0002961 {'continue_from': None, 'magnet_every': 100, 'magnet_mix': 0.05, 'magnet_mix_final': None, 'fade_from': 1, 'ema_from': 300}
+diag-pass1 101 200 {'lr': 0.0001, 'lr_final': 1e-05, 'epochs': 1} lr 9.8714e-05 9.7441e-05 {'continue_from': 'D:/claud-ssd-scratch/randbats9/learn/runs/first-kept/state_000100.pt', 'magnet_every': 100, 'magnet_mix': 0.05, 'magnet_mix_final': None, 'fade_from': 1, 'ema_from': 120}
+diag-switch 201 7000 {'lr': 0.0001, 'lr_final': 1e-05, 'epochs': 1} lr 9.7428e-05 1e-05 {'continue_from': None, 'magnet_every': 100, 'magnet_mix': 0.05, 'magnet_mix_final': None, 'fade_from': 1, 'ema_from': 300}
+diag-pass1-fresh 1 100 {'lr': 0.0001, 'lr_final': 1e-05, 'epochs': 1} lr 0.0001 9.8727e-05 {'continue_from': None, 'magnet_every': 100, 'magnet_mix': 0.05, 'magnet_mix_final': None, 'fade_from': 1, 'ema_from': 60}
+steps a round, one pass {201: 11, 700: 11, 1800: 11, 7000: 11} 12 11
+rate x steps: rounds 1-100 1.321 | 101-1800 1.642 | 1801-7000 2.484 | whole 5.447
+trunk over twin 0.80, step 3 (3 x twin) over whole 0.90; as if rounds 1-100 had been 1e-4 and one pass: trunk 0.109, step 3 over whole 1.16
+small: usual 1,000 passes 0.55 x 32 = 17.6144 ; step 3 absolute in passes at 0.003: 51.3 relative to the whole run: 165.9
+trunk at 0.001: absolute 41.3 relative 133.5 to keep trunk : twin with a branch of 221: 177.9
+games: rounds 1-100 693521 101-1800 12503486
+first kl to the reference {1: 0.0041, 25: 0.3079, 50: 0.3905, 99: 0.3477, 100: 0.3459} adv_std {1: 0.1, 99: 0.43}
+pass1 kl to the reference {101: 0.0104, 110: 0.1721, 125: 0.2388, 150: 0.2875, 199: 0.3172, 200: 0.3123} adv_std {101: 0.43, 150: 0.46}
+switch kl to the reference {201: 0.0154, 225: 0.1123, 250: 0.1284, 300: 0.1553, 301: 0.0211, 325: 0.0772, 350: 0.0835, 400: 0.0951, 700: 0.0743, 701: 0.0305, 1000: 0.0765, 1500: 0.0739, 1800: 0.076} adv_std {201: 0.45, 300: 0.46, 350: 0.46, 701: 0.45, 1800: 0.43}
+
+bot, rounds 201 300 movement beyond the even share, share of the hold's, after {1: 0.07, 3: 0.23, 5: 0.32, 10: 0.43, 13: 0.51, 25: 0.7, 50: 0.8, 75: 0.87} | even share alone 0.015 end 0.155
+bot, rounds 301 400 movement beyond the even share, share of the hold's, after {1: 0.09, 3: 0.22, 5: 0.35, 10: 0.5, 13: 0.6, 25: 0.75, 50: 0.86, 75: 0.9} | even share alone 0.021 end 0.095
+bot, rounds 401 700 movement beyond the even share, share of the hold's, after {1: 0.11, 3: 0.3, 5: 0.44, 10: 0.6, 13: 0.64, 25: 0.78, 50: 0.91, 75: 1.06} | even share alone 0.027 end 0.078
+bot, rounds 701 1800 movement beyond the even share, share of the hold's, after {1: 0.13, 3: 0.31, 5: 0.43, 10: 0.61, 13: 0.67, 25: 0.79, 50: 0.91, 75: 1.01} | even share alone 0.033 end 0.076
+bot, rounds 1801 7000 movement beyond the even share, share of the hold's, after {1: 0.11, 3: 0.28, 5: 0.39, 10: 0.56, 13: 0.62, 25: 0.76, 50: 0.9, 75: 0.97} | even share alone 0.034 end 0.064
+P100 early holds 2 to 4 the same, by passes {1: 0.07, 2: 0.17, 3: 0.22, 5: 0.38, 7: 0.55, 10: 0.57, 13: 0.63, 18: 0.71, 25: 0.83, 35: 0.95, 50: 0.9, 75: 1.01, 100: 1.0} | by share of the hold {0.01: 0.07, 0.02: 0.17, 0.03: 0.22, 0.05: 0.38, 0.07: 0.55, 0.1: 0.57, 0.13: 0.63, 0.18: 0.71, 0.25: 0.83, 0.35: 0.95, 0.5: 0.9, 0.75: 1.01, 1.0: 1.0}
+P13 early holds 2 to 7 the same, by passes {1: 0.08, 2: 0.21, 3: 0.33, 5: 0.53, 7: 0.71, 10: 0.87, 13: 1.0} | by share of the hold {0.08: 0.08, 0.15: 0.21, 0.23: 0.33, 0.38: 0.53, 0.54: 0.71, 0.77: 0.87, 1.0: 1.0}
+P13 late holds 8 to 18 the same, by passes {1: 0.12, 2: 0.23, 3: 0.35, 5: 0.62, 7: 0.74, 10: 0.92, 13: 1.0} | by share of the hold {0.08: 0.12, 0.15: 0.23, 0.23: 0.35, 0.38: 0.62, 0.54: 0.74, 0.77: 0.92, 1.0: 1.0}
+KS13 early holds 2 to 7 the same, by passes {1: 0.06, 2: 0.13, 3: 0.19, 5: 0.33, 7: 0.49, 10: 0.74, 13: 1.0} | by share of the hold {0.08: 0.06, 0.15: 0.13, 0.23: 0.19, 0.38: 0.33, 0.54: 0.49, 0.77: 0.74, 1.0: 1.0}
+KS13 late holds 8 to 18 the same, by passes {1: 0.08, 2: 0.15, 3: 0.22, 5: 0.4, 7: 0.58, 10: 0.8, 13: 1.0} | by share of the hold {0.08: 0.08, 0.15: 0.15, 0.23: 0.22, 0.38: 0.4, 0.54: 0.58, 0.77: 0.8, 1.0: 1.0}
+
+P100 hold 100
+  hold 1 {1: 0.02, 2: 0.17, 3: 0.44, 5: 0.59, 7: 0.58, 10: 0.64, 13: 0.76, 18: 0.78, 25: 0.83, 35: 0.88, 50: 0.93, 75: 0.96, 100: 1.0} end, against the mixed reference 0.2068 (even share alone 0.0030), against the old play 0.2068
+  hold 2 {1: 0.1, 2: 0.18, 3: 0.33, 5: 0.42, 7: 0.58, 10: 0.58, 13: 0.58, 18: 0.67, 25: 0.86, 35: 0.96, 50: 0.72, 75: 1.02, 100: 1.0} end, against the mixed reference 0.0580 (even share alone 0.0050), against the old play 0.0532
+  hold 3 {1: 0.25, 2: 0.36, 3: 0.3, 5: 0.42, 7: 0.65, 10: 0.67, 13: 0.79, 18: 0.93, 25: 0.73, 35: 1.02, 50: 1.05, 75: 1.1, 100: 1.0} end, against the mixed reference 0.0316 (even share alone 0.0056), against the old play 0.0274
+  hold 4 {1: 0.2, 2: 0.26, 3: 0.33, 5: 0.52, 7: 0.59, 10: 0.63, 13: 0.65, 18: 0.63, 25: 0.97, 35: 0.88, 50: 0.94, 75: 0.91, 100: 1.0} end, against the mixed reference 0.0363 (even share alone 0.0062), against the old play 0.0326
+P13 hold 13
+  hold 1 {1: 0.02, 2: 0.22, 3: 0.59, 5: 0.79, 7: 0.78, 10: 0.85, 13: 1.0} end, against the mixed reference 0.1566 (even share alone 0.0018), against the old play 0.1566
+  hold 2 {1: 0.1, 2: 0.3, 3: 0.45, 5: 0.52, 7: 0.85, 10: 1.01, 13: 1.0} end, against the mixed reference 0.0734 (even share alone 0.0033), against the old play 0.0757
+  hold 3 {1: 0.18, 2: 0.32, 3: 0.53, 5: 0.57, 7: 0.65, 10: 0.97, 13: 1.0} end, against the mixed reference 0.0387 (even share alone 0.0038), against the old play 0.0350
+  hold 5 {1: 0.15, 2: 0.27, 3: 0.43, 5: 0.79, 7: 1.09, 10: 0.97, 13: 1.0} end, against the mixed reference 0.0668 (even share alone 0.0053), against the old play 0.0722
+  hold 9 {1: 0.2, 2: 0.25, 3: 0.33, 5: 0.46, 7: 0.45, 10: 0.76, 13: 1.0} end, against the mixed reference 0.0473 (even share alone 0.0076), against the old play 0.0443
+  hold 13 {1: 0.38, 2: 0.51, 3: 0.56, 5: 0.78, 7: 0.76, 10: 0.92, 13: 1.0} end, against the mixed reference 0.0264 (even share alone 0.0078), against the old play 0.0197
+  hold 18 {1: 0.46, 2: 0.51, 3: 0.55, 5: 0.74, 7: 0.86, 10: 1.09, 13: 1.0} end, against the mixed reference 0.0218 (even share alone 0.0085), against the old play 0.0163
+KS13 hold 13
+  hold 1 {1: 0.01, 2: 0.03, 3: 0.06, 5: 0.2, 7: 0.36, 10: 0.69, 13: 1.0} end, against the mixed reference 0.0480 (even share alone 0.0002), against the old play 0.0480
+  hold 2 {1: 0.05, 2: 0.12, 3: 0.18, 5: 0.37, 7: 0.53, 10: 0.8, 13: 1.0} end, against the mixed reference 0.0230 (even share alone 0.0009), against the old play 0.0206
+  hold 3 {1: 0.09, 2: 0.13, 3: 0.19, 5: 0.33, 7: 0.49, 10: 0.77, 13: 1.0} end, against the mixed reference 0.0231 (even share alone 0.0021), against the old play 0.0192
+  hold 5 {1: 0.28, 2: 0.35, 3: 0.43, 5: 0.51, 7: 0.64, 10: 0.84, 13: 1.0} end, against the mixed reference 0.0129 (even share alone 0.0033), against the old play 0.0083
+  hold 9 {1: 0.44, 2: 0.46, 3: 0.5, 5: 0.56, 7: 0.69, 10: 0.93, 13: 1.0} end, against the mixed reference 0.0112 (even share alone 0.0047), against the old play 0.0064
+  hold 13 {1: 0.53, 2: 0.58, 3: 0.62, 5: 0.74, 7: 0.8, 10: 0.93, 13: 1.0} end, against the mixed reference 0.0100 (even share alone 0.0048), against the old play 0.0061
+  hold 18 {1: 0.56, 2: 0.59, 3: 0.61, 5: 0.7, 7: 0.77, 10: 0.85, 13: 1.0} end, against the mixed reference 0.0092 (even share alone 0.0047), against the old play 0.0055
