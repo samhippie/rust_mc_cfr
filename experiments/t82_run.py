@@ -7,7 +7,7 @@
     python t82_run.py build 2x16|1x20     which build the topic runs with, after the timing
     python t82_run.py fit                 the fit on the first fresh game by number, both networks, each seed to the averaged play of topic 79's table of that seed -> HOME/fits
     python t82_run.py main                the four parts at pull 0.045 -> HOME/parts/GAME-ATT
-    python t82_run.py pull                pull 0.25 on the first two fresh games by number -> HOME/parts/GAME-ATT-0.25
+    python t82_run.py pull                pull 0.25 on the same four games, a look without a word (amendment 13) -> HOME/parts/GAME-ATT-0.25
     python t82_run.py left                core-seconds by kind of work
 
 `fit` and `main` wait for the file HOME/GO, `pull` for HOME/GO-PULL: the coordinator's word. A part is one game with both seeds; what is there is skipped. HOME/STOP ends a run at the next release of the lock, about every minute; the
@@ -388,7 +388,7 @@ def main():
 
 def pull():
     word("GO-PULL")
-    parts("ATT-0.25", X.fresh()[:2])
+    parts("ATT-0.25", X.fresh())
 
 
 def choose(name):

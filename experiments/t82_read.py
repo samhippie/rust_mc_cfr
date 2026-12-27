@@ -1,7 +1,7 @@
 """Topic 82: every reading of the plan and the lab's amendments            (C:/Users/Sam/.venvs/cfr-lab)
 
-    python t82_read.py check          the words and every row of the plan's "Then" tables on made-up numbers, and the whole way from files on stored runs of used games that pose as the new network
-    python t82_read.py main           -> results/t82-runs.csv (a row a run), t82-verdicts.json, and the text; at pull 0.25, too, once those parts are there
+    python t82_read.py check          the words, the rows of the plan's "Then" table at pull 0.045 and the look at 0.25 on made-up numbers, and the whole way from files on stored runs of used games that pose as the new network
+    python t82_read.py main           -> results/t82-runs.csv (a row a run), t82-verdicts.json, and the text; the look at pull 0.25, too, once its four parts are there
 
 A run is a game and a seed; payoffs have range 2. The readings of a run are topic 79's (t79_read.py `read`): error, look, look_sunk, asked, sunk, back, still, won. The plain networks (P) and the tables (tP) are topic 79's parts.
 
@@ -10,13 +10,14 @@ HOW THE PLAN'S WORDS ARE READ
   ratios          geometric means over the games, with a 90% band by t; a look-ahead's win under 0.0001 counts as 0.0001 (amendment 2)
   none            look at most 0.005 on average over the games and 0.01 in every game, and error at most twice the table's (ratio). Asked first
   sunk moves      won by them over all won, all games and seeds together (amendment 1)
-  at pull 0.25    the same words, against the plain network and the table at 0.045 on the same two games: is the fault that was there gone? (as the plan's words82.py does)
+  at pull 0.25    NO WORD AND NO ROW: a look, asked for after the result at 0.045 (amendment 13). It stands beside this network at 0.045 on the same four games, and ends in one of two sentences fixed before the run, or in the numbers alone
   with this rate  the new network moves play over three times as far a pass as the plain one: KL(new play || play before), mean over all passes, a game's value, then the ratio (amendment 5)
   holds good play the fit's last whole error, mean of the two seeds, at most 0.1. Without that "the same" and "another" are no verdict. If the plain network misses it as well, the aim or the fit is at fault (amendment 3)
 """
 
 import json
 import math
+import re
 import sys
 
 sys.dont_write_bytecode = True
@@ -71,29 +72,26 @@ def beside(new, plain, table):
 # ---------------------------------------------------------------- the plan's "Then"
 
 THEN = {
-    ("the same", "none"): "{Net} loses good moves, too, and the stronger pull cures it: warning and remedy hold for both kinds of network. The stronger pull gains weight as a proposal",
-    ("the same", "less"): "{Net} loses good moves, too, and the stronger pull helps: warning and remedy hold for both kinds of network. The stronger pull gains weight as a proposal",
-    ("the same", "the same"): "{Net} loses good moves, too, and keeps doing so at pull 0.25: the warning holds, THE REMEDY DOESN'T CARRY OVER. Nothing is proposed on the strength of plain networks alone",
-    ("less", "none"): "{Net} loses fewer good moves than plain layers, but not few enough: the build helps, but not enough. Sizes only",
-    ("less", "the same"): "{Net} loses fewer good moves than plain layers, and pull 0.25 adds little for {net}: the build helps, the pull adds little. Sizes only",
-    ("less", "less"): "{Net} loses fewer good moves than plain layers, and pull 0.25 adds little for {net}: the build helps, the pull adds little. Sizes only",
-    ("none", None): "{Net} loses no good moves worth the name: in dice our warnings belong to plain layers. The wiki gets that scope after a second family (cards)",
-    ("another", None): "{Net} errs, but not by losing good moves: say where it errs, by common and rare places (below). Suspect the code or the rate first",
+    "the same": "{Net} loses good moves, too",
+    "less": "{Net} loses fewer good moves than plain layers",
+    "none": "{Net} loses no good moves worth the name: in dice our warnings belong to plain layers. The wiki gets that scope after a second family (cards)",
+    "another": "{Net} errs, but not by losing good moves: say where it errs, by common and rare places (below). Suspect the code or the rate first",
 }
 # "Another" has two ways, and the sentence above is true only of the first (look over 0.5, but not by sunk moves). This one, for the second (look at most 0.5, error over 0.67), was written on 2026-12-26 AFTER the result was read, because
 # the old sentence was false there. The word and the lines are as they were before any run
 SECOND_WAY = "{Net} loses good moves in some games and hardly in others: by looking ahead it is beaten for less than half of what plain layers lose, but its whole error stays. Say where it errs (below)"
-WAITS = {"the same": "{Net} loses good moves, too. Pull 0.25 on the first two games by number is next", "less": "{Net} loses fewer good moves than plain layers. Pull 0.25 on the first two games by number is next"}
+# Pull 0.25, the look of amendment 13: this network against itself at 0.045
+WORKS, CARRIES_NOT = "in these games the remedy works for this build, too", "it doesn't carry over"
 NO_BOT = "For the bot this is no all-clear: its positions never return, here all do. {Net} only takes away a reason to worry that came from plain networks"
 SCOPE = "This is about the package: {net} differs from plain layers in its shared heads, norms, paths around each layer, vectors for places, bounded value, start, and step at the same rate. It can't name attention or any other part"
 PLAIN_TOO = "No verdict on {net}: the plain networks' look-ahead win is {look:.4f} on average in the fresh games, under 0.02. There is no fault to compare with"
 
 
-def sentences(at045, at025, plain_look, far, fit, build, second=False):
-    """-> (row, sentences). second: "another" at 0.045 by its second way. at045, at025: words, None if not run; far: how many times as far a pass; fit: whole error after the fit by network, None if it hasn't run. Every sentence names the network as amendment 8 and the plan want it"""
+def sentences(at045, plain_look, far, fit, build, second=False):
+    """-> (row, sentences). second: "another" at 0.045 by its second way. at045: the word; far: how many times as far a pass; fit: whole error after the fit by network, None if it hasn't run. Every sentence names the network as amendment 8 and the plan want it"""
     net = NAMES[build]
     fill = lambda text, **more: text.format(net=net, Net=net[0].upper() + net[1:], **more)      # noqa: E731
-    out, row = [], None
+    out = []
     if plain_look < 0.02:
         return "couldn't have shown it: no fault in the plain networks", [fill(PLAIN_TOO, look=plain_look), fill(SCOPE)]
     if at045 in ("the same", "another"):
@@ -103,15 +101,8 @@ def sentences(at045, at025, plain_look, far, fit, build, second=False):
             if fit["plain"] > TOO_LARGE:
                 return "no verdict: the aim or the fit", [fill("No verdict: fitted straight to the table's play {net} has a whole error of {a:.3f}, and the plain network {b:.3f}. Both are over 0.1, so the aim or the fit is at fault, not the build of {net}", a=fit["new"], b=fit["plain"])]
             return "no verdict: can't hold good play", [fill("No verdict: fitted straight to the table's play {net} still has a whole error of {a:.3f}, over 0.1 (the plain network {b:.3f}). {Net} is too small or wrongly built", a=fit["new"], b=fit["plain"])]
-    if at025 == "another":
-        row, text = "any, another", "{Net} errs at pull 0.25 in another way than by losing good moves: suspect the code"
-    elif (at045, at025) in THEN:
-        row, text = f"{at045}, {at025 or 'not run'}", SECOND_WAY if at045 == "another" and second else THEN[at045, at025]
-    elif at045 in ("none", "another"):                                      # 0.25 was run without need
-        row, text = f"{at045}, not run", SECOND_WAY if at045 == "another" and second else THEN[at045, None]
-    else:
-        row, text = f"{at045}, waits for pull 0.25", WAITS[at045]
-    out.append(fill(text))
+    row = f"{at045}, not run"                                               # the plan's name for the row: no word at 0.25
+    out.append(fill(SECOND_WAY if at045 == "another" and second else THEN[at045]))
     if at045 == "the same" and far > TOO_FAR:
         out.append(fill("With this rate: {net} moves play {far:.1f} times as far a pass as the plain network, over 3. \"The same fault\" may be the rate's", far=far))
     if at045 == "none":
@@ -185,27 +176,72 @@ def show(title, w, b):
         print(f"    {n:5} error {x['error']:.4f} (last weights {x['error_last']:.4f}), look {x['look']:.4f}, by sunk {x['look_sunk']:.4f}, asked {x['asked']:.1f}, sunk when asked {x['sunk']:.1f}, back {'-' if x['back_rate'] is None else format(x['back_rate'], '.2f')} of {x['back'] + x['still']}, KL a pass {x['kl_a_pass']:.2e}")
 
 
-def verdicts(new, plain, table, strong, fit, build, quietly=False):
-    """The whole reading from rows. strong: the rows at pull 0.25 or None -> what goes into t82-verdicts.json"""
-    mine = lambda rows, games: [r for r in rows if r["game"] in games]      # noqa: E731
+def verdicts(new, plain, table, fit, build, quietly=False):
+    """The whole reading at pull 0.045 from rows -> what goes into t82-verdicts.json"""
     w, b = word(new, plain, table), beside(new, plain, table)
     out = dict(build=build, network=NAMES[build], at_045=w, beside_045=b, fit=fit)
-    if strong:
-        games = {r["game"] for r in strong}
-        out["at_025"], out["beside_025"] = word(strong, mine(plain, games), mine(table, games)), beside(strong, mine(plain, games), mine(table, games))
     plain_look = float(np.mean(list(by_game(plain, "look").values())))
-    out["plain_look"], (out["row"], out["sentences"]) = plain_look, sentences(w["word"], out["at_025"]["word"] if strong else None, plain_look, b["kl_over_plain"][0], fit, build, w["look_over_plain"][0] <= 0.5)
+    out["plain_look"], (out["row"], out["sentences"]) = plain_look, sentences(w["word"], plain_look, b["kl_over_plain"][0], fit, build, w["look_over_plain"][0] <= 0.5)
     out["where"] = {n: {k[6:]: float(np.mean([r[k] for r in x])) for k in x[0] if k.startswith("gain: ")} for n, x in (("new", new), ("plain", plain), ("table", table))}
     if not quietly:
         show("Pull 0.045, " + NAMES[build], w, b)
-        if strong:
-            show("Pull 0.25, " + NAMES[build] + ", against the others at 0.045 on the same games", out["at_025"], out["beside_025"])
         print("Where it errs: gain by one better move at one place, summed by how often a place comes up (its own play): " + "; ".join(f"{n} " + ", ".join(f"{k} {v:.4f}" for k, v in x.items()) for n, x in out["where"].items()))
         print("Fit to the table's play, whole error, line 0.1: " + ("not run" if fit is None else f"new {fit['new']:.4f}, plain {fit['plain']:.4f}, the table's play itself {fit.get('aims_error', math.nan):.4f}"))
         print(f"The plain networks' look-ahead win {plain_look:.4f}   [couldn't have shown it: under 0.02]\nROW: {out['row']}")
         for x in out["sentences"]:
             print("  " + x)
     return out
+
+
+# ---------------------------------------------------------------- pull 0.25, a look without a word
+
+
+def seen(rows):
+    """The numbers of the look for these runs: means over the games. By sunk moves and back are pooled over the runs, as above"""
+    out = {k: float(np.mean(list(by_game(rows, k).values()))) for k in ("look", "error", "asked", "sunk", "won")}
+    out["by_sunk"] = sum(r["look_sunk"] for r in rows) / max(sum(r["look"] for r in rows), 1e-300)
+    for k, at in (("back", ""), ("back45", "45")):                          # the rest at the arm's own pull, and at 0.045 for both
+        back, still = (sum(r[x + at] for r in rows) for x in ("back", "still"))
+        out[k] = back / (back + still) if back + still else None
+    return out
+
+
+def said(before, after):
+    """Amendment 13's sentence for this look-ahead's win at 0.045 and at 0.25, None between its lines"""
+    return WORKS if after <= 0.005 else CARRIES_NOT if after > before / 2 else None
+
+
+def beside_itself(new, strong, two):
+    """This network at 0.045 and at 0.25: by game, over all games, and over the two that were picked first. The two "say something else" if their sentence is another (half of THEIR win at 0.045), or if a number moves the other way"""
+    assert sorted((r["game"], r["seed"]) for r in new) == sorted((r["game"], r["seed"]) for r in strong) and len(set(two)) == 2
+    pick = lambda rows, games: [r for r in rows if r["game"] in games]      # noqa: E731
+    pair = lambda games: {"0.045": seen(pick(new, games)), "0.25": seen(pick(strong, games))}      # noqa: E731
+    games = list(by_game(new, "look"))
+    out = dict(by_game={g: pair([g]) for g in games}, all=pair(games), two=pair(two), the_two=list(two))
+    for k in ("all", "two"):
+        out[k]["sentence"] = said(out[k]["0.045"]["look"], out[k]["0.25"]["look"])
+
+    def way(x, k):
+        """1 up, -1 down, 0 no move, None if there is no rate"""
+        a, b = x["0.045"][k], x["0.25"][k]
+        return None if a is None or b is None else 0 if abs(b - a) < 1e-9 else 1 if b > a else -1
+    out["two_say_else"] = (["sentence"] if out["all"]["sentence"] != out["two"]["sentence"] else []) + [k for k in out["all"]["0.25"] if None not in (way(out["all"], k), way(out["two"], k)) and way(out["all"], k) != way(out["two"], k)]
+    return out
+
+
+def show_look(x):
+    names = dict(look="look-ahead's win", by_sunk="of it by sunk moves", error="whole error", asked="asked a run", sunk="sunk when asked", back="back, own rest", back45="back, rest at 0.045", won="against plain at 0.045")
+    form = dict(look=".4f", by_sunk=".2f", error=".4f", asked=".1f", sunk=".1f", back=".2f", back45=".2f", won="+.4f")
+    columns = [(re.search(r"\d{4,}", g)[0] if re.search(r"\d{4,}", g) else g, v) for g, v in x["by_game"].items()] + [("all", x["all"]), ("the two alone", x["two"])]
+    print("Pull 0.25, A LOOK WITHOUT A WORD: this network at 0.045 -> at 0.25")
+    print(f"  {'':24}" + "".join(f"{n:>20}" for n, _ in columns))
+    for k, name in names.items():
+        cell = lambda v: "-" if v[k] is None else format(v[k], form[k])     # noqa: E731, B023
+        print(f"  {name:24}" + "".join(f"{cell(v['0.045']) + ' -> ' + cell(v['0.25']):>20}" for _, v in columns))
+    for k, name in (("all", "all games"), ("two", "the two alone")):
+        v = x[k]
+        print(f"  {name}: look-ahead's win {v['0.25']['look']:.4f}   [works: at most 0.005; doesn't carry over: over {v['0.045']['look'] / 2:.4f}]: " + (v["sentence"] or "between the lines, only the numbers"))
+    print("  the two alone " + ("say something else in: " + ", ".join(names.get(k, "the " + k) for k in x["two_say_else"]) if x["two_say_else"] else "say nothing else"))
 
 
 def main():
@@ -217,12 +253,20 @@ def main():
     missing = [n for n, x in (("the plain networks", plain), ("the tables", table), ("the new networks", new)) if x is None]
     if missing:
         sys.exit("not complete: " + ", ".join(missing))
-    strong = runs_of(games[:2], mine("ATT-0.25"), "ATT-0.25", 0.25, old("P"))
-    for s in [mine("ATT")(g) for g in games] + ([mine("ATT-0.25")(g) for g in games[:2]] if strong else []):
-        assert json.loads(s.with_name(s.name + ".json").read_text())["build"] == build
-    out = verdicts(new, plain, table, strong, fitted(X.FITS, build), build)
+    strong = runs_of(games, mine("ATT-0.25"), "ATT-0.25", 0.25, old("P"))
+    for arm, alpha in (("ATT", 0.045), ("ATT-0.25", 0.25))[:2 if strong else 1]:
+        for g in games:
+            s = mine(arm)(g)
+            j = json.loads(s.with_name(s.name + ".json").read_text())
+            assert j["build"] == build and j["settings"]["alpha"] == alpha
+    out = verdicts(new, plain, table, fitted(X.FITS, build), build)
     out["readings"] = {n: C.sha(C.ROOT / "experiments" / n) for n in ("t79_read.py", "t79_core.py")}
-    C.table(C.RESULTS / "t82-runs.csv", new + (strong or []) + plain + table)
+    if strong:
+        out["look_025"] = beside_itself(new, strong, games[:2])
+        show_look(out["look_025"])
+    else:
+        print("Pull 0.25: its four parts aren't all there")
+    C.table(C.RESULTS / "t82-runs.csv", new + plain + table + (strong or []))
     C.write(C.RESULTS / "t82-verdicts.json", json.dumps(out, indent=1, default=lambda x: x.item()))
 
 
@@ -238,7 +282,7 @@ def check():
 
     def made(looks, errors, sunk=0.6, kl=1e-3):
         """Two seeds a game around these values"""
-        return [dict(game=f"g{i}", seed=s, look=a * (1 + 0.1 * (2 * s - 3)), look_sunk=a * (1 + 0.1 * (2 * s - 3)) * sunk, error=e * (1 - 0.1 * (2 * s - 3)), error_last=e, asked=50, sunk=20, back=1, still=9, won=-0.001, kl_a_pass=kl, **{"gain: a": a}) for i, (a, e) in enumerate(zip(looks, errors)) for s in (1, 2)]
+        return [dict(game=f"g{i}", seed=s, look=a * (1 + 0.1 * (2 * s - 3)), look_sunk=a * (1 + 0.1 * (2 * s - 3)) * sunk, error=e * (1 - 0.1 * (2 * s - 3)), error_last=e, asked=50, sunk=20, back=1, still=9, back45=2, still45=8, won=-0.001, kl_a_pass=kl, **{"gain: a": a}) for i, (a, e) in enumerate(zip(looks, errors)) for s in (1, 2)]
     plain, table = made([0.05, 0.03, 0.08, 0.04], [0.2, 0.15, 0.25, 0.2], 0.58), made([0.002] * 4, [0.045] * 4, 0.15)
     # 1: words at their lines
     cases = [("none", [0.004] * 4, [0.08] * 4, 0.6, "all under the lines"), ("none", [0.0, 0.0, 0.0098, 0.0098], [0.089] * 4, 0.6, "just under all three"),
@@ -264,26 +308,36 @@ def check():
     # 2: every row, with the words made from numbers
     kinds = {"the same": ([0.05] * 4, [0.2] * 4, 0.6), "less": ([0.012] * 4, [0.1] * 4, 0.6), "none": ([0.002] * 4, [0.05] * 4, 0.2), "another": ([0.05] * 4, [0.2] * 4, 0.1), "another, second way": ([0.012] * 4, [0.2] * 4, 0.6)}
     good, bad = dict(new=0.03, plain=0.02), dict(new=0.2, plain=0.02)
-    rows = [("the same", None, good, "the same, waits for pull 0.25", "pull 0.25 on the first two"), ("the same", "none", good, "the same, none", "warning and remedy hold"), ("the same", "less", good, "the same, less", "warning and remedy hold"),
-            ("the same", "the same", good, "the same, the same", "the remedy doesn't carry over"), ("less", None, None, "less, waits for pull 0.25", "pull 0.25 on the first two"), ("less", "none", None, "less, none", "but not enough"),
-            ("less", "the same", good, "less, the same", "the pull adds little"), ("less", "less", good, "less, less", "the pull adds little"), ("none", None, None, "none, not run", "belong to plain layers"), ("another", None, good, "another, not run", "errs, but not by losing good moves: say where it errs, by common and rare places"),
-            ("another, second way", None, good, "another, not run", "loses good moves in some games and hardly in others"),
-            ("the same", "another", good, "any, another", "suspect the code"), ("less", "another", good, "any, another", "suspect the code"), ("the same", None, None, "waits for the fit", "only once the fit"), ("another", None, None, "waits for the fit", "only once the fit"),
-            ("the same", "none", bad, "no verdict: can't hold good play", "too small or wrongly built"), ("another", None, bad, "no verdict: can't hold good play", "too small or wrongly built"), ("the same", None, dict(new=0.2, plain=0.2), "no verdict: the aim or the fit", "the aim or the fit is at fault"),
-            ("less", "none", bad, "less, none", "but not enough"), ("none", None, bad, "none, not run", "belong to plain layers")]
+    rows = [("the same", good, "the same, not run", "loses good moves, too"), ("less", None, "less, not run", "loses fewer good moves than plain layers"), ("less", bad, "less, not run", "loses fewer good moves than plain layers"),
+            ("none", None, "none, not run", "belong to plain layers"), ("none", bad, "none, not run", "belong to plain layers"), ("another", good, "another, not run", "errs, but not by losing good moves: say where it errs, by common and rare places"),
+            ("another, second way", good, "another, not run", "loses good moves in some games and hardly in others"), ("the same", None, "waits for the fit", "only once the fit"), ("another", None, "waits for the fit", "only once the fit"),
+            ("the same", bad, "no verdict: can't hold good play", "too small or wrongly built"), ("another", bad, "no verdict: can't hold good play", "too small or wrongly built"), ("the same", dict(new=0.2, plain=0.2), "no verdict: the aim or the fit", "the aim or the fit is at fault")]
     for build in X.BUILDS:
-        for first, then, fit, row, words in rows:
-            new = made(*kinds[first])
-            strong = None if then is None else made(*kinds[then])[:4]
-            v = verdicts(new, plain, table, strong, fit, build, True)
+        for first, fit, row, words in rows:
+            v = verdicts(made(*kinds[first]), plain, table, fit, build, True)
             named = all(NAMES[build] in s.lower() for s in v["sentences"]) and not any(NAMES[b] in s.lower() for s in v["sentences"] for b in X.BUILDS if b != build)
-            say(v["at_045"]["word"] == first.split(",")[0] and v["row"] == row and words.lower() in v["sentences"][0].lower() and named and json.dumps(v), f"row \"{row}\" ({first}; {then}; fit {fit and fit['new']}): every sentence says \"{NAMES[build]}\": {v['sentences'][0]}")
+            say(v["at_045"]["word"] == first.split(",")[0] and v["row"] == row and words.lower() in v["sentences"][0].lower() and named and json.dumps(v), f"row \"{row}\" ({first}; fit {fit and fit['new']}): every sentence says \"{NAMES[build]}\": {v['sentences'][0]}")
         for kl, there in ((2.9e-3, False), (3.1e-3, True)):
-            v = verdicts(made(*kinds["the same"], kl), plain, table, None, good, build, True)
+            v = verdicts(made(*kinds["the same"], kl), plain, table, good, build, True)
             say(any("With this rate" in s for s in v["sentences"]) == there, f"moves play {kl / 1e-3:.1f} times as far a pass: {'says' if there else 'does not say'} \"with this rate\"")
-        v = verdicts(made(*kinds["the same"]), made([0.019] * 4, [0.1] * 4), table, None, good, build, True)
+        v = verdicts(made(*kinds["the same"]), made([0.019] * 4, [0.1] * 4), table, good, build, True)
         say(v["row"].startswith("couldn't") and "under 0.02" in v["sentences"][0] and NAMES[build] in v["sentences"][0], f"plain networks without the fault: {v['sentences'][0]}")
-    # 3: from files. Stored runs of used dice games pose as the new network
+    # 3: the look at 0.25. Its sentences at their lines, the two games alone, and that it gives no word
+    weak = made([0.04, 0.06, 0.002, 0.008], [0.16, 0.18, 0.1, 0.16])        # 0.0275 on average, the first two 0.05
+    cases = [([0.00499] * 4, WORKS, WORKS, "just under 0.005"), ([0.0051] * 4, None, None, "just over 0.005"), ([0.01375] * 4, None, None, "at half"), ([0.0138] * 4, CARRIES_NOT, None, "just over half; the two alone are under half of theirs"),
+             ([0.0, 0.0, 0.02, 0.02], None, WORKS, "the fault moves to the other two"), ([0.024, 0.024, 0.001, 0.001], None, None, "just under half of the two's own"), ([0.026, 0.026, 0.0, 0.0], None, CARRIES_NOT, "just over half of the two's own"), ([0.04, 0.06, 0.002, 0.008], CARRIES_NOT, CARRIES_NOT, "nothing moves")]
+    for looks, whole, two, why in cases:
+        x = beside_itself(weak, made(looks, [0.1] * 4), ["g0", "g1"])
+        say(x["all"]["sentence"] == whole and x["two"]["sentence"] == two and ("sentence" in x["two_say_else"]) == (whole != two), f"look, {why}: {x['all']['0.045']['look']:.5f} -> {x['all']['0.25']['look']:.5f}: {x['all']['sentence'] or 'only the numbers'}; the two {x['two']['0.045']['look']:.5f} -> {x['two']['0.25']['look']:.5f}: {x['two']['sentence'] or 'only the numbers'}")
+    x = beside_itself(weak, made([0.01] * 4, [0.1, 0.1, 0.3, 0.3]), ["g0", "g1"])
+    say(x["two_say_else"] == ["error"] and "word" not in json.dumps(x) and "row" not in json.dumps(x), f"whole error rises over all and falls in the two: they say something else in {x['two_say_else']}; no word, no row")
+    strong = made([0.02, 0.0, 0.0, 0.0], [0.1] * 4, 0.0)
+    for r in strong[2:]:
+        r.update(back=0, still=0, look_sunk=r["look"])
+    x = beside_itself(weak, strong, ["g0", "g1"])
+    say(x["by_game"]["g1"]["0.25"]["back"] is None and abs(x["all"]["0.25"]["back"] - 0.1) < 1e-12 and abs(x["all"]["0.25"]["back45"] - 0.2) < 1e-12 and x["all"]["0.25"]["by_sunk"] == 0 and abs(x["by_game"]["g0"]["0.25"]["look"] - 0.02) < 1e-12, "no sunk move in a game: no rate there, and the pooled ones hold; seeds averaged")
+    show_look(x)
+    # 4: from files. Stored runs of used dice games pose as the new network
     games = K.GATE["dice"]
     files = lambda arm: lambda game: K.stored(game, arm)                    # noqa: E731
     old = {a: runs_of(games, files(b), a, p) for a, b, p in (("plain", "P", 0.045), ("table", "tP", 0.045))}
@@ -292,8 +346,12 @@ def check():
         new, plain, table = runs_of(there, files(pose), "ATT", pull, files("P")), *([r for r in x if r["game"] in there] for x in old.values())
         for r in new + plain + table:
             r["kl_a_pass"] = 1.0                                            # those topics didn't write it down
-        v = verdicts(new, plain, table, None, good, "1x20", pose != "P")
+        v = verdicts(new, plain, table, good, "1x20", pose != "P")
         say(v["at_045"]["word"] in want and (pose != "P" or max(abs(y - 1) for k in ("look_over_plain", "error_over_plain") for y in v["at_045"][k]) < 1e-12 and abs(v["beside_045"]["won"]) < 1e-12), f"stored {pose} of {len(there)} used games as the new network: \"{v['at_045']['word']}\", look {v['at_045']['look']:.4f}, error {v['at_045']['error']:.4f}, against the plain network {v['beside_045']['won']:+.4f}")
+        if pose == "S2":                                                    # topic 72's networks at 0.045 and F8's at 0.25, used games
+            x = beside_itself([r | dict(won=0.0) for r in plain], new, there[:2])      # against itself: 0
+            show_look(x)
+            say(abs(x["all"]["0.045"]["look"] - np.mean([r["look"] for r in plain])) < 1e-12 and x["all"]["0.25"]["look"] == v["at_045"]["look"], f"the look from files, plain networks of used games: {x['all']['sentence'] or 'only the numbers'}")
         g = R.Game(K.file(there[0]))
         q = R.policies(files(pose)(there[0]), g)["avg", 1, 1000]
         n, _, lead = g.look(q)
