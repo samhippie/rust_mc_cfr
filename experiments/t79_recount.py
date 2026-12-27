@@ -1,6 +1,6 @@
 """Topic 79, the coordinator's own code, second part: every reading of the plan from the kept policies, and the plan's lines. Written before the first run; readers from t79_own.py and t83_own.py, nothing from t79_core.py or t79_read.py.
     python experiments/t79_recount.py known               the plan's table "Known" from stored runs, to try the code
-    python experiments/t79_recount.py parts FOLDER        FOLDER/GAME-ARM.f64 and .json -> C:/.../scratchpad/b11/t79-own.csv (a row a game, arm and seed)
+    python experiments/t79_recount.py parts FOLDER [WORD] FOLDER/GAME-ARM.f64 and .json -> C:/.../scratchpad/b11/t79-own.csv (a row a game, arm and seed); with WORD only the files with it in their names, into a file of its own
     python experiments/t79_recount.py lines               the words from that file
     python experiments/t79_recount.py gate FOLDER         back / (back + still stuck) after 100 and 200 passes from the stored start"""
 import glob, json, os, re, sys
@@ -52,10 +52,10 @@ if A[1:2] == ["known"]:
         print(name, len(R), pd.DataFrame(R).mean().round(4).to_dict(), flush=True)
 if A[1:2] == ["parts"]:
     rows = []; games = {Path(f).stem: f for d in ("t79/games", "t79/trees", "t61/games", "t69/games") for f in glob.glob(str(H / d / "*.json"))}
-    for f in sorted(x for x in glob.glob(A[2] + "/*.f64") if "noluck" not in x):
+    for f in sorted(x for x in glob.glob(A[2] + "/*.f64") if "noluck" not in x and (len(A) < 4 or A[3] in x)):
         game, arm = re.match(r"(.+?)-(t?[A-Z].*)$", Path(f).stem).groups(); g = T.Game(games[game]); s = policies(g, f[:-4]); P = policies(g, f"{A[2]}/{game}-P"); pull = {"S1": .1, "S2": .25}.get(arm.lstrip("t")[:2], .045)
         for seed in sorted({k[1] for k in s}): rows.append(dict(game=game, family="dice" if "dice" in game else "cards", arm=arm, seed=seed, **one(g, s, seed, pull, P.get(("avg", seed, 1000)))))
-    pd.DataFrame(rows).to_csv(OUT, index=False); print(len(rows), "runs")
+    pd.DataFrame(rows).to_csv(OUT if len(A) < 4 else OUT.with_name(f"t79-own-part-{A[3]}.csv"), index=False); print(len(rows), "runs")
 if A[1:2] == ["lines"]:
     d = pd.read_csv(OUT); x = d.groupby(["family", "game", "arm"]).mean(numeric_only=True); print(d.groupby(["family", "arm"]).mean(numeric_only=True).round(4).to_string()); e = np.log(x.error.unstack("arm")); f = e.index.get_level_values("family"); fam = e.groupby("family").mean(); S = {k: min((a for a in ("S1", "S2") if a in fam and np.isfinite(fam.loc[k, a])), key=lambda a: fam.loc[k, a]) for k in fam.index}; better = np.array([e.loc[i, S[i[0]]] for i in e.index]); print("the better S that ran:", S)
     for k in fam.index:                                                     # amendment 10 and its answer: does the family's second pull have to run?
