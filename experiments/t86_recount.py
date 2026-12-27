@@ -10,7 +10,7 @@ for f in sorted(Path(HOME, "games").glob("*.json")):
     g = L.Game(f); fam = "dice" if "dice" in f.stem else "signal" if "signal" in f.stem else "poker"
     for a, want in ARMS.items():
         for more in ("", "-more"):
-            stem = f"{HOME}/parts/{f.stem}-{a}{more}"
+            stem = f"{HOME}/parts/{f.stem.replace('thin_', 'thin-')}-{a}{more}"
             if not os.path.exists(stem + ".json"): assert more and not (fam == "dice" and a in ("A", "B2")), stem; continue
             o, x = L.plays(stem, g); assert (o["alpha"], o["every"], o["share"]) == want and (o["rate"], o["end"], o["games"], o["touch"], o["clip"], o["avg"], o["avg_from"], o["noise"]) == (.002, .1, 2000, 1, .2, .99, 200, 1) and not o.get("brake") and not o.get("turned"), (stem, o); hold = want[1]
             for s in sorted({k[1] for k in x}):
