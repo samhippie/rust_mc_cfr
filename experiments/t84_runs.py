@@ -6,6 +6,7 @@
     python experiments/t84_runs.py run       the branches in the plan's order. Refuses unless tests, trunks and price allow it
     python experiments/t84_runs.py finite    whether any part or trunk has a number that isn't finite
     python experiments/t84_runs.py settings  whether every part there has the plan's settings, passes, start and kept policies
+    python experiments/t84_runs.py long      amendment 2: KS1, stays and N for 1,000 passes on all six games -> t84/long, each checked against its branch of 300 passes (t84_repeat.py). Stops at the first that doesn't repeat it
     python experiments/t84_runs.py status
 
 Arms and files: t84_core.py. What is there isn't made again. The machine part is t71_core.py's: idle priority, logical processor 22, one process at a time under the exclusive lock on lock22, t84/STOP looked for before each piece,
@@ -24,7 +25,7 @@ import t71_core as M
 import t84_core as K
 
 BEFORE, ASK, MOST = 1_080, 3_600, 4_500                                     # core-seconds: until the branches begin; over which price the coordinator is asked before they do; the end of everything
-M.BUDGET["t84"] = BEFORE if sys.argv[1:] and sys.argv[1] in ("pin", "tests", "time") else ASK      # MOST minus ASK is kept for the four fresh bets
+M.BUDGET["t84"] = BEFORE if sys.argv[1:] and sys.argv[1] in ("pin", "tests", "time") else ASK if sys.argv[1:] == ["run"] else MOST      # MOST minus ASK was kept for four fresh bets; amendment 2 gives it to `long`
 M.use("t84")
 assert M.HOME == K.HOME
 HERE, BIN = M.ROOT / "experiments", K.HOME / "bin"
@@ -202,6 +203,29 @@ def run():
     print(f"all {len(parts())} parts are there")
 
 
+LONGER = [(b, a) for a in ("KS1", "stays", "N") for b in K.BETS]
+KEPT_LONG, SAVED_LONG = sorted({0, *range(100, 1001, 100), 260, 280, 290, 960, 980, 990}), [K.LONG, K.FULL]
+
+
+def long():
+    ready()
+    said, price = K.HOME / "tests/long.json", read(K.HOME / "price.json")
+    done = read(said) if said.exists() else {}
+    each = {a: price["beside"][a] + K.FULL / 20 * price["twenty_passes"][a] for a in ("KS1", "stays", "N")}
+    todo = [x for x in LONGER if K.name(*x) not in done]
+    print(f"{len(todo)} parts to do, about {sum(each[a] for _, a in todo):.0f} core-seconds", flush=True)
+    for bet, arm in todo:
+        n = K.name(bet, arm)
+        train(K.HOME / "long" / n, 1.15 * each[arm], job_of(bet, arm) | dict(passes=K.FULL, keep=KEPT_LONG, save=SAVED_LONG))
+        p, _ = call(f"repeat {n}", 5, HERE / "t84_repeat.py", *(str(K.HOME / x / n).replace("\\", "/") for x in ("long", "parts")), may_fail=True)
+        print(f"    {n} up to pass 300: {p.stdout.strip()}{p.stderr[-2000:]}", flush=True)
+        if p.returncode:
+            sys.exit("this part doesn't repeat its branch of 300 passes; nothing more is run")
+        done[n] = p.stdout.strip()
+        save(said, done)
+    print(f"all {len(LONGER)} long parts are there and repeat the first 300 passes")
+
+
 def settings():
     """Read from the files of the parts themselves"""
     bad = []
@@ -219,18 +243,18 @@ def settings():
 
 
 def finite():
-    names = [PARTS / K.name(*x) for x in parts()] + sorted({p.with_suffix("") for p in (K.HOME / "trunks").glob("*.pt")})
+    names = [PARTS / K.name(*x) for x in parts()] + [K.HOME / "long" / K.name(*x) for x in LONGER if (K.HOME / "long" / f"{K.name(*x)}.csv").exists()] + sorted({p.with_suffix("") for p in (K.HOME / "trunks").glob("*.pt")})
     said, _ = call("finite", 40, BIN / "t84_learn.py", "finite", *names)
     print(said.splitlines()[0])
     return said.startswith("not finite: 0 of")
 
 
 def status():
-    print(f"{len(parts()) - len(missing())} of {len(parts())} parts there; {M.spent():.0f} core-seconds of {ASK}, and {MOST - ASK} kept for the fresh bets")
+    print(f"{len(parts()) - len(missing())} of {len(parts())} parts there; {M.spent():.0f} core-seconds of {MOST}; {sum((K.HOME / 'long' / f'{K.name(*x)}.csv').exists() for x in LONGER)} of {len(LONGER)} long parts")
 
 
 if __name__ == "__main__":
-    calls = dict(pin=pin, tests=tests, time=time_, run=run, finite=finite, settings=settings, status=status)
+    calls = dict(pin=pin, tests=tests, time=time_, run=run, long=long, finite=finite, settings=settings, status=status)
     if len(sys.argv) != 2 or sys.argv[1] not in calls:
         sys.exit(__doc__)
     M.begin(sys.argv[1])
