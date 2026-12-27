@@ -10,7 +10,7 @@
     python experiments/t89_part2_runs.py status
 
 Arms, bets and files: t89_part2_core.py. What is there isn't made again. The machine part is t71_core.py's: idle priority, logical processor 20, one process at a time under the exclusive lock on lock20, STOP in t89/part2 looked for before
-each piece, core-seconds of everything started in t89/part2/cpu.jsonl. Tests and look had 300 core-seconds (284 used). After the look the coordinator set 3,300 for all of part 2 (a part costs 71), and a stop when the first game's five parts
+each piece, core-seconds of everything started in t89/part2/cpu.jsonl. Tests and look had 300 core-seconds (284 used). After the look the coordinator set 3,300 for all of part 2 (a part costs 71; 3,400 from the after-checks on, when parts had become dearer), and a stop when the first game's five parts
 come to more than 390.
 """
 
@@ -27,7 +27,7 @@ sys.dont_write_bytecode = True
 import t71_core as M
 import t89_part2_core as K
 
-ALL, DEAR, GAME, GATES = 3_300, 65, 390, 100                                # core-seconds: everything; a part whose price is to be told first; the first game's five parts; the gates
+ALL, DEAR, GAME, GATES = 3_400, 65, 390, 100                                # core-seconds: everything; a part whose price is to be told first; the first game's five parts; the gates
 TOPIC = "t89/part2"
 M.BUDGET[TOPIC], M.CORE, M.LOCK = ALL, 20, M.DATA / "lock20"
 M.use(TOPIC)
