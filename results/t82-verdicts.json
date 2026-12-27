@@ -1,0 +1,125 @@
+{
+ "build": "2x16",
+ "network": "the network with two layers of attention",
+ "at_045": {
+  "look": 0.027627328485000196,
+  "look_by_game": {
+   "liars-dice:4+skew:0.5:13341+noise:0.02:13341": 0.03945306684378204,
+   "liars-dice:4+skew:0.5:42085+noise:0.02:42085": 0.061950331493543884,
+   "liars-dice:4+skew:0.5:72887+noise:0.02:72887": 0.0016720213712488035,
+   "liars-dice:4+skew:0.5:87218+noise:0.02:87218": 0.00743389423142605
+  },
+  "error": 0.15131379882198975,
+  "look_over_plain": [
+   0.33947284556027385,
+   0.054859812638255796,
+   2.100659979148874
+  ],
+  "error_over_plain": [
+   0.7751379344489036,
+   0.41076254031802484,
+   1.4627400467348481
+  ],
+  "error_over_table": [
+   5.851370502829823,
+   1.97372968041551,
+   17.347125648016313
+  ],
+  "by_sunk": 0.8459614442649513,
+  "word": "another"
+ },
+ "beside_045": {
+  "runs": 8,
+  "bad_look": {
+   "new": 4,
+   "plain": 7,
+   "table": 0
+  },
+  "twice_plain": 1,
+  "kl_over_plain": [
+   1.1831976694858495,
+   1.0199218913800245,
+   1.3726117038065608
+  ],
+  "won": 0.0009538852040317787,
+  "new": {
+   "error": 0.15131379882198975,
+   "error_last": 0.23802918927857275,
+   "look": 0.027627328485000192,
+   "look_sunk": 0.023371654706353,
+   "asked": 54.875,
+   "sunk": 25.25,
+   "kl_a_pass": 0.003002067593175,
+   "back": 17,
+   "still": 50,
+   "back_rate": 0.2537313432835821
+  },
+  "plain": {
+   "error": 0.2132255644024453,
+   "error_last": 0.3424549108031988,
+   "look": 0.04438486830488177,
+   "look_sunk": 0.030674131805087552,
+   "asked": 51.0,
+   "sunk": 24.625,
+   "kl_a_pass": 0.0025008043803875,
+   "back": 15,
+   "still": 52,
+   "back_rate": 0.22388059701492538
+  },
+  "table": {
+   "error": 0.03018357409577493,
+   "error_last": 0.05394853397070769,
+   "look": 0.0012144318764237272,
+   "look_sunk": 0.00027761692788812447,
+   "asked": 32.75,
+   "sunk": 2.25,
+   "kl_a_pass": 0.00045503575662337497,
+   "back": 2,
+   "still": 4,
+   "back_rate": 0.3333333333333333
+  }
+ },
+ "fit": {
+  "aims_error": 0.011851106954829965,
+  "new": 0.01432688440489674,
+  "new_by_seed": [
+   0.015013890847749012,
+   0.013639877962044467
+  ],
+  "plain": 0.01213509619953737,
+  "plain_by_seed": [
+   0.014271447427123246,
+   0.009998744971951495
+  ]
+ },
+ "plain_look": 0.04438486830488176,
+ "row": "another, not run",
+ "sentences": [
+  "The network with two layers of attention loses good moves in some games and hardly in others: by looking ahead it is beaten for less than half of what plain layers lose, but its whole error stays. Say where it errs (below)",
+  "This is about the package: the network with two layers of attention differs from plain layers in its shared heads, norms, paths around each layer, vectors for places, bounded value, start, and step at the same rate. It can't name attention or any other part"
+ ],
+ "where": {
+  "new": {
+   "1 in 100 games or more": 0.04013942987158055,
+   "1 in 1,000": 0.0006042488948638243,
+   "1 in 10,000": 0.00021094448817857912,
+   "less": 4.9627886835940015e-05
+  },
+  "plain": {
+   "1 in 100 games or more": 0.04586114437895348,
+   "1 in 1,000": 0.001426309936641879,
+   "1 in 10,000": 0.0003488290592570719,
+   "less": 0.00010371615490963325
+  },
+  "table": {
+   "1 in 100 games or more": 0.004763193930020427,
+   "1 in 1,000": 0.0011622096304756103,
+   "1 in 10,000": 8.53861858484985e-05,
+   "less": 7.25648504250928e-05
+  }
+ },
+ "readings": {
+  "t79_read.py": "f63afe3648d44e25729b0f81086c22b1f805ff5637eeb007bce9f5771d0758b1",
+  "t79_core.py": "b77ace8655aee0ca3bc8671de23b044ad612a9833dbaf9491be9cb22bb1adc48"
+ }
+}

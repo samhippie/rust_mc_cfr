@@ -80,14 +80,17 @@ THEN = {
     ("none", None): "{Net} loses no good moves worth the name: in dice our warnings belong to plain layers. The wiki gets that scope after a second family (cards)",
     ("another", None): "{Net} errs, but not by losing good moves: say where it errs, by common and rare places (below). Suspect the code or the rate first",
 }
+# "Another" has two ways, and the sentence above is true only of the first (look over 0.5, but not by sunk moves). This one, for the second (look at most 0.5, error over 0.67), was written on 2026-12-26 AFTER the result was read, because
+# the old sentence was false there. The word and the lines are as they were before any run
+SECOND_WAY = "{Net} loses good moves in some games and hardly in others: by looking ahead it is beaten for less than half of what plain layers lose, but its whole error stays. Say where it errs (below)"
 WAITS = {"the same": "{Net} loses good moves, too. Pull 0.25 on the first two games by number is next", "less": "{Net} loses fewer good moves than plain layers. Pull 0.25 on the first two games by number is next"}
 NO_BOT = "For the bot this is no all-clear: its positions never return, here all do. {Net} only takes away a reason to worry that came from plain networks"
 SCOPE = "This is about the package: {net} differs from plain layers in its shared heads, norms, paths around each layer, vectors for places, bounded value, start, and step at the same rate. It can't name attention or any other part"
 PLAIN_TOO = "No verdict on {net}: the plain networks' look-ahead win is {look:.4f} on average in the fresh games, under 0.02. There is no fault to compare with"
 
 
-def sentences(at045, at025, plain_look, far, fit, build):
-    """-> (row, sentences). at045, at025: words, None if not run; far: how many times as far a pass; fit: whole error after the fit by network, None if it hasn't run. Every sentence names the network as amendment 8 and the plan want it"""
+def sentences(at045, at025, plain_look, far, fit, build, second=False):
+    """-> (row, sentences). second: "another" at 0.045 by its second way. at045, at025: words, None if not run; far: how many times as far a pass; fit: whole error after the fit by network, None if it hasn't run. Every sentence names the network as amendment 8 and the plan want it"""
     net = NAMES[build]
     fill = lambda text, **more: text.format(net=net, Net=net[0].upper() + net[1:], **more)      # noqa: E731
     out, row = [], None
@@ -103,9 +106,9 @@ def sentences(at045, at025, plain_look, far, fit, build):
     if at025 == "another":
         row, text = "any, another", "{Net} errs at pull 0.25 in another way than by losing good moves: suspect the code"
     elif (at045, at025) in THEN:
-        row, text = f"{at045}, {at025 or 'not run'}", THEN[at045, at025]
+        row, text = f"{at045}, {at025 or 'not run'}", SECOND_WAY if at045 == "another" and second else THEN[at045, at025]
     elif at045 in ("none", "another"):                                      # 0.25 was run without need
-        row, text = f"{at045}, not run", THEN[at045, None]
+        row, text = f"{at045}, not run", SECOND_WAY if at045 == "another" and second else THEN[at045, None]
     else:
         row, text = f"{at045}, waits for pull 0.25", WAITS[at045]
     out.append(fill(text))
@@ -191,7 +194,7 @@ def verdicts(new, plain, table, strong, fit, build, quietly=False):
         games = {r["game"] for r in strong}
         out["at_025"], out["beside_025"] = word(strong, mine(plain, games), mine(table, games)), beside(strong, mine(plain, games), mine(table, games))
     plain_look = float(np.mean(list(by_game(plain, "look").values())))
-    out["plain_look"], (out["row"], out["sentences"]) = plain_look, sentences(w["word"], out["at_025"]["word"] if strong else None, plain_look, b["kl_over_plain"][0], fit, build)
+    out["plain_look"], (out["row"], out["sentences"]) = plain_look, sentences(w["word"], out["at_025"]["word"] if strong else None, plain_look, b["kl_over_plain"][0], fit, build, w["look_over_plain"][0] <= 0.5)
     out["where"] = {n: {k[6:]: float(np.mean([r[k] for r in x])) for k in x[0] if k.startswith("gain: ")} for n, x in (("new", new), ("plain", plain), ("table", table))}
     if not quietly:
         show("Pull 0.045, " + NAMES[build], w, b)
@@ -220,7 +223,7 @@ def main():
     out = verdicts(new, plain, table, strong, fitted(X.FITS, build), build)
     out["readings"] = {n: C.sha(C.ROOT / "experiments" / n) for n in ("t79_read.py", "t79_core.py")}
     C.table(C.RESULTS / "t82-runs.csv", new + (strong or []) + plain + table)
-    C.write(C.RESULTS / "t82-verdicts.json", json.dumps(out, indent=1))
+    C.write(C.RESULTS / "t82-verdicts.json", json.dumps(out, indent=1, default=lambda x: x.item()))
 
 
 # ---------------------------------------------------------------- made-up results
@@ -259,11 +262,12 @@ def check():
     b = beside(x, plain, table)
     say(b["bad_look"] == dict(new=8, plain=8, table=0) and b["twice_plain"] == 1, f"bad cases counted: {b['bad_look']}, over twice the plain network's error {b['twice_plain']}")
     # 2: every row, with the words made from numbers
-    kinds = {"the same": ([0.05] * 4, [0.2] * 4, 0.6), "less": ([0.012] * 4, [0.1] * 4, 0.6), "none": ([0.002] * 4, [0.05] * 4, 0.2), "another": ([0.05] * 4, [0.2] * 4, 0.1)}
+    kinds = {"the same": ([0.05] * 4, [0.2] * 4, 0.6), "less": ([0.012] * 4, [0.1] * 4, 0.6), "none": ([0.002] * 4, [0.05] * 4, 0.2), "another": ([0.05] * 4, [0.2] * 4, 0.1), "another, second way": ([0.012] * 4, [0.2] * 4, 0.6)}
     good, bad = dict(new=0.03, plain=0.02), dict(new=0.2, plain=0.02)
     rows = [("the same", None, good, "the same, waits for pull 0.25", "pull 0.25 on the first two"), ("the same", "none", good, "the same, none", "warning and remedy hold"), ("the same", "less", good, "the same, less", "warning and remedy hold"),
             ("the same", "the same", good, "the same, the same", "the remedy doesn't carry over"), ("less", None, None, "less, waits for pull 0.25", "pull 0.25 on the first two"), ("less", "none", None, "less, none", "but not enough"),
-            ("less", "the same", good, "less, the same", "the pull adds little"), ("less", "less", good, "less, less", "the pull adds little"), ("none", None, None, "none, not run", "belong to plain layers"), ("another", None, good, "another, not run", "by common and rare places"),
+            ("less", "the same", good, "less, the same", "the pull adds little"), ("less", "less", good, "less, less", "the pull adds little"), ("none", None, None, "none, not run", "belong to plain layers"), ("another", None, good, "another, not run", "errs, but not by losing good moves: say where it errs, by common and rare places"),
+            ("another, second way", None, good, "another, not run", "loses good moves in some games and hardly in others"),
             ("the same", "another", good, "any, another", "suspect the code"), ("less", "another", good, "any, another", "suspect the code"), ("the same", None, None, "waits for the fit", "only once the fit"), ("another", None, None, "waits for the fit", "only once the fit"),
             ("the same", "none", bad, "no verdict: can't hold good play", "too small or wrongly built"), ("another", None, bad, "no verdict: can't hold good play", "too small or wrongly built"), ("the same", None, dict(new=0.2, plain=0.2), "no verdict: the aim or the fit", "the aim or the fit is at fault"),
             ("less", "none", bad, "less, none", "but not enough"), ("none", None, bad, "none, not run", "belong to plain layers")]
@@ -273,7 +277,7 @@ def check():
             strong = None if then is None else made(*kinds[then])[:4]
             v = verdicts(new, plain, table, strong, fit, build, True)
             named = all(NAMES[build] in s.lower() for s in v["sentences"]) and not any(NAMES[b] in s.lower() for s in v["sentences"] for b in X.BUILDS if b != build)
-            say(v["at_045"]["word"] == first and v["row"] == row and words.lower() in v["sentences"][0].lower() and named and json.dumps(v), f"row \"{row}\" ({first}; {then}; fit {fit and fit['new']}): every sentence says \"{NAMES[build]}\": {v['sentences'][0]}")
+            say(v["at_045"]["word"] == first.split(",")[0] and v["row"] == row and words.lower() in v["sentences"][0].lower() and named and json.dumps(v), f"row \"{row}\" ({first}; {then}; fit {fit and fit['new']}): every sentence says \"{NAMES[build]}\": {v['sentences'][0]}")
         for kl, there in ((2.9e-3, False), (3.1e-3, True)):
             v = verdicts(made(*kinds["the same"], kl), plain, table, None, good, build, True)
             say(any("With this rate" in s for s in v["sentences"]) == there, f"moves play {kl / 1e-3:.1f} times as far a pass: {'says' if there else 'does not say'} \"with this rate\"")
