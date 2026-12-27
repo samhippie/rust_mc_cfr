@@ -1,4 +1,4 @@
-"""Topic 85, the coordinator's reading by the plan's lines and amendments 1 and 2, written before the first run.
+"""Topic 85, the coordinator's reading by the plan's lines and amendments 1 to 3, written before the first run.
     python experiments/t85_recount.py [HOME]        HOME (else t85) has parts and games; stored: S with 5 ranks from t64 and t87, S and KS with 20 ranks from t64 and b11-f14
 Value of a run: averaged weights, mean of passes 800, 900 and 1,000, both seats, share of the payoff range; of a cell: mean of its seeds' logs. Bands 90% t over games."""
 import os, sys
@@ -40,6 +40,9 @@ for v in ("error", "last"):
     print(f"thin practice decides: (KS over S, thin) over (KS over S, thick) {L.text(a)} {say(one)}"); print(f"the three first: KS over S, thin {L.text(b)}, games over 1.15: {worse} {say(two)} | thick {show(f.thick)}")
     for k in ("signal", "leduc"): z = f[kind == k]; print(f"   {k}: thin {show(z.thin)}, thick {show(z.thick)}, ratio {show(z.thin - z.thick)}")
     print(f"many places decide: (KS over S, 5 ranks) over (KS over S, 20 ranks), 2,000 games {L.text(c)} {say(three)} | KS over S: 5 ranks {show(p['five few'])}, 20 ranks {show(p['twenty few'])}, 5 ranks at 50,000 {show(p['five many'])}"); print(f"   beside, poker with 5 ranks: 2,000 over 50,000 {show(p['five few'] - p['five many'])}")
+    if v == "error":                                                      # amendment 3
+        q, k = L.band(p["five few"] - p["five many"]), L.band(p["five few"])[0]; few = q[0] <= .8 and q[2] < 1
+        print("   SAYS:", "many places " + ("DECIDE" if k > .85 else "ADD TO IT") if three == "YES" else "", "| no, no: " + ("few games, but only in poker" if few else "the kind of game") if one == three == "NO" else "", "| words:", one, two, three)
     x = d.pivot_table(index=["kind", "ways", "arm", "game"], columns="seed", values=v); print("   luck of a run, sd of log:", ((np.log(x[1] / x[2]) ** 2 / 2).groupby(["kind", "ways", "arm"]).mean() ** .5).round(2).to_dict())
 print("\nshare of the ask in 100 passes, the target stands; error's parts, averaged weights: under 0.1%, to 0.5%, to 10%, more")
 for (k, w, a), z in d.groupby(["kind", "ways", "arm"]): print(f"  {k:7s}{w:11s}{a:3s} {z.share.mean():.2f} {z.stands.mean():.2f} | " + " | ".join(f"way {q} " + " ".join(f"{z[f'error_{q}{i}'].mean() / z.error.mean():.2f}" for i in range(4)) for q in "AB"))
