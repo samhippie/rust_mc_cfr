@@ -269,6 +269,18 @@ def tries():
             print(f"lowest {letter}: {min(mine, key=mine.get)}")
 
 
+def way_back(counts, arm):
+    """The gate's line in one family: counts = {arm: [(back, still) a game]} with P's. A rate a game, averaged; the pooled rate beside; no verdict if the two fall on different sides"""
+    rate = {}
+    for a, x in counts.items():
+        each = [b / (b + s) if b + s else None for b, s in x]
+        real = [e for e in each if e is not None]
+        rate[a] = (np.mean(real) if real else math.nan, sum(b for b, _ in x) / max(1, sum(b + s for b, s in x)), each, sum(b + s for b, s in x))
+    sides = [x >= 0.5 and x >= 2 * y for x, y in zip(rate[arm][:2], rate["P"][:2])]
+    none = not rate[arm][3]
+    return dict(mean=float(rate[arm][0]), pooled=float(rate[arm][1]), of=rate[arm][3], by_game=rate[arm][2], P=[float(x) for x in rate["P"][:2]], P_of=rate["P"][3], verdict="nothing to read" if none else "way back" if all(sides) else "none" if not any(sides) else "no verdict")
+
+
 def gates():
     rows, verdict = [], {}
     for family, names in K.GATE.items():
@@ -418,9 +430,9 @@ def main():
             share = lambda b: sum(pick(b, "sunk")) / max(1, sum(pick(b, "asked")))      # noqa: E731
             v["sunk_share"], v["sunk_share_P"] = share(a), share("P")
             v["shallow"] = v["sunk_share"] <= 0.5 * v["sunk_share_P"]
-            rate = {b: (sum(pick(b, "back")) / max(1, sum(pick(b, "back") + pick(b, "still"))), sum(pick(b, "back") + pick(b, "still"))) for b in (a, "P")}
-            v["way_back_rate"], v["way_back_rate_P"] = rate[a], rate["P"]
-            v["way_back"] = rate[a][0] >= 0.5 and rate[a][0] >= 2 * rate["P"][0]
+            v["way_back_by_family"] = {f: way_back({b: [(sum(r["back"] for r in rows if r["arm"] == b and r["game"] == n), sum(r["still"] for r in rows if r["arm"] == b and r["game"] == n)) for n in of[f]] for b in (a, "P")}, a) for f in of}
+            said = {f: x["verdict"] for f, x in v["way_back_by_family"].items()}
+            v["way_back"] = said["cards"] if said["cards"] == said["dice"] else said["dice"]      # dice decide, as in the gate
             if {"S1", "S2"} <= set(complete) and a not in ("S1", "S2"):
                 better = {f: min(("S1", "S2"), key=lambda x: geometric([value[x, n] for n in of[f]])) for f in of}      # noqa: B023, by whole error
                 v["better_pull"], v["better_pull_by_family"] = beside(a, better), {f: beside(a, {f: better[f]}) for f in of}

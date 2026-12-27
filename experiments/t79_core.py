@@ -22,7 +22,7 @@ import time
 sys.dont_write_bytecode = True
 import t71_core as C
 
-C.BUDGET["t79"] = 2.5 * 3600                                               # amendment 14
+C.BUDGET["t79"] = 3.0 * 3600                                               # the coordinator's word of 2026-12-26, 19:41: F and the second stronger pull stay
 C.use("t79")
 HOME, DATA, BIN = C.HOME, C.DATA, C.HOME / "bin"
 PARTS, TRIES, GATES, TESTS, TREES = (HOME / x for x in ("parts", "tries", "gates", "tests", "trees"))
