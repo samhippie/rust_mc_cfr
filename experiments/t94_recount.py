@@ -1,5 +1,5 @@
 """Topic 94, "Does better credit still pay under a battle's luck?", the coordinator's reading by the plan and its amendments, written before any run of the topic. Own count of errors, guesses and prices (b12_lib, b13_lib), nothing taken from the helper's gates
-    python t94_recount.py look     2-2-3 (used): prices, scatter, V's guesses, and L0's, L75's and V's course without a line
+    python t94_recount.py look     2-2-3 (used): prices, scatter and V's guesses alone, no error of a player
     python t94_recount.py          the fresh bets (all in HOME/parts; every arm has to be whole)
     python t94_recount.py try      stand-ins on the eight used bets, no coin: topic 89's P-short, P-long, A, B, C, D and F23's ten in the arms' places, so that every line below runs. Its words mean nothing
 END: mean exact error of passes 960, 980, 1,000, latest weights. BEST: the lowest of passes 100, 200, ... 1,000 (from 100, because the weak pull with guessed credit is best there: amendment). Seeds by geometric mean, 90% t-band on logs over bets.
@@ -37,22 +37,22 @@ for b in BETS:
         o, x = L.plays(stem, g); ALPHA.add(o["alpha"]); m = 0. if MODE == "try" or a.endswith("-n") else COIN
         if MODE != "try": assert all(o[k] == v for k, v in KEYS.items()) and (j["lambda"], j["lambda_value"], j["coin"], o["rounds"]) == (LAM[a], LAM[a], m, 6 if a == "R" else 2) and (j.get("extra") is not None) == (a == "V"), (stem, o)
         for (who, s, t), q in x.items():
-            if t: e, c, A, _ = g.loss(q); rows.append(dict(bet=b, arm=a, seed=s, who=who, t=t, error=e, hole=A[c < 5e-3].sum()))
+            if t and MODE != "look": e, c, A, _ = g.loss(q); rows.append(dict(bet=b, arm=a, seed=s, who=who, t=t, error=e, hole=A[c < 5e-3].sum()))
         for t in SAVED:
             w = M.weights(stem, t)
             for r, s in enumerate((1, 2)):
                 q, V = M.net(g, X, w, r); assert ("net", s, t) not in x or abs(q - x["net", s, t]).max() < 2e-5; W, vis = g.worths(q); k = np.flatnonzero(follows); off = (vis[k] @ (V[k] - (W[k] * q[k]).sum(1)) ** 2 / vis[k].sum()) ** .5; d = dict(bet=b, arm=a, seed=s, t=t, off=off); z = {l: spread_of(g, q, V, l, m) for l in (0., .6, .75, .95, 1.)}
                 S, far = M.sight(g, q, M.credit(g, q, V, j["lambda"])); gate.append(d | dict(first=z[.6][0] / z[0.][0], second=z[.95][0] / z[.75][0], scatter=z[1.][1], bare=spread_of(g, q, V, .6, 0.)[0] / spread_of(g, q, V, 0., 0.)[0], credit_off=far, **{n + v: S[i][u] for i, n in enumerate(("all", "u05")) for u, v in enumerate(("_hole", "_shown"))}))
-d, G = pd.DataFrame(rows), pd.DataFrame(gate); assert len(ALPHA) == 1 or MODE == "try"; PULL = max(ALPHA); LATE = MODE != "try" and PULL == .045; OUT = f"C:/Users/Sam/AppData/Local/Temp/claude/s/442553463234/scratchpad/t94{'-' + MODE if MODE else ''}"; d.to_csv(OUT + "-errors.csv", index=False); G.to_csv(OUT + "-gates.csv", index=False)
+d, G = pd.DataFrame(rows), pd.DataFrame(gate); assert len(ALPHA) == 1 or MODE == "try"; PULL = max(ALPHA); LATE = MODE != "try" and PULL == .045; OUT = f"C:/Users/Sam/AppData/Local/Temp/claude/s/442553463234/scratchpad/t94{'-' + MODE if MODE else ''}"; len(d) and d.to_csv(OUT + "-errors.csv", index=False); G.to_csv(OUT + "-gates.csv", index=False)
 gm = lambda x: float(np.exp(np.log(x).mean())); print(f"pull {PULL}, {len(BETS)} bets {BETS}")
 for a, col, lo, hi in (("L0", "first", 1.6, 2.7), ("L75", "second", 1.4, 2.2)):
     for t in (300, 1000): v = G[(G.arm == a) & (G.t == t)][col]; print(f"GATE price, {a}'s player at pass {t}, {'0.6 over 0' if a == 'L0' else '0.95 over 0.75'}: {gm(v):.2f} ({v.min():.2f} to {v.max():.2f})", "in" if lo <= gm(v) <= hi else "OUTSIDE", f"| without a coin {gm(G[(G.arm == a) & (G.t == t)].bare):.2f}" if a == "L0" else "")
 for a in ARMS: v = G[(G.arm == a) & (G.t == 1000)].scatter; print(f"GATE scatter of a result, {a:6s} {gm(v):.3f} ({v.min():.2f} to {v.max():.2f})", "" if a.endswith("-n") else "in" if .7 <= gm(v) <= .9 else "OUTSIDE")
 for t in SAVED: v = G[G.t == t].groupby(["arm", "bet"]).off.apply(gm).unstack("arm"); r = gm(v.V / v.L0); print(f"GATE guesses at pass {t}: V over L0 {r:.4f}", ("IT ACTED" if r <= .9 else "NO WORD ON LESSONS") if t == 995 else "", "| by bet", (v.V / v.L0).round(2).to_dict(), "| off by", v.mean().round(4).to_dict())
+if MODE == "look": sys.exit()
 N = d[d.who == "net"]; end = N[N.t.isin((960, 980, 1000))].groupby(["bet", "arm", "seed"]).error.mean(); K = N[N.t % 100 == 0]; best = K.groupby(["bet", "arm", "seed"]).error.min(); at = K.loc[K.groupby(["bet", "arm", "seed"]).error.idxmin()].set_index(["bet", "arm", "seed"]).t
 late = lambda who, ts: d[(d.who == who) & d.t.isin(ts)].groupby(["bet", "arm", "seed"]).error.mean()
 print("\nCOURSE, geometric means"); print(N.assign(l=np.log(N.error)).groupby(["arm", "t"]).l.mean().unstack("t").reindex(ARMS).pipe(np.exp).round(4).to_string()); print("best at pass", {a: sorted(at.xs(a, level="arm").tolist()) for a in ARMS}); print("guessed or not, end over the lowest", {a: round(gm(end.xs(a, level="arm") / best.xs(a, level="arm")), 2) for a in ARMS})
-if MODE == "look": sys.exit()
 def ratio(x, u, v): z = np.log(x).groupby(["bet", "arm"]).mean().unstack("arm"); z = z[u] - z[v]; return L.band(z), np.exp(z).round(2).to_dict()
 WORD = {}; passes = lambda q: q[0] <= .9 and q[2] < 1
 for u, v in (("L60", "L0"), ("L95", "L75"), ("V", "L0"), ("R", "L0"), ("L95-n", "L0-n"), ("L95", "L0")):
