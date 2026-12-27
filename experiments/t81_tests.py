@@ -6,6 +6,7 @@
     python t81_tests.py numbers       S, J, Q and the sizes against the draft's stored tables: all 16 dice runs, all 16 Goofspiels, 8 of cards
     python t81_tests.py rest          S with the right odds from an exact answer stays there; S with the foe's answer fixed is the soft step
     python t81_tests.py told          worths told by the state give back S with exact worths; told by both next places they don't
+    python t81_tests.py split         the errors of leading and of other moves by a plain loop (after t81_run.py time)
     python t81_tests.py value         the taught value's file: its aim, its picture of a state, and S with the value that was taught exact worths (after t81_run.py time)
     python t81_tests.py all           every one of them
 Each prints ok or FAIL; the numbers beside them are for the report.
@@ -244,6 +245,33 @@ def told():
             say(f"told by the state, {family} seed {seed}", np.abs(x - S).max() < 1e-9, f"play off by {np.abs(x - S).max():.0e}; ratio {g.perfect(S) / base:.2f}, by the state {g.perfect(x) / base:.2f}, by both next places {g.perfect(y) / base:.2f}")
 
 
+def split():
+    """t81_run.errors by a plain loop over single moves"""
+    for family in K.FAMILIES:
+        game = R.USED[family]
+        c = R.case(game, ("used:P",))
+        g, N = c.g, c.nets["used:P", 1]
+        V = K.kept(K.HOME / "rehearsal/values" / R.name(game, None, None, "taught"))[0]["used:P-1"]
+        got, visits = R.errors(c, ("used:P", 1), ("states", V)), g.visits(N)
+        Q, X, sums = g.worths(N), g.worths(N, ("states", V)), {}
+        for i in range(g.n):
+            legal = [a for a in range(g.A) if g.ok[i, a]]
+            if len(legal) < 2:
+                continue
+            q, x = sum(N[i, a] * Q[i, a] for a in legal), sum(N[i, a] * X[i, a] for a in legal)
+            for a in legal:
+                true, wrong = Q[i, a] - q, (X[i, a] - x) - (Q[i, a] - q)
+                for which in ("move", "lead" if true > 1e-12 else "other"):
+                    for how, w in (("visits", visits[i] / len(legal)), ("alike", 1 / len(legal))):
+                        z = sums.setdefault((which, how), [0.0, 0.0, 0.0, 0])
+                        z[0] += w * wrong ** 2
+                        z[1] += w * true ** 2
+                        z[2] += w
+                        z[3] += 1
+        off = max(max(abs((z[0] / z[2]) ** .5 - got[f"{k}_{h}"]), abs((z[1] / z[2]) ** .5 - got[f"true_{k}_{h}"])) for (k, h), z in sums.items())
+        say(f"errors of leading and other moves, by a loop, {family}", off < 1e-12 and len(sums) == 6, f"off by {off:.0e}; {sums['lead', 'alike'][3]} moves lead, {sums['other', 'alike'][3]} don't")
+
+
 def value():
     # the picture of a state tells all states apart, and the aims are the exact worths
     for family in K.FAMILIES:
@@ -272,22 +300,22 @@ def value():
         say(f"what the trainer draws, {family}", max(np.sqrt((y ** 2).mean()) for y in (*z, both)) < 1.2 and np.abs(z).min(0).max() < 4,
             f"{many.sum()} states that come up 20 times or more in 400,000 games: weight and weighted results are off by {np.sqrt((z[0] ** 2).mean()):.2f} and {np.sqrt((z[1] ** 2).mean()):.2f} of the expected noise in two draws, {np.sqrt((both ** 2).mean()):.2f} together (1 expected); largest {np.abs(z[0]).max():.1f} and {np.abs(z[1]).max():.1f}, in the same state at most {np.abs(z).min(0).max():.1f} both times")
     # S with a value that was taught exact worths, as `time` left it
-    for family in K.FAMILIES:
+    for family, way in (("dice", "caught"), ("dice", "met"), ("cards", "caught"), ("goofspiel", "caught")):
         game = R.USED[family]
         g, N = network(family)
-        x, _ = K.kept(K.HOME / "rehearsal/values" / R.name(game, None, None, "caught"))
+        x, _ = K.kept(K.HOME / "rehearsal/values" / R.name(game, None, None, way))
         T, V, base = g.exact_states(N), x["used:P-1"], g.perfect(N)
         S = g.perfect(g.solved(N)[0]) / base
         C_ = g.perfect(g.solved(N, ("states", V))[0]) / base
         rng, err = np.random.default_rng(5), np.sqrt(((V - T) ** 2).mean())
         noise = [g.perfect(g.solved(N, ("states", T + err * rng.standard_normal(g.states)))[0]) / base for _ in range(3)]
         near = [g.perfect(g.solved(N, ("states", T + s * (V - T)))[0]) / base for s in (0.1, 0.01)]
-        say(f"S with the value taught exact worths, {family}", abs(near[1] - S) < 0.02 and abs(near[0] - S) < 0.1,
+        say(f"S with the value taught exact worths ({way}), {family}", abs(near[1] - S) < 0.02 and abs(near[0] - S) < 0.1,
             f"ratio {C_:.2f}, exact {S:.2f}; its error is {err:.3f} with all states alike, and noise of that size gives {', '.join(f'{z:.2f}' for z in noise)}; a tenth of its error gives {near[0]:.2f}, a hundredth {near[1]:.2f}")
 
 
 if __name__ == "__main__":
-    stages = dict(order=order, code=code, turn=turn, numbers=numbers, rest=rest, told=told, value=value)
+    stages = dict(order=order, code=code, turn=turn, numbers=numbers, rest=rest, told=told, split=split, value=value)
     what = sys.argv[1:] if sys.argv[1:] != ["all"] else list(stages)
     if not what or any(w not in stages for w in what):
         sys.exit(__doc__)

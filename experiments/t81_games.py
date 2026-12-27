@@ -1,7 +1,7 @@
 """Topic 81: its fresh games            (C:/Users/Sam/.venvs/cfr-lab)
 
     python t81_games.py goofspiel       eight Goofspiels, the first four for Part 1, the others to replace one (below); the learner's files -> HOME/games
-    python t81_games.py duel            sixteen duels of four stages for Part 2. Types are looked at before anything is solved
+    python t81_games.py duel            sixteen duels of four stages for Part 2, which was dropped afterwards: they were never scored. Types are looked at before anything is solved
     python t81_games.py weak            after the Goofspiels are trained and the coordinator said go: a game whose PPO networks a perfect answer wins under 0.01 from (mean of both seeds) is dropped, the next one moves up
 All -> results/t81-games.csv, every candidate and what became of it. Dice and cards come from topic 79 (its chosen.csv) and aren't drawn here.
 

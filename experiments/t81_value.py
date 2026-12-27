@@ -1,6 +1,6 @@
 """Topic 81: everything that needs PyTorch            (C:/Users/Sam/.venvs/t29-torch, which has no numpy; t81_run.py packs what goes in and reads what comes out)
 
-    python t81_value.py teach JOB       a value that is told both hands, taught by a network's games (or by exact worths) -> the job's `out`
+    python t81_value.py teach JOB       a value that is told both hands, taught by a network's games (or by exact worths, in two ways) -> the job's `out`
     python t81_value.py own JOB         what stored networks say themselves: the value of each place and the play, by the averaged weights -> the job's `out`
     python t81_value.py drawn JOB       for t81_tests.py: the weight of each state's lessons in 100 passes' games, and the weighted sum of the results; twice, with other seeds
     python t81_value.py train           the fresh Goofspiels' networks (the only command that takes the lock itself; the others run under t81_run.py's) -> HOME/parts/GAME-P and GAME-S2
@@ -10,6 +10,8 @@ THE TAUGHT VALUE. Two hidden layers of 64, GELU, one output: the result as seat 
   by games     each pass 4,000 games of N against itself, 5% of the moves even. Every state in which both have moved learns the game's result, but only if no even move came after it: so that its aim is what it is worth when N plays on.
                (States before an even move are left out, those after it stay, which is what the even moves are for.) A lesson counts 1/0.95 for every move after it, or else short games would count too much.
   by exact     the same network taught the exact worth of every state, each state alike: every round takes all states once
+  by met       exact worths, too, but each state weighs as much as N's games (5% even) meet it: the games without their luck. Every step takes all states with these weights, as if its games were endless; so it has neither the luck of
+               the results nor that of which states come up. As many steps as by games
 200 passes of two rounds of 16 minibatches, Adam, the rate falls in a straight line to a tenth, gradient limit 1, weights averaged with 0.99 a pass from pass 40 on: the lab's trainer in small (there 1,000 passes, average from 200).
 The averaged weights count. Runs of one call are trained side by side and share nothing but the inputs; each has a seed for its start and one for its games.
 """
@@ -116,6 +118,8 @@ def teach(job):
                     place = torch.empty(GAMES, dtype=torch.int64)
                     place[torch.randperm(GAMES, generator=draws[r])] = part
                     parts.append(dealt(place[g], z, v * sign[z], u, S))
+                elif runs[r]["by"] == "met":
+                    parts.append([(torch.arange(S), a["often"][r].float(), (a["exact"][r] * sign).float())] * BATCHES)
                 else:
                     place = torch.empty(S, dtype=torch.int64)
                     place[torch.randperm(S, generator=draws[r])] = torch.arange(S) * BATCHES // S

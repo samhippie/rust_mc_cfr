@@ -52,7 +52,7 @@ if A[1:2] == ["known"]:
         print(name, len(R), pd.DataFrame(R).mean().round(4).to_dict(), flush=True)
 if A[1:2] == ["parts"]:
     rows = []; games = {Path(f).stem: f for d in ("t79/games", "t79/trees", "t61/games", "t69/games") for f in glob.glob(str(H / d / "*.json"))}
-    for f in sorted(glob.glob(A[2] + "/*.f64")):
+    for f in sorted(x for x in glob.glob(A[2] + "/*.f64") if "noluck" not in x):
         game, arm = re.match(r"(.+?)-(t?[A-Z].*)$", Path(f).stem).groups(); g = T.Game(games[game]); s = policies(g, f[:-4]); P = policies(g, f"{A[2]}/{game}-P"); pull = {"S1": .1, "S2": .25}.get(arm.lstrip("t")[:2], .045)
         for seed in sorted({k[1] for k in s}): rows.append(dict(game=game, family="dice" if "dice" in game else "cards", arm=arm, seed=seed, **one(g, s, seed, pull, P.get(("avg", seed, 1000)))))
     pd.DataFrame(rows).to_csv(OUT, index=False); print(len(rows), "runs")
@@ -67,7 +67,7 @@ if A[1:2] == ["lines"]:
 if A[1:2] == ["gate"]:
     # a stuck move at the start: ten visits a pass, 0.08 ahead, under a tenth of its rest (at 0.045, from the play itself). Back after 100 more passes: a tenth of its rest (the arm's usual pull, the reference in force) or more, and not worse
     rows = []; games = {Path(f).stem: f for d in ("t79/games", "t79/trees", "t61/games", "t69/games", "t72/games") for f in glob.glob(str(H / d / "*.json"))}
-    for f in sorted(glob.glob(A[2] + "/*.f64")):
+    for f in sorted(x for x in glob.glob(A[2] + "/*.f64") if "noluck" not in x):
         game, arm = re.match(r"(.+?)-(t?[A-Z].*)$", Path(f).stem).groups(); g = T.Game(games[game]); s = policies(g, f[:-4]); pull = {"S1": .1, "S2": .25}.get(arm, .045)
         for seed in (1, 2):
             q0 = s["last", seed, 0]; n, per, l = g.look(q0); stuck = g.two[:, None] & (n >= 10)[:, None] & (l > .08) & (q0 < T.rest(g, q0, per, .045) / 10); r = dict(family="dice" if "dice" in game else "cards", game=game, arm=arm, seed=seed, stuck=int(stuck.sum()), under_floor=int((stuck & (q0 < 1e-12)).sum()))

@@ -2,7 +2,7 @@
 
     python t81_read.py gate             the gate of Part 1, from the pieces that are there
     python t81_read.py part1            all lines of Part 1 and the plan's tables -> results/t81-scores.csv, t81-errors.csv, t81-verdicts.json
-    python t81_read.py part2            the duels -> the same t81-verdicts.json, from results/t81-duels.csv
+    python t81_read.py part2            the duels -> the same t81-verdicts.json, from results/t81-duels.csv. Part 2 was dropped on 2026-12-26 for lack of budget, before any of it was built
     python t81_read.py rehearsal        the numbers of the used games that `t81_run.py time` left, no words
     python t81_read.py test             every line and every row of the tables on made-up results
 
@@ -15,11 +15,15 @@ WHAT THE PLAN LEFT OPEN, fixed here before any fresh game was scored:
   - J's row (1.25 or more in two families) takes exact worths, as the plan's first table does. Q and SQ are asked with learned worths (taught, else two seats); Q passes if it does with either, and "only Q passes" means that SQ passes
     with neither. Exact worths stand beside.
   - "S fails only if the foe knows my hand": S is harder to beat with some learned worths, and S-known with the same ones isn't. If S fails with all learned worths, the row is read with exact worths and says so.
-  - The run with the value taught by exact worths has four runs a family: at most 0.8, and at most one of the four over 1.25.
+  - The extra run (only if "taught" fails) teaches exact worths in two ways: `caught`, all states alike, and `met`, each state as often as the games meet it. One run a game, so four a family, or two if the budget is short
+    (HOME/cause.json; the text says so): at most 0.8, and at most one run over 1.25. A way passes if it does in two families; each way by itself. Only met: the luck of the games was the trouble. Only caught: the rare states were.
+    If the two seats pass, the extra run says something about the taught value alone, and the solve doesn't stay out.
   - "How far": S with the worths that passed, on the networks with the stronger pull: a geometric mean over 1.5 in two families or more.
 A family with a piece missing has no word. Bands beside: t with 3 degrees over the games' means of the logs, 90%; no line reads them.
 """
 
+import contextlib
+import io
 import json
 import math
 import statistics
@@ -34,7 +38,9 @@ import numpy as np
 
 HARDER, WORSE, FREE, GAINS, EASIER, JUMP, MANY = 0.8, 1.25, 1.0, 6, 1.5, 1.25, 2
 LEARNED = ("taught", "seats")
-CALLED = {"taught": "worths taught with both hands", "seats": "the network's own value from both seats", "exact": "exact worths", "caught": "a value taught by exact worths"}
+CALLED = {"taught": "worths taught with both hands", "seats": "the network's own value from both seats", "exact": "exact worths", "caught": "exact worths taught, all states alike", "met": "exact worths taught, states as often as the games meet them"}
+WAYS = (*R.WORTHS, *R.CAUSES)
+STUDENT = {4: 2.353363, 2: 6.313752}                                        # t, 90% both sides, for 4 and for 2 games
 VERDICTS = C.RESULTS / "t81-verdicts.json"
 
 
@@ -53,8 +59,9 @@ def errors_in(home, games=None):
 
 
 class Table:
-    def __init__(s, rows):
-        s.rows = {}
+    def __init__(s, rows, extra=4):
+        """extra: games a family in the extra run"""
+        s.rows, s.extra = {}, extra
         for r in rows:
             strong = r["arm"].removeprefix("used:") != "P"
             s.rows.setdefault((r["family"], strong, r["worths"], r["player"]), {})[r["game"], r["seed"]] = r
@@ -62,13 +69,13 @@ class Table:
     def cell(s, family, worths, player, strong=False):
         """-> what the lines need; None if runs are missing"""
         x = s.rows.get((family, strong, worths, player), {})
-        want = 4 if worths == "caught" else 8
-        if len(x) != want or len({g for g, _ in x}) != 4:
+        many = s.extra if worths in R.CAUSES else 4
+        if len(x) != (many if worths in R.CAUSES else 8) or len({g for g, _ in x}) != many:
             return None
         logs = {k: math.log(r["perfect"] / r["base"]) for k, r in x.items()}
         m = statistics.fmean(logs.values())
         games = [statistics.fmean(v for (g, _), v in logs.items() if g == name) for name in sorted({g for g, _ in logs})]
-        w = 2.353363 * statistics.stdev(games) / 2
+        w = STUDENT[many] * statistics.stdev(games) / math.sqrt(many)
         return dict(ratio=math.exp(m), low=math.exp(m - w), high=math.exp(m + w), over=sum(v > math.log(WORSE) for v in logs.values()), least=math.exp(min(logs.values())), most=math.exp(max(logs.values())), gains=sum(r["other"] > 0 for r in x.values()),
                     wins=statistics.fmean(r["wins"] for r in x.values()), other=statistics.fmean(r["other"] for r in x.values()), base=statistics.fmean(r["base"] for r in x.values()), gap=max(r["gap"] for r in x.values()), runs=len(x))
 
@@ -104,11 +111,20 @@ def then(t):
         return says
     best = next((w for w in LEARNED if passed[w]), None)
     says.append(("which worths", {"taught": "A value told both hands carries the solve. It returns to the plan: teach one from the bot's stored games, 2v2 first (the user's yes)",
-                                  "seats": "The bot's own value will do, asked from both seats. Test at 2v2 (the user's yes)", None: "It stays out"}[best]))
-    if not passed["taught"]:                                                # the two causes, read as the analysis session fixed it
-        x = t.many(lambda f: t.harder(f, "caught"))
-        says.append(("why taught fails", "not run or not complete" if x is None else "Too few games for the rare states. The solve neither returns to the plan nor stays out: it is open, and more games are the next thing to try" if x
-                     else "A network of this size can't hold such a value. The solve stays out"))
+                                  "seats": "The bot's own value will do, asked from both seats. Test at 2v2 (the user's yes)", None: None}[best]))
+    if not passed["taught"]:                                                # the two ways, read as the analysis session fixed it (amendment 8 and its answer)
+        x = {w: t.many(lambda f, w=w: t.harder(f, w)) for w in R.CAUSES}
+        if True in x.values():
+            why = "Too few games" + (": the other way isn't complete, so it can't be said what the trouble was" if None in x.values() else ". Both ways pass, so it can't be said whether the luck of the games or the rare states were the trouble" if all(x.values())
+                                     else ". Only 'as often as the games meet them' passes: the luck of the games was the trouble" if x["met"] else ". Only 'all states alike' passes: the rare states were the trouble")
+            fate = "Open: the solve neither returns to the plan nor stays out. More games are the next thing to try"
+        elif None in x.values():
+            why, fate = "not run or not complete", "Neither taught worths nor two seats pass. The extra run decides between 'open' and 'stays out for now'"
+        else:
+            why, fate = "Taught in two ways, a network of this size didn't hold such a value", "It stays out for now"
+        says.append(("why taught fails", why + (" (two games a family)" if t.extra == 2 and why[0] == "T" else "")))
+        if not best:
+            says[-2] = ("which worths", fate)
     if best:
         cells = [t.cell(f, best, "S", True) for f in K.FAMILIES]
         n, left = sum(c is not None and c["ratio"] > EASIER for c in cells), cells.count(None)
@@ -133,7 +149,7 @@ def then(t):
 def show(t):
     for strong in (False, True):
         print(f"\n{'NETWORKS WITH THE STRONGER PULL, sizes' if strong else 'PPO NETWORKS, lines'}: ratio (band; lowest to highest run; runs over 1.25; wins from N, more than N from the other seed's network, in how many runs)")
-        for w in (*R.WORTHS, "caught"):
+        for w in WAYS:
             for p in R.PLAYERS[1:]:
                 x = {f: t.cell(f, w, p, strong) for f in K.FAMILIES}
                 if any(x.values()):
@@ -150,15 +166,22 @@ def warnings(rows, errors):
     for f in K.FAMILIES:
         for strong in (False, True):
             x = [r for r in errors if r["family"] == f and (r["arm"].removeprefix("used:") != "P") == strong]
-            for w in ("seats", "taught", "caught"):
+            for w in ("seats", "taught", *R.CAUSES):
                 y = [r for r in x if r["worths"] == w]
                 if y:
                     m = {k: statistics.fmean(r[k] for r in y) for k in y[0] if isinstance(y[0][k], float)}
                     print(f"error of {CALLED[w]}, {f}{', stronger pull' if strong else ''}: " + (f"states by visits {m['state_visits']:.3f}, all alike {m['state_alike']:.3f}; " if "state_alike" in m else "")
-                          + f"differences between moves by visits {m['move_visits']:.3f} (true ones {m['true_move_visits']:.3f}), all places alike {m['move_alike']:.3f} ({m['true_move_alike']:.3f})")
+                          + "differences between moves (true ones) " + "; ".join(f"{what} by visits {m[f'{k}_visits']:.3f} ({m[f'true_{k}_visits']:.3f}), all places alike {m[f'{k}_alike']:.3f} ({m[f'true_{k}_alike']:.3f})" for k, what in (("lead", "moves that lead"), ("other", "the others"), ("move", "all"))))
             a, b = ([r["move_visits"] for r in x if r["worths"] == w] for w in ("taught", "seats"))
             if a and b and statistics.fmean(a) >= statistics.fmean(b):
                 print(f"  NOTE: in {f}{', stronger pull,' if strong else ''} the taught value is no better than the network's own: 'taught' couldn't have shown it")
+
+
+def sizes(t):
+    """Every cell and every line that can be read"""
+    cells = {f"{f} {'strong' if s else 'P'} {w} {p}": c for f in K.FAMILIES for s in (False, True) for w in WAYS for p in R.PLAYERS[1:] if (c := t.cell(f, w, p, s))}
+    lines = {f"{f} {w} {p}": dict(harder=t.harder(f, w, p), free=t.free(f, w, p)) for f in K.FAMILIES for w in WAYS for p in R.PLAYERS[1:] if t.cell(f, w, p)}
+    return cells, lines
 
 
 def note(part, what):
@@ -169,25 +192,25 @@ def note(part, what):
 def part1():
     games = K.fresh()
     rows, errors = rows_in(K.HOME, games), errors_in(K.HOME, games)
-    t = Table(rows)
+    extra = K.HOME / "cause.json"
+    t = Table(rows, json.loads(extra.read_text())["games_a_family"] if extra.exists() else 4)
     C.table(C.RESULTS / "t81-scores.csv", rows)
     if errors:
-        C.table(C.RESULTS / "t81-errors.csv", errors, ["family", "game", "arm", "seed", "worths", "state_visits", "state_alike", "state_mean", "move_visits", "move_alike", "true_move_visits", "true_move_alike"])
+        C.table(C.RESULTS / "t81-errors.csv", errors, ["family", "game", "arm", "seed", "worths", "state_visits", "state_alike", "state_mean", *(f"{a}{k}_{b}" for k in ("lead", "other", "move") for b in ("visits", "alike") for a in ("", "true_"))])
     show(t)
     warnings(rows, errors)
     says = then(t)
     print()
     for k, v in says:
         print(f"{k}: {v}")
-    cells = {f"{f} {'strong' if s else 'P'} {w} {p}": c for f in K.FAMILIES for s in (False, True) for w in (*R.WORTHS, "caught") for p in R.PLAYERS[1:] if (c := t.cell(f, w, p, s))}
-    lines = {f"{f} {w} {p}": dict(harder=t.harder(f, w, p), free=t.free(f, w, p)) for f in K.FAMILIES for w in (*R.WORTHS, "caught") for p in R.PLAYERS[1:] if t.cell(f, w, p)}
+    cells, lines = sizes(t)
     note("part1", dict(gate=gate(t), says=dict(says), lines=lines, cells=cells))
 
 
 # ---------------------------------------------------------------- the duels
 
 
-BAD, WAYS = 0.1, ("D", "L", "R")
+BAD, ODDS = 0.1, ("D", "L", "R")
 
 
 def duels(rows):
@@ -195,14 +218,14 @@ def duels(rows):
     share = {}
     for r in rows:
         share.setdefault(r["way"], {})[r["game"]] = float(r["error"]) / float(r["even_error"])
-    if len(share.get("none", ())) != 16 or any(set(share.get(w, ())) != set(share["none"]) for w in WAYS):
+    if len(share.get("none", ())) != 16 or any(set(share.get(w, ())) != set(share["none"]) for w in ODDS):
         return dict(says="not complete")
     out = {}
-    for w in WAYS:
+    for w in ODDS:
         bad = sum(share[w][g] - share["none"][g] >= BAD for g in share["none"])
         a, b = statistics.median(share[w].values()), statistics.median(share["none"].values())
         out[w] = dict(bad=bad, median=a, none=b, holds=bad <= 1 and a < b)
-    h = {w: out[w]["holds"] for w in WAYS}
+    h = {w: out[w]["holds"] for w in ODDS}
     out["says"] = ("Nothing is shown: the odds as dealt do, too" if h["L"] and h["D"] else "Deduction is enough" + ("" if h["R"] else "; reading the foe's moves misleads") if h["L"]
                    else "The value must know what play gives away" if h["R"] else "The value must follow the solve, 6 to 18 s a decision at 6v6. Too slow")
     return out
@@ -217,12 +240,12 @@ def part2():
 # ---------------------------------------------------------------- made-up results
 
 
-def made(ratios, gains=8, bad=0, strong=None, runs=8):
+def made(ratios, gains=8, bad=0, strong=None, runs=8, extra=4):
     """ratios: {(worths, player): (dice, cards, goofspiel)}. gains: runs with a gain, bad: runs at 1.3 (the others make up for it)"""
     rows = []
     for arm, table in (("P", ratios), ("S2", strong or {})):
         for (w, p), by in table.items():
-            n = 4 if w == "caught" else runs
+            n = extra if w in R.CAUSES else runs
             for f, q in zip(K.FAMILIES, by):
                 if q is None:
                     continue
@@ -247,7 +270,7 @@ def test():
     t = lambda *a: {k: v for d in a for k, v in d.items()}                  # noqa: E731
     low, one, high = (0.5,) * 3, (1.0,) * 3, (2.0,) * 3
     ex = {("exact", "S"): low, ("exact", "J"): high, ("exact", "S-known"): low}
-    fail = {("seats", "S"): one, ("taught", "S"): one, ("caught", "S"): one}
+    fail = {("seats", "S"): one, ("taught", "S"): one, ("caught", "S"): one, ("met", "S"): one}
     q = {(w, p): (1.5,) * 3 for w in LEARNED for p in ("Q", "SQ")}
     # the lines themselves
     x = lambda **k: Table(made({("exact", "S"): (0.7999, 0.801, 0.5)}, **k))   # noqa: E731
@@ -256,6 +279,16 @@ def test():
     assert x().free("dice", "taught", "Q") and not x().free("cards", "taught", "Q") and x(gains=6).free("dice", "taught", "Q") and not x(gains=5).free("dice", "taught", "Q") and not x(bad=2).free("dice", "taught", "Q") and x(bad=1).free("dice", "taught", "Q")
     assert Table(made({("exact", "S"): low}, runs=7)).harder("dice", "exact") is None
     n += 13
+    # the tables: every worth and player has its cells, for all families and both arms
+    every = {(w, p): (0.5, 0.6, 0.7) for w in WAYS for p in R.PLAYERS[1:]}
+    cells, lines = sizes(Table(made(every, strong=every)))
+    assert WAYS == ("exact", "seats", "taught", "caught", "met") and len(cells) == 2 * 3 * 5 * 9 and len(lines) == 3 * 5 * 9
+    assert all(abs(c["ratio"] - dict(dice=0.5, cards=0.6, goofspiel=0.7)[k.split()[0]]) < 1e-12 for k, c in cells.items()) and all(x["harder"] for x in lines.values())
+    seen = io.StringIO()
+    with contextlib.redirect_stdout(seen):
+        show(Table(made(every, strong=every)))
+    assert sum(x.startswith("  ") and "|" in x for x in seen.getvalue().splitlines()) == 2 * 5 * 9
+    n += 3
     # the gate
     says(made({("exact", "S"): (0.5, 0.9, 0.5)}), "gate", "S with exact worths isn't harder")
     says(made({("exact", "S"): (0.5, None, 0.5)}), "gate", "not complete")
@@ -266,10 +299,21 @@ def test():
     says(made(t(ex, fail, q, {("taught", "S"): (0.7, 0.7, 1.4)})), "which worths", "A value told both hands")
     says(made(t(ex, fail, q, {("taught", "S"): (0.7, 0.7, 1.4), ("seats", "S"): low})), "which worths", "A value told both hands")
     says(made(t(ex, fail, q, {("taught", "S"): (0.7, 0.9, 1.4), ("seats", "S"): (0.7, 1.0, 0.7)})), "which worths", "The bot's own value")
-    got = says(made(t(ex, fail, q, {("taught", "S"): (0.7, 0.9, 0.9), ("seats", "S"): (0.7, 1.0, 0.9)})), "which worths", "It stays out")
-    assert "how far" not in got and got["why taught fails"].startswith("A network of this size")
-    says(made(t(ex, fail, q, {("caught", "S"): (0.7, 0.7, 1.4)})), "why taught fails", "Too few games")
-    says(made(t(ex, {k: v for k, v in fail.items() if k[0] != "caught"}, q)), "why taught fails", "not run")
+    got = says(made(t(ex, fail, q, {("taught", "S"): (0.7, 0.9, 0.9), ("seats", "S"): (0.7, 1.0, 0.9)})), "which worths", "It stays out for now")
+    assert "how far" not in got and got["why taught fails"] == "Taught in two ways, a network of this size didn't hold such a value"
+    # the extra run
+    pass_, half = (0.7, 0.7, 1.4), {k: v for k, v in fail.items() if k[0] not in R.CAUSES}
+    for more, why in (({("caught", "S"): pass_}, "Too few games. Only 'all states alike' passes: the rare states"), ({("met", "S"): pass_}, "Too few games. Only 'as often"), ({("caught", "S"): pass_, ("met", "S"): low}, "Too few games. Both ways pass")):
+        assert says(made(t(ex, fail, q, more)), "why taught fails", why)["which worths"].startswith("Open")
+    assert says(made(t(ex, half, q)), "why taught fails", "not run")["which worths"].startswith("Neither taught worths nor two seats")
+    says(made(t(ex, half, q, {("caught", "S"): one})), "why taught fails", "not run or not complete")
+    assert says(made(t(ex, half, q, {("met", "S"): pass_})), "why taught fails", "Too few games: the other way isn't complete")["which worths"].startswith("Open")
+    says(made(t(ex, fail, q, {("caught", "S"): (0.7, 0.9, 0.9), ("met", "S"): (0.9, 0.7, 0.9)})), "why taught fails", "Taught in two ways")      # one family each isn't two families
+    for more, why in (({}, "Taught in two ways"), ({("caught", "S"): pass_}, "Too few games. Only 'all")):                                          # the two seats carry the solve, whatever the extra run says
+        assert says(made(t(ex, fail, q, {("seats", "S"): low}, more)), "why taught fails", why)["which worths"].startswith("The bot's own value")
+    two = dict(then(Table(made(t(ex, fail, q), extra=2), 2)))
+    assert two["why taught fails"].endswith("(two games a family)") and dict(then(Table(made(t(ex, fail, q), extra=2))))["why taught fails"].startswith("not run")
+    n += 2
     assert "why taught fails" not in says(made(t(ex, fail, q, {("taught", "S"): low})), "which worths", "A value told")
     says(made(t(ex, q, {("taught", "S"): (0.7, None, 0.9), ("seats", "S"): one})), "which worths", "not complete")
     # how far
@@ -308,7 +352,7 @@ def rehearsal():
     rows = rows_in(K.HOME / "rehearsal")
     for f in K.FAMILIES:
         for arm in ("used:P", "used:S"):
-            for w in (*R.WORTHS, "caught"):
+            for w in WAYS:
                 x = [r for r in rows if (r["family"], r["arm"], r["worths"]) == (f, arm, w)]
                 if x:
                     print(f"{f:9} {arm} {w:6} " + "  ".join(f"{p} " + "/".join(f"{r['perfect'] / r['base']:.2f}" for r in x if r["player"] == p) for p in R.PLAYERS[1:]) + "  | N " + "/".join(f"{r['base']:.3f}" for r in x if r["player"] == "N"))
