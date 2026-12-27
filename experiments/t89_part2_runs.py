@@ -6,14 +6,17 @@
     python experiments/t89_part2_runs.py look     A and D on 2-2-3 -> look/, what they hold, the chain for these players, and their shares of even play's error, the only errors printed anywhere
     python experiments/t89_part2_runs.py run      the 40 parts, game by game -> t89/parts2. Refuses unless the tests hold, the look is there and HOME/GO is (made by hand when the coordinator has seen the look)
     python experiments/t89_part2_runs.py after    what the parts hold -> after.json
+    python experiments/t89_part2_runs.py gates    t89_gates.py on all parts at passes 300 and 1,000 -> gates.jsonl. Prints how many lines there are and whether they are whole, none of the measures
     python experiments/t89_part2_runs.py status
 
 Arms, bets and files: t89_part2_core.py. What is there isn't made again. The machine part is t71_core.py's: idle priority, logical processor 20, one process at a time under the exclusive lock on lock20, STOP in t89/part2 looked for before
-each piece, core-seconds of everything started in t89/part2/cpu.jsonl. Tests and look may take 300 core-seconds; `run` and `after` 2,600 more.
+each piece, core-seconds of everything started in t89/part2/cpu.jsonl. Tests and look had 300 core-seconds (284 used). After the look the coordinator set 3,300 for all of part 2 (a part costs 71), and a stop when the first game's five parts
+come to more than 390.
 """
 
 import csv
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -24,9 +27,9 @@ sys.dont_write_bytecode = True
 import t71_core as M
 import t89_part2_core as K
 
-FIRST, ALL, DEAR = 300, 2_900, 65                                           # core-seconds: tests and look; everything; a part whose price is to be told first
+ALL, DEAR, GAME, GATES = 3_300, 65, 390, 100                                # core-seconds: everything; a part whose price is to be told first; the first game's five parts; the gates
 TOPIC = "t89/part2"
-M.BUDGET[TOPIC], M.CORE, M.LOCK = ALL if sys.argv[1:] in (["run"], ["after"]) else FIRST, 20, M.DATA / "lock20"
+M.BUDGET[TOPIC], M.CORE, M.LOCK = ALL, 20, M.DATA / "lock20"
 M.use(TOPIC)
 assert M.HOME == K.HOME == K.F.HOME and M.LOCK.name == "lock20" and M.CORE == 20
 HERE, BIN, F18_BIN, LOOKED = M.ROOT / "experiments", K.HOME / "bin", K.F18 / "bin", K.HOME / "look"
@@ -213,7 +216,10 @@ def run():
     assert (K.HOME / "GO").exists() and read(K.HOME / "look.json")["ok"], "the look goes to the coordinator first"
     todo = missing()
     print(f"{len(todo)} parts to do", flush=True)
+    first = [f"{K.PARTS.name}/{K.name(K.bets()[0], a)}" for a in K.ARMS]
     for bet, arm in todo:
+        if bet != K.bets()[0] and (dear := sum(r["cpu"] for r in map(json.loads, (K.HOME / "cpu.jsonl").read_text().splitlines()) if r["what"] in first)) > GAME:
+            sys.exit(f"STOP: the first game's five parts took {dear:.0f} core-seconds, over {GAME}: tell the coordinator")
         train(K.PARTS, bet, arm, 85)
     print(f"all {len(K.parts())} parts are there")
 
@@ -226,12 +232,37 @@ def after():
     return ok
 
 
+def gates():
+    assert not missing() and read(K.HOME / "after.json")["ok"]
+    files()
+    out = K.HOME / "gates.jsonl"
+    if out.exists():
+        sys.exit("gates.jsonl is there")
+    lines, took, stems = [], 0.0, [str(K.PARTS / K.name(*x)).replace("\\", "/") for x in K.parts()]
+    for n, some in enumerate(stems[i:i + 5] for i in range(0, 40, 5)):      # game by game
+        for t in (300, 1000):
+            p, used = call(f"gates {n + 1} of 8, pass {t}", 15, HERE / "t89_gates.py", "parts", t, *some, may_fail=True)
+            if p.returncode:
+                sys.exit(f"the gates failed: {p.stderr[-2000:]}")           # without what it printed: those are the measures
+            lines += p.stdout.splitlines()
+            took += used
+        if took * 8 / (n + 1) > GATES:
+            sys.exit(f"STOP: the gates would take {took * 8 / (n + 1):.0f} core-seconds, over {GATES}: tell the coordinator")
+    rows = [json.loads(x) for x in lines]
+    numbers = lambda x: [z for v in x.values() for z in (numbers(v) if isinstance(v, dict) else [v])]      # noqa: E731
+    want = [(K.name(b, a), s, t, *K.ARMS[a][1:]) for i in range(0, 40, 5) for t in (300, 1000) for b, a in K.parts()[i:i + 5] for s in (1, 2)]
+    whole = [(r["part"], r["seed"], r["t"], r["lam"], r["lambda_value"]) for r in rows] == want and all(isinstance(v, (int, float)) and math.isfinite(v) for r in rows for v in numbers({k: v for k, v in r.items() if k != "part"}))
+    M.write(out, "".join(x + "\n" for x in lines))
+    print(f"gates.jsonl: {len(rows)} lines, {'each part, pass and seed once and in order, every number finite' if whole else 'NOT whole'}; {took:.0f} core-seconds")
+    return whole
+
+
 def status():
     print(f"{len(missing()) if (K.HOME / 'chosen.json').exists() else 'all'} of 40 parts missing; {M.spent():.0f} core-seconds")
 
 
 if __name__ == "__main__":
-    calls = dict(pin=pin, games=games, tests=tests, look=look, run=run, after=after, status=status)
+    calls = dict(pin=pin, games=games, tests=tests, look=look, run=run, after=after, gates=gates, status=status)
     if len(sys.argv) != 2 or sys.argv[1] not in calls:
         sys.exit(__doc__)
     M.begin(sys.argv[1])
