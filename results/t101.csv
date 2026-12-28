@@ -1,0 +1,1081 @@
+bet,seed,t,arm,which,places,rise
+1_6,1,25,FewHeavy,losers,303,1.40593925
+1_6,1,25,FewHeavy,winners,462,1.89562271
+1_6,1,25,FewRandom,losers,618,-0.539357887
+1_6,1,25,FewRandom,winners,165,-0.415744425
+1_6,1,25,ManyLight,losers,495,-0.322997554
+1_6,1,25,ManyLight,winners,271,-0.0516341938
+1_6,1,25,ManyRandom,losers,180,1.4420423
+1_6,1,25,ManyRandom,winners,568,1.52844573
+1_6,1,25,Loud,losers,618,1.16392509
+1_6,1,25,Loud,winners,165,1.44027279
+1_6,1,25,Pull,losers,618,0.275926811
+1_6,1,25,Pull,winners,165,0.350473811
+1_6,1,25,PullNoShare,losers,618,-1.17942442
+1_6,1,25,PullNoShare,winners,165,-1.06453132
+1_6,1,25,FewRandom,both C,246,-0.52278963
+1_6,1,25,FewHeavy,both C,246,1.41341496
+1_6,1,25,ManyRandom,both D,123,1.47774782
+1_6,1,25,ManyLight,both D,123,-0.25606828
+1_6,1,50,FewHeavy,losers,303,0.775114427
+1_6,1,50,FewHeavy,winners,462,1.49810377
+1_6,1,50,FewRandom,losers,618,-0.524061154
+1_6,1,50,FewRandom,winners,165,-0.314724695
+1_6,1,50,ManyLight,losers,495,-0.291224985
+1_6,1,50,ManyLight,winners,271,0.123846688
+1_6,1,50,ManyRandom,losers,180,0.919099805
+1_6,1,50,ManyRandom,winners,568,1.13485772
+1_6,1,50,Loud,losers,618,0.616656018
+1_6,1,50,Loud,winners,165,1.15855879
+1_6,1,50,Pull,losers,618,0.15859277
+1_6,1,50,Pull,winners,165,0.275970115
+1_6,1,50,PullNoShare,losers,618,-0.892081322
+1_6,1,50,PullNoShare,winners,165,-0.785842173
+1_6,1,50,FewRandom,both C,246,-0.508054619
+1_6,1,50,FewHeavy,both C,246,0.772982185
+1_6,1,50,ManyRandom,both D,123,0.946228607
+1_6,1,50,ManyLight,both D,123,-0.180849337
+1_6,1,100,FewHeavy,losers,303,1.11900832
+1_6,1,100,FewHeavy,winners,462,1.88121513
+1_6,1,100,FewRandom,losers,618,-0.737723798
+1_6,1,100,FewRandom,winners,165,-0.225851854
+1_6,1,100,ManyLight,losers,495,-0.0826802933
+1_6,1,100,ManyLight,winners,271,0.469637324
+1_6,1,100,ManyRandom,losers,180,1.20550042
+1_6,1,100,ManyRandom,winners,568,1.70433487
+1_6,1,100,Loud,losers,618,0.537919271
+1_6,1,100,Loud,winners,165,1.24813848
+1_6,1,100,Pull,losers,618,0.31070761
+1_6,1,100,Pull,winners,165,0.631213885
+1_6,1,100,PullNoShare,losers,618,-1.52780307
+1_6,1,100,PullNoShare,winners,165,-1.34225594
+1_6,1,100,FewRandom,both C,246,-0.666275972
+1_6,1,100,FewHeavy,both C,246,1.11841996
+1_6,1,100,ManyRandom,both D,123,1.17926067
+1_6,1,100,ManyLight,both D,123,-0.00448134469
+1_6,1,150,FewHeavy,losers,303,1.41069792
+1_6,1,150,FewHeavy,winners,462,2.48563503
+1_6,1,150,FewRandom,losers,618,-0.914698742
+1_6,1,150,FewRandom,winners,165,-0.0897310315
+1_6,1,150,ManyLight,losers,495,-0.359915069
+1_6,1,150,ManyLight,winners,271,0.371044304
+1_6,1,150,ManyRandom,losers,180,1.52317021
+1_6,1,150,ManyRandom,winners,568,2.24853022
+1_6,1,150,Loud,losers,618,0.572349629
+1_6,1,150,Loud,winners,165,1.74500583
+1_6,1,150,Pull,losers,618,0.305907679
+1_6,1,150,Pull,winners,165,0.810621017
+1_6,1,150,PullNoShare,losers,618,-3.07674738
+1_6,1,150,PullNoShare,winners,165,-2.72331712
+1_6,1,150,FewRandom,both C,246,-0.778394536
+1_6,1,150,FewHeavy,both C,246,1.37883692
+1_6,1,150,ManyRandom,both D,123,1.54545367
+1_6,1,150,ManyLight,both D,123,-0.297579172
+1_6,1,200,FewHeavy,losers,303,1.36927781
+1_6,1,200,FewHeavy,winners,462,2.5545913
+1_6,1,200,FewRandom,losers,618,-1.15539614
+1_6,1,200,FewRandom,winners,165,-0.334157069
+1_6,1,200,ManyLight,losers,495,-0.81493086
+1_6,1,200,ManyLight,winners,271,0.035703312
+1_6,1,200,ManyRandom,losers,180,1.67727428
+1_6,1,200,ManyRandom,winners,568,2.43094774
+1_6,1,200,Loud,losers,618,0.400028801
+1_6,1,200,Loud,winners,165,1.59137277
+1_6,1,200,Pull,losers,618,0.362813044
+1_6,1,200,Pull,winners,165,0.882340841
+1_6,1,200,PullNoShare,losers,618,-3.66817527
+1_6,1,200,PullNoShare,winners,165,-3.28399604
+1_6,1,200,FewRandom,both C,246,-1.12074989
+1_6,1,200,FewHeavy,both C,246,1.3392335
+1_6,1,200,ManyRandom,both D,123,1.64475591
+1_6,1,200,ManyLight,both D,123,-0.754427743
+1_6,2,25,FewHeavy,losers,300,0.98408965
+1_6,2,25,FewHeavy,winners,394,1.88277123
+1_6,2,25,FewRandom,losers,628,-0.655476062
+1_6,2,25,FewRandom,winners,128,-0.462505663
+1_6,2,25,ManyLight,losers,508,-0.510434699
+1_6,2,25,ManyLight,winners,191,-0.200569235
+1_6,2,25,ManyRandom,losers,180,1.72471269
+1_6,2,25,ManyRandom,winners,457,1.9038045
+1_6,2,25,Loud,losers,628,1.37289536
+1_6,2,25,Loud,winners,128,1.62656482
+1_6,2,25,Pull,losers,628,0.441483469
+1_6,2,25,Pull,winners,128,0.534506286
+1_6,2,25,PullNoShare,losers,628,-1.30022589
+1_6,2,25,PullNoShare,winners,128,-1.26865363
+1_6,2,25,FewRandom,both C,236,-0.70334638
+1_6,2,25,FewHeavy,both C,236,0.999311017
+1_6,2,25,ManyRandom,both D,116,1.69719426
+1_6,2,25,ManyLight,both D,116,-0.540320041
+1_6,2,50,FewHeavy,losers,300,0.769746575
+1_6,2,50,FewHeavy,winners,394,2.04777621
+1_6,2,50,FewRandom,losers,628,0.183200569
+1_6,2,50,FewRandom,winners,128,0.497289063
+1_6,2,50,ManyLight,losers,508,-0.112230382
+1_6,2,50,ManyLight,winners,191,0.416247903
+1_6,2,50,ManyRandom,losers,180,1.49052855
+1_6,2,50,ManyRandom,winners,457,1.80054433
+1_6,2,50,Loud,losers,628,1.38107598
+1_6,2,50,Loud,winners,128,1.87243026
+1_6,2,50,Pull,losers,628,0.595236656
+1_6,2,50,Pull,winners,128,0.841641866
+1_6,2,50,PullNoShare,losers,628,-1.79485782
+1_6,2,50,PullNoShare,winners,128,-1.75869771
+1_6,2,50,FewRandom,both C,236,0.178181891
+1_6,2,50,FewHeavy,both C,236,0.793182501
+1_6,2,50,ManyRandom,both D,116,1.47760106
+1_6,2,50,ManyLight,both D,116,-0.218194446
+1_6,2,100,FewHeavy,losers,300,1.09207783
+1_6,2,100,FewHeavy,winners,394,2.27577811
+1_6,2,100,FewRandom,losers,628,-0.154354215
+1_6,2,100,FewRandom,winners,128,0.305409213
+1_6,2,100,ManyLight,losers,508,0.524936917
+1_6,2,100,ManyLight,winners,191,1.29239536
+1_6,2,100,ManyRandom,losers,180,1.45507152
+1_6,2,100,ManyRandom,winners,457,2.01569981
+1_6,2,100,Loud,losers,628,0.913964534
+1_6,2,100,Loud,winners,128,1.5275167
+1_6,2,100,Pull,losers,628,0.7896849
+1_6,2,100,Pull,winners,128,0.93677938
+1_6,2,100,PullNoShare,losers,628,-1.55502771
+1_6,2,100,PullNoShare,winners,128,-1.39383564
+1_6,2,100,FewRandom,both C,236,-0.126887901
+1_6,2,100,FewHeavy,both C,236,1.11191584
+1_6,2,100,ManyRandom,both D,116,1.4633255
+1_6,2,100,ManyLight,both D,116,0.418933593
+1_6,2,150,FewHeavy,losers,300,1.09620172
+1_6,2,150,FewHeavy,winners,394,3.06766324
+1_6,2,150,FewRandom,losers,628,0.0137235872
+1_6,2,150,FewRandom,winners,128,0.749904358
+1_6,2,150,ManyLight,losers,508,0.0329861739
+1_6,2,150,ManyLight,winners,191,1.09314241
+1_6,2,150,ManyRandom,losers,180,2.08066291
+1_6,2,150,ManyRandom,winners,457,2.96863793
+1_6,2,150,Loud,losers,628,0.900725379
+1_6,2,150,Loud,winners,128,1.80850583
+1_6,2,150,Pull,losers,628,0.74349334
+1_6,2,150,Pull,winners,128,1.13121334
+1_6,2,150,PullNoShare,losers,628,-1.6343419
+1_6,2,150,PullNoShare,winners,128,-1.43725907
+1_6,2,150,FewRandom,both C,236,0.0671935981
+1_6,2,150,FewHeavy,both C,236,1.12240998
+1_6,2,150,ManyRandom,both D,116,2.16121044
+1_6,2,150,ManyLight,both D,116,-0.0734756918
+1_6,2,200,FewHeavy,losers,300,1.53884955
+1_6,2,200,FewHeavy,winners,394,3.30809855
+1_6,2,200,FewRandom,losers,628,-0.608280056
+1_6,2,200,FewRandom,winners,128,0.430211517
+1_6,2,200,ManyLight,losers,508,-0.0693159427
+1_6,2,200,ManyLight,winners,191,1.03184128
+1_6,2,200,ManyRandom,losers,180,1.91140473
+1_6,2,200,ManyRandom,winners,457,2.92404753
+1_6,2,200,Loud,losers,628,1.1950232
+1_6,2,200,Loud,winners,128,2.15617113
+1_6,2,200,Pull,losers,628,0.994278944
+1_6,2,200,Pull,winners,128,1.41695218
+1_6,2,200,PullNoShare,losers,628,-3.04328687
+1_6,2,200,PullNoShare,winners,128,-2.7499424
+1_6,2,200,FewRandom,both C,236,-0.577566318
+1_6,2,200,FewHeavy,both C,236,1.54978528
+1_6,2,200,ManyRandom,both D,116,1.93875134
+1_6,2,200,ManyLight,both D,116,-0.188560169
+3_6,1,25,FewHeavy,losers,322,0.892263939
+3_6,1,25,FewHeavy,winners,372,1.62425174
+3_6,1,25,FewRandom,losers,644,-0.6486028
+3_6,1,25,FewRandom,winners,108,-0.596338855
+3_6,1,25,ManyLight,losers,484,0.193730702
+3_6,1,25,ManyLight,winners,222,0.83916148
+3_6,1,25,ManyRandom,losers,162,1.80938222
+3_6,1,25,ManyRandom,winners,485,2.10401218
+3_6,1,25,Loud,losers,644,0.579603581
+3_6,1,25,Loud,winners,108,0.693495205
+3_6,1,25,Pull,losers,644,0.117271827
+3_6,1,25,Pull,winners,108,0.168303538
+3_6,1,25,PullNoShare,losers,644,-1.21929594
+3_6,1,25,PullNoShare,winners,108,-1.18189295
+3_6,1,25,FewRandom,both C,253,-0.620132124
+3_6,1,25,FewHeavy,both C,253,0.906053912
+3_6,1,25,ManyRandom,both D,93,1.847429
+3_6,1,25,ManyLight,both D,93,0.230167845
+3_6,1,50,FewHeavy,losers,322,1.25877755
+3_6,1,50,FewHeavy,winners,372,1.94748276
+3_6,1,50,FewRandom,losers,644,-0.482221362
+3_6,1,50,FewRandom,winners,108,-0.415585973
+3_6,1,50,ManyLight,losers,484,0.182183145
+3_6,1,50,ManyLight,winners,222,0.741220967
+3_6,1,50,ManyRandom,losers,162,1.64610388
+3_6,1,50,ManyRandom,winners,485,2.12150895
+3_6,1,50,Loud,losers,644,0.860616874
+3_6,1,50,Loud,winners,108,1.16565051
+3_6,1,50,Pull,losers,644,0.246346231
+3_6,1,50,Pull,winners,108,0.303412424
+3_6,1,50,PullNoShare,losers,644,-0.964240632
+3_6,1,50,PullNoShare,winners,108,-0.952073817
+3_6,1,50,FewRandom,both C,253,-0.389769582
+3_6,1,50,FewHeavy,both C,253,1.27135307
+3_6,1,50,ManyRandom,both D,93,1.64046176
+3_6,1,50,ManyLight,both D,93,0.159551892
+3_6,1,100,FewHeavy,losers,322,0.941257648
+3_6,1,100,FewHeavy,winners,372,1.94110256
+3_6,1,100,FewRandom,losers,644,-0.0296770068
+3_6,1,100,FewRandom,winners,108,0.110977791
+3_6,1,100,ManyLight,losers,484,-0.156978141
+3_6,1,100,ManyLight,winners,222,0.847201734
+3_6,1,100,ManyRandom,losers,162,1.72770283
+3_6,1,100,ManyRandom,winners,485,2.31280139
+3_6,1,100,Loud,losers,644,0.470948726
+3_6,1,100,Loud,winners,108,1.06902832
+3_6,1,100,Pull,losers,644,0.233026604
+3_6,1,100,Pull,winners,108,0.432918646
+3_6,1,100,PullNoShare,losers,644,-0.808165677
+3_6,1,100,PullNoShare,winners,108,-0.716757713
+3_6,1,100,FewRandom,both C,253,0.101076976
+3_6,1,100,FewHeavy,both C,253,0.963157624
+3_6,1,100,ManyRandom,both D,93,1.6803884
+3_6,1,100,ManyLight,both D,93,-0.176973953
+3_6,1,150,FewHeavy,losers,322,1.08617512
+3_6,1,150,FewHeavy,winners,372,2.76309537
+3_6,1,150,FewRandom,losers,644,-0.298439318
+3_6,1,150,FewRandom,winners,108,0.161735503
+3_6,1,150,ManyLight,losers,484,-0.304804878
+3_6,1,150,ManyLight,winners,222,0.353534242
+3_6,1,150,ManyRandom,losers,162,2.24204493
+3_6,1,150,ManyRandom,winners,485,3.16998993
+3_6,1,150,Loud,losers,644,0.370082351
+3_6,1,150,Loud,winners,108,1.43229643
+3_6,1,150,Pull,losers,644,0.478234927
+3_6,1,150,Pull,winners,108,0.813230026
+3_6,1,150,PullNoShare,losers,644,-1.92147398
+3_6,1,150,PullNoShare,winners,108,-1.76961632
+3_6,1,150,FewRandom,both C,253,-0.062958593
+3_6,1,150,FewHeavy,both C,253,1.0932798
+3_6,1,150,ManyRandom,both D,93,2.16561421
+3_6,1,150,ManyLight,both D,93,-0.388291233
+3_6,1,200,FewHeavy,losers,322,0.899608234
+3_6,1,200,FewHeavy,winners,372,2.6952593
+3_6,1,200,FewRandom,losers,644,-0.645597687
+3_6,1,200,FewRandom,winners,108,-0.112437487
+3_6,1,200,ManyLight,losers,484,-0.16649331
+3_6,1,200,ManyLight,winners,222,1.11141374
+3_6,1,200,ManyRandom,losers,162,2.1158202
+3_6,1,200,ManyRandom,winners,485,3.13857157
+3_6,1,200,Loud,losers,644,0.447204234
+3_6,1,200,Loud,winners,108,1.62931074
+3_6,1,200,Pull,losers,644,0.602126492
+3_6,1,200,Pull,winners,108,1.0421357
+3_6,1,200,PullNoShare,losers,644,-2.12897306
+3_6,1,200,PullNoShare,winners,108,-2.03917293
+3_6,1,200,FewRandom,both C,253,-0.382877011
+3_6,1,200,FewHeavy,both C,253,0.920865768
+3_6,1,200,ManyRandom,both D,93,2.03463892
+3_6,1,200,ManyLight,both D,93,-0.186462482
+3_6,2,25,FewHeavy,losers,468,1.7176342
+3_6,2,25,FewHeavy,winners,317,2.43332416
+3_6,2,25,FewRandom,losers,695,-0.60687231
+3_6,2,25,FewRandom,winners,102,-0.577550972
+3_6,2,25,ManyLight,losers,351,0.270102159
+3_6,2,25,ManyLight,winners,356,1.20410358
+3_6,2,25,ManyRandom,losers,124,2.96455491
+3_6,2,25,ManyRandom,winners,576,3.05485843
+3_6,2,25,Loud,losers,695,0.901342104
+3_6,2,25,Loud,winners,102,1.11751559
+3_6,2,25,Pull,losers,695,1.17922414
+3_6,2,25,Pull,winners,102,1.32474037
+3_6,2,25,PullNoShare,losers,695,-1.03833352
+3_6,2,25,PullNoShare,winners,102,-0.989534995
+3_6,2,25,FewRandom,both C,396,-0.429634187
+3_6,2,25,FewHeavy,both C,396,1.71627789
+3_6,2,25,ManyRandom,both D,52,2.59177415
+3_6,2,25,ManyLight,both D,52,0.426513727
+3_6,2,50,FewHeavy,losers,468,1.17390207
+3_6,2,50,FewHeavy,winners,317,2.12422149
+3_6,2,50,FewRandom,losers,695,-0.926531862
+3_6,2,50,FewRandom,winners,102,-0.846136563
+3_6,2,50,ManyLight,losers,351,0.32658297
+3_6,2,50,ManyLight,winners,356,1.33778204
+3_6,2,50,ManyRandom,losers,124,2.77621172
+3_6,2,50,ManyRandom,winners,576,2.95542334
+3_6,2,50,Loud,losers,695,1.20610123
+3_6,2,50,Loud,winners,102,1.62717126
+3_6,2,50,Pull,losers,695,1.00153578
+3_6,2,50,Pull,winners,102,1.18853596
+3_6,2,50,PullNoShare,losers,695,-1.52455361
+3_6,2,50,PullNoShare,winners,102,-1.48921012
+3_6,2,50,FewRandom,both C,396,-0.810276246
+3_6,2,50,FewHeavy,both C,396,1.1786428
+3_6,2,50,ManyRandom,both D,52,2.50383449
+3_6,2,50,ManyLight,both D,52,0.505330801
+3_6,2,100,FewHeavy,losers,468,1.31904189
+3_6,2,100,FewHeavy,winners,317,2.26842775
+3_6,2,100,FewRandom,losers,695,-0.600836659
+3_6,2,100,FewRandom,winners,102,-0.467974501
+3_6,2,100,ManyLight,losers,351,0.581252591
+3_6,2,100,ManyLight,winners,356,2.09398495
+3_6,2,100,ManyRandom,losers,124,2.57724569
+3_6,2,100,ManyRandom,winners,576,2.92863762
+3_6,2,100,Loud,losers,695,0.983145094
+3_6,2,100,Loud,winners,102,1.51770836
+3_6,2,100,Pull,losers,695,0.970683489
+3_6,2,100,Pull,winners,102,1.23430114
+3_6,2,100,PullNoShare,losers,695,-1.7096347
+3_6,2,100,PullNoShare,winners,102,-1.58614916
+3_6,2,100,FewRandom,both C,396,-0.420794003
+3_6,2,100,FewHeavy,both C,396,1.30630786
+3_6,2,100,ManyRandom,both D,52,2.1893682
+3_6,2,100,ManyLight,both D,52,0.829021706
+3_6,2,150,FewHeavy,losers,468,1.76486672
+3_6,2,150,FewHeavy,winners,317,3.2449108
+3_6,2,150,FewRandom,losers,695,-0.0654203487
+3_6,2,150,FewRandom,winners,102,0.188466001
+3_6,2,150,ManyLight,losers,351,0.573849404
+3_6,2,150,ManyLight,winners,356,2.33818182
+3_6,2,150,ManyRandom,losers,124,3.39453674
+3_6,2,150,ManyRandom,winners,576,3.86919633
+3_6,2,150,Loud,losers,695,1.26859492
+3_6,2,150,Loud,winners,102,2.12302502
+3_6,2,150,Pull,losers,695,1.08141294
+3_6,2,150,Pull,winners,102,1.50772314
+3_6,2,150,PullNoShare,losers,695,-2.73604809
+3_6,2,150,PullNoShare,winners,102,-2.57550463
+3_6,2,150,FewRandom,both C,396,0.267843213
+3_6,2,150,FewHeavy,both C,396,1.76226224
+3_6,2,150,ManyRandom,both D,52,3.13210756
+3_6,2,150,ManyLight,both D,52,0.792481312
+3_6,2,200,FewHeavy,losers,468,1.33217318
+3_6,2,200,FewHeavy,winners,317,2.96352994
+3_6,2,200,FewRandom,losers,695,0.01185417
+3_6,2,200,FewRandom,winners,102,0.281203337
+3_6,2,200,ManyLight,losers,351,0.302601463
+3_6,2,200,ManyLight,winners,356,2.01912132
+3_6,2,200,ManyRandom,losers,124,3.14289942
+3_6,2,200,ManyRandom,winners,576,3.74360177
+3_6,2,200,Loud,losers,695,1.02145401
+3_6,2,200,Loud,winners,102,2.23093204
+3_6,2,200,Pull,losers,695,0.941337103
+3_6,2,200,Pull,winners,102,1.38837859
+3_6,2,200,PullNoShare,losers,695,-2.23445888
+3_6,2,200,PullNoShare,winners,102,-2.03191106
+3_6,2,200,FewRandom,both C,396,0.273472088
+3_6,2,200,FewHeavy,both C,396,1.33036802
+3_6,2,200,ManyRandom,both D,52,2.84713167
+3_6,2,200,ManyLight,both D,52,0.607586049
+4_4,1,25,FewHeavy,losers,255,1.20171329
+4_4,1,25,FewHeavy,winners,571,1.70132645
+4_4,1,25,FewRandom,losers,622,-0.774500148
+4_4,1,25,FewRandom,winners,204,-0.647459323
+4_4,1,25,ManyLight,losers,571,-0.447224477
+4_4,1,25,ManyLight,winners,254,0.0192679871
+4_4,1,25,ManyRandom,losers,204,0.816083757
+4_4,1,25,ManyRandom,winners,622,1.04520375
+4_4,1,25,Loud,losers,622,0.745865333
+4_4,1,25,Loud,winners,204,0.992451419
+4_4,1,25,Pull,losers,622,0.177188077
+4_4,1,25,Pull,winners,204,0.305599265
+4_4,1,25,PullNoShare,losers,622,-1.15217038
+4_4,1,25,PullNoShare,winners,204,-1.08798843
+4_4,1,25,FewRandom,both C,197,-0.882183192
+4_4,1,25,FewHeavy,both C,197,1.16974868
+4_4,1,25,ManyRandom,both D,146,0.757713713
+4_4,1,25,ManyLight,both D,146,-0.521121995
+4_4,1,50,FewHeavy,losers,255,0.831129338
+4_4,1,50,FewHeavy,winners,571,1.81971486
+4_4,1,50,FewRandom,losers,622,-1.22764711
+4_4,1,50,FewRandom,winners,204,-1.00498508
+4_4,1,50,ManyLight,losers,571,-0.692455335
+4_4,1,50,ManyLight,winners,254,0.122432383
+4_4,1,50,ManyRandom,losers,204,1.10026984
+4_4,1,50,ManyRandom,winners,622,1.42717937
+4_4,1,50,Loud,losers,622,0.834220522
+4_4,1,50,Loud,winners,204,1.14555065
+4_4,1,50,Pull,losers,622,0.287460968
+4_4,1,50,Pull,winners,204,0.420004829
+4_4,1,50,PullNoShare,losers,622,-1.1653066
+4_4,1,50,PullNoShare,winners,204,-0.998010811
+4_4,1,50,FewRandom,both C,197,-1.13312968
+4_4,1,50,FewHeavy,both C,197,0.819843246
+4_4,1,50,ManyRandom,both D,146,1.06568147
+4_4,1,50,ManyLight,both D,146,-0.736603743
+4_4,1,100,FewHeavy,losers,255,0.398949211
+4_4,1,100,FewHeavy,winners,571,1.42778921
+4_4,1,100,FewRandom,losers,622,-0.886583908
+4_4,1,100,FewRandom,winners,204,-0.575408205
+4_4,1,100,ManyLight,losers,571,-0.420735307
+4_4,1,100,ManyLight,winners,254,0.709367719
+4_4,1,100,ManyRandom,losers,204,0.91015263
+4_4,1,100,ManyRandom,winners,622,1.42114071
+4_4,1,100,Loud,losers,622,1.10766697
+4_4,1,100,Loud,winners,204,1.62659459
+4_4,1,100,Pull,losers,622,0.249763075
+4_4,1,100,Pull,winners,204,0.495927992
+4_4,1,100,PullNoShare,losers,622,-0.824168784
+4_4,1,100,PullNoShare,winners,204,-0.581018118
+4_4,1,100,FewRandom,both C,197,-0.782575726
+4_4,1,100,FewHeavy,both C,197,0.38444643
+4_4,1,100,ManyRandom,both D,146,0.87521426
+4_4,1,100,ManyLight,both D,146,-0.459580113
+4_4,1,150,FewHeavy,losers,255,0.855037786
+4_4,1,150,FewHeavy,winners,571,2.40473547
+4_4,1,150,FewRandom,losers,622,-1.37540535
+4_4,1,150,FewRandom,winners,204,-0.703054166
+4_4,1,150,ManyLight,losers,571,-1.0736675
+4_4,1,150,ManyLight,winners,254,0.439513259
+4_4,1,150,ManyRandom,losers,204,1.20327786
+4_4,1,150,ManyRandom,winners,622,1.98672349
+4_4,1,150,Loud,losers,622,1.09797733
+4_4,1,150,Loud,winners,204,1.97150868
+4_4,1,150,Pull,losers,622,0.395494137
+4_4,1,150,Pull,winners,204,0.822528145
+4_4,1,150,PullNoShare,losers,622,-1.97604765
+4_4,1,150,PullNoShare,winners,204,-1.5378292
+4_4,1,150,FewRandom,both C,197,-1.5296839
+4_4,1,150,FewHeavy,both C,197,0.83945923
+4_4,1,150,ManyRandom,both D,146,1.17501861
+4_4,1,150,ManyLight,both D,146,-1.1244505
+4_4,1,200,FewHeavy,losers,255,0.938992828
+4_4,1,200,FewHeavy,winners,571,2.4603129
+4_4,1,200,FewRandom,losers,622,-0.789598659
+4_4,1,200,FewRandom,winners,204,-0.161463426
+4_4,1,200,ManyLight,losers,571,-1.05658619
+4_4,1,200,ManyLight,winners,254,0.515776279
+4_4,1,200,ManyRandom,losers,204,1.43155886
+4_4,1,200,ManyRandom,winners,622,2.27289041
+4_4,1,200,Loud,losers,622,0.830734094
+4_4,1,200,Loud,winners,204,2.01053081
+4_4,1,200,Pull,losers,622,0.157902991
+4_4,1,200,Pull,winners,204,0.749783353
+4_4,1,200,PullNoShare,losers,622,-1.8684374
+4_4,1,200,PullNoShare,winners,204,-1.34753848
+4_4,1,200,FewRandom,both C,197,-0.767032753
+4_4,1,200,FewHeavy,both C,197,0.927337066
+4_4,1,200,ManyRandom,both D,146,1.32488817
+4_4,1,200,ManyLight,both D,146,-1.07492554
+4_4,2,25,FewHeavy,losers,317,1.28424567
+4_4,2,25,FewHeavy,winners,516,1.94533185
+4_4,2,25,FewRandom,losers,669,-0.403094751
+4_4,2,25,FewRandom,winners,167,-0.339796526
+4_4,2,25,ManyLight,losers,521,-0.109428005
+4_4,2,25,ManyLight,winners,309,0.426782012
+4_4,2,25,ManyRandom,losers,169,1.7868914
+4_4,2,25,ManyRandom,winners,659,1.94606167
+4_4,2,25,Loud,losers,669,0.961686872
+4_4,2,25,Loud,winners,167,1.16086392
+4_4,2,25,Pull,losers,669,0.504151909
+4_4,2,25,Pull,winners,167,0.554540413
+4_4,2,25,PullNoShare,losers,669,-0.805009134
+4_4,2,25,PullNoShare,winners,167,-0.759921803
+4_4,2,25,FewRandom,both C,247,-0.403838911
+4_4,2,25,FewHeavy,both C,247,1.28928293
+4_4,2,25,ManyRandom,both D,99,1.8067077
+4_4,2,25,ManyLight,both D,99,-0.119526283
+4_4,2,50,FewHeavy,losers,317,1.22529818
+4_4,2,50,FewHeavy,winners,516,2.12571878
+4_4,2,50,FewRandom,losers,669,-0.853388231
+4_4,2,50,FewRandom,winners,167,-0.711587555
+4_4,2,50,ManyLight,losers,521,0.292602336
+4_4,2,50,ManyLight,winners,309,1.10161791
+4_4,2,50,ManyRandom,losers,169,1.76685654
+4_4,2,50,ManyRandom,winners,659,2.03812457
+4_4,2,50,Loud,losers,669,1.15184639
+4_4,2,50,Loud,winners,167,1.50613564
+4_4,2,50,Pull,losers,669,1.03519643
+4_4,2,50,Pull,winners,167,1.12107419
+4_4,2,50,PullNoShare,losers,669,-0.908938357
+4_4,2,50,PullNoShare,winners,167,-0.846396406
+4_4,2,50,FewRandom,both C,247,-0.8644656
+4_4,2,50,FewHeavy,both C,247,1.22025171
+4_4,2,50,ManyRandom,both D,99,1.72783149
+4_4,2,50,ManyLight,both D,99,0.250338841
+4_4,2,100,FewHeavy,losers,317,0.970331284
+4_4,2,100,FewHeavy,winners,516,2.16454575
+4_4,2,100,FewRandom,losers,669,-0.545263352
+4_4,2,100,FewRandom,winners,167,-0.294311676
+4_4,2,100,ManyLight,losers,521,-0.0800572801
+4_4,2,100,ManyLight,winners,309,1.05996331
+4_4,2,100,ManyRandom,losers,169,1.77731946
+4_4,2,100,ManyRandom,winners,659,2.2398336
+4_4,2,100,Loud,losers,669,0.763547785
+4_4,2,100,Loud,winners,167,1.37372777
+4_4,2,100,Pull,losers,669,0.265952582
+4_4,2,100,Pull,winners,167,0.525642237
+4_4,2,100,PullNoShare,losers,669,-0.836746735
+4_4,2,100,PullNoShare,winners,167,-0.731966012
+4_4,2,100,FewRandom,both C,247,-0.463812674
+4_4,2,100,FewHeavy,both C,247,0.956780938
+4_4,2,100,ManyRandom,both D,99,1.74441138
+4_4,2,100,ManyLight,both D,99,-0.0731709389
+4_4,2,150,FewHeavy,losers,317,0.855411901
+4_4,2,150,FewHeavy,winners,516,2.76722035
+4_4,2,150,FewRandom,losers,669,-0.275921553
+4_4,2,150,FewRandom,winners,167,0.199872617
+4_4,2,150,ManyLight,losers,521,-0.474472176
+4_4,2,150,ManyLight,winners,309,0.872648204
+4_4,2,150,ManyRandom,losers,169,2.17869856
+4_4,2,150,ManyRandom,winners,659,2.95051919
+4_4,2,150,Loud,losers,669,0.717376727
+4_4,2,150,Loud,winners,167,1.87077761
+4_4,2,150,Pull,losers,669,0.481306065
+4_4,2,150,Pull,winners,167,0.939122917
+4_4,2,150,PullNoShare,losers,669,-1.66544924
+4_4,2,150,PullNoShare,winners,167,-1.5195644
+4_4,2,150,FewRandom,both C,247,-0.223525538
+4_4,2,150,FewHeavy,both C,247,0.86095856
+4_4,2,150,ManyRandom,both D,99,2.31143284
+4_4,2,150,ManyLight,both D,99,-0.482121229
+4_4,2,200,FewHeavy,losers,317,1.57708953
+4_4,2,200,FewHeavy,winners,516,3.18029579
+4_4,2,200,FewRandom,losers,669,-0.328382469
+4_4,2,200,FewRandom,winners,167,0.192516558
+4_4,2,200,ManyLight,losers,521,-0.0768278075
+4_4,2,200,ManyLight,winners,309,1.18671991
+4_4,2,200,ManyRandom,losers,169,2.20339379
+4_4,2,200,ManyRandom,winners,659,2.99319041
+4_4,2,200,Loud,losers,669,0.656378591
+4_4,2,200,Loud,winners,167,1.98197372
+4_4,2,200,Pull,losers,669,0.39870994
+4_4,2,200,Pull,winners,167,0.883875934
+4_4,2,200,PullNoShare,losers,669,-1.78730045
+4_4,2,200,PullNoShare,winners,167,-1.59815724
+4_4,2,200,FewRandom,both C,247,-0.268018299
+4_4,2,200,FewHeavy,both C,247,1.58495999
+4_4,2,200,ManyRandom,both D,99,2.2474281
+4_4,2,200,ManyLight,both D,99,-0.0612198632
+4_5,1,25,FewHeavy,losers,299,0.75363608
+4_5,1,25,FewHeavy,winners,489,1.42859573
+4_5,1,25,FewRandom,losers,647,-0.477705515
+4_5,1,25,FewRandom,winners,158,-0.43634201
+4_5,1,25,ManyLight,losers,520,-0.232892606
+4_5,1,25,ManyLight,winners,264,0.304164657
+4_5,1,25,ManyRandom,losers,172,1.25377832
+4_5,1,25,ManyRandom,winners,598,1.49320089
+4_5,1,25,Loud,losers,647,0.547786989
+4_5,1,25,Loud,winners,158,0.709775766
+4_5,1,25,Pull,losers,647,0.55697925
+4_5,1,25,Pull,winners,158,0.546336684
+4_5,1,25,PullNoShare,losers,647,-0.623600949
+4_5,1,25,PullNoShare,winners,158,-0.651447571
+4_5,1,25,FewRandom,both C,242,-0.331198751
+4_5,1,25,FewHeavy,both C,242,0.750721575
+4_5,1,25,ManyRandom,both D,115,1.20196449
+4_5,1,25,ManyLight,both D,115,-0.301039837
+4_5,1,50,FewHeavy,losers,299,0.404044717
+4_5,1,50,FewHeavy,winners,489,1.35896822
+4_5,1,50,FewRandom,losers,647,-0.361493105
+4_5,1,50,FewRandom,winners,158,-0.232443514
+4_5,1,50,ManyLight,losers,520,-0.155000964
+4_5,1,50,ManyLight,winners,264,0.601363219
+4_5,1,50,ManyRandom,losers,172,1.56472089
+4_5,1,50,ManyRandom,winners,598,1.93086477
+4_5,1,50,Loud,losers,647,0.11609029
+4_5,1,50,Loud,winners,158,0.466230068
+4_5,1,50,Pull,losers,647,-0.022053217
+4_5,1,50,Pull,winners,158,-0.0186621268
+4_5,1,50,PullNoShare,losers,647,-1.2374842
+4_5,1,50,PullNoShare,winners,158,-1.21632643
+4_5,1,50,FewRandom,both C,242,-0.318177039
+4_5,1,50,FewHeavy,both C,242,0.380795026
+4_5,1,50,ManyRandom,both D,115,1.48017299
+4_5,1,50,ManyLight,both D,115,-0.136186023
+4_5,1,100,FewHeavy,losers,299,0.648681061
+4_5,1,100,FewHeavy,winners,489,1.66490549
+4_5,1,100,FewRandom,losers,647,-1.13252883
+4_5,1,100,FewRandom,winners,158,-0.876099131
+4_5,1,100,ManyLight,losers,520,-0.875050733
+4_5,1,100,ManyLight,winners,264,0.18485816
+4_5,1,100,ManyRandom,losers,172,1.18716616
+4_5,1,100,ManyRandom,winners,598,1.83477954
+4_5,1,100,Loud,losers,647,0.134923056
+4_5,1,100,Loud,winners,158,0.674963897
+4_5,1,100,Pull,losers,647,0.191394309
+4_5,1,100,Pull,winners,158,0.390088667
+4_5,1,100,PullNoShare,losers,647,-1.25909431
+4_5,1,100,PullNoShare,winners,158,-1.1986406
+4_5,1,100,FewRandom,both C,242,-0.964780547
+4_5,1,100,FewHeavy,both C,242,0.599541258
+4_5,1,100,ManyRandom,both D,115,1.05086428
+4_5,1,100,ManyLight,both D,115,-1.04120963
+4_5,1,150,FewHeavy,losers,299,0.528364907
+4_5,1,150,FewHeavy,winners,489,2.25999361
+4_5,1,150,FewRandom,losers,647,-1.66288292
+4_5,1,150,FewRandom,winners,158,-1.14124029
+4_5,1,150,ManyLight,losers,520,-0.639649506
+4_5,1,150,ManyLight,winners,264,0.57365372
+4_5,1,150,ManyRandom,losers,172,1.93413272
+4_5,1,150,ManyRandom,winners,598,2.81191196
+4_5,1,150,Loud,losers,647,0.478900672
+4_5,1,150,Loud,winners,158,1.25274914
+4_5,1,150,Pull,losers,647,0.373514004
+4_5,1,150,Pull,winners,158,0.764417999
+4_5,1,150,PullNoShare,losers,647,-2.50894652
+4_5,1,150,PullNoShare,winners,158,-2.51493313
+4_5,1,150,FewRandom,both C,242,-1.70467196
+4_5,1,150,FewHeavy,both C,242,0.477875908
+4_5,1,150,ManyRandom,both D,115,1.77366575
+4_5,1,150,ManyLight,both D,115,-0.771861503
+4_5,1,200,FewHeavy,losers,299,0.921061802
+4_5,1,200,FewHeavy,winners,489,2.48997975
+4_5,1,200,FewRandom,losers,647,-0.819571344
+4_5,1,200,FewRandom,winners,158,-0.0322384084
+4_5,1,200,ManyLight,losers,520,-0.721431768
+4_5,1,200,ManyLight,winners,264,0.627564939
+4_5,1,200,ManyRandom,losers,172,1.77905405
+4_5,1,200,ManyRandom,winners,598,2.75664362
+4_5,1,200,Loud,losers,647,0.557119215
+4_5,1,200,Loud,winners,158,1.49074183
+4_5,1,200,Pull,losers,647,0.107695652
+4_5,1,200,Pull,winners,158,0.550611983
+4_5,1,200,PullNoShare,losers,647,-2.29846084
+4_5,1,200,PullNoShare,winners,158,-2.12912438
+4_5,1,200,FewRandom,both C,242,-0.693140923
+4_5,1,200,FewHeavy,both C,242,0.859729565
+4_5,1,200,ManyRandom,both D,115,1.60668534
+4_5,1,200,ManyLight,both D,115,-0.851009871
+4_5,2,25,FewHeavy,losers,388,1.00902925
+4_5,2,25,FewHeavy,winners,347,1.72615513
+4_5,2,25,FewRandom,losers,640,-0.254921282
+4_5,2,25,FewRandom,winners,133,-0.156257258
+4_5,2,25,ManyLight,losers,407,0.604118678
+4_5,2,25,ManyLight,winners,327,1.50014993
+4_5,2,25,ManyRandom,losers,155,2.29191351
+4_5,2,25,ManyRandom,winners,542,2.53200076
+4_5,2,25,Loud,losers,640,0.840841595
+4_5,2,25,Loud,winners,133,1.01326129
+4_5,2,25,Pull,losers,640,0.511362946
+4_5,2,25,Pull,winners,133,0.504680547
+4_5,2,25,PullNoShare,losers,640,-1.07587164
+4_5,2,25,PullNoShare,winners,133,-0.992065093
+4_5,2,25,FewRandom,both C,315,-0.135074472
+4_5,2,25,FewHeavy,both C,315,1.00768157
+4_5,2,25,ManyRandom,both D,82,2.09939004
+4_5,2,25,ManyLight,both D,82,0.609180113
+4_5,2,50,FewHeavy,losers,388,0.583462304
+4_5,2,50,FewHeavy,winners,347,1.57153228
+4_5,2,50,FewRandom,losers,640,-0.161966906
+4_5,2,50,FewRandom,winners,133,-0.151301328
+4_5,2,50,ManyLight,losers,407,0.233134178
+4_5,2,50,ManyLight,winners,327,1.24019382
+4_5,2,50,ManyRandom,losers,155,1.87384929
+4_5,2,50,ManyRandom,winners,542,2.24441114
+4_5,2,50,Loud,losers,640,1.11417657
+4_5,2,50,Loud,winners,133,1.36693854
+4_5,2,50,Pull,losers,640,0.647856294
+4_5,2,50,Pull,winners,133,0.736241289
+4_5,2,50,PullNoShare,losers,640,-1.08996486
+4_5,2,50,PullNoShare,winners,133,-1.02090094
+4_5,2,50,FewRandom,both C,315,-0.0567962026
+4_5,2,50,FewHeavy,both C,315,0.577679599
+4_5,2,50,ManyRandom,both D,82,1.69799304
+4_5,2,50,ManyLight,both D,82,0.181225451
+4_5,2,100,FewHeavy,losers,388,1.01677352
+4_5,2,100,FewHeavy,winners,347,1.95650345
+4_5,2,100,FewRandom,losers,640,-0.447184916
+4_5,2,100,FewRandom,winners,133,-0.276434977
+4_5,2,100,ManyLight,losers,407,0.301091468
+4_5,2,100,ManyLight,winners,327,1.66307581
+4_5,2,100,ManyRandom,losers,155,1.91667475
+4_5,2,100,ManyRandom,winners,542,2.35467733
+4_5,2,100,Loud,losers,640,0.840643512
+4_5,2,100,Loud,winners,133,1.2689475
+4_5,2,100,Pull,losers,640,0.672412926
+4_5,2,100,Pull,winners,133,0.79631572
+4_5,2,100,PullNoShare,losers,640,-1.08328178
+4_5,2,100,PullNoShare,winners,133,-0.956312445
+4_5,2,100,FewRandom,both C,315,-0.328285612
+4_5,2,100,FewHeavy,both C,315,0.99669224
+4_5,2,100,ManyRandom,both D,82,1.71027529
+4_5,2,100,ManyLight,both D,82,0.246573245
+4_5,2,150,FewHeavy,losers,388,1.17496759
+4_5,2,150,FewHeavy,winners,347,2.72749395
+4_5,2,150,FewRandom,losers,640,-0.561026976
+4_5,2,150,FewRandom,winners,133,-0.273446416
+4_5,2,150,ManyLight,losers,407,0.107920419
+4_5,2,150,ManyLight,winners,327,1.82829094
+4_5,2,150,ManyRandom,losers,155,2.53507896
+4_5,2,150,ManyRandom,winners,542,3.17239269
+4_5,2,150,Loud,losers,640,0.854133986
+4_5,2,150,Loud,winners,133,1.59359473
+4_5,2,150,Pull,losers,640,0.689162731
+4_5,2,150,Pull,winners,133,0.948904155
+4_5,2,150,PullNoShare,losers,640,-2.03501853
+4_5,2,150,PullNoShare,winners,133,-1.83705533
+4_5,2,150,FewRandom,both C,315,-0.460156784
+4_5,2,150,FewHeavy,both C,315,1.1330471
+4_5,2,150,ManyRandom,both D,82,2.35557215
+4_5,2,150,ManyLight,both D,82,0.0276495393
+4_5,2,200,FewHeavy,losers,388,0.893003682
+4_5,2,200,FewHeavy,winners,347,2.55248044
+4_5,2,200,FewRandom,losers,640,-0.938188154
+4_5,2,200,FewRandom,winners,133,-0.57453317
+4_5,2,200,ManyLight,losers,407,0.193540027
+4_5,2,200,ManyLight,winners,327,1.89645705
+4_5,2,200,ManyRandom,losers,155,2.64248976
+4_5,2,200,ManyRandom,winners,542,3.27360232
+4_5,2,200,Loud,losers,640,0.852411134
+4_5,2,200,Loud,winners,133,1.66753396
+4_5,2,200,Pull,losers,640,0.560257773
+4_5,2,200,Pull,winners,133,0.982522529
+4_5,2,200,PullNoShare,losers,640,-2.18526921
+4_5,2,200,PullNoShare,winners,133,-2.0297046
+4_5,2,200,FewRandom,both C,315,-0.887718301
+4_5,2,200,FewHeavy,both C,315,0.848309631
+4_5,2,200,ManyRandom,both D,82,2.48810033
+4_5,2,200,ManyLight,both D,82,0.0416902536
+5_3,1,25,FewHeavy,losers,297,1.31908342
+5_3,1,25,FewHeavy,winners,527,1.75087735
+5_3,1,25,FewRandom,losers,655,-0.374793028
+5_3,1,25,FewRandom,winners,175,-0.222494568
+5_3,1,25,ManyLight,losers,542,-0.167847882
+5_3,1,25,ManyLight,winners,287,0.269760107
+5_3,1,25,ManyRandom,losers,184,1.52865772
+5_3,1,25,ManyRandom,winners,637,1.76315758
+5_3,1,25,Loud,losers,655,1.05198524
+5_3,1,25,Loud,winners,175,1.42194771
+5_3,1,25,Pull,losers,655,0.323928982
+5_3,1,25,Pull,winners,175,0.541185398
+5_3,1,25,PullNoShare,losers,655,-0.71956031
+5_3,1,25,PullNoShare,winners,175,-0.577230549
+5_3,1,25,FewRandom,both C,240,-0.315753855
+5_3,1,25,FewHeavy,both C,240,1.32176298
+5_3,1,25,ManyRandom,both D,127,1.57503242
+5_3,1,25,ManyLight,both D,127,-0.130035569
+5_3,1,50,FewHeavy,losers,297,1.00251999
+5_3,1,50,FewHeavy,winners,527,1.79524786
+5_3,1,50,FewRandom,losers,655,-0.51698732
+5_3,1,50,FewRandom,winners,175,-0.311959306
+5_3,1,50,ManyLight,losers,542,0.0845483286
+5_3,1,50,ManyLight,winners,287,0.571783401
+5_3,1,50,ManyRandom,losers,184,1.70236455
+5_3,1,50,ManyRandom,winners,637,2.09023569
+5_3,1,50,Loud,losers,655,1.40527067
+5_3,1,50,Loud,winners,175,1.84370463
+5_3,1,50,Pull,losers,655,0.400825025
+5_3,1,50,Pull,winners,175,0.651949487
+5_3,1,50,PullNoShare,losers,655,-1.32346091
+5_3,1,50,PullNoShare,winners,175,-1.18160989
+5_3,1,50,FewRandom,both C,240,-0.314919961
+5_3,1,50,FewHeavy,both C,240,1.02042629
+5_3,1,50,ManyRandom,both D,127,1.7662082
+5_3,1,50,ManyLight,both D,127,0.146538817
+5_3,1,100,FewHeavy,losers,297,1.02156356
+5_3,1,100,FewHeavy,winners,527,1.82985444
+5_3,1,100,FewRandom,losers,655,-0.424258995
+5_3,1,100,FewRandom,winners,175,-0.163078711
+5_3,1,100,ManyLight,losers,542,0.29894525
+5_3,1,100,ManyLight,winners,287,1.14601673
+5_3,1,100,ManyRandom,losers,184,1.55355645
+5_3,1,100,ManyRandom,winners,637,2.09293795
+5_3,1,100,Loud,losers,655,0.791671371
+5_3,1,100,Loud,winners,175,1.47606144
+5_3,1,100,Pull,losers,655,0.599319339
+5_3,1,100,Pull,winners,175,0.890475498
+5_3,1,100,PullNoShare,losers,655,-1.12097675
+5_3,1,100,PullNoShare,winners,175,-0.925313527
+5_3,1,100,FewRandom,both C,240,-0.343806028
+5_3,1,100,FewHeavy,both C,240,1.06375794
+5_3,1,100,ManyRandom,both D,127,1.60808029
+5_3,1,100,ManyLight,both D,127,0.472299054
+5_3,1,150,FewHeavy,losers,297,1.09024465
+5_3,1,150,FewHeavy,winners,527,2.48744619
+5_3,1,150,FewRandom,losers,655,-0.208648455
+5_3,1,150,FewRandom,winners,175,0.155673097
+5_3,1,150,ManyLight,losers,542,0.148834616
+5_3,1,150,ManyLight,winners,287,1.03979781
+5_3,1,150,ManyRandom,losers,184,1.78585307
+5_3,1,150,ManyRandom,winners,637,2.70912363
+5_3,1,150,Loud,losers,655,1.07196292
+5_3,1,150,Loud,winners,175,2.13071927
+5_3,1,150,Pull,losers,655,0.767541373
+5_3,1,150,Pull,winners,175,1.23703336
+5_3,1,150,PullNoShare,losers,655,-2.16304048
+5_3,1,150,PullNoShare,winners,175,-1.8301677
+5_3,1,150,FewRandom,both C,240,0.0474646648
+5_3,1,150,FewHeavy,both C,240,1.17089685
+5_3,1,150,ManyRandom,both D,127,1.90695407
+5_3,1,150,ManyLight,both D,127,0.330976068
+5_3,1,200,FewHeavy,losers,297,0.781625372
+5_3,1,200,FewHeavy,winners,527,2.43145942
+5_3,1,200,FewRandom,losers,655,0.0775230561
+5_3,1,200,FewRandom,winners,175,0.689807505
+5_3,1,200,ManyLight,losers,542,-0.135587797
+5_3,1,200,ManyLight,winners,287,0.966648328
+5_3,1,200,ManyRandom,losers,184,1.98612128
+5_3,1,200,ManyRandom,winners,637,2.92687953
+5_3,1,200,Loud,losers,655,0.63037266
+5_3,1,200,Loud,winners,175,1.91890753
+5_3,1,200,Pull,losers,655,0.783411055
+5_3,1,200,Pull,winners,175,1.32868438
+5_3,1,200,PullNoShare,losers,655,-2.26566634
+5_3,1,200,PullNoShare,winners,175,-1.9209054
+5_3,1,200,FewRandom,both C,240,0.300561661
+5_3,1,200,FewHeavy,both C,240,0.887496332
+5_3,1,200,ManyRandom,both D,127,2.08398715
+5_3,1,200,ManyLight,both D,127,0.0218360649
+5_3,2,25,FewHeavy,losers,363,1.69482377
+5_3,2,25,FewHeavy,winners,472,2.22559122
+5_3,2,25,FewRandom,losers,684,0.17954112
+5_3,2,25,FewRandom,winners,151,0.250769566
+5_3,2,25,ManyLight,losers,472,0.320543745
+5_3,2,25,ManyLight,winners,363,0.926606948
+5_3,2,25,ManyRandom,losers,151,2.45486828
+5_3,2,25,ManyRandom,winners,684,2.58368583
+5_3,2,25,Loud,losers,684,1.5203982
+5_3,2,25,Loud,winners,151,1.6901934
+5_3,2,25,Pull,losers,684,0.552020862
+5_3,2,25,Pull,winners,151,0.563743244
+5_3,2,25,PullNoShare,losers,684,-0.915241571
+5_3,2,25,PullNoShare,winners,151,-0.889033344
+5_3,2,25,FewRandom,both C,305,0.292393043
+5_3,2,25,FewHeavy,both C,305,1.69594572
+5_3,2,25,ManyRandom,both D,93,2.3730794
+5_3,2,25,ManyLight,both D,93,0.308798721
+5_3,2,50,FewHeavy,losers,363,1.56372964
+5_3,2,50,FewHeavy,winners,472,2.18383156
+5_3,2,50,FewRandom,losers,684,-0.212529571
+5_3,2,50,FewRandom,winners,151,-0.0993218106
+5_3,2,50,ManyLight,losers,472,0.378506895
+5_3,2,50,ManyLight,winners,363,1.34921345
+5_3,2,50,ManyRandom,losers,151,2.53071767
+5_3,2,50,ManyRandom,winners,684,2.76868085
+5_3,2,50,Loud,losers,684,1.22958901
+5_3,2,50,Loud,winners,151,1.50321639
+5_3,2,50,Pull,losers,684,0.802439004
+5_3,2,50,Pull,winners,151,0.877809965
+5_3,2,50,PullNoShare,losers,684,-0.826030232
+5_3,2,50,PullNoShare,winners,151,-0.818804957
+5_3,2,50,FewRandom,both C,305,-0.0475013545
+5_3,2,50,FewHeavy,both C,305,1.56720406
+5_3,2,50,ManyRandom,both D,93,2.42221536
+5_3,2,50,ManyLight,both D,93,0.307271329
+5_3,2,100,FewHeavy,losers,363,1.28580742
+5_3,2,100,FewHeavy,winners,472,2.08176768
+5_3,2,100,FewRandom,losers,684,-0.0177947046
+5_3,2,100,FewRandom,winners,151,0.15354232
+5_3,2,100,ManyLight,losers,472,0.25790843
+5_3,2,100,ManyLight,winners,363,1.66964932
+5_3,2,100,ManyRandom,losers,151,2.57076409
+5_3,2,100,ManyRandom,winners,684,2.93402883
+5_3,2,100,Loud,losers,684,1.46878726
+5_3,2,100,Loud,winners,151,2.01598021
+5_3,2,100,Pull,losers,684,0.96110404
+5_3,2,100,Pull,winners,151,1.11987734
+5_3,2,100,PullNoShare,losers,684,-1.05774018
+5_3,2,100,PullNoShare,winners,151,-1.00934017
+5_3,2,100,FewRandom,both C,305,0.105348331
+5_3,2,100,FewHeavy,both C,305,1.2817285
+5_3,2,100,ManyRandom,both D,93,2.43469893
+5_3,2,100,ManyLight,both D,93,0.175992056
+5_3,2,150,FewHeavy,losers,363,1.15019109
+5_3,2,150,FewHeavy,winners,472,2.70172592
+5_3,2,150,FewRandom,losers,684,-1.1158026
+5_3,2,150,FewRandom,winners,151,-0.718584637
+5_3,2,150,ManyLight,losers,472,0.418569459
+5_3,2,150,ManyLight,winners,363,1.88218056
+5_3,2,150,ManyRandom,losers,151,2.98671195
+5_3,2,150,ManyRandom,winners,684,3.7069431
+5_3,2,150,Loud,losers,684,1.27558661
+5_3,2,150,Loud,winners,151,2.48029811
+5_3,2,150,Pull,losers,684,1.20691617
+5_3,2,150,Pull,winners,151,1.57350175
+5_3,2,150,PullNoShare,losers,684,-1.88069487
+5_3,2,150,PullNoShare,winners,151,-1.77370472
+5_3,2,150,FewRandom,both C,305,-1.23869956
+5_3,2,150,FewHeavy,both C,305,1.13717869
+5_3,2,150,ManyRandom,both D,93,2.8390321
+5_3,2,150,ManyLight,both D,93,0.393941502
+5_3,2,200,FewHeavy,losers,363,1.29640542
+5_3,2,200,FewHeavy,winners,472,2.70742624
+5_3,2,200,FewRandom,losers,684,-0.671140075
+5_3,2,200,FewRandom,winners,151,-0.232707536
+5_3,2,200,ManyLight,losers,472,0.448529825
+5_3,2,200,ManyLight,winners,363,1.99844305
+5_3,2,200,ManyRandom,losers,151,3.06479177
+5_3,2,200,ManyRandom,winners,684,3.86322322
+5_3,2,200,Loud,losers,684,1.21864821
+5_3,2,200,Loud,winners,151,2.73434033
+5_3,2,200,Pull,losers,684,1.25493447
+5_3,2,200,Pull,winners,151,1.73377825
+5_3,2,200,PullNoShare,losers,684,-2.16698698
+5_3,2,200,PullNoShare,winners,151,-2.09124302
+5_3,2,200,FewRandom,both C,305,-0.58703857
+5_3,2,200,FewHeavy,both C,305,1.28236115
+5_3,2,200,ManyRandom,both D,93,2.89682716
+5_3,2,200,ManyLight,both D,93,0.3958467
+6_2,1,25,FewHeavy,losers,317,1.22064113
+6_2,1,25,FewHeavy,winners,520,1.73759568
+6_2,1,25,FewRandom,losers,638,-0.496712826
+6_2,1,25,FewRandom,winners,200,-0.36687977
+6_2,1,25,ManyLight,losers,521,0.236139598
+6_2,1,25,ManyLight,winners,317,0.67229102
+6_2,1,25,ManyRandom,losers,200,2.00754721
+6_2,1,25,ManyRandom,winners,637,2.16940286
+6_2,1,25,Loud,losers,638,2.03398429
+6_2,1,25,Loud,winners,200,2.14896652
+6_2,1,25,Pull,losers,638,0.822112755
+6_2,1,25,Pull,winners,200,0.912877223
+6_2,1,25,PullNoShare,losers,638,-1.30409591
+6_2,1,25,PullNoShare,winners,200,-1.25775202
+6_2,1,25,FewRandom,both C,249,-0.351641992
+6_2,1,25,FewHeavy,both C,249,1.20566194
+6_2,1,25,ManyRandom,both D,132,1.95156491
+6_2,1,25,ManyLight,both D,132,0.248011538
+6_2,1,50,FewHeavy,losers,317,1.3345124
+6_2,1,50,FewHeavy,winners,520,1.87765444
+6_2,1,50,FewRandom,losers,638,-0.00162569968
+6_2,1,50,FewRandom,winners,200,0.135253149
+6_2,1,50,ManyLight,losers,521,0.623195656
+6_2,1,50,ManyLight,winners,317,1.20110025
+6_2,1,50,ManyRandom,losers,200,1.81660274
+6_2,1,50,ManyRandom,winners,637,2.12617419
+6_2,1,50,Loud,losers,638,1.28101082
+6_2,1,50,Loud,winners,200,1.56003345
+6_2,1,50,Pull,losers,638,0.819540005
+6_2,1,50,Pull,winners,200,0.961541139
+6_2,1,50,PullNoShare,losers,638,-0.823240563
+6_2,1,50,PullNoShare,winners,200,-0.780262208
+6_2,1,50,FewRandom,both C,249,0.0167652038
+6_2,1,50,FewHeavy,both C,249,1.31963518
+6_2,1,50,ManyRandom,both D,132,1.73797916
+6_2,1,50,ManyLight,both D,132,0.628592029
+6_2,1,100,FewHeavy,losers,317,1.20290068
+6_2,1,100,FewHeavy,winners,520,1.9263697
+6_2,1,100,FewRandom,losers,638,-0.914757238
+6_2,1,100,FewRandom,winners,200,-0.518905019
+6_2,1,100,ManyLight,losers,521,-0.0255247403
+6_2,1,100,ManyLight,winners,317,1.06623513
+6_2,1,100,ManyRandom,losers,200,1.74509163
+6_2,1,100,ManyRandom,winners,637,2.32614502
+6_2,1,100,Loud,losers,638,1.48476292
+6_2,1,100,Loud,winners,200,1.91785464
+6_2,1,100,Pull,losers,638,0.359321454
+6_2,1,100,Pull,winners,200,0.60392167
+6_2,1,100,PullNoShare,losers,638,-1.14111265
+6_2,1,100,PullNoShare,winners,200,-1.01731455
+6_2,1,100,FewRandom,both C,249,-0.872550411
+6_2,1,100,FewHeavy,both C,249,1.17257768
+6_2,1,100,ManyRandom,both D,132,1.63659962
+6_2,1,100,ManyLight,both D,132,-0.00564463933
+6_2,1,150,FewHeavy,losers,317,1.51796478
+6_2,1,150,FewHeavy,winners,520,2.59379174
+6_2,1,150,FewRandom,losers,638,-0.944360887
+6_2,1,150,FewRandom,winners,200,-0.422826665
+6_2,1,150,ManyLight,losers,521,-0.139461509
+6_2,1,150,ManyLight,winners,317,1.09715044
+6_2,1,150,ManyRandom,losers,200,2.15967055
+6_2,1,150,ManyRandom,winners,637,3.15062629
+6_2,1,150,Loud,losers,638,1.75224057
+6_2,1,150,Loud,winners,200,2.48374138
+6_2,1,150,Pull,losers,638,0.434223854
+6_2,1,150,Pull,winners,200,0.819792466
+6_2,1,150,PullNoShare,losers,638,-2.16828688
+6_2,1,150,PullNoShare,winners,200,-1.98596597
+6_2,1,150,FewRandom,both C,249,-0.821601307
+6_2,1,150,FewHeavy,both C,249,1.48498549
+6_2,1,150,ManyRandom,both D,132,2.00522833
+6_2,1,150,ManyLight,both D,132,-0.169618989
+6_2,1,200,FewHeavy,losers,317,1.60365438
+6_2,1,200,FewHeavy,winners,520,2.7700673
+6_2,1,200,FewRandom,losers,638,-0.634810368
+6_2,1,200,FewRandom,winners,200,-0.129846864
+6_2,1,200,ManyLight,losers,521,-0.432382549
+6_2,1,200,ManyLight,winners,317,1.15846298
+6_2,1,200,ManyRandom,losers,200,2.22649929
+6_2,1,200,ManyRandom,winners,637,3.37869682
+6_2,1,200,Loud,losers,638,1.56022629
+6_2,1,200,Loud,winners,200,2.5022367
+6_2,1,200,Pull,losers,638,0.555396837
+6_2,1,200,Pull,winners,200,0.974969518
+6_2,1,200,PullNoShare,losers,638,-2.00780412
+6_2,1,200,PullNoShare,winners,200,-1.76945182
+6_2,1,200,FewRandom,both C,249,-0.570398672
+6_2,1,200,FewHeavy,both C,249,1.57713353
+6_2,1,200,ManyRandom,both D,132,2.06625747
+6_2,1,200,ManyLight,both D,132,-0.519894911
+6_2,2,25,FewHeavy,losers,431,1.04267412
+6_2,2,25,FewHeavy,winners,394,1.92601237
+6_2,2,25,FewRandom,losers,682,-0.25118799
+6_2,2,25,FewRandom,winners,143,-0.248980272
+6_2,2,25,ManyLight,losers,394,0.842373599
+6_2,2,25,ManyLight,winners,431,2.58583188
+6_2,2,25,ManyRandom,losers,143,2.46511822
+6_2,2,25,ManyRandom,winners,682,2.61039775
+6_2,2,25,Loud,losers,682,1.65142811
+6_2,2,25,Loud,winners,143,1.81746727
+6_2,2,25,Pull,losers,682,1.22216422
+6_2,2,25,Pull,winners,143,1.23614372
+6_2,2,25,PullNoShare,losers,682,-1.61724977
+6_2,2,25,PullNoShare,winners,143,-1.58908074
+6_2,2,25,FewRandom,both C,352,0.0518399044
+6_2,2,25,FewHeavy,both C,352,1.05329192
+6_2,2,25,ManyRandom,both D,64,2.20286092
+6_2,2,25,ManyLight,both D,64,0.672411993
+6_2,2,50,FewHeavy,losers,431,1.33780277
+6_2,2,50,FewHeavy,winners,394,2.22902359
+6_2,2,50,FewRandom,losers,682,-0.534058387
+6_2,2,50,FewRandom,winners,143,-0.504818043
+6_2,2,50,ManyLight,losers,394,0.280098747
+6_2,2,50,ManyLight,winners,431,2.15721253
+6_2,2,50,ManyRandom,losers,143,2.46974414
+6_2,2,50,ManyRandom,winners,682,2.77431396
+6_2,2,50,Loud,losers,682,0.924446526
+6_2,2,50,Loud,winners,143,1.28616487
+6_2,2,50,Pull,losers,682,0.756111463
+6_2,2,50,Pull,winners,143,0.8353356
+6_2,2,50,PullNoShare,losers,682,-1.04858017
+6_2,2,50,PullNoShare,winners,143,-0.991947141
+6_2,2,50,FewRandom,both C,352,-0.224883833
+6_2,2,50,FewHeavy,both C,352,1.34338112
+6_2,2,50,ManyRandom,both D,64,2.14450932
+6_2,2,50,ManyLight,both D,64,0.120186914
+6_2,2,100,FewHeavy,losers,431,0.599525763
+6_2,2,100,FewHeavy,winners,394,2.01837176
+6_2,2,100,FewRandom,losers,682,-0.607391794
+6_2,2,100,FewRandom,winners,143,-0.480299648
+6_2,2,100,ManyLight,losers,394,0.186064829
+6_2,2,100,ManyLight,winners,431,2.36950118
+6_2,2,100,ManyRandom,losers,143,2.40002269
+6_2,2,100,ManyRandom,winners,682,2.88393824
+6_2,2,100,Loud,losers,682,0.737753884
+6_2,2,100,Loud,winners,143,1.39325224
+6_2,2,100,Pull,losers,682,1.03009739
+6_2,2,100,Pull,winners,143,1.17164785
+6_2,2,100,PullNoShare,losers,682,-1.34925168
+6_2,2,100,PullNoShare,winners,143,-1.26303033
+6_2,2,100,FewRandom,both C,352,-0.487176311
+6_2,2,100,FewHeavy,both C,352,0.603732505
+6_2,2,100,ManyRandom,both D,64,1.96177095
+6_2,2,100,ManyLight,both D,64,0.046587944
+6_2,2,150,FewHeavy,losers,431,0.884000036
+6_2,2,150,FewHeavy,winners,394,2.83510522
+6_2,2,150,FewRandom,losers,682,-0.552079014
+6_2,2,150,FewRandom,winners,143,-0.289776921
+6_2,2,150,ManyLight,losers,394,0.302262482
+6_2,2,150,ManyLight,winners,431,2.97565561
+6_2,2,150,ManyRandom,losers,143,3.10535241
+6_2,2,150,ManyRandom,winners,682,3.87276428
+6_2,2,150,Loud,losers,682,0.860213084
+6_2,2,150,Loud,winners,143,2.01977329
+6_2,2,150,Pull,losers,682,1.20348374
+6_2,2,150,Pull,winners,143,1.44964096
+6_2,2,150,PullNoShare,losers,682,-3.48149439
+6_2,2,150,PullNoShare,winners,143,-3.3203582
+6_2,2,150,FewRandom,both C,352,-0.20637324
+6_2,2,150,FewHeavy,both C,352,0.90686501
+6_2,2,150,ManyRandom,both D,64,2.63988726
+6_2,2,150,ManyLight,both D,64,0.240193691
+6_2,2,200,FewHeavy,losers,431,0.798079951
+6_2,2,200,FewHeavy,winners,394,2.79840776
+6_2,2,200,FewRandom,losers,682,0.335067886
+6_2,2,200,FewRandom,winners,143,0.639323969
+6_2,2,200,ManyLight,losers,394,-0.0372698337
+6_2,2,200,ManyLight,winners,431,3.0039515
+6_2,2,200,ManyRandom,losers,143,2.88949896
+6_2,2,200,ManyRandom,winners,682,3.93870681
+6_2,2,200,Loud,losers,682,0.815353047
+6_2,2,200,Loud,winners,143,2.24584225
+6_2,2,200,Pull,losers,682,0.989638663
+6_2,2,200,Pull,winners,143,1.27667526
+6_2,2,200,PullNoShare,losers,682,-1.63652341
+6_2,2,200,PullNoShare,winners,143,-1.49684777
+6_2,2,200,FewRandom,both C,352,0.70241229
+6_2,2,200,FewHeavy,both C,352,0.825404692
+6_2,2,200,ManyRandom,both D,64,2.46411143
+6_2,2,200,ManyLight,both D,64,-0.215438526
