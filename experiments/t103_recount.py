@@ -28,9 +28,10 @@ for name, lam, where in SETS:
             try: w = M.weights(stem, t)
             except KeyError: continue
             for r, s in enumerate((1, 2)[:len(w[0])]): q, V = M.net(g, X, w, r); assert abs(q - x["net", s, t]).max() < 2e-5; S[b, s, t] = classes(g, q, M.credit(g, q, V, lam))
-    end = np.array([[np.mean([G[b, s, t] for t in (960, 980, 1000)], 0) for s in (1, 2)] for b in BETS]); v = end[..., 0].mean(); print(f"\n{name}: GATE {'PASSED' if v >= .001 else 'FAILED'}, loss one decision ahead at good moves played under 0.5%: {v:.5f} (line 0.001) | by bet {np.round(end[..., 0].mean(1), 5).tolist()} | seeds {np.round(end[..., 0].mean(0), 5).tolist()}")
-    one = [np.mean([G[b, s, t][0] for b in BETS for s in (1, 2)]) for t in (960, 980, 1000)]; print("   passes 960, 980, 1,000 alone:", np.round(one, 5).tolist(), "| the last window by class:", dict(zip(NAMES, np.round(end.mean((0, 1)), 5).tolist())))
-    print("   by pass, under 0.5% (all classes) error:", ", ".join(f"{t}: {np.mean([G[b, s, t][0] for b in BETS for s in (1, 2)]):.4f} ({np.mean([G[b, s, t].sum() for b in BETS for s in (1, 2)]):.4f}) {np.exp(np.mean([np.log(E[b, s, t]) for b in BETS for s in (1, 2)])):.4f}" for t in range(100, 1001, 100)))
+    SEEDS = tuple(sorted({u[1] for u in G})); assert SEEDS == (1, 2) or TRY, SEEDS                                    # F18's players at lambda 0.95 have one seed
+    end = np.array([[np.mean([G[b, s, t] for t in (960, 980, 1000)], 0) for s in SEEDS] for b in BETS]); v = end[..., 0].mean(); print(f"\n{name}: GATE {'PASSED' if v >= .001 else 'FAILED'}, loss one decision ahead at good moves played under 0.5%: {v:.5f} (line 0.001) | by bet {np.round(end[..., 0].mean(1), 5).tolist()} | seeds {np.round(end[..., 0].mean(0), 5).tolist()}")
+    one = [np.mean([G[b, s, t][0] for b in BETS for s in SEEDS]) for t in (960, 980, 1000)]; print("   passes 960, 980, 1,000 alone:", np.round(one, 5).tolist(), "| the last window by class:", dict(zip(NAMES, np.round(end.mean((0, 1)), 5).tolist())))
+    print("   by pass, under 0.5% (all classes) error:", ", ".join(f"{t}: {np.mean([G[b, s, t][0] for b in BETS for s in SEEDS]):.4f} ({np.mean([G[b, s, t].sum() for b in BETS for s in SEEDS]):.4f}) {np.exp(np.mean([np.log(E[b, s, t]) for b in BETS for s in SEEDS])):.4f}" for t in range(100, 1001, 100)))
     for t in (300, 1000):
         k = [S[u] for u in S if u[2] == t]
         if k: z = np.sum(k, 0); print(f"   own credit shows of the lead, pass {t}:", ", ".join(f"{n} {z[1, i] / z[0, i]:.2f}" if z[0, i] > 0 else f"{n} none" for i, n in enumerate(NAMES)), f"| all {z[1].sum() / z[0].sum():.2f}")
