@@ -8,7 +8,8 @@ GAME T (F25, F26 in T, F27): eight bets of topic 94, seeds 1 and 2, latest weigh
 F26, THE SEVEN (topic 98's high games, seeds 3 and 4), SE over S: averaged weights at pass 1,000 (amendment 1; 0.7% of the average is older than pass 501; one stored S run scatters by 0.109 there, by 0.103 with topic 98's mean of passes 800, 900, 1,000, by 0.677 and 0.585 with latest weights). HIDDEN SHARE of a game: mean over its two seeds of the part of the error that a perfect answer wins only with moves under 0.1%.
   PAYS: at most 0.70, band under 1. SAFE: share under 0.1 in six of seven or more. UNDOES THE CURE: share 0.3 or more in three or more. Latest weights and topic 98's mean of three passes stand beside, no line
 F28 (topic 96's six bets, seeds 1 and 2, places and rise as in t96_recount.py: tenth, raise under 2% at the turn, lead 0.04 or more in both games, half a visit a pass), pass 100: (new - Scattered) over All, all counting places, plain means, 90% t-band over bets
-  0.3 or more, band over 0 = HELD DOWN; 0.1 or less = MISSING HELP; else size only. ARM THAT DECIDES: Quiet (the other raise places give neither gain nor pull). Neutral (a raise there neither pays nor earns) beside it, no line: at the turn those places push raises up with 0.21 of All's push (b14_sum.py). Leads of the raise at the turn and at pass 100, by each arm's own play in its own game, are listed (amendment 2)"""
+  0.3 or more, band over 0 = HELD DOWN; 0.1 or less = MISSING HELP; else size only. ARM THAT DECIDES (amendment 7): Hush (the other raise places give neither gain nor pull; Adam's divider and the cap on the norm are taken from the full gradient, as Scattered would have them).
+  Beside it, no line: Quiet (the same silence, divider and cap from what is left, so the tenth may take larger steps) and Neutral (a raise there neither pays nor earns): at the turn those places push raises up with 0.21 of All's push (b14_sum.py). Leads of the raise at the turn and at pass 100, by each arm's own play in its own game, are listed (amendment 2)"""
 import csv, hashlib, json, sys
 from collections import defaultdict
 import numpy as np
@@ -88,8 +89,8 @@ def held():
             for g in (every, some): W, vis = g.worths(q); lead.append(W[r, 2] - W[r, o])
             C.append(ten & (np.minimum(*lead) >= .04) & (2000 * vis[r] >= .5) & (q[r, 2] < .02))
         count[b] = [int(c.sum()) for c in C]
-        for a, stem in (("All", X + "parts/thin-%s-f0p3-All"), ("Scattered", X + "parts/thin-%s-f0p3-Scattered"), ("Quiet", X + "parts/thin-%s-f0p3-Tries" if TRY else H + "parts-96/thin-%s-f0p3-Quiet"), ("Neutral", X + "parts/thin-%s-f0p3-Tries-20" if TRY else H + "parts-96/thin-%s-f0p3-Neutral")):
-            o_, x = L.plays(stem % b, every); assert (o_["rate"], o_["share"], o_["alpha"], o_["clip"], o_["games"], o_["every"], o_["end"]) == (.001, .05, .1, .2, 2000, 100, 1), (b, a, o_); assert all((x["net", s, 0] == q0["net", s, 300]).all() for s in (1, 2)), (b, a)
+        for a, stem in (("All", X + "parts/thin-%s-f0p3-All"), ("Scattered", X + "parts/thin-%s-f0p3-Scattered"), ("Hush", X + "parts/thin-%s-f0p3-Tries" if TRY else H + "parts-96/thin-%s-f0p3-Hush"), ("Quiet", X + "parts/thin-%s-f0p3-Tries" if TRY else H + "parts-96/thin-%s-f0p3-Quiet"), ("Neutral", X + "parts/thin-%s-f0p3-Tries-20" if TRY else H + "parts-96/thin-%s-f0p3-Neutral")):
+            o_, x = L.plays(stem % b, every); j = json.load(open(stem % b + ".json")); assert TRY or a in ("All", "Scattered") or (j["arm"], bool(j["silent"])) == (a, a != "Neutral"), (b, a, j["arm"]); assert (o_["rate"], o_["share"], o_["alpha"], o_["clip"], o_["games"], o_["every"], o_["end"]) == (.001, .05, .1, .2, 2000, 100, 1), (b, a, o_); assert all((x["net", s, 0] == q0["net", s, 300]).all() for s in (1, 2)), (b, a)
             own = every if a == "All" else some
             if a == "Neutral": own = game(b, "scattered"); own.pay = some.pay + .75 * (every.pay - some.pay)
             for t in (0, 100):
@@ -97,11 +98,11 @@ def held():
             for t in T:
                 d = [np.log(x["net", s, t][r, 2] / x["net", s, 0][r, 2]) for s in (1, 2)]; rest = [np.log(x["net", s, t][r, 2] / x["net", s, 0][r, 2])[~ten].mean() for s in (1, 2)]; R[b, a, t] = np.concatenate([d[k][C[k]] for k in (0, 1)]).mean(), np.mean([(x["net", s, t][r, 2][C[s - 1]] >= .05).mean() for s in (1, 2)]), np.mean(rest); rows.append(dict(bet=b, arm=a, t=t, rise=float(R[b, a, t][0]), back=float(R[b, a, t][1]), rise_elsewhere=float(R[b, a, t][2])))
     save(rows, "b14-f28"); print("\nF28: counting places by bet (seeds 1, 2)", count); print("rise by pass, mean over bets (counting places | share back at 5% | raises outside the tenth)")
-    for a in ("All", "Scattered", "Quiet", "Neutral"): print(f"  {a:9s}", "  ".join("%d: %.2f|%.2f|%.2f" % (t, *np.mean([R[b, a, t] for b in BETS], 0)) for t in T))
+    for a in ("All", "Scattered", "Hush", "Quiet", "Neutral"): print(f"  {a:9s}", "  ".join("%d: %.2f|%.2f|%.2f" % (t, *np.mean([R[b, a, t] for b in BETS], 0)) for t in T))
     print("lead of the raise in the arm's own game (range 2), mean over bets and seeds: counting places mean, lowest, share over 0 | elsewhere by visits: mean, share over 0, chance of a raise")
-    for a in ("All", "Scattered", "Quiet", "Neutral"): print(f"  {a:9s}", "   ".join("%s: %+.3f %+.3f %.2f | %+.3f %.2f %.4f" % ("turn" if not t else f"pass {t}", *np.mean(LEAD[a, t], 0)) for t in (0, 100)))
-    for a in ("Quiet", "Neutral"):
-        for t in (100, 50, 200, 300): v = np.array([(R[b, a, t][0] - R[b, "Scattered", t][0]) / R[b, "All", t][0] for b in BETS]); h = L.T95[6] * v.std(ddof=1) / 6 ** .5; m = v.mean(), v.mean() - h, v.mean() + h; say = "HELD DOWN" if m[0] >= .3 and m[1] > 0 else "MISSING HELP" if m[0] <= .1 else "SIZE ONLY"; print(f"F28, ({a} - Scattered) over All, pass {t}: {say if a == 'Quiet' and t == 100 else 'beside, no line:'} {m[0]:.3f} ({m[1]:.3f} to {m[2]:.3f}) | by bet", dict(zip(BETS, v.round(2).tolist())))
+    for a in ("All", "Scattered", "Hush", "Quiet", "Neutral"): print(f"  {a:9s}", "   ".join("%s: %+.3f %+.3f %.2f | %+.3f %.2f %.4f" % ("turn" if not t else f"pass {t}", *np.mean(LEAD[a, t], 0)) for t in (0, 100)))
+    for a in ("Hush", "Quiet", "Neutral"):
+        for t in (100, 50, 200, 300): v = np.array([(R[b, a, t][0] - R[b, "Scattered", t][0]) / R[b, "All", t][0] for b in BETS]); h = L.T95[6] * v.std(ddof=1) / 6 ** .5; m = v.mean(), v.mean() - h, v.mean() + h; say = "HELD DOWN" if m[0] >= .3 and m[1] > 0 else "MISSING HELP" if m[0] <= .1 else "SIZE ONLY"; print(f"F28, ({a} - Scattered) over All, pass {t}: {say if a == 'Hush' and t == 100 else 'beside, no line:'} {m[0]:.3f} ({m[1]:.3f} to {m[2]:.3f}) | by bet", dict(zip(BETS, v.round(2).tolist())))
 
 
 STEP = dict(alpha=.1, alpha_end=.045, fall=501); FAST = dict(rate=.003)
