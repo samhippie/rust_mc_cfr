@@ -1,0 +1,80 @@
+{
+ "build": "built",
+ "exact": {
+  "call": "run --games leduc --algos pdcfr+ --est full --steps 200 --seeds 1",
+  "rows": 11,
+  "last": {
+   "run_id": "68b889830126a106",
+   "game": "leduc",
+   "engine": "lab",
+   "rule": "pdcfr+",
+   "estimator": "full",
+   "batch": "1",
+   "seed": "0",
+   "steps": "200",
+   "touches": "3780400",
+   "nash_conv": "1.7775252910077977e-2",
+   "nash_conv_last": "1.173907026924117e-1",
+   "value": "-0.085618952",
+   "nc_mode": "precise"
+  },
+  "sha": "568632b8016633a4"
+ },
+ "half prediction": {
+  "call": "run --games leduc --algos pdcfr+/guess:cur:1:0.5 --est full --steps 200 --seeds 1",
+  "rows": 11,
+  "last": {
+   "run_id": "23790466a9f58467",
+   "game": "leduc",
+   "engine": "lab",
+   "rule": "pdcfr+/guess:cur:1:0.5",
+   "estimator": "full",
+   "batch": "1",
+   "seed": "0",
+   "steps": "200",
+   "touches": "3780400",
+   "nash_conv": "5.408422191182116e-3",
+   "nash_conv_last": "1.3082055199270504e-1",
+   "value": "-0.085565380",
+   "nc_mode": "precise"
+  },
+  "sha": "a4f5b730408a08ad"
+ },
+ "sampled": {
+  "call": "run --games leduc --algos dcfr:2:0.5:1 --est es+even:opp/predict --batch 1000/hold:10 --touches 1000000 --seeds 1",
+  "rows": 9,
+  "last": {
+   "run_id": "8070c1533bdb9ce0",
+   "game": "leduc",
+   "engine": "lab",
+   "rule": "dcfr:2:0.5:1",
+   "estimator": "es+even:opp/predict",
+   "batch": "1000/hold:10",
+   "seed": "1",
+   "steps": "47347",
+   "touches": "1000021",
+   "nash_conv": "5.184252640721173e-2",
+   "nash_conv_last": "7.447536879348573e-1",
+   "value": "-0.087766810",
+   "nc_mode": "precise"
+  },
+  "sha": "eb0516962f477497"
+ },
+ "t105_recount": {
+  "lines": 54,
+  "sha": "05b46dff722d71c4"
+ },
+ "t108_recount": {
+  "lines": 42,
+  "sha": "3eef1741a82c7396"
+ },
+ "b16_check": {
+  "lines": 1,
+  "sha": "e9b253242cc8808b"
+ },
+ "git": {
+  "fsck": 0,
+  "branch": "lab",
+  "worktrees": 2
+ }
+}
