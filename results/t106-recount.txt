@@ -1,0 +1,13 @@
+LINE 1: SIZE ONLY own less foreign +0.052 (-0.066 to +0.170) = 0.0519 over 12 games, 237 pairs | T +0.247 (+0.056 to +0.438), thin -0.046 (-0.175 to +0.084)
+   by game {'T 2_3_2': 0.02, 'T 3_1_1': 0.39, 'T 3_1_2': 0.33, 'T 3_2_2': 0.26, 'thin 1_3': -0.18, 'thin 2_1': -0.07, 'thin 2_3': 0.07, 'thin 2_5': -0.12, 'thin 3_1': -0.12, 'thin 3_2': 0.38, 'thin 3_4': -0.07, 'thin 4_1': -0.25}
+   wrong in T: own 0.35 (0.16 to 0.54), foreign 0.11 (-0.02 to 0.23), crossed 0.13 (-0.03 to 0.28)
+   wrong in thin: own 0.18 (0.11 to 0.25), foreign 0.23 (0.14 to 0.31), crossed 0.19 (0.10 to 0.27)
+LINE 2: YES kin win +0.043 (+0.021 to +0.065) of the loss more, 0.276 of what foreign ones win | T 0.034, +0.004 (+0.001 to +0.008), thin 0.367, +0.063 (+0.037 to +0.089)
+LINE 3: YES own leans -0.722 (-0.914 to -0.529) = -0.7216 | T -0.381 (-0.453 to -0.309), thin -0.892 (-1.120 to -0.664) | foreign: T -0.019 (-0.068 to +0.030), thin -0.587 (-0.806 to -0.369)
+LINE 4: YES total less added +0.179 (+0.035 to +0.322) = 0.1786, 7 games, 20 pairs | wrong: total 0.46 (0.32 to 0.61), added 0.29 (0.13 to 0.44)
+      by the attackers' pull: P +0.060 (-0.130 to +0.249), strong +0.202 (+0.022 to +0.382)
+   beside it, from 0.78: total less added +0.083 (-0.142 to +0.309) = 0.0833, 6 games, 9 pairs | wrong: total 0.35 (0.09 to 0.61), added 0.26 (0.05 to 0.48)
+      by the attackers' pull: P +0.083 (-0.463 to +0.630), strong +0.083 (-0.100 to +0.267)
+by exact worths, both: own wrong 0.16 (0.07 to 0.25), foreign 0.10 (0.04 to 0.16), own less foreign +0.056 (-0.036 to +0.147); the own attack's lean -0.642 (-0.802 to -0.483)
+by exact worths, T: own wrong 0.37 (0.31 to 0.44), foreign 0.11 (-0.02 to 0.24), own less foreign +0.263 (+0.105 to +0.422); the own attack's lean -0.382 (-0.452 to -0.312)
+by exact worths, thin: own wrong 0.05 (-0.00 to 0.10), foreign 0.10 (0.02 to 0.17), own less foreign -0.048 (-0.092 to -0.004); the own attack's lean -0.772 (-0.972 to -0.573)

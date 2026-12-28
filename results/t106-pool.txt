@@ -1,0 +1,48 @@
+THE DECIDING GAMES T_new thin103 leduc dice3
+
+LINE 1, order, own less foreign: SIZE ONLY   +0.051897, band -0.065978 to +0.169773, 12 games, 237 pairs   (yes from +0.05, no from +0.02)
+   T alone: +0.246848, band +0.055933 to +0.437763, 4 games, 131 pairs
+   thin alone: -0.045578, band -0.175085 to +0.083929, 8 games, 106 pairs
+   leduc (beside) alone: +0.349648, band +0.103535 to +0.595761, 8 games, 52 pairs
+   dice3 (beside) alone: +0.036458, band -0.243709 to +0.316626, 8 games, 35 pairs
+   by game, T_new: 2_3_2 +0.016 (37), 3_1_1 +0.386 (36), 3_1_2 +0.326 (31), 3_2_2 +0.259 (27)
+   by game, thin103: 1_3 -0.175 (19), 2_1 -0.067 (15), 2_3 +0.069 (12), 2_5 -0.119 (14), 3_1 -0.125 (12), 3_2 +0.375 (8), 3_4 -0.073 (16), 4_1 -0.250 (10)
+   by game, leduc: 0.14_28120 +0.409 (11), 0.14_54492 +0.321 (7), 0.14_54858 +0.625 (10), 0.14_67190 +0.000 (6), 0.14_70745 +0.042 (6), 0.14_89593 +1.000 (1), 0.14_93884 +0.500 (1), 0.14_98152 -0.100 (10)
+   by game, dice3: 0.02_30727 +0.271 (12), 0.02_45350 +0.000 (7), 0.02_56246 -0.375 (2), 0.02_64134 +0.312 (4), 0.02_64991 +0.500 (4), 0.02_71988 +0.000 (2), 0.02_96749 -0.750 (1), 0.02_98223 +0.333 (3)
+
+LINE 2, kinship over what foreign ones win: YES   +0.276013, band +0.021500 to +0.065170 (kinship itself, share of the loss; foreign ones win 0.157004 of it), 12 games, 432 pairs   (yes from +0.03, no from +0.01)
+   T alone: +0.033505, band +0.000611 to +0.007978 (kinship itself, share of the loss; foreign ones win 0.128165 of it), 4 games, 240 pairs
+   thin alone: +0.366668, band +0.037113 to +0.088598 (kinship itself, share of the loss; foreign ones win 0.171424 of it), 8 games, 192 pairs
+   leduc (beside) alone: +0.189421, band +0.000374 to +0.061524 (kinship itself, share of the loss; foreign ones win 0.163386 of it), 8 games, 64 pairs
+   dice3 (beside) alone: +nan, band +0.010945 to +5.605804 (kinship itself, share of the loss; foreign ones win -1.969807 of it), 8 games, 64 pairs
+   by game, T_new: 2_3_2 +0.0061 of 0.121, 3_1_1 +0.0076 of 0.131, 3_1_2 +0.0029 of 0.129, 3_2_2 +0.0006 of 0.132
+   by game, thin103: 1_3 +0.0634 of 0.176, 2_1 +0.0766 of 0.164, 2_3 +0.0926 of 0.112, 2_5 +0.0760 of 0.162, 3_1 +0.1219 of 0.124, 3_2 +0.0152 of 0.207, 3_4 +0.0065 of 0.218, 4_1 +0.0506 of 0.210
+   by game, leduc: 0.14_28120 +0.0216 of 0.143, 0.14_54492 +0.0348 of 0.196, 0.14_54858 +0.0337 of 0.150, 0.14_67190 +0.0370 of 0.222, 0.14_70745 +0.1289 of 0.110, 0.14_89593 -0.0013 of 0.156, 0.14_93884 -0.0303 of 0.147, 0.14_98152 +0.0231 of 0.184
+   by game, dice3: 0.02_30727 +0.7583 of -0.253, 0.02_45350 +0.0074 of 0.225, 0.02_56246 +5.0372 of -6.324, 0.02_64134 +4.7977 of -1.896, 0.02_64991 +0.0223 of -3.036, 0.02_71988 +0.0338 of -0.842, 0.02_96749 +11.6704 of -4.001, 0.02_98223 +0.1399 of 0.369
+
+LINE 3, lean: YES   -0.721566, band -0.914340 to -0.528793, 12 games, 12 games' means   (yes from -0.05, no from -0.02)
+   T alone: -0.380835, band -0.452511 to -0.309159, 4 games, 4 games' means
+   thin alone: -0.891932, band -1.120240 to -0.663623, 8 games, 8 games' means
+   leduc (beside) alone: -2.979922, band -4.252074 to -1.707769, 8 games, 8 games' means
+   dice3 (beside) alone: -4.316426, band -7.199293 to -1.433558, 8 games, 8 games' means
+   by game, T_new: 2_3_2 -0.300 (1), 3_1_1 -0.428 (1), 3_1_2 -0.367 (1), 3_2_2 -0.428 (1)
+   by game, thin103: 1_3 -0.417 (1), 2_1 -0.667 (1), 2_3 -0.642 (1), 2_5 -0.805 (1), 3_1 -1.186 (1), 3_2 -1.010 (1), 3_4 -0.911 (1), 4_1 -1.497 (1)
+   by game, leduc: 0.14_28120 -3.308 (1), 0.14_54492 -3.748 (1), 0.14_54858 -5.139 (1), 0.14_67190 -2.569 (1), 0.14_70745 -3.529 (1), 0.14_89593 -0.447 (1), 0.14_93884 -0.036 (1), 0.14_98152 -5.062 (1)
+   by game, dice3: 0.02_30727 -5.290 (1), 0.02_45350 -11.826 (1), 0.02_56246 -3.747 (1), 0.02_64134 -0.066 (1), 0.02_64991 -8.627 (1), 0.02_71988 -4.730 (1), 0.02_96749 -0.110 (1), 0.02_98223 -0.135 (1)
+
+LINE 4, total less added, P against S: YES   +0.178571, band +0.035345 to +0.321798, 7 games, 20 pairs   (yes from +0.10, no from +0.00)
+   thin alone: +0.178571, band +0.035345 to +0.321798, 7 games, 20 pairs
+   thin, true ratio 0.78 to 0.90: +0.083333, band -0.141956 to +0.308623, 6 games, 9 pairs
+   leduc (beside) alone: -0.116071, band -1.089837 to +0.857694, 4 games, 21 pairs
+   leduc (beside), true ratio 0.78 to 0.90: -0.156250, band -1.156538 to +0.844038, 4 games, 12 pairs
+   dice3 (beside) alone: -0.137500, band -0.570298 to +0.295298, 5 games, 13 pairs
+   dice3 (beside), true ratio 0.78 to 0.90: -0.031250, band -0.453720 to +0.391220, 4 games, 7 pairs
+   by game, T_new: 2_3_2 none, 3_1_1 none, 3_1_2 none, 3_2_2 none
+   by game, thin103: 1_3 +0.167 (1), 2_1 +0.167 (4), 2_3 +0.583 (4), 2_5 none, 3_1 +0.167 (2), 3_2 +0.167 (4), 3_4 +0.000 (2), 4_1 +0.000 (3)
+   by game, leduc: 0.14_28120 -0.214 (7), 0.14_54492 none, 0.14_54858 -1.000 (4), 0.14_67190 -0.250 (6), 0.14_70745 none, 0.14_89593 none, 0.14_93884 none, 0.14_98152 +1.000 (4)
+   by game, dice3: 0.02_30727 -0.417 (3), 0.02_45350 -0.083 (3), 0.02_56246 none, 0.02_64134 -0.312 (4), 0.02_64991 none, 0.02_71988 +0.625 (2), 0.02_96749 none, 0.02_98223 -0.500 (1)
+
+THE BOT'S STANDARD ATTACK (line 1 SIZE ONLY, line 2 YES): OWN for the size; no verdict from a kin attacker; line 1 gave a size only, so it is read as a no
+   Line 3: no softened or sharpened player is judged by its own attack.
+   Line 4: between pulls a winner needs total AND added.
+   Always: no verdict on gaps under 10%.
