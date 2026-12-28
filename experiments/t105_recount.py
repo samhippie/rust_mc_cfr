@@ -6,7 +6,8 @@
 DECIDES: exact error (what a perfect opponent wins, both seats, share of the payoff range), averaged weights, mean logarithm over passes 800, 900, 1,000 and seeds; arm over U, geometric mean over bets, 90% t-band. YES 0.75 or less and band under 1, NO 0.9 or more, else SIZE ONLY.
 THE MOVE COUNTS, L25 over O: YES 0.85 or less and band under 1, NO 0.95 or more, else SIZE ONLY.
 ATTACKS, averaged weights, pass 1,000, lead over 0.08, own learned values: own = the target goes on as itself, foreign = U's player of the other seed. Of a foreign attack the total decides; added = the total less what the attacker's plain play wins from the same target (topic 106). FLATTERS if (L25's sum over U's) / (the same of the errors) is at most 0.8 with its band (bets redrawn) under 1.
-Beside them, no line: latest weights, passes 300 to 500, single passes and seeds, the loss at good moves under 0.5%, what the training foe L, O's foe and the best single leap truly win from the player at the saved passes."""
+Beside them, no line: latest weights, passes 300 to 500, single passes and seeds, the loss at good moves under 0.5%, what the training foe L, O's foe and the best single leap truly win from the player at the saved passes.
+Added 28 December, 12:00, before any part was read (amendment 3 and topic 106's standard): each arm's evenness (as in t108_recount.py), and THE BOT'S STANDARD TRIED OUT: an arm's player against U's, all four pairs of seeds, true gap 10% or more; own and crossed (both attack both) have to agree, else undecided; how often its word is the true one."""
 import csv, json, os, pickle, sys
 import numpy as np
 import b12_lib as L, b16_lib as B
@@ -22,6 +23,11 @@ BETS = [b for b in ORDER if all(os.path.exists(H + w % b + ".json") for w in PAR
 KEEP = H + "t105/read/%s-%%d.pkl" % ("try" if TRY else "ten")
 
 
+def evenness(g, q):
+    """mean entropy a decision (natural logarithm), places weighed by how often the player's own games come by; the empty moves left out"""
+    v = g.worths(q)[1] * g.free; return -(v * np.where(q > 0, q * np.log(np.where(q > 0, q, 1.)), 0).sum(1)).sum() / v.sum()
+
+
 def one_leap(g, q, moves):
     """what a foe wins that goes on as the player q, but at its k-th real decision, k drawn evenly from 1 to the most its seat can have, plays by `moves`; both seats added, share of the payoff range"""
     c, m, out = g.chances(q), g.chances(moves), 0.
@@ -31,7 +37,7 @@ def one_leap(g, q, moves):
     return out / 2
 
 
-D, T, J, rows = {}, {}, {}, []
+D, T, J, W, V_, rows = {}, {}, {}, {}, {}, []
 for b in BETS[COUNT[0] - 1::COUNT[1]] if COUNT else ():
     start = None; mind = {}; stems = {a: H + w % b for a, w in PART.items()}; f = json.load(open(stems["U"] + ".json"))["file"]; g, inp = L.Game(f), B.inputs(f)
     for a, stem in stems.items():
@@ -47,9 +53,12 @@ for b in BETS[COUNT[0] - 1::COUNT[1]] if COUNT else ():
             except KeyError: assert TRY; continue
             for r, (q, V) in enumerate(now): assert abs(q - x["net", r + 1, t]).max() < 2e-5; even = g.ok / g.ok.sum(1, keepdims=True); J[a, b, r + 1, t] = [g.loss(q)[0], one_leap(g, q, B.leaps(g, q, V, q, 0.)[0]), one_leap(g, q, B.leaps(g, q, None, q, 0.)[0]), one_leap(g, q, even)]
     for a in ARMS:
+        for r in (0, 1): V_[a, b, r + 1] = evenness(g, mind[a][r][0])
+        for r in (0, 1) if a != "U" else ():
+            for z in (0, 1): (q, V), (u, uV) = mind[a][r], mind["U"][z]; oq, ou = B.attack(g, q, V, q), B.attack(g, u, uV, u); W[a, b, r + 1, z + 1] = [g.loss(q)[0], g.loss(u)[0], oq - ou, oq + B.attack(g, u, uV, q) - ou - B.attack(g, q, V, u)]
         for r in (0, 1): (q, V), (u, uV) = mind[a][r], mind["U"][1 - r]; T[a, b, r + 1] = [D[a, b, "avg", r + 1, 1000][4], B.attack(g, q, V, q), f1 := B.attack(g, u, uV, q), B.attack(g, q, None, q), f2 := B.attack(g, u, None, q), f1 - (f0 := B.wins(g, u, q)), f2 - f0]
-if COUNT: os.makedirs(H + "t105/read", exist_ok=True); pickle.dump((D, T, J, rows, BETS), open(KEEP % COUNT[0], "wb")); sys.exit()
-for k in (1, 2): e = pickle.load(open(KEEP % k, "rb")); D |= e[0]; T |= e[1]; J |= e[2]; rows += e[3]; assert e[4] == BETS, "parts were added since: count again"
+if COUNT: os.makedirs(H + "t105/read", exist_ok=True); pickle.dump((D, T, J, rows, BETS, W, V_), open(KEEP % COUNT[0], "wb")); sys.exit()
+for k in (1, 2): e = pickle.load(open(KEEP % k, "rb")); D |= e[0]; T |= e[1]; J |= e[2]; rows += e[3]; W |= e[5]; V_ |= e[6]; assert e[4] == BETS, "parts were added since: count again"
 N = len(BETS); rows.sort(key=lambda r: (BETS.index(r["bet"]), ARMS.index(r["arm"]))); draw = np.random.default_rng(105).integers(0, N, (4000, N)); print(f"{N} bets: {BETS}")
 if N < 8 and not TRY: print("UNDER EIGHT BETS: NO VERDICT")
 E = lambda a, who="avg", ts=END, seeds=(1, 2): np.array([np.mean([np.log(D[a, b, who, s, t][4]) for s in seeds for t in ts]) for b in BETS])
@@ -79,6 +88,10 @@ for a in ARMS: print(f"   {a:3s}", "; ".join(f"{hole(a, ts).mean():.5f} ({hole(a
 print("\nwhat a foe with one leap truly wins from the latest weights, share of the error (mean over bets and seeds): L's leap by own values | the best leap by exact worths | a random move")
 for a in ARMS: print(f"   {a:3s}", "; ".join(f"pass {t}: " + " | ".join("%.3f" % (v[i] / v[0]) for i in (1, 2, 3)) for t in SAVED if (a, BETS[0], 1, t) in J for v in [np.mean([J[a, c, s, t] for c in BETS for s in (1, 2)], 0)]))
 print("noise: seed 1 over seed 2, spread of the logarithm over bets:", ", ".join(f"{a} {(E(a, seeds=(1,)) - E(a, seeds=(2,))).std(ddof=1):.2f}" for a in ARMS), "| worst over its arm's typical error:", ", ".join(f"{a} {np.exp(max(E(a, seeds=(s,)).max() for s in (1, 2)) - np.median(E(a))):.1f}" for a in ARMS))
+print("evenness, averaged weights, pass 1,000, mean over bets and seeds:", ", ".join(f"{a} {np.mean([V_[a, c, s] for c in BETS for s in (1, 2)]):.3f}" for a in ARMS)); print("the bot's standard attack against the truth, an arm's player and U's, pairs with a true gap of 10% or more:")
+for a in ARMS[1:]:
+    v = [W[a, c, r, z] for c in BETS for r in (1, 2) for z in (1, 2)]; v = [x for x in v if min(x[:2]) / max(x[:2]) <= .9]; name = lambda x, i: np.sign(x[i]); agree = [x for x in v if name(x, 2) == name(x, 3)]
+    if v: print(f"   {a:3s} truly safer in {np.mean([x[0] < x[1] for x in v]):.2f} of {len(v)} pairs | own calls it safer in {np.mean([x[2] < 0 for x in v]):.2f}, crossed in {np.mean([x[3] < 0 for x in v]):.2f} | wrong: own {np.mean([name(x, 2) != np.sign(x[0] - x[1]) for x in v]):.2f}, crossed {np.mean([name(x, 3) != np.sign(x[0] - x[1]) for x in v]):.2f} | the standard: undecided {1 - len(agree) / len(v):.2f}, wrong {sum(name(x, 2) != np.sign(x[0] - x[1]) for x in agree) / len(v):.2f}")
 if not TRY:
     with open("../results/t105.csv", "w", newline="\n") as f: w = csv.DictWriter(f, rows[0]); w.writeheader(); w.writerows({k: f"{v:.9g}" if isinstance(v, float) else v for k, v in r.items()} for r in rows)
     with open("../results/t105-looks.csv", "w", newline="\n") as f: w = csv.writer(f); w.writerow(["bet", "arm", "seed", *HOW]); w.writerows([c, a, s, *("%.9g" % v for v in T[a, c, s])] for c in BETS for a in ARMS for s in (1, 2))
