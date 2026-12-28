@@ -6,7 +6,7 @@
 //! averaging come from `RegretConfig`, as in the sampled solver: vanilla CFR, Linear CFR,
 //! DCFR and CFR+ (regrets floored at 0, linear averaging).
 //!
-//! Two additions from the lab's experiments (see the README): `predictive` plays regret
+//! Two additions from the lab's experiments (see docs/experiment-log.md): `predictive` plays regret
 //! matching on the regrets plus the last iteration's, which with a floor and discounts
 //! gives PCFR+ and PDCFR+; and `with_restarts` restarts the run from its average since the
 //! last restart, or from an extrapolation of its latest iterates, whenever one of them has

@@ -23,7 +23,7 @@ import t85_games as G                                                       # af
 
 HOME, T = K.HOME, K.T
 assert G.HOME == G.K.HOME == HOME
-WIKI = M.ROOT.parent / "claude-scratch/wiki/games"
+WIKI = M.ROOT.parent.parent / "wiki/games"                                   # the top folder, whatever its name
 KNOWN = {"liars-dice:4+skew:0.5:53416+noise:0.02:53416": "2fc7ddc4a2882d7b", "liars-dice:4+skew:0.5:57482+noise:0.02:57482": "a63f36a50bbe84e2"}      # the last dice of F15 and of topic 86, to see that used games are found
 TWIN = K.T86 / "games/liars_dice_4_skew_0.5_57482_noise_0.02_57482.json"    # topic 86's, for the rules
 FORM = re.compile(r"liars_dice_4_skew_0\.5_(\d{5})_noise_0\.02_\1(?!\d)")

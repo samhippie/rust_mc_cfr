@@ -3,7 +3,7 @@
 .vscode
 *.txt
 *.csv
-# the lab's result files are small and the README quotes them
+# the lab's result files are small and docs/experiment-log.md quotes them
 !/results/*.csv
 # the big sweeps are kept gzipped (analysis reads either form)
 /results/e1b-li.csv
