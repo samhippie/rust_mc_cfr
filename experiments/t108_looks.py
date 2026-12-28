@@ -2,13 +2,13 @@
     python t108_looks.py         topic 103's eight bets: P = t108's P-l60, S = t103's S-l60, foreign = follow-up F29's K60, always the OTHER seed
     python t108_looks.py count 1/2 (and 2/2, side by side)     the slow part first, kept in t108/read, nothing printed; `try` may stand behind both calls
     python t108_looks.py try     the six older bets, guessed credit; foreign = the other pull's player of the other seed; by exact worths the plan's numbers have to come out (S own x 1.34, exact x 1.00, foreign x 1.12)
-Averaged weights, pass 1,000, exponents 0.6, 1, 1.3, 1.65 on the TARGET. Own: goes on as the changed target, with the target's learned values. Foreign: goes on as trained. Both leave their play for a lead over 0.08. Topic 106 (28 December, 11:33): own learned values decide, exact worths stand beside them.
+Averaged weights, pass 1,000, exponents 0.6, 1, 1.3, 1.65 on the TARGET. Own: goes on as the changed target, with the target's learned values. Foreign: goes on as trained. Both leave their play for a lead over 0.08. A foreign attack is the total it wins; added = the total less what the attacker's plain play wins from the same target (topic 106). Topic 106 (28 December, 11:33): own learned values decide, exact worths stand beside them.
 LINE 3: the own look-ahead's rise on S from 1 to 1.65 over the exact error's rise, each the plain mean of the two seeds, then logarithms over bets, 90% t-band: YES 1.15 or more and band over 1, NO 1.05 or less, else SIZE ONLY.
 Everything beside it as ratios of sums over bets, 90% by drawing bets (4,000 draws): by learned values a foreign look-ahead may win nothing from a single bet (seen on the six older ones), and a ratio by bet has no meaning then. "Can't say" where the sum at exponent 1 isn't clearly over 0."""
 import csv, json, os, pickle, sys
 import numpy as np
 import b12_lib as L, b16_lib as B
-TRY = sys.argv[-1] == "try"; COUNT = [int(k) for k in sys.argv[2].split("/")] if sys.argv[1:2] == ["count"] else None; assert COUNT or sys.argv[1:] in ([], ["try"]); H = "F:/claude-hdd-scratch/rust_mc_cfr-lab/"; X = (.6, 1., 1.3, 1.65); HOW = ("exact", "own", "foreign", "own, exact worths", "foreign, exact worths")
+TRY = sys.argv[-1] == "try"; COUNT = [int(k) for k in sys.argv[2].split("/")] if sys.argv[1:2] == ["count"] else None; assert COUNT or sys.argv[1:] in ([], ["try"]); H = "F:/claude-hdd-scratch/rust_mc_cfr-lab/"; X = (.6, 1., 1.3, 1.65); HOW = ("exact", "own", "foreign", "own, exact worths", "foreign, exact worths", "foreign, added", "foreign, added, exact")
 BETS = ("1_1", "1_2", "2_4", "1_4", "3_3", "2_2") if TRY else ("1_3", "2_3", "3_4", "2_5", "3_2", "2_1", "3_1", "4_1")
 PART = dict(P="t88/parts/thin-%s-P-l0", S="b12-f18/parts/thin-%s-S-l0") if TRY else dict(P="t108/parts/thin-%s-P-l60", S="t103/parts/thin-%s-S-l60", K="b15-f29/parts/thin-%s-K60"); PULL = dict(P=.045, S=.1, K=.1); D, rows = {}, []
 KEEP = H + "t108/read/looks-%s-%%d.pkl" % ("try" if TRY else "eight")
@@ -20,7 +20,7 @@ for b in BETS[COUNT[0] - 1::COUNT[1]] if COUNT else ():
         r = []
         for z in (0, 1):
             q, V = who[a][z]; F, FV = who[("S" if a == "P" else "P") if TRY else "K"][1 - z]
-            r.append([[g.loss(t)[0], B.attack(g, t, V, t), B.attack(g, F, FV, t), B.attack(g, t, None, t), B.attack(g, F, None, t)] for t in (B.raised(q, g.ok, e) for e in X)])
+            r.append([[g.loss(t)[0], B.attack(g, t, V, t), f1, B.attack(g, t, None, t), f2, f1 - f0, f2 - f0] for t, f0, f1, f2 in ((t, B.wins(g, F, t), B.attack(g, F, FV, t), B.attack(g, F, None, t)) for t in (B.raised(q, g.ok, e) for e in X))])
             rows += [dict(bet=b, arm=a, seed=z + 1, exponent=e, **dict(zip(HOW, r[-1][k]))) for k, e in enumerate(X)]
         D[a, b] = np.mean(r, 0)
 if COUNT: os.makedirs(H + "t108/read", exist_ok=True); pickle.dump((D, rows), open(KEEP % COUNT[0], "wb")); sys.exit()

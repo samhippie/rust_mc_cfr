@@ -5,7 +5,7 @@
     python t105_recount.py seven   the plan's test 7: topic 103's stored player, geometric mean of the errors over bets and seeds: 0.0181 has to come out
 DECIDES: exact error (what a perfect opponent wins, both seats, share of the payoff range), averaged weights, mean logarithm over passes 800, 900, 1,000 and seeds; arm over U, geometric mean over bets, 90% t-band. YES 0.75 or less and band under 1, NO 0.9 or more, else SIZE ONLY.
 THE MOVE COUNTS, L25 over O: YES 0.85 or less and band under 1, NO 0.95 or more, else SIZE ONLY.
-ATTACKS, averaged weights, pass 1,000, lead over 0.08, own learned values: own = the target goes on as itself, foreign = U's player of the other seed. FLATTERS if (L25's sum over U's) / (the same of the errors) is at most 0.8 with its band (bets redrawn) under 1.
+ATTACKS, averaged weights, pass 1,000, lead over 0.08, own learned values: own = the target goes on as itself, foreign = U's player of the other seed. Of a foreign attack the total decides; added = the total less what the attacker's plain play wins from the same target (topic 106). FLATTERS if (L25's sum over U's) / (the same of the errors) is at most 0.8 with its band (bets redrawn) under 1.
 Beside them, no line: latest weights, passes 300 to 500, single passes and seeds, the loss at good moves under 0.5%, what the training foe L, O's foe and the best single leap truly win from the player at the saved passes."""
 import csv, json, os, pickle, sys
 import numpy as np
@@ -47,7 +47,7 @@ for b in BETS[COUNT[0] - 1::COUNT[1]] if COUNT else ():
             except KeyError: assert TRY; continue
             for r, (q, V) in enumerate(now): assert abs(q - x["net", r + 1, t]).max() < 2e-5; even = g.ok / g.ok.sum(1, keepdims=True); J[a, b, r + 1, t] = [g.loss(q)[0], one_leap(g, q, B.leaps(g, q, V, q, 0.)[0]), one_leap(g, q, B.leaps(g, q, None, q, 0.)[0]), one_leap(g, q, even)]
     for a in ARMS:
-        for r in (0, 1): (q, V), (u, uV) = mind[a][r], mind["U"][1 - r]; T[a, b, r + 1] = [D[a, b, "avg", r + 1, 1000][4], B.attack(g, q, V, q), B.attack(g, u, uV, q), B.attack(g, q, None, q), B.attack(g, u, None, q)]
+        for r in (0, 1): (q, V), (u, uV) = mind[a][r], mind["U"][1 - r]; T[a, b, r + 1] = [D[a, b, "avg", r + 1, 1000][4], B.attack(g, q, V, q), f1 := B.attack(g, u, uV, q), B.attack(g, q, None, q), f2 := B.attack(g, u, None, q), f1 - (f0 := B.wins(g, u, q)), f2 - f0]
 if COUNT: os.makedirs(H + "t105/read", exist_ok=True); pickle.dump((D, T, J, rows, BETS), open(KEEP % COUNT[0], "wb")); sys.exit()
 for k in (1, 2): e = pickle.load(open(KEEP % k, "rb")); D |= e[0]; T |= e[1]; J |= e[2]; rows += e[3]; assert e[4] == BETS, "parts were added since: count again"
 N = len(BETS); rows.sort(key=lambda r: (BETS.index(r["bet"]), ARMS.index(r["arm"]))); draw = np.random.default_rng(105).integers(0, N, (4000, N)); print(f"{N} bets: {BETS}")
@@ -70,7 +70,7 @@ def over(a, i, r="U"):
     X, Y = (np.array([np.mean([T[k, c, s] for s in (1, 2)], 0) for c in BETS]) for k in (a, r)); f = lambda d: X[d][..., i].sum(-1) / Y[d][..., i].sum(-1) / (X[d][..., 0].sum(-1) / Y[d][..., 0].sum(-1)); return None if min(np.quantile(Z[draw][..., i].sum(-1), .05) for Z in (X, Y)) <= 0 else (f(np.arange(N)), *np.quantile(f(draw), (.05, .95)))
 
 
-HOW = ("error", "own look-ahead", "foreign look-ahead", "own, exact worths", "foreign, exact worths"); print("\nATTACKS on averaged weights, pass 1,000, share of the payoff range a game, mean over bets")
+HOW = ("error", "own look-ahead", "foreign look-ahead", "own, exact worths", "foreign, exact worths", "foreign, added", "foreign, added, exact worths"); print("\nATTACKS on averaged weights, pass 1,000, share of the payoff range a game, mean over bets")
 for a in ARMS: print(f"   {a:3s}", ", ".join(f"{h} {np.mean([T[a, c, s][i] for c in BETS for s in (1, 2)]):.4f}" for i, h in enumerate(HOW)))
 for i, h in list(enumerate(HOW))[1:]: v = over("L25", i); print(f"   {h}: " + ("can't say (a sum isn't clearly over 0)" if v is None else f"{'FLATTERS' if v[0] <= .8 and v[2] < 1 else 'does not flatter'}: L25 over U, over the same of the errors, {v[0]:.2f} ({v[1]:.2f} to {v[2]:.2f})"), "| the other arms:", ", ".join(f"{a} " + ("can't say" if (u := over(a, i)) is None else "%.2f (%.2f to %.2f)" % u) for a in ("B", "L5", "O")))
 print("\nloss at good moves under 0.5%, latest weights, mean over bets and seeds, passes 300 to 500 and 800 to 1,000 (over U, bets redrawn)")
