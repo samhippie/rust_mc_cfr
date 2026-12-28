@@ -1,0 +1,54 @@
+10 bets: ['1_5', '4_5', '5_2', '5_3', '3_6', '4_3', '6_2', '4_2', '2_6', '4_4']
+
+error, averaged weights, geometric mean over bets: U 0.0201, B 0.0166, L25 0.0193, L5 0.0203, O 0.0172
+B OVER U: SIZE ONLY 0.826 (0.75 to 0.91) = 0.8258, spread between bets 0.17, median 0.88, by bet 0.88 0.95 0.97 0.90 0.79 0.65 0.57 0.90 0.88 0.87
+   seeds alone 0.841 (0.76 to 0.93), 0.810 (0.71 to 0.92) | passes alone 800: 0.864 (0.78 to 0.96), 900: 0.854 (0.78 to 0.94), 1000: 0.763 (0.68 to 0.86)
+   latest weights 1.110 (0.95 to 1.29) | passes 300 to 500: averaged 0.992 (0.90 to 1.10) , latest 1.389 (1.23 to 1.57)
+L25 OVER U: NO 0.958 (0.88 to 1.04) = 0.9583, spread between bets 0.14, median 0.94, by bet 0.94 1.20 0.99 0.94 0.92 0.82 0.74 0.94 1.10 1.07
+   seeds alone 0.980 (0.89 to 1.08), 0.937 (0.81 to 1.09) | passes alone 800: 0.966 (0.89 to 1.04), 900: 0.992 (0.92 to 1.07), 1000: 0.918 (0.83 to 1.02)
+   latest weights 0.886 (0.80 to 0.98) | passes 300 to 500: averaged 1.003 (0.95 to 1.06) , latest 0.907 (0.81 to 1.01)
+L5 OVER U: NO 1.012 (0.93 to 1.10) = 1.0123, spread between bets 0.14, median 1.00, by bet 1.03 1.27 0.98 1.05 0.97 0.91 0.75 0.96 1.10 1.19
+   seeds alone 1.082 (1.01 to 1.16), 0.947 (0.80 to 1.12) | passes alone 800: 1.066 (0.97 to 1.17), 900: 1.025 (0.94 to 1.12), 1000: 0.949 (0.86 to 1.05)
+   latest weights 0.921 (0.84 to 1.01) | passes 300 to 500: averaged 0.994 (0.92 to 1.07) , latest 0.932 (0.85 to 1.02)
+L25 OVER O: NO 1.117 (1.02 to 1.23) = 1.1170, spread between bets 0.16, median 1.15, by bet 0.93 1.25 1.30 0.84 0.97 1.36 1.24 1.08 1.07 1.25
+   seeds alone 1.135 (1.02 to 1.27), 1.099 (0.97 to 1.25) | passes alone 800: 1.102 (1.01 to 1.20), 900: 1.120 (1.01 to 1.24), 1000: 1.130 (1.02 to 1.25)
+   latest weights 1.105 (1.03 to 1.18) | passes 300 to 500: averaged 1.124 (1.09 to 1.16) , latest 1.136 (1.08 to 1.19)
+O OVER U: no line 0.858 (0.76 to 0.97) = 0.8579, spread between bets 0.22, median 0.91, by bet 1.00 0.96 0.76 1.12 0.95 0.60 0.60 0.87 1.03 0.86
+   seeds alone 0.863 (0.75 to 0.99), 0.853 (0.74 to 0.98) | passes alone 800: 0.877 (0.78 to 0.99), 900: 0.886 (0.78 to 1.00), 1000: 0.813 (0.70 to 0.94)
+   latest weights 0.802 (0.71 to 0.91) | passes 300 to 500: averaged 0.892 (0.84 to 0.95) , latest 0.798 (0.73 to 0.88)
+
+THE PLAN'S ROW: no row: size only, no next step (amendment 1) | the move counts: NO
+
+ATTACKS on averaged weights, pass 1,000, share of the payoff range a game, mean over bets
+   U   error 0.0216, own look-ahead 0.0007, foreign look-ahead 0.0002, own, exact worths 0.0078, foreign, exact worths 0.0079, foreign, added 0.0002, foreign, added, exact worths 0.0079
+   B   error 0.0166, own look-ahead 0.0003, foreign look-ahead 0.0012, own, exact worths 0.0061, foreign, exact worths 0.0068, foreign, added 0.0004, foreign, added, exact worths 0.0060
+   L25 error 0.0199, own look-ahead 0.0008, foreign look-ahead 0.0008, own, exact worths 0.0072, foreign, exact worths 0.0072, foreign, added 0.0005, foreign, added, exact worths 0.0069
+   L5  error 0.0207, own look-ahead 0.0009, foreign look-ahead 0.0007, own, exact worths 0.0070, foreign, exact worths 0.0072, foreign, added 0.0006, foreign, added, exact worths 0.0070
+   O   error 0.0179, own look-ahead 0.0009, foreign look-ahead 0.0008, own, exact worths 0.0072, foreign, exact worths 0.0076, foreign, added 0.0004, foreign, added, exact worths 0.0072
+   own look-ahead: does not flatter: L25 over U, over the same of the errors, 1.22 (0.87 to 1.82) | the other arms: B 0.50 (0.26 to 0.91), L5 1.24 (0.96 to 1.77), O 1.55 (1.11 to 2.39)
+   foreign look-ahead: can't say (a sum isn't clearly over 0) | the other arms: B can't say, L5 can't say, O can't say
+   own, exact worths: does not flatter: L25 over U, over the same of the errors, 1.00 (0.92 to 1.13) | the other arms: B 1.03 (0.92 to 1.18), L5 0.94 (0.86 to 1.03), O 1.12 (1.04 to 1.24)
+   foreign, exact worths: does not flatter: L25 over U, over the same of the errors, 0.99 (0.88 to 1.15) | the other arms: B 1.12 (0.99 to 1.33), L5 0.95 (0.85 to 1.06), O 1.16 (1.05 to 1.32)
+   foreign, added: can't say (a sum isn't clearly over 0) | the other arms: B can't say, L5 can't say, O can't say
+   foreign, added, exact worths: does not flatter: L25 over U, over the same of the errors, 0.95 (0.85 to 1.09) | the other arms: B 0.99 (0.86 to 1.17), L5 0.93 (0.83 to 1.04), O 1.10 (0.98 to 1.26)
+
+loss at good moves under 0.5%, latest weights, mean over bets and seeds, passes 300 to 500 and 800 to 1,000 (over U, bets redrawn)
+   U   0.00516 (1.00, 1.00 to 1.00); 0.00513 (1.00, 1.00 to 1.00)
+   B   0.00976 (1.89, 1.50 to 2.37); 0.00794 (1.55, 1.22 to 2.10)
+   L25 0.00494 (0.96, 0.84 to 1.07); 0.00456 (0.89, 0.73 to 1.05)
+   L5  0.00464 (0.90, 0.79 to 0.99); 0.00432 (0.84, 0.74 to 0.98)
+   O   0.00455 (0.88, 0.78 to 0.96); 0.00444 (0.87, 0.71 to 1.05)
+
+what a foe with one leap truly wins from the latest weights, share of the error (mean over bets and seeds): L's leap by own values | the best leap by exact worths | a random move
+   U   pass 300: 0.005 | 0.325 | -0.704; pass 800: -0.060 | 0.299 | -0.840; pass 900: -0.048 | 0.309 | -0.815; pass 1000: -0.054 | 0.282 | -0.723
+   B   pass 300: 0.077 | 0.320 | -0.435; pass 800: -0.051 | 0.322 | -0.534; pass 900: -0.032 | 0.344 | -0.647; pass 1000: -0.073 | 0.334 | -0.767
+   L25 pass 300: 0.019 | 0.326 | -0.760; pass 800: -0.077 | 0.304 | -0.873; pass 900: -0.069 | 0.326 | -0.913; pass 1000: -0.038 | 0.300 | -0.876
+   L5  pass 300: 0.031 | 0.323 | -0.698; pass 800: -0.069 | 0.295 | -0.820; pass 900: -0.074 | 0.305 | -0.887; pass 1000: -0.055 | 0.283 | -0.869
+   O   pass 300: 0.068 | 0.370 | -0.920; pass 800: -0.055 | 0.328 | -0.967; pass 900: -0.054 | 0.353 | -1.097; pass 1000: -0.020 | 0.357 | -1.141
+noise: seed 1 over seed 2, spread of the logarithm over bets: U 0.11, B 0.19, L25 0.24, L5 0.30, O 0.14 | worst over its arm's typical error: U 1.4, B 1.4, L25 1.3, L5 1.4, O 1.7
+evenness, averaged weights, pass 1,000, mean over bets and seeds: U 0.230, B 0.232, L25 0.227, L5 0.228, O 0.233
+the bot's standard attack against the truth, an arm's player and U's, pairs with a true gap of 10% or more:
+   B   truly safer in 0.88 of 34 pairs | own calls it safer in 0.74, crossed in 0.15 | wrong: own 0.26, crossed 0.74 | the standard: undecided 0.65, wrong 0.18
+   L25 truly safer in 0.65 of 26 pairs | own calls it safer in 0.38, crossed in 0.23 | wrong: own 0.35, crossed 0.73 | the standard: undecided 0.54, wrong 0.27
+   L5  truly safer in 0.68 of 22 pairs | own calls it safer in 0.45, crossed in 0.36 | wrong: own 0.32, crossed 0.59 | the standard: undecided 0.55, wrong 0.18
+   O   truly safer in 0.88 of 24 pairs | own calls it safer in 0.54, crossed in 0.42 | wrong: own 0.42, crossed 0.46 | the standard: undecided 0.62, wrong 0.12
