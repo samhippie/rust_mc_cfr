@@ -1,6 +1,7 @@
 """Topic 106, "Which attacker names the safer player?": the coordinator's own count of all twelve deciding games with b16_lib.py (another way of working out the worths than the draft's c1_matrix.py) and own pooling, by the plan and amendment 1, written before a deciding game was opened.
     python t106_recount.py count k/n [old]     every run's last averaged play with its own learned values attacks every run: as it is, softened (temperature 1.685), at the middle pass; lead over 0.08. Kept in t106/, nothing printed
     python t106_recount.py [old]               the four lines. `old`: the draft's fourteen games (T 8, thin 6), where known numbers have to come out: own less foreign 0.14 and -0.12, kinship 0.07 and 0.36 of what foreign ones win, lean -0.12 and -0.19, thin's total less added 0.32
+Beside the lines: the same by exact worths (last passes, line 3's own attack), and line 4 by the attackers' pull.
 Points: payoffs of range 2, mean of both seats. Every number a mean inside its game first, then over games; 90% t-bands over games. foreign = every run that is neither of the two targets. A tie counts half."""
 import collections, glob, itertools, json, os, pickle, sys
 import numpy as np
@@ -24,7 +25,7 @@ def matrix(f, arms, mid, last):
     out = {}
     for i in Q:
         for how, t in (("as is", Q[i]), ("soft", B.raised(Q[i], g.ok, 1 / 1.685)), ("mid", half[i])):
-            out[i, how] = dict(loss=g.loss(t)[0], own=None if how == "mid" else B.attack(g, t, V[i], t), by={k: B.attack(g, Q[k], V[k], t) for k in Q}, plain={k: B.wins(g, Q[k], t) for k in Q})
+            out[i, how] = dict(loss=g.loss(t)[0], own=None if how == "mid" else B.attack(g, t, V[i], t), by={k: B.attack(g, Q[k], V[k], t) for k in Q}, plain={k: B.wins(g, Q[k], t) for k in Q}, own_e=None if how == "mid" else B.attack(g, t, None, t), by_e={k: B.attack(g, Q[k], None, t) for k in Q} if how == "as is" else None)
     return out
 
 
@@ -40,12 +41,15 @@ for (kind, b), m in D.items():
     runs = sorted({k[0] for k in m}); loss = np.mean([m[i, "as is"]["loss"] for i in runs]); put = lambda name, v: rows[name].update({(kind, b): np.mean(v)}) if len(v) else None
     pairs = [(i, j, m[i, "as is"]["loss"] - m[j, "as is"]["loss"]) for i, j in itertools.combinations(runs, 2) if .61 <= near(m[i, "as is"], m[j, "as is"]) < .9]; other = lambda i, j: [k for k in runs if k not in (i, j)]
     put("own wrong", [wrong(e, m[i, "as is"]["own"] - m[j, "as is"]["own"]) for i, j, e in pairs]); put("foreign wrong", [np.mean([wrong(e, sides(m, i, j, k, "as is", 0)) for k in other(i, j)]) for i, j, e in pairs]); put("crossed wrong", [wrong(e, sides(m, i, j, i, "as is", 0) + sides(m, i, j, j, "as is", 0)) for i, j, e in pairs]); rows["pairs"][kind, b] = len(pairs)
+    if "own_e" in m[runs[0], "as is"]:
+        put("own wrong, exact", [wrong(e, m[i, "as is"]["own_e"] - m[j, "as is"]["own_e"]) for i, j, e in pairs]); put("foreign wrong, exact", [np.mean([wrong(e, m[i, "as is"]["by_e"][k] - m[j, "as is"]["by_e"][k]) for k in other(i, j)]) for i, j, e in pairs]); put("lean own, exact", [(m[i, "soft"]["own_e"] - m[i, "as is"]["own_e"] - m[i, "soft"]["loss"] + m[i, "as is"]["loss"]) / loss for i in runs])
     kin = [(sides(m, i, j, i, "mid", 0) - np.mean([sides(m, i, j, k, "mid", 0) for k in other(i, j)]), np.mean([m[t, "mid"]["by"][k] for t in (i, j) for k in other(i, j)]), (m[i, "mid"]["loss"] + m[j, "mid"]["loss"]) / 2) for i, j in itertools.permutations(runs, 2) if i[0] != j[0]]; put("kin", [a / c for a, _, c in kin]); put("level", [a / c for _, a, c in kin])
     put("lean own", [(m[i, "soft"]["own"] - m[i, "as is"]["own"] - m[i, "soft"]["loss"] + m[i, "as is"]["loss"]) / loss for i in runs]); put("lean foreign", [(np.mean([m[i, "soft"]["by"][k] - m[i, "as is"]["by"][k] for k in runs if k != i]) - m[i, "soft"]["loss"] + m[i, "as is"]["loss"]) / loss for i in runs])
     for lo in (.61, .78):
         ps = [(i, j, m[i, "mid"]["loss"] - m[j, "mid"]["loss"]) for i, j in itertools.combinations(runs, 2) if {i[0], j[0]} == {"P", "S"} and lo <= near(m[i, "mid"], m[j, "mid"]) < .9]
         for a, n in ((0, "total"), (1, "added")): put(f"{n} wrong, P and S, from {lo}", [np.mean([wrong(e, sides(m, i, j, k, "mid", a)) for k in other(i, j)]) for i, j, e in ps])
         rows[f"P and S pairs from {lo}"][kind, b] = len(ps)
+        for pull, mine in (("P", lambda k: k[0] == "P"), ("strong", lambda k: k[0] != "P")): put(f"total less added, {pull} attackers, from {lo}", [np.mean([wrong(e, sides(m, i, j, k, "mid", 0)) - wrong(e, sides(m, i, j, k, "mid", 1)) for k in other(i, j) if mine(k)]) for i, j, e in ps])
 pick = lambda name, kinds: {k: v for k, v in rows[name].items() if k[0] in kinds}; less = lambda a, b, kinds: [v - pick(b, kinds)[k] for k, v in pick(a, kinds).items()]; say = lambda v, f="%+.3f": "too few" if len(v) < 2 else (f + " (" + f + " to " + f + ")") % band(v); both = ("T", "thin")
 word = lambda m, yes, no, down=False: "YES" if (m[0] <= yes and m[2] < 0 if down else m[0] >= yes and m[1] > 0) else "NO" if (m[0] >= no if down else m[0] <= no) else "SIZE ONLY"
 one = {k: less("own wrong", "foreign wrong", k if k == both else (k,)) for k in (both, "T", "thin")}; T, S, A = (band(one[k]) for k in ("T", "thin", both)); split = T[0] * S[0] < 0 and (T[1] > 0 or T[2] < 0) and (S[1] > 0 or S[2] < 0)
@@ -55,3 +59,6 @@ size = lambda kinds: np.mean(list(pick("kin", kinds).values())) / np.mean(list(p
 v = [list(pick("lean own", k if k == both else (k,)).values()) for k in (both, "T", "thin")]; print(f"LINE 3: {word(band(v[0]), -.05, -.02, True)} own leans {say(v[0])} = {band(v[0])[0]:.4f} | T {say(v[1])}, thin {say(v[2])} | foreign: T {say(list(pick('lean foreign', ('T',)).values()))}, thin {say(list(pick('lean foreign', ('thin',)).values()))}")
 for lo in (.61, .78):
     t, a = (pick(f"{n} wrong, P and S, from {lo}", ("thin",)) for n in ("total", "added")); v = [t[k] - a[k] for k in t]; print((f"LINE 4: {word(band(v), .10, 0) if len(v) > 1 else 'NO WORD'}" if lo == .61 else "   beside it, from 0.78:") + f" total less added {say(v)}" + (f" = {np.mean(v):.4f}" if v else "") + f", {len(v)} games, {sum(rows[f'P and S pairs from {lo}'].values())} pairs | wrong: total {say(list(t.values()), '%.2f')}, added {say(list(a.values()), '%.2f')}")
+    print("      by the attackers' pull: " + ", ".join(f"{q} {say(list(pick(f'total less added, {q} attackers, from {lo}', ('thin',)).values()))}" for q in ("P", "strong")))
+if rows["own wrong, exact"]:
+    for q in (both, "T", "thin"): z = q if q == both else (q,); print(f"by exact worths, {'both' if q == both else q}: own wrong {say(list(pick('own wrong, exact', z).values()), '%.2f')}, foreign {say(list(pick('foreign wrong, exact', z).values()), '%.2f')}, own less foreign {say(less('own wrong, exact', 'foreign wrong, exact', z))}; the own attack's lean {say(list(pick('lean own, exact', z).values()))}")
