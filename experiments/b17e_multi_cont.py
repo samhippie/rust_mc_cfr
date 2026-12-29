@@ -409,7 +409,7 @@ def train_learned_M(g: GoofGame, conts: np.ndarray, pair_list: list[tuple[int, i
     rng = np.random.default_rng(seed)
     n_pairs = len(pair_list)
     games_per_pair = max(1, total_games // n_pairs)
-    X_np = g.pictures()  # (states, in_dim)
+    X_np = g.pictures  # (states, in_dim)
     S = g.states
 
     # Simulate total games ONCE in vectorized numpy to accumulate (weighted_sum, weight_sum) per state per pair
