@@ -3,7 +3,7 @@
     python experiments/th02_after.py look|test
 
 It reads what th02_read.py reads. Bands: t over base trees, 90%. a, b, c and runs_d were written while the deciding runs were going, and tried on the look half.
-The other three came after the numbers had been seen.
+The others came after the numbers had been seen.
 """
 import sys
 
@@ -118,7 +118,32 @@ def first_visits(d):
     print("\nA with learned baselines: errors over the unchanged tree's at the end, after a tenth of the nodes, and foretold with perfect baselines\n" + t.round(2).to_string())
 
 
+def clock_by_time(d):
+    """The lines compare at equal nodes. A tick of the clock goes through every infoset, so more ticks take more time. Seconds a node from the runs' last looks
+    (measured with other programs running beside them), and errors at equal time, about: along each tree's own power of the nodes near the end"""
+    if not (d.part == "D").any():
+        return
+    runs = pd.read_csv(P.RESULTS / f"th02-found-{sys.argv[1]}.csv.gz").query("part == 'D'")
+    last = runs[runs.nodes >= 0.5 * runs.groupby(["id", "call", "seed"]).nodes.transform("max")]
+    g = last.assign(per=np.log(last.seconds / last.nodes), size=np.log(last.nodes / last["T"])).groupby(["id", "call"])[["per", "size"]].mean().unstack()
+    longer = ((g.per.half100 - g.per.today) + (g.per.one100 - g.per.one1000)) / 2
+    sweep = P.table().places.reindex(longer.index) / np.exp(g["size"].today) / 100
+    print("\nD, seconds a node, clock 100 over 1000, median, by infosets per node of a hundred traversals: " + ", ".join(
+        f"{at} {np.exp(v.median()):.2f} ({len(v)} trees)" for at, v in longer.groupby(pd.cut(sweep, [0, 0.01, 0.03, 0.1, 0.3, 1]), observed=True)))
+    t, power = Q.table_d(d), d[(d.part == "D") & (d.call == "today")].set_index("id").slope
+    t = t.assign(power=t.id.map(power), longer=t.id.map(longer))
+    for large, u in t[(t.kind == "mixes") & (t.power > -1.5)].groupby("large"):
+        print(f"  runs that mix, {'larger' if large else 'smaller'} ({len(u)}): at equal nodes and at equal time " + "; ".join(
+            f"{when} {Q.text(Q.band(u['clock' + k], u.base))} and {Q.text(Q.band(u['clock' + k] - u.power * u.longer, u.base))}" for k, when in (("0", "the end"), ("1", "a tenth"), ("2", "a hundredth"))))
+
+    mix = t[(t.kind == "mixes") & (t.power > -1.5)]
+    size = mix.id.map(d[(d.part == "D") & (d.call == "today")].set_index("id")["T"]) / 1000
+    cells = pd.concat([pd.DataFrame(dict(base=mix.base, few=size / 10 ** k < 30, nodes=mix[f"clock{k}"], time=mix[f"clock{k}"] - mix.power * mix.longer)) for k in (0, 1, 2)])
+    for few, u in cells.groupby("few"):  # 30 is the wiki's cut, from other games (rules/sampled-rule.md, weak spots)
+        print(f"  runs that mix, clock of 1000 has ticked {'under' if few else 'over'} 30 times ({len(u)} tree and look): at equal nodes {Q.text(Q.band(u.nodes, u.base))}, at equal time {Q.text(Q.band(u.time, u.base))}")
+
+
 if __name__ == "__main__":
     data = Q.data(sys.argv[1])
-    for look in (a, b, c, runs_d, fitted_rivals, first_visits, where_runs_end):
+    for look in (a, b, c, runs_d, clock_by_time, fitted_rivals, first_visits, where_runs_end):
         look(data)
