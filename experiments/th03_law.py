@@ -96,12 +96,15 @@ def groups(h):
 
 class Own:
     """The run's own solution and its swings. After `at`: x (plans), sig, S (sums at balance), h, e, f, L. ok: every move in play has a
-    share above 0. Regret sums R come by sequence, lengths rho by place"""
+    share above 0. Regret sums R come by sequence, lengths rho by place.
+    MENDED on 29 December 2026, after T3's test half was read: a sum that is only rounding counts as 0 from the start. Before, it kept the
+    moves behind it in play. The forecasts in results/th03-*.csv are from before (commit e5cfa77): 2 of 37 trees have none there and get one
+    now, the others move by 0.05 at most in ln. No answer to a line changes (T3.md, How firm)"""
 
     def __init__(self, game, R):
         self.game, self.sides = game, game.side
-        self.now = game.plans([side.share(np.maximum(r, 0.0)) for side, r in zip(game.side, R)])
         self.R = [np.where(r > DUST * game.size, r, 0.0) for r in R]
+        self.now = game.plans([side.share(r) for side, r in zip(game.side, self.R)])
         self.on = [np.flatnonzero((x > 0) & (r > 0)) for x, r in zip(self.now, self.R)]
         self.info = [side.info[on] for side, on in zip(game.side, self.on)]
         self.up = [side.above[on] for side, on in zip(game.side, self.on)]
