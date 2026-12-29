@@ -85,7 +85,7 @@ def spread(A, trees):
     as these trees, at even play over the actions, if every decision has seen the same swings of the other player"""
     sides = []
     for V, tree in ((A, trees[0]), (-A.T, trees[1])):
-        M, todo = 0.0, [(tree, 1.0)]
+        rows, todo = [], [(tree, 1.0)]                             # rows' rows = M, the player's part of a rotation
         while todo:
             t, reach = todo.pop()
             parts = [leaves(u) for u in t]
@@ -94,12 +94,14 @@ def spread(A, trees):
             D = x - w @ x                                         # each part's play less the decision's
             seen = D @ V
             total = np.linalg.norm(seen - seen.mean(1, keepdims=True)) / np.linalg.norm(w)      # the decision's regret sum, in some unit
-            M = M + reach / total * D.T @ D
+            rows.append((reach / total) ** 0.5 * D)
             todo += [(u, reach * share) for u, share in zip(t, w) if isinstance(u, tuple)]
-        sides.append(M)
-    h2 = np.sort(np.linalg.eigvals(sides[0] @ A @ sides[1] @ A.T).real)
-    h2 = h2[h2 > 1e-9 * h2[-1]]
-    return h2[-1] / h2[0]
+        sides.append(np.concatenate(rows))
+    # Until 29 December 2026, 07:00 (T4's runs) this took eigenvalues and dropped squares below 1e-9 of the largest. In 3 of the 1,152 forecasts at 16 actions
+    # and 14 of the 576 at 64 that was the weakest rotation itself. The stored `foretold` are the old ones
+    h = np.linalg.svd(sides[0] @ A @ sides[1].T, compute_uv=False)
+    h = h[h > 1e-9 * h[0]]
+    return (h[0] / h[-1]) ** 2
 
 
 def groups(V, k):
