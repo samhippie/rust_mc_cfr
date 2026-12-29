@@ -1,17 +1,18 @@
-"""Topic T2 of the theory branch: what was looked at after the lines had been read. No line rests on it. Written while the deciding runs were going, tried on the
-look half.
+"""Topic T2 of the theory branch: what was looked at after the lines had been read. No line rests on it.
 
     python experiments/th02_after.py look|test
 
-It reads what th02_read.py reads. Bands: t over base trees, 90%.
+It reads what th02_read.py reads. Bands: t over base trees, 90%. a, b, c and runs_d were written while the deciding runs were going, and tried on the look half.
+The other three came after the numbers had been seen.
 """
 import sys
 
 import numpy as np
 import pandas as pd
 
+import th02_games as W
 import th02_read as Q
-import th02_tell as F
+import th_games as G
 import th_pool as P
 
 KINDS = {"luck and bets": ("luck", "bets"), "signals": ("a signal", "two signals"), "words and copies": ("a word", "a move thrice"), "presents": ("presents",)}
@@ -66,10 +67,58 @@ def runs_d(d):
     worst = t[t.clock0 > np.log(1.5)].sort_values("clock0", ascending=False)
     print(f"D, clock 100 more than 1.5 times worse at the end in {len(worst)} of {len(t)}: " + ", ".join(f"{r.id} {np.exp(r.clock0):.1f} (error {r.error:.0e}, b = 1 {np.exp(r.both0):.1f})" for r in worst.itertuples()))
     better = [(name, (t.clock0 < 0)[kind == name].mean(), int((kind == name).sum())) for name in ("settled", "mixing", "larger, mixing")]
+    print("D, largest ratio of clock 100 over 1000 at the end, after a tenth, after a hundredth: " + ", ".join(f"{np.exp(t['clock' + k].max()):.2f}" for k in "012") + ", the same with b = 1, too: " + ", ".join(f"{np.exp(t['both' + k].max()):.2f}" for k in "012"))
     print("D, clock 100 is better at the end in " + ", ".join(f"{x:.0%} of {n} {name}" for name, x, n in better if n))
+
+
+def where_runs_end(d, passes=600):
+    """Natural settled trees have many solutions, and the floor's cost (kappa) isn't the same at all of them. Here it is taken at the one where CFR+ with full
+    passes stands after 600 of them (its last strategies), in place of the solution with the largest support"""
+    rows = []
+    for r in d[(d.part == "C") & (d.way == "as it is")].itertuples():
+        game, _ = P.load(r.id)
+        last = G.run(game, G.RULES["plus"], passes).current()
+        rows.append((r.id, r.base, r.slope, np.exp(r.l0), r.told, 2 / 3 * np.sqrt(np.maximum(W.floor_price(game, last), 0) / r.T).sum(), game.nash_conv(game.plans(last)) / game.range))
+    t = pd.DataFrame(rows, columns=["id", "base", "power", "found", "told", "at the end", "error there"])
+    t["cost"] = t["at the end"] > 1e-6 * t.found.max()
+    pays, both = t.power > -1, t[(t.power > -1) & (t["at the end"] > 0) & (t.told > 0)]
+    print(f"\nC, natural trees, kappa where CFR+ with full passes ends (error there at most {t['error there'].max():.0e}): kind right in {(pays == t.cost).mean():.0%} of {len(t)}, with a cost {(pays & t.cost).sum()} of {t.cost.sum()}, "
+          f"without {(~pays & ~t.cost).sum()} of {(~t.cost).sum()}. With kappa at the solution of the largest support: {(pays == (t.told > 0)).mean():.0%}")
+    for name in ("told", "at the end"):
+        x = np.log(both.found / both[name])
+        print(f"  level on the {len(both)} trees that pay it, found over foretold, {'solution of the largest support' if name == 'told' else 'where the full passes end'}: {Q.text(Q.band(x, both.base))}, typical miss {Q.typical(x):.2f}, within 1.25 times {(abs(x) < np.log(1.25)).mean():.0%}")
+    t = t.assign(**{"found/told": t.found / t.told.where(t.told > 0), "found/end": t.found / t["at the end"].where(t.cost)})
+    print(t[t.cost | (t.told > 0) | pays].drop(columns=["base", "error there"]).to_string(index=False, float_format=lambda v: f"{v:.3g}"))
+
+
+def fitted_rivals(d):
+    """Part A, plain: each rival to the power that serves the look half best, and all three together, with powers fitted there by least squares"""
+    look, here = Q.table_a(Q.data("look"), "plain")[0], Q.table_a(d, "plain")[0]
+    miss = lambda w, x: pd.DataFrame(dict(id=w.id, base=w.base, m=abs(w.r_found - x))).groupby("id").agg(base=("base", "first"), m=("m", "mean"))
+    ours, sums = miss(here, here.r_told), lambda w: w[["r_" + c for c in Q.RIVALS]].to_numpy()
+    print("\nA, plain, rivals with powers fitted on the look half: their typical miss, and their misses over ours (98% band)")
+    for c, n in Q.RIVALS.items():
+        power = min(np.arange(0.4, 2.01, 0.05), key=lambda p: miss(look, p * look["r_" + c]).m.mean())
+        r = miss(here, power * here["r_" + c])
+        print(f"  {n} to the power {power:.2f}: {Q.typical(r.m):.2f}, {Q.text(Q.band(r.m - ours.m, r.base, 0.98))}, ours is closer in {(ours.m < r.m).mean():.0%}")
+    powers = np.linalg.lstsq(sums(look), look.r_found, rcond=None)[0]
+    r = miss(here, sums(here) @ powers)
+    print(f"  all three, powers {powers.round(2)}: {Q.typical(r.m):.2f}, {Q.text(Q.band(r.m - ours.m, r.base, 0.98))}, ours is closer in {(ours.m < r.m).mean():.0%}")
+
+
+def first_visits(d):
+    """Ratios to the unchanged tree with learned baselines, trees that settle and trees that mix apart"""
+    d = d[(d.part == "A") & (d.call != "plain")]
+    old = d[d.way == "as it is"].set_index(["id", "call"])
+    if not len(d):
+        return
+    at = pd.MultiIndex.from_frame(d[["id", "call"]])
+    d = d.assign(end=d.l0.to_numpy() - old.l0.reindex(at).to_numpy(), tenth=d.l1.to_numpy() - old.l1.reindex(at).to_numpy(), foretold=np.log(d.told.to_numpy() / old.told.reindex(at).to_numpy()))
+    t = d[d.way != "as it is"].groupby(["call", "way", "kind"], sort=False)[["end", "tenth", "foretold"]].agg(lambda v: np.exp(v.mean())).unstack()
+    print("\nA with learned baselines: errors over the unchanged tree's at the end, after a tenth of the nodes, and foretold with perfect baselines\n" + t.round(2).to_string())
 
 
 if __name__ == "__main__":
     data = Q.data(sys.argv[1])
-    for look in (a, b, c, runs_d):
+    for look in (a, b, c, runs_d, fitted_rivals, first_visits, where_runs_end):
         look(data)
