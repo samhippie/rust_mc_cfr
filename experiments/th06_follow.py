@@ -3,6 +3,10 @@ Lines and forecasts: topics/theory/batch-01/T6.md, "Follow-up".
 
     python experiments/th06_follow.py try       the trial seeds 936,050 to 936,099 (don't count) -> printed
     python experiments/th06_follow.py run       the run itself, seeds from 936,100 on -> printed, results/th06-follow.csv
+    python experiments/th06_follow.py read      the lines from that table WITHOUT twins and trial games -> printed
+
+`read` WAS WRITTEN AFTER THE RUN (29 December 2026). The plan leaves out a tree that was there before, and trial games don't count. `draw` only finds trees that are the same
+byte for byte. Pokers whose cards are merely named differently came through: one game was counted twice, and four of the 60 equal trial games. The answers are those of `read`.
 
 Through th_slot.py. The pot is 2, one chip from each player.
 
@@ -154,6 +158,38 @@ def tell(d):
           + ", ".join(f"{f} {(g.range / 2 / g.about).median():.0f}" for f, g in none.groupby("family")))
 
 
+def same(a, b):
+    """Two games that differ in the cards' names at most: the same ends (payoff, chance) in order of size and the same errors in 12 passes of CFR+, up to rounding"""
+    return a[0].shape == b[0].shape and np.allclose(a[0], b[0], atol=1e-7) and np.allclose(a[1], b[1], atol=1e-7)
+
+
+def marks(game):
+    run, errors = G.State(game, G.RULES["plus"]), []
+    for _ in range(12):
+        run.step()
+        errors += [e / game.range for e in run.errors()]
+    return np.array(sorted(zip(np.round(game.end_value, 6).tolist(), np.round(game.end_chance, 9).tolist()))), np.array(errors)
+
+
+def read():
+    d = pd.read_csv(RESULTS / "th06-follow.csv")
+    # the trials: `try`'s seeds, and before that program was there 936,050 to 936,061 with the first two bet sizes drawn and both kept
+    names = [poker(s).name for s in range(936_050, 936_062)]
+    for s in range(936_050, 936_062):
+        rng = np.random.default_rng(s)
+        names.append(f"signal:seed={s}:bets={int(rng.choice(CHIPS))}-{int(rng.choice(CHIPS))}")
+    trial = [marks(g) for g in map(G.Game.lab, dict.fromkeys(names)) if len(g.nodes) <= 5000] + [marks(bidding(s)) for s in range(936_075, 936_100)]
+    seen, out = [], []
+    for k, r in d.iterrows():
+        m = marks(G.Game.lab(r["name"]) if r.family == "poker" else bidding(int(r.seed)))
+        why = "a trial game" if any(same(m, t) for t in trial) else "there before" if any(same(m, t) for t in seen) else ""
+        seen.append(m)
+        if why:
+            out.append(k)
+            print(f"left out: {r['name']}, {why}")
+    tell(d.drop(index=out))
+
+
 def main(draws, wanted, extra, keep):
     rows = []
     for name, family, first, limit in draws:
@@ -176,5 +212,7 @@ if __name__ == "__main__":
         main([("poker", poker, 936_050, 25), ("bidding", bidding, 936_075, 25)], 6, 2, False)
     elif sys.argv[1:] == ["run"]:
         main([("poker", poker, 936_100, 80), ("bidding", bidding, 936_180, 220)], 30, 10, True)
+    elif sys.argv[1:] == ["read"]:
+        read()
     else:
         sys.exit(__doc__)
