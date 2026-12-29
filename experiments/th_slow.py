@@ -36,6 +36,7 @@ Trees with more than `SMALL` sequences start with those the state uses and take 
 """
 
 import math
+import time
 from dataclasses import dataclass
 
 import numpy as np
@@ -272,6 +273,8 @@ def saddle(P, B, H, rho, free=None, end=1e-13, most=100):
         W = dtrtrs(L0, K, lower=1)[0] if d[0] and d[1] else np.zeros(d)
         S = M[1] + W.T @ W
         S[np.diag_indices(d[1])] += 1e-14 * np.diagonal(S) + (0.0 if free is None else 1e-15 * np.diagonal(S).max(initial=1e-300))
+        if free is not None and abs(K).max(initial=0.0) <= 1e-13 * abs(B).max(initial=0.0):      # nothing here depends on the multipliers
+            S[np.diag_indices(d[1])] += np.diagonal(M[1]) == 0   # of the moves without a sign. So they stay (leduc-038)
         off = max((abs(p.N[1:].T @ (u[1:] - c + x) + p.N[0] * u[0]) / np.sqrt(np.diagonal(m) + 1e-300)).max(initial=0.0)
                   for p, u, c, x, m in zip(P, U, w, nu, (M[0], S)))
         if way is Cones and any(bent) and (mu <= 1e-9 * size or step == most - 1):
@@ -283,9 +286,13 @@ def saddle(P, B, H, rho, free=None, end=1e-13, most=100):
             return kept
         before = off
         L1, bad = dpotrf(S, lower=1) if d[1] else (S, 0)
-        while bad:
+        for _ in range(100 if bad else 0):
             S[np.diag_indices(d[1])] *= 1 + 1e-9
             L1, bad = dpotrf(S, lower=1)
+            if not bad:
+                break
+        if bad:
+            raise FloatingPointError("saddle: the matrix of the second player's steps isn't positive")
 
         def solve(goal, last):
             """The step (dz, dt, dw, dnu) to the point of the path with barrier `goal`, with the second order of the step `last`"""
@@ -311,6 +318,10 @@ def saddle(P, B, H, rho, free=None, end=1e-13, most=100):
         s = solve(min((1 - u) ** 2, 1.0) * (1 - u) * mu, s)
         u = min(1.0, 0.99 * room(s))
         z, t, w, nu = ([a + u * da for a, da in zip(old, new)] for old, new in zip((z, t, w, nu), s))
+        if not all(np.isfinite(v).all() for v in (*z, *nu)):
+            if kept:
+                return kept
+            raise FloatingPointError("saddle: the numbers ran away")
     return z, nu, step, mu
 
 
@@ -536,15 +547,18 @@ class Both:
 class Course:
     """The way of both players from the state (H, rho) on, step by step up to `limit` or an error of `stop`, as lists: clock, error
     (NashConv), h (all rotations, largest first), and used (which moves both players come to use, a mark to compare). In a step no
-    share changes by more than twice `step`, and steps grow at most by `grow`.
+    share changes by more than twice `step`, and steps grow at most by `grow`. After `seconds` of the processor's time it gives up
+    (TimeoutError).
     settled: the clock from which the used moves stay the same. high: the largest h on the way, to compare with `edge`, without the
     first ten passes, in which plays made from the sums alone still settle"""
 
-    def __init__(self, game, H, rho, limit, stop=0.0, step=0.06, first=3.0, grow=1.5):
+    def __init__(self, game, H, rho, limit, stop=0.0, step=0.06, first=3.0, grow=1.5, seconds=math.inf):
         self.at, self.clock, self.error, self.h, self.used = Both(game, H, rho), [], [], [], []
-        d = first
+        d, end = first, time.process_time() + seconds
         self._enter()
         while self.clock[-1] < limit and self.error[-1] > stop:
+            if time.process_time() > end:
+                raise TimeoutError(f"no end after {seconds:g} s, at clock {self.clock[-1]:.0f}")
             d, c = self.at.go(min(d, limit - self.clock[-1] + 1e-9), 2 * step)
             self._enter()
             d *= min(grow, step / max(c, 1e-12))

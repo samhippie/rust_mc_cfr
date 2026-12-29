@@ -106,6 +106,25 @@ def clock_without_end():
 
 
 @test
+def where_nothing_is_tied():
+    """Two look trees on which the other player's used moves pay the same whatever a player does with its own used moves. The program
+    of `end` then has multipliers without any hold, and its first version fell over (T5 found it). The gap is a proof: no solution has
+    more. It would lie if the multipliers were huge"""
+    gaps, errors = [], []
+    for name in ("leduc-038", "liars-dice-059"):
+        game, s = P.load(name)
+        for p, side in enumerate(game.side):
+            for seed in (0, 1):
+                H = np.random.default_rng([921_990, seed]).normal(size=side.n)
+                rho = S.length(side, np.maximum(H, 0.0))
+                r = S.Slide(game, p).end(H, rho, s)
+                gaps.append(abs(r.gap) / rho.max())
+                errors.append(game.nash_conv([r.x, s.x[1]] if p == 0 else [s.x[0], r.x]) / game.range)
+                assert gaps[-1] < 1e-8 and errors[-1] < 1e-9 and abs(r.other).max() < 1e6, (name, p, seed, r.gap, errors[-1], abs(r.other).max())
+    return f"{len(gaps)} ends on 2 trees, largest gap {max(gaps):.0e} of the sums, largest error {max(errors):.0e} of the range"
+
+
+@test
 def kuhn_by_hand():
     """Kuhn's first player solves the game with every a from 0 to 1/3 (bets the jack so often): the end from a run's state against
     a search along that line. And with a bonus d for the jack's bet, the slide up the line pass by pass"""

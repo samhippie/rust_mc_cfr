@@ -12,6 +12,8 @@ middle on a log scale). Never: not by pass 100,000, on either side. MISS: told o
 and came both never: 1. Only one of them never: counted as larger than any other. CALM: the forecast itself says that no rotation gets
 over the edge on the way (th_slow.Course.high <= 1); RESTLESS: one does. Shares and medians go tree by tree: each tree weighs the same, however
 many doses it is asked at. Bands: 98%, over trees (dice and Goofspiel: over base trees).
+FAILED: the forecast's program gave up (th01_run.tell). Such a case is listed and counts as a miss larger than any other in lines 1, 4 and
+6, there with the rank farthest from where it came. It is neither calm nor restless, so the other lines leave it out.
 RIVALS, with constants from the look half's 119 asked cases with noise (`fit`): `one constant` says that the wait after T0 is WAIT / dose;
 `fitted` says ln(wait) = a (one for each family) + b ln(1 / dose) + c ln(T0), by least squares, with a wait of 100,000 for never.
 KIND of a wait, told from T0 alone: restless; else last turn, if the slowest rotation at the end at least doubles what the slide takes;
@@ -59,13 +61,13 @@ def cases(half):
         out.append(dict(tree=tree, dose=float(dose), family=row.family, base=row.base if row.family in ("liars-dice", "goofspiel") else tree,
                         nodes=row.nodes, free=int(row.free_path0 + row.free_path1), rotations=row.rotations, spread=row.spread, least_loss=row.least_loss, least_share=row.least_share,
                         fresh=bool(pd.isna(row.used_twin) and not (row.family == "signal" and pd.notna(row.pool_twins))),
-                        T0=a["T0"], error=a["error"], high=highest(a), settled=a.get("settled", np.nan),
+                        T0=a["T0"], error=a["error"], failed=a.get("failed", ""), high=highest(a), settled=a.get("settled", np.nan),
                         turns=len(a.get("last", [])), slowest=a["last"][-1] if a.get("last") else np.nan,
                         **{f"{w}{k}": a[w][i] if w in a else np.nan for w in ("told", "slide") for i, k in enumerate((5, 6, 7))},
                         **{f"came{k}": when(own, 10.0 ** -k) for k in (5, 6, 7)}, average6=when(own, 1e-6, 1),
                         **{f"{r}{k}": when(c["rules"][r], 10.0 ** -k) if r in c["rules"] else np.nan for r in ("RSHALF", "UC") for k in (5, 6, 7)}))
     d = pd.DataFrame(out)
-    d["kind"] = np.where(d.high > 1, "restless", np.where(d.told6 > 2 * d.slide6, "last turn", np.where(d.told6 > 2 * d["T0"], "slide", "short")))
+    d["kind"] = np.where(d.failed != "", "failed", np.where(d.high > 1, "restless", np.where(d.told6 > 2 * d.slide6, "last turn", np.where(d.told6 > 2 * d["T0"], "slide", "short"))))
     return d
 
 
@@ -77,10 +79,10 @@ def never(v):
 
 
 def miss(told, came):
-    """ln of the miss. inf: one of them never"""
+    """ln of the miss. inf: one of them never, or nothing told"""
     told, came = never(told), never(came)
     with np.errstate(invalid="ignore"):
-        return np.where(np.isinf(told) & np.isinf(came), 0.0, abs(np.log(told) - np.log(came)))
+        return np.where(np.isnan(told), np.inf, np.where(np.isinf(told) & np.isinf(came), 0.0, abs(np.log(told) - np.log(came))))
 
 
 def one_constant(d):
@@ -101,7 +103,7 @@ def fit(q):
 
 
 def closer(d, k, rival):
-    """1: the forecast's miss is the smaller one, 0: the rival's, 1/2: the same. Never counts as LAST here"""
+    """1: the forecast's miss is the smaller one, 0: the rival's, or nothing told, 1/2: the same. Never counts as LAST here"""
     f = lambda told: abs(np.log(np.minimum(told, LAST)) - np.log(np.minimum(d[f"came{k}"], LAST)))
     a, b = f(d[f"told{k}"]), f(rival(d))
     return np.where(abs(a - b) < 1e-9, 0.5, a < b)
@@ -154,7 +156,7 @@ def answer(yes, no):
 
 
 def noisy(d, k):
-    return d[(d.free > 0) & (d.dose > 0) & d.high.notna() & (d.error > 10.0 ** -k)]
+    return d[(d.free > 0) & (d.dose > 0) & (d.high.notna() | (d.failed != "")) & (d.error > 10.0 ** -k)]
 
 
 def foretold(d, k=6):
@@ -162,7 +164,7 @@ def foretold(d, k=6):
     m, c, one = band(q, miss(q[f"told{k}"], q[f"came{k}"]), "median"), band(q, closer(q, k, fitted)), band(q, closer(q, k, one_constant))
     r = band(q, miss(fitted(q), q[f"came{k}"]), "median")
     return answer(m[0] <= math.log(1.5) and c[0] >= 2 / 3 and c[1] > 0.5, c[0] < 0.5 or m[0] > math.log(3)), \
-        f"typical miss {times(m)}; closer than `fitted` {percent(c)}, than `one constant` {percent(one)}; typical miss of `fitted` {times(r)}; {len(q)} cases, {q.tree.nunique()} trees, never came {np.isinf(q[f'came{k}']).mean():.0%}, never told {(q[f'told{k}'] > LAST).mean():.0%}"
+        f"typical miss {times(m)}; closer than `fitted` {percent(c)}, than `one constant` {percent(one)}; typical miss of `fitted` {times(r)}; {len(q)} cases, {q.tree.nunique()} trees, never came {np.isinf(q[f'came{k}']).mean():.0%}, never told {(q[f'told{k}'] > LAST).mean():.0%}, failed {(q.failed != '').sum()}"
 
 
 def calm(d):
@@ -192,17 +194,18 @@ def cause(d, rule="RSHALF"):
         f"somebody free {times(f)} times as long ({(b.free > 0).sum()} trees, never {np.isinf(b[f'{rule}6'][b.free > 0]).mean():.0%} with noise, {np.isinf(a[f'{rule}6'][a.free > 0]).mean():.0%} without), nobody free {times(o)} ({(b.free == 0).sum()} trees)"
 
 
-def own(d):
+def own(d, failed=False):
     """Own payoffs, asked, with a rotation in the solution or not"""
-    return d[(d.dose == 0) & d.high.notna() & (d.error > 1e-6)]
+    return d[(d.dose == 0) & (d.high.notna() | failed & (d.failed != "")) & (d.error > 1e-6)]
 
 
 def natural(d):
-    q = own(d)
+    q = own(d, failed=True)
     came, told = np.minimum(q.came6, 2 * LAST), np.minimum(never(q.told6), 2 * LAST)
+    told = np.where(q.failed != "", np.where(came > np.median(came), 0, 3 * LAST), told)
     a = link_band(q, came, told, [q["T0"], q.spread.fillna(0)])
     m, s = band(q, miss(q.told6, q.came6), "median"), band(q, miss(q.told6, q.came6) <= math.log(1.5))
-    return answer(a[0] >= 0.2 and a[1] > 0, a[0] < 0.05), f"link of told and came, without family, T0 and spread: {plain(a)}; typical miss {times(m)}, within 1.5 times {percent(s)}; {len(q)} games"
+    return answer(a[0] >= 0.2 and a[1] > 0, a[0] < 0.05), f"link of told and came, without family, T0 and spread: {plain(a)}; typical miss {times(m)}, within 1.5 times {percent(s)}; {len(q)} games, failed {(q.failed != '').sum()}"
 
 
 def spread(d):
@@ -273,8 +276,10 @@ def beside(d):
 def main(half):
     d = cases(half)
     d.to_csv(P.RESULTS / f"th01-cases-{half}.csv.gz", index=False, compression=dict(method="gzip", mtime=0), float_format="%.7g")
+    for r in d[d.failed != ""].itertuples():
+        print(f"FAILED: {r.tree} at dose {r.dose:g}, T0 {r.T0}, error 1e-6 came at {r.came6:.0f}: {r.failed}")
     for name, e in ((f"FRESH TREES of the {half} half", d[d.fresh]), ("ALL its trees", d)):
-        print(f"\n{name}: {e.tree.nunique()} trees, {len(e)} cases; no T0 by pass {R.EARLY} in {e.high.isna().sum()}")
+        print(f"\n{name}: {e.tree.nunique()} trees, {len(e)} cases; no T0 by pass {R.EARLY} in {(e.high.isna() & (e.failed == '')).sum()}, forecast failed in {(e.failed != '').sum()}")
         for words, line in LINES:
             say, numbers = line(e)
             print(f"{words}: {say}. {numbers}")

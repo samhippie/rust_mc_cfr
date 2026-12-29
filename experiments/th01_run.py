@@ -15,10 +15,13 @@ independent normal payoffs in place of its own. For each job, in this order:
     3. only then the same rule by the lab's program, from the start to PASSES (bit for bit the same run), and at doses 0, 1e-3 and
        -1 RSHALF and UC. Into came-HALF.jsonl
 Both files are under HOME, a line [key, row] a job, key "tree dose". Errors are NashConv over the payoff range of the game that is run.
+If the forecast's program fails or takes more than MOST seconds, its row says so under `failed`, nothing is told, and the rules run all the
+same (OPEN.md, 3).
 """
 
 import io
 import json
+import math
 import msvcrt
 import sys
 import time
@@ -38,6 +41,7 @@ SEEDS = {"look": 921_100, "test": 925_000}                       # plus the tree
 DOSES, FRESH = (0.0, 1e-2, 1e-3, 1e-4, 1e-5), -1.0
 START, LINES = 1e-4, (1e-5, 1e-6, 1e-7)                          # errors
 EARLY, PASSES = 3_000, 100_000
+MOST = 120                                                       # the processor's seconds for one forecast. The look half's longest: 4
 
 
 def jobs(half):
@@ -55,17 +59,22 @@ def called(tree, dose, half):
 
 
 def tell(game):
-    """The forecast of one job, from the run's first passes"""
-    e = []
-    state = G.run(game, HALF, EARLY, lambda t, state: e.append(game.nash_conv(game.plans(state.current())) / game.range) or e[-1] <= START, exact=True)
-    out = dict(T0=state.t, error=e[-1])
-    if e[-1] > START:
-        return out
-    c = S.Course(game, *S.start(state), PASSES, 0.1 * LINES[-1] * game.range)
-    lines = np.array(LINES) * game.range
-    return out | dict(slide=(state.t + c.reaches(lines)).tolist(), told=(state.t + c.reaches(lines, HALF.theta)).tolist(), high=c.high,
-                      settled=state.t + c.settled, last=c.h[-1].tolist(), clock=[float(v) for v in c.clock],
-                      way=[float(v) / game.range for v in c.error], highs=[float(h.max(initial=0.0)) for h in c.h])
+    """The forecast of one job, from the run's first passes, or {T0, error, failed: why}"""
+    e, out = [], dict(T0=EARLY, error=math.inf)
+    try:
+        state = G.run(game, HALF, EARLY, lambda t, state: e.append(game.nash_conv(game.plans(state.current())) / game.range) or e[-1] <= START, exact=True)
+        out = dict(T0=state.t, error=e[-1])
+        if e[-1] > START:
+            return out
+        c = S.Course(game, *S.start(state), PASSES, 0.1 * LINES[-1] * game.range, seconds=MOST)
+        if not np.isfinite(c.error).all():
+            raise FloatingPointError("the forecast's error isn't a number")
+        lines = np.array(LINES) * game.range
+        return out | dict(slide=(state.t + c.reaches(lines)).tolist(), told=(state.t + c.reaches(lines, HALF.theta)).tolist(), high=c.high,
+                          settled=state.t + c.settled, last=c.h[-1].tolist(), clock=[float(v) for v in c.clock],
+                          way=[float(v) / game.range for v in c.error], highs=[float(h.max(initial=0.0)) for h in c.h])
+    except Exception as problem:
+        return out | dict(failed=f"{type(problem).__name__}: {problem}")
 
 
 def go_on(name, game, dose):
@@ -92,6 +101,8 @@ def main(half, seconds, only=None):
         game, t = G.Game.lab(name), time.perf_counter()
         if key not in told:
             told.add(key, tell(game) | dict(seconds=time.perf_counter() - t))
+            if "failed" in told[key]:
+                print(f"{key}: the forecast failed, {told[key]['failed']}", flush=True)
         t = time.perf_counter()
         if key not in came:
             came.add(key, dict(rules=go_on(name, game, dose), seconds=time.perf_counter() - t))
