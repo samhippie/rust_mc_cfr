@@ -306,11 +306,16 @@ def solve_part1_one(args):
     family, seed_idx, eps, rule, cap = args
     raw = build_tree(family, seed_idx, eps)
     raw_n = G.nudge(raw, 1)
-    # Log-spaced checkpoint grid (~135 points, starting at 50 so UCF restart checks fit)
-    pts = np.unique(np.geomspace(min(50, cap), cap, 135).astype(np.int64))
-    pts = pts[(pts >= 1) & (pts <= cap)].tolist()
-    if pts[-1] != cap:
+    # Log-spaced checkpoint grid (~135 points, min spacing 10 so UCF restart checks never collide)
+    raw_pts = np.unique(np.geomspace(min(50, cap), cap, 135).astype(np.int64))
+    pts = []
+    for v in raw_pts.tolist():
+        if v >= 1 and v <= cap and (not pts or v - pts[-1] >= 10):
+            pts.append(v)
+    if not pts or (cap - pts[-1] >= 10):
         pts.append(cap)
+    else:
+        pts[-1] = cap
     # t21_run stops cleanly on exact budget list
     wd = OUT / "tmp" / f"{os.getpid()}-{family}-{seed_idx}-{eps:g}-{rule.replace('+','p')}"
     t_arr, nc_arr, b_arr, x, n, m = run_binary_trace(raw_n, rule, pts, 1, wd)
