@@ -830,11 +830,14 @@ def freedom(game, used):
     largest support: the dimension of the set of its solutions. None if the game is too large (dense matrices)"""
     if min(int(u.sum()) for u in used) > 2500 or game.side[0].n * game.side[1].n > 5e7:
         return None
-    # The rank doesn't depend on the shares, so take even ones, and measure each entry by the terms that cancel in it
+    # The rank doesn't depend on the shares, so take even ones, and measure each entry by all terms that cancel in it, those of
+    # its decision's average too: an action that ends the game early has none of its own
     sigma = [side.share(u.astype(float)) * u for u, side in zip(used, game.side)]
     K, size = coupling(game, game.plans(sigma)), abs(game.A).toarray()
     for p, side in enumerate(game.side):
-        size = side.values(size, sigma[p])[0][np.flatnonzero(used[p])[1:]].T
+        size, average = side.values(size, sigma[p])
+        size[1:] += np.repeat(average, side.count, axis=0)
+        size = size[np.flatnonzero(used[p])[1:]].T
     shares = _shares(game, used)
     if not K.any():
         return shares

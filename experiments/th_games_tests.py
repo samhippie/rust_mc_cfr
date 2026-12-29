@@ -328,6 +328,42 @@ def widest_support():
     return f"{len(names)} games: used actions lose at most {used:.0e} of what is at stake there, unused ones at least {unused:.0e}; {asked} actions asked one by one"
 
 
+@test(1)
+def leaving_early():
+    """`free` where a used action ends the game before the other player has moved, or pays 0 everywhere. Chance deals player 0
+    one of two cards, it leaves for a payment or stays, and both then choose at the same time. Until 29 December 2026 rounding
+    passed for couplings here (found by critic 2 of theory batch 1). The other count comes from all pure plans: the solutions
+    of the big matrix, whose rank on the used plans needs no scaling, in exact fractions"""
+    def rank(M):
+        M, r = [[Fraction(v).limit_denominator(64) for v in row] for row in M], 0
+        for c in range(len(M[0]) if M else 0):
+            k = next((i for i in range(r, len(M)) if M[i][c]), None)
+            if k is None:
+                continue
+            M[r], M[k] = M[k], M[r]
+            for i in range(r + 1, len(M)):
+                f = M[i][c] / M[r][c]
+                M[i] = [a - f * b for a, b in zip(M[i], M[r])]
+            r += 1
+        return r
+    rng, games, early = np.random.default_rng(990006), 0, 0
+    for k in range(300):
+        leave = float(rng.choice([0.0, 0.5]))
+        def card(name, pay):
+            stay = {a: G.Decision(1, "answer", {b: G.End(float(pay[a, b])) for b in (0, 1)}) for a in (0, 1)}
+            return G.Decision(0, name, {"leave": G.End(leave), "stay": G.Decision(0, name + " stays", stay)})
+        game = G.Game.from_tree(G.Chance([(0.5, card(n, rng.integers(-1, 2, (2, 2)))) for n in ("red", "black")]), f"leave or stay {k}")
+        s = G.solve(game, inner=True)
+        plans = [np.array([x for x in pure_plans(side) if not (x > 0)[~u].any()], float) for side, u in zip(game.side, s.used)]
+        pay = plans[0] @ game.A.toarray() @ plans[1].T           # what each pair of plans on used actions pays
+        turns = rank((pay - pay[:1])[1:] - (pay - pay[:1])[1:, :1])
+        for p in (0, 1):
+            shares = np.linalg.matrix_rank(plans[p] - plans[p][0], 1e-9)
+            assert s.free[p] == shares - turns, f"{game.name}, player {p}: free {s.free[p]}, counted {shares - turns}"
+        games, early = games + 1, early + any(s.used[0][i] for i in (1, 2, 3, 4) if game.side[0].name(i).endswith("leave"))
+    return f"{games} games, in {early} of them a used action leaves early: free counted right"
+
+
 # ------------------------------------------------------------------------------------------------ 2: rules
 
 
