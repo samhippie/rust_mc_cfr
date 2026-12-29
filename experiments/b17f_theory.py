@@ -350,7 +350,8 @@ def run_part1():
 
     results = []
     t0 = time.perf_counter()
-    with ProcessPoolExecutor(max_workers=2) as ex:
+    workers = int(os.environ.get("B17F_WORKERS", "2"))
+    with ProcessPoolExecutor(max_workers=workers) as ex:
         for i, res in enumerate(ex.map(solve_part1_one, jobs), 1):
             results.append(res)
             if i % 40 == 0 or i == len(jobs):
