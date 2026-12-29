@@ -17,8 +17,8 @@ player only where it is at least 1%: answers after 1,000 passes are off by 1e-4 
 WASTE of a plan: how much more a plan could win from the same player that does at least as well against EVERY opponent (`repair`). Whether there
 is such a plan doesn't depend on the player who errs, how much it wins does. It is 0 exactly for plans that no other plan dominates.
 THE PARTNER. In the first quarter of a run each player meets, in a share of 2%, an evenly playing partner in place of the other one.
-THE SECOND RUN. Player p's first answer x is there. The other player is now also paid what they get against x (`over`), and the same rule runs again, as
-long as before, with the partner in its first quarter. Player p's answer to that game does at least as well as x against every opponent, up to the
+THE SECOND RUN. Player p's first answer x is there. The other player now also has to pay what they would get against x (`over`), and the same rule runs
+again, as long as before, with the partner in its first quarter. Player p's answer to that game does at least as well as x against every opponent, up to the
 run's error. Each player who is free needs one.
 
 COLUMNS of th05-play: tree, arm, error (NashConv over the payoff range), win_even ... win_ahead, waste (against the beginner), back (the most that any
@@ -94,7 +94,7 @@ def repair(game, p, x, c, slack=1e-9):
 
 
 def over(game, p, x):
-    """The game of a second run: the other player is also paid what they get against x, so player p wins what a plan does better than x, and x itself 0"""
+    """The game of a second run: the other player also pays what they would get against x, so player p wins what a plan does better than x, and x itself 0"""
     c, new, zero = game.gradient(1 - p, x), copy.copy(game), np.zeros(game.side[1 - p].n, int)
     new.A = game.A + (sp.csr_matrix((c, (zero, np.arange(len(c)))), game.A.shape) if p == 0 else
                       sp.csr_matrix((-c, (np.arange(len(c)), zero)), game.A.shape))
