@@ -1,0 +1,49 @@
+id,used_twin,pool_twins
+signal-002,signal:seed=32 of topic 4,
+signal-004,signal:seed=4920 of topic 17,
+signal-005,signal:seed=9723 of topic 25,signal-011 signal-036
+signal-006,signal:seed=9911 of topic 25,
+signal-009,,signal-083
+signal-010,signal:seed=2088 of topic 17,
+signal-011,signal:seed=9723 of topic 25,signal-005 signal-036
+signal-012,signal:seed=3610 of topic 25,
+signal-013,signal:seed=7218 of topic 17,
+signal-015,signal:seed=6009 of topic 35,
+signal-016,signal:seed=3657 of topic 17,
+signal-018,signal:seed=3718 of topic 17,signal-032
+signal-020,signal:seed=4363 of topic 25,
+signal-023,signal:seed=2248 of topic 17,
+signal-032,signal:seed=3718 of topic 17,signal-018
+signal-036,signal:seed=9723 of topic 25,signal-005 signal-011
+signal-037,signal:seed=4248 of topic 17,
+signal-039,signal:seed=5242 of topic 35,
+signal-042,,signal-105
+signal-043,signal:seed=8300 of topic 17,
+signal-045,signal:seed=31 of topic 4,signal-049
+signal-047,signal:seed=8654 of topic 35,
+signal-049,signal:seed=31 of topic 4,signal-045
+signal-050,signal:seed=7022 of topic 35,signal-117
+signal-053,signal:seed=6702 of topic 17,
+signal-057,signal:seed=4068 of topic 17,
+signal-060,signal:seed=9976 of topic 17,
+signal-062,,signal-097
+signal-070,signal:seed=69 of topic 34,
+signal-072,signal:seed=3309 of topic 17,signal-108
+signal-075,signal:seed=4602 of topic 25,
+signal-079,signal:seed=2296 of topic 17,
+signal-080,signal:seed=9001 of topic 25,
+signal-082,signal:seed=9416 of topic 35,
+signal-083,,signal-009
+signal-084,signal:seed=5302+depth:5 of topic 17,
+signal-087,signal:seed=3483 of topic 17,
+signal-088,signal:seed=5159 of topic 25,
+signal-095,signal:seed=8206 of topic 17,
+signal-096,signal:seed=7132 of topic 25,
+signal-097,,signal-062
+signal-102,signal:seed=47 of topic 4,
+signal-105,,signal-042
+signal-106,signal:seed=2062 of topic 17,
+signal-108,signal:seed=3309 of topic 17,signal-072
+signal-115,signal:seed=3916 of topic 25,
+signal-117,signal:seed=7022 of topic 35,signal-050
+leduc-057,leduc:table=8706+depth:4 of topic 25,
