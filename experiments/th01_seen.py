@@ -8,7 +8,7 @@ everything here is seen afterwards. Printed: topics/theory/batch-01/T1-printed/s
 tables   the cases without a T0 by pass 3,000, which the lines leave out; the wait at each dose, and how it goes with the dose; where calm
          cases are missed, and on which side; the size of the waits
 more     line 5 by the kind of wait; line 8 with the games left out, and how many restless games came as told; near-ties in quick games;
-         line 9 where one game counts as much as another; the orders that couldn't be built
+         the three rules on quick and on slow games
 flicker  own payoffs, restless, not done after 7,000 passes, up to 1,300 nodes. Between passes 9,000 and 10,000: in how many passes does a
          move in use come or go, how large is the largest h? Then 3,000 passes more, with all sums as they are or 1.3 times as large
 """
@@ -93,8 +93,6 @@ def more():
     for name, q in (("all own payoffs", o), ("slow", slow), ("quick", o[o.came6 < 1000])):
         half, rs = (np.log(cap(q[k]) / cap(q.UC6)) for k in ("came6", "RSHALF6"))
         print(f"  {name}, {len(q)} games: over UC's passes, median: half prediction {math.exp(half.median()):.2f}, RSHALF {math.exp(rs.median()):.2f}; never by 100,000: half {np.isinf(q.came6).sum()}, RSHALF {np.isinf(q.RSHALF6).sum()}, UC {np.isinf(q.UC6).sum()}")
-    import json
-    print("orders built:", [json.loads(l)[0] for l in open(R.HOME / "orders-test.jsonl", encoding="utf-8")])
 
 
 def flicker():
