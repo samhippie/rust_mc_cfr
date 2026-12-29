@@ -143,7 +143,22 @@ def clock_by_time(d):
         print(f"  runs that mix, clock of 1000 has ticked {'under' if few else 'over'} 30 times ({len(u)} tree and look): at equal nodes {Q.text(Q.band(u.nodes, u.base))}, at equal time {Q.text(Q.band(u.time, u.base))}")
 
 
+def small_print(d):
+    """Weak points of three answers, and the three calls beside each other"""
+    x = d[(d.part == "A") & (d.way == "as it is")].pivot(index=["id", "base", "kind"], columns="call", values="l0").dropna().reset_index()
+    if len(x) and "path" in x:
+        print("\nA, trees as they are, one path over today's call at equal nodes: " + ", ".join(f"{k} {Q.text(Q.band(u.path - u.today, u.base))} ({len(u)})" for k, u in [("all", x), *x.groupby("kind")]))
+        same = {call: Q.table_a(d[d.id.isin(x.id)], call)[0].groupby("way", sort=False).r_found.mean() for call in ("plain", "today", "path")}
+        print("A, error over the unchanged tree's on the trees that all three calls had\n" + np.exp(pd.DataFrame(same)).round(2).to_string())
+    t = P.table()
+    u = d[d.part == "B"].assign(r=lambda v: v.l0 - np.log(v.told), free=lambda v: np.where((v.id.map(t.free_path0).fillna(0) + v.id.map(t.free_path1).fillna(0)) > 0, "somebody free", "nobody free"))
+    if len(u):
+        g = u[(u.kind == "mixes") & ~u.large].groupby(["family", "free", "base"]).r.mean().groupby(["family", "free"]).agg(["size", "mean"]).unstack()
+        print("\nB3 inside each family, found over foretold (base trees): " + ", ".join(f"{k} {np.exp(v['mean', 'somebody free']):.2f} ({v['size', 'somebody free']:.0f}) and {np.exp(v['mean', 'nobody free']):.2f} ({v['size', 'nobody free']:.0f})" for k, v in g.iterrows()))
+        print("B2, median of found over 1.2 x foretold by family: " + ", ".join(f"{k} {np.exp(v.median()) / 1.2:.2f} ({len(v)})" for k, v in u[u.large].groupby("family").r))
+
+
 if __name__ == "__main__":
     data = Q.data(sys.argv[1])
-    for look in (a, b, c, runs_d, clock_by_time, fitted_rivals, first_visits, where_runs_end):
+    for look in (a, b, c, runs_d, clock_by_time, fitted_rivals, first_visits, small_print, where_runs_end):
         look(data)
