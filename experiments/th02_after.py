@@ -1,17 +1,21 @@
 """Topic T2 of the theory branch: what was looked at after the lines had been read. No line rests on it.
 
     python experiments/th02_after.py look|test
+    python experiments/th02_after.py constant                  # a small run of its own (37 core-seconds), kept in results/th02-constant.csv
 
 It reads what th02_read.py reads. Bands: t over base trees, 90%. a, b, c and runs_d were written while the deciding runs were going, and tried on the look half.
 The others came after the numbers had been seen.
 """
+import io
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 import th02_games as W
 import th02_read as Q
+import th02_tell as F
 import th_games as G
 import th_pool as P
 
@@ -158,7 +162,47 @@ def small_print(d):
         print("B2, median of found over 1.2 x foretold by family: " + ", ".join(f"{k} {np.exp(v.median()) / 1.2:.2f} ({len(v)})" for k, v in u[u.large].groupby("family").r))
 
 
+def constant():
+    """Why do presents cost something with learned baselines? If it is the baselines' start at 0, then one and the same number added to every payoff, which is no
+    luck at all, costs as much as presents of its size (root mean square at the solution). Centred: the game's value taken off every payoff. Part A's 30 trees,
+    nodes and seeds"""
+    d, kept = Q.data("test"), P.RESULTS / "th02-constant.csv"
+    d = d[(d.part == "A") & (d.call != "plain")]
+    if not kept.exists():
+        run_constant(d[d.way == "as it is"], kept)
+    x = pd.read_csv(kept)
+    x = x[x.nodes >= 0.5 * x.groupby(["id", "way", "call"]).nodes.transform("max")]
+    x = x.assign(l=np.log(x.error.clip(lower=1e-15))).groupby(["id", "base", "kind", "way", "call"], as_index=False).l.mean()
+    old = pd.concat([d[d.way == w].set_index(["id", "call"]).l0.rename(w) for w in ("as it is", "presents 30")], axis=1)
+    x = x.join(old, on=["id", "call"])
+    x["presents too"] = x["presents 30"] - x["as it is"]
+    for (way, call, kind), v in x.groupby(["way", "call", "kind"]):
+        print(f"{way}, {call}, {kind} ({len(v)}): error over the tree's as it is {Q.text(Q.band(v.l - v['as it is'], v.base))}" + (f", presents of that size on the same trees {Q.text(Q.band(v['presents too'], v.base))}" if way == "constant" else ""))
+
+
+def run_constant(d, kept):
+    out, path = [], f"{F.HOME}/now-constant.tree"
+    for i, u in d.groupby("id", sort=False):
+        game, s = P.load(i)
+        ends, chance = game.nodes["kind"] == 0, W.edges(game, s.sigma)
+        there = np.where(ends, W.down(game, chance), 0.0)
+        new = {"centred": -float(there @ game.nodes["value"])}
+        loud = W.ways(game, s.sigma, F.lot(i), sizes=(30,)).get("presents 30")
+        if loud:
+            new["constant"] = float(np.sqrt(there @ (loud[0].nodes["value"] - game.nodes["value"]) ** 2))
+        for way, add in new.items():
+            W.shifted(game, np.where(ends, add, 0.0), way).save(path)
+            for r in u.itertuples():
+                rule, est, batch = F.CALLS[r.call]
+                text = G.lab("run", "--games", f"file:{path}", "--algos", rule, "--est", est, "--batch", batch, "--touches", r.nodes, "--first", r.nodes, "--points", 1, "--seeds", "938501-938504", "--jobs", 1)
+                out += [[i, r.base, r.kind, way, add / game.range, r.call, x.seed, x.touches, x.nash_conv] for x in pd.read_csv(io.StringIO(text), comment="#").itertuples()]
+    Path(path).unlink()
+    P.write(kept, pd.DataFrame(out, columns=["id", "base", "kind", "way", "added in ranges", "call", "seed", "nodes", "error"]))
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "constant":
+        sys.exit(constant())
     data = Q.data(sys.argv[1])
     for look in (a, b, c, runs_d, clock_by_time, fitted_rivals, first_visits, small_print, where_runs_end):
         look(data)
