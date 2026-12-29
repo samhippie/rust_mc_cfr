@@ -12,7 +12,7 @@ middle on a log scale). Never: not by pass 100,000, on either side. MISS: told o
 and came both never: 1. Only one of them never: counted as larger than any other. CALM: the forecast itself says that no rotation gets
 over the edge on the way (th_slow.Course.high <= 1); RESTLESS: one does. Shares and medians go tree by tree: each tree weighs the same, however
 many doses it is asked at. Bands: 98%, over trees (dice and Goofspiel: over base trees).
-RIVALS, with constants from the look half's 116 asked cases with noise: `one constant` says that the wait after T0 is WAIT / dose;
+RIVALS, with constants from the look half's 119 asked cases with noise (`fit`): `one constant` says that the wait after T0 is WAIT / dose;
 `fitted` says ln(wait) = a (one for each family) + b ln(1 / dose) + c ln(T0), by least squares, with a wait of 100,000 for never.
 KIND of a wait, told from T0 alone: restless; else last turn, if the slowest rotation at the end at least doubles what the slide takes;
 else slide, if it takes at least as long again as the run took to T0; else short.
@@ -31,7 +31,7 @@ import th_pool as P
 
 LAST = R.PASSES
 WAIT = 0.66
-FITTED = dict(a={"duel": 3.33, "goofspiel": 0.64, "leduc": 1.23, "liars-dice": 3.82, "signal": 3.43}, b=0.38, c=0.27)
+FITTED = dict(a={"duel": 4.03, "goofspiel": 0.94, "leduc": 1.71, "liars-dice": 4.63, "signal": 3.77}, b=0.37, c=0.15)
 DRAWS = 2000
 rng = np.random.default_rng(929_001)
 
@@ -87,8 +87,17 @@ def one_constant(d):
     return d["T0"] + WAIT / d.dose
 
 
-def fitted(d):
-    return d["T0"] + np.exp(d.family.map(FITTED["a"]).astype(float) + FITTED["b"] * np.log(1 / d.dose) + FITTED["c"] * np.log(d["T0"]))
+def fitted(d, by=None):
+    by = by or FITTED
+    return d["T0"] + np.exp(d.family.map(by["a"]).astype(float) + by["b"] * np.log(1 / d.dose) + by["c"] * np.log(d["T0"]))
+
+
+def fit(q):
+    """(WAIT, FITTED) for the cases q, error 1e-6. The numbers at the top: fit(noisy(cases("look"), 6))"""
+    wait, names = np.maximum(np.minimum(q.came6, LAST) - q["T0"], 1), sorted(q.family.unique())
+    A = np.c_[np.array([q.family == f for f in names]).T, np.log(1 / q.dose), np.log(q["T0"])].astype(float)
+    b = np.linalg.lstsq(A, np.log(wait), rcond=None)[0].round(2).tolist()
+    return round(float(np.median(wait * q.dose)), 2), dict(a=dict(zip(names, b)), b=b[-2], c=b[-1])
 
 
 def closer(d, k, rival):
@@ -236,6 +245,8 @@ def beside(d):
     for dose in R.DOSES[1:]:
         w = q[q.dose == dose]
         print(f"dose {dose:g}: typical miss {times(band(w, miss(w.told6, w.came6), 'median'))}, closer than `fitted` {percent(band(w, closer(w, 6, fitted)))}")
+    best = fit(q)[1]
+    print(f"against `fitted` with constants from these very cases, its best case: closer {percent(band(q, closer(q, 6, lambda d: fitted(d, best))))}, its typical miss {times(band(q, miss(fitted(q, best), q.came6), 'median'))}")
     for family, w in q.groupby("family"):
         print(f"{family}: typical miss {times(band(w, miss(w.told6, w.came6), 'median'))}, calm {(w.high <= 1).mean():.0%} of {len(w)}")
     w = q[(q.kind == "slide") & (q.dose == 1e-3)]
