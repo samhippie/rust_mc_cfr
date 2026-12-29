@@ -232,38 +232,48 @@ def main(half, seconds):
     OUT.mkdir(parents=True, exist_ok=True)
     begun, rows = time.time(), []
     for i in t.index:
-        game = P.load(i)[0]
-        e = errors([game.save(OUT / "lead.tree")], [game.range])
-        e = {arm: v for (_, arm), v in e.items()}
-        rows.append(dict(id=i, fresh=t.fresh[i], family=t.family[i], rotations=t.rotations[i], lead=e["0"] - e["1"], lead_half=e["0"] - e["half"], error_0=e["0"]))
+        rows.append(dict(id=i, fresh=t.fresh[i], family=t.family[i], rotations=t.rotations[i], lead=np.nan, lead_half=np.nan, error_0=np.nan))
+        try:
+            game = P.load(i)[0]
+            e = errors([game.save(OUT / "lead.tree")], [game.range])
+            e = {arm: v for (_, arm), v in e.items()}
+            rows[-1].update(lead=e["0"] - e["1"], lead_half=e["0"] - e["half"], error_0=e["0"])
+        except Exception as error:                               # OPEN.md, rule 3: written down as failed, counts as a miss, the run goes on
+            print("FAILED, no lead:", i, repr(error)[:300], flush=True)
     d = pd.DataFrame(rows).set_index("id")
     d.round(4).to_csv(RESULTS / f"th06-lead-{half}.csv", lineterminator="\n")
     print(f"{half}: {len(d)} trees with two rotations or more ({int(d.fresh.sum())} fresh). Lead of full prediction at pass 1,000: at most 0.3 in {int((d.lead <= LOST).sum())}"
           f" ({int((d.lead <= LOST)[d.fresh].sum())} fresh), above 1 in {int((d.lead > BACK).sum())}. {time.time() - begun:.0f} s")
-    lost, rows = sorted(d.index[d.lead <= LOST], key=lambda i: (not t.fresh[i], t.nodes[i])), []
+    lost, rows = sorted(d.index[~(d.lead > LOST)], key=lambda i: (not t.fresh[i], t.nodes[i])), []        # a failed one counts as lost
+    order = ["as it is", "S", "P", "H", "kick", "SP", "SH", "PH", "SPH", "shamP", "shamH"]
     for n, i in enumerate(lost):
         if time.time() - begun > seconds:
             print("OUT OF TIME, left out:", *lost[n:])
             break
-        game, s = P.load(i)
-        files, meta = [], []
-        for name, (u, strategies, miss) in versions(game, s, int(t.rotations[i])).items():
-            whole = paid(game, u)
-            wrong = whole.nash_conv(game.plans(strategies)) / game.range
-            moved = np.sqrt(np.mean((u - game.end_value) ** 2)) / game.range
-            for less in (False, True):
-                if less and name.startswith("sham"):
-                    continue
-                files.append((without(whole, [~v for v in s.used]) if less else whole).save(OUT / f"version-{len(files)}.tree"))
-                meta.append((("S" if less else "") + ("" if name == "as it is" and less else name), miss, wrong, moved))
-        e = errors(files, [game.range] * len(files))
-        for f, (name, miss, wrong, moved) in zip(files, meta):
-            rows.append(dict(id=i, fresh=t.fresh[i], version=name, lead=e[f, "0"] - e[f, "1"], lead_half=e[f, "0"] - e[f, "half"], error_0=e[f, "0"], miss=miss, wrong=wrong, moved=moved))
-        gain, factor = kicked(game, s, int(t.rotations[i]))
-        rows.append(dict(id=i, fresh=t.fresh[i], version="kick", lead=gain, moved=factor - 1))
+        new = []
+        try:
+            game, s = P.load(i)
+            files, meta = [], []
+            for name, (u, strategies, miss) in versions(game, s, int(t.rotations[i])).items():
+                whole = paid(game, u)
+                wrong = whole.nash_conv(game.plans(strategies)) / game.range
+                moved = np.sqrt(np.mean((u - game.end_value) ** 2)) / game.range
+                for less in (False, True):
+                    if less and name.startswith("sham"):
+                        continue
+                    files.append((without(whole, [~v for v in s.used]) if less else whole).save(OUT / f"version-{len(files)}.tree"))
+                    meta.append((("S" if less else "") + ("" if name == "as it is" and less else name), miss, wrong, moved))
+            e = errors(files, [game.range] * len(files))
+            for f, (name, miss, wrong, moved) in zip(files, meta):
+                new.append(dict(id=i, fresh=t.fresh[i], version=name, lead=e[f, "0"] - e[f, "1"], lead_half=e[f, "0"] - e[f, "half"], error_0=e[f, "0"], miss=miss, wrong=wrong, moved=moved))
+            gain, factor = kicked(game, s, int(t.rotations[i]))
+            new.append(dict(id=i, fresh=t.fresh[i], version="kick", lead=gain, moved=factor - 1))
+        except Exception as error:                               # the same rule: against the line in every version
+            print("FAILED, no versions:", i, repr(error)[:300], flush=True)
+            new = [dict(id=i, fresh=t.fresh[i], version=v, lead=np.nan) for v in order]
+        rows += new
     c = pd.DataFrame(rows)
     c.to_csv(RESULTS / f"th06-cures-{half}.csv", index=False, float_format="%.4g", lineterminator="\n")
-    order = ["as it is", "S", "P", "H", "kick", "SP", "SH", "PH", "SPH", "shamP", "shamH"]
     pd.set_option("display.width", 250)
     print(c.pivot(index="id", columns="version", values="lead")[order].reindex([i for i in lost if i in set(c.id)]).round(2).to_string())
     print(f"worst error of a planted solution {c.wrong.max():.0e} of the range; payoffs moved by {c[c.version == 'SPH'].moved.median():.3f} of the range (root mean square, median) in SPH,"
@@ -271,12 +281,15 @@ def main(half, seconds):
     for name, q in ((f"fresh trees of the {half} half", c[c.fresh]), ("all of them", c)):
         n = q.id.nunique()
         back = {v: int((q[q.version == v].lead > BACK).sum()) for v in order}
+        failed = q[q.lead.isna()].id.nunique()
         half_back = {v: int((q[q.version == v].lead_half > BACK).sum()) for v in order if v != "kick"}
         print(f"\nTHIRD LINE, {name}: {n} trees without a lead. The lead is back in")
         for v in order[1:]:
             print(f"  {v:6s} {back[v]:3d} = {100 * back[v] / n:3.0f}% (98% band {100 * band(back[v], n)[0]:.0f} to {100 * band(back[v], n)[1]:.0f}); for half prediction {half_back.get(v, '-')}")
+        print(f"  {failed} trees failed. They count as not back for all three, as back for each cure alone and each sham")
         print("  -> all three at least 70%, each alone at most 40%, each sham at most 15%:",
-              verdict([(back["SPH"], n, 0.70, True)] + [(back[v], n, 0.40, False) for v in ("S", "P", "H", "kick")] + [(back[v], n, 0.15, False) for v in ("shamP", "shamH")]))
+              verdict([(back["SPH"], n, 0.70, True)] + [(back[v] + failed, n, 0.40, False) for v in ("S", "P", "H", "kick")]
+                      + [(back[v] + failed, n, 0.15, False) for v in ("shamP", "shamH")]))
     print(f"{time.time() - begun:.0f} s")
 
 
