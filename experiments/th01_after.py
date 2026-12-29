@@ -5,6 +5,7 @@ waiting or going and before any of their numbers was seen, tried on the look hal
     $PY experiments/th_slot.py --who T01 --most 60 -- $PY experiments/th01_after.py test         # or look
 
 WHO CARRIES IT  the lines once more without each family, and for small and large trees apart
+OTHER MEASURES  lines 5 and 9 at errors of 1e-5 and 1e-7, and with the better of average and present play, which is what one would take
 THE CURVE       a rival that the plan forgot: go on as the error's curve went so far. By a power of the passes or exponentially, from the
                 last factor 2, 4 or 10 of passes before T0
 MORE TRAITS     a rival with everything that is cheap to know at T0, fitted on the other trees of the very same cases: family, dose, T0, error,
@@ -42,6 +43,18 @@ def who(d):
             except (ValueError, ZeroDivisionError, IndexError, np.linalg.LinAlgError) as problem:
                 say, numbers = "-", f"too few cases ({problem})"
             print(f"  line {k}, {name}: {say}. {numbers}")
+
+
+def measures(d, came):
+    both = d.copy()
+    for r, name in (("RSHALF", "RSHALF6"), ("UC", "UC6"), ("half prediction", "came6")):
+        both[name] = [min(T.when(rules[r], 1e-6, 1), T.when(rules[r], 1e-6, 2)) if r in rules else math.nan
+                      for rules in (came[f"{q.tree} {q.dose:g}"]["rules"] for q in d.itertuples())]
+    other = {f"error 1e-{k}": d.assign(RSHALF6=d[f"RSHALF{k}"], UC6=d[f"UC{k}"], came6=d[f"came{k}"]) for k in (5, 7)}
+    for name, e in ({"as planned": d} | other | {"better of average and present play": both}).items():
+        print(f"  {name}: noise costs RSHALF, {T.cause(e)[1]}")
+        print(f"  {name}: noise costs UC, {T.cause(e, 'UC')[1]}")
+        print(f"  {name}: {T.whom_uc_helps(e)[1]}")
 
 
 def curve(came, r, line, back, form):
@@ -131,7 +144,7 @@ def main(half):
     d = T.cases(half)
     told, came = (P.Lines(R.HOME / f"{k}-{half}.jsonl") for k in ("told", "came"))
     d = d[d.fresh].copy()
-    for title, f, more in (("WHO CARRIES IT", who, ()), ("THE CURVE, MORE TRAITS", rivals, (came,)), ("THE EDGE", edge, ()), ("WHOM UC HELPS", uc, ()), ("A TOOL?", tool, (told, came)), ("THE SLOW ONES", slow, ())):
+    for title, f, more in (("WHO CARRIES IT", who, ()), ("OTHER MEASURES", measures, (came,)), ("THE CURVE, MORE TRAITS", rivals, (came,)), ("THE EDGE", edge, ()), ("WHOM UC HELPS", uc, ()), ("A TOOL?", tool, (told, came)), ("THE SLOW ONES", slow, ())):
         print(f"\n{title}")
         f(d, *more)
 
