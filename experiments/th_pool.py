@@ -46,6 +46,8 @@ and 1 are those of the two players. (*): if a player is free here, other solutio
     least_forced          the smallest share that no solution can avoid: the least number of `forced`
     nash_conv             the solution's error: what both players together could still win
     marked                empty (NaN), or what is wrong with the solution: an error above 1e-12, moves not told used or losing
+    used_twin             TRAP: a used game that is this tree with the cards renamed (th_pool_twins.py). Such a tree isn't fresh
+    pool_twins            ids of other trees of the pool that are. NaN in both: no twin
 
 RUNS. `average` and `last` are the errors (NashConv: both players' gains together) of the average strategy and of the one that the
 next pass would play, as shares of the payoff range of the tree that was run. The program works them out with 32 digits. So they go
@@ -291,9 +293,11 @@ def _lines(path, _):
 
 def table():
     """The pool with what the solutions say (COLUMNS, at the top), the id as index"""
-    path = RESULTS / "th-pool-table.csv.gz"
-    more = _read(path, path.stat().st_mtime_ns).set_index("id")
-    return pool().join(more[[c for c in more if c not in pool()]])
+    out, twins = pool(), RESULTS / "th-pool-twins.csv"
+    for path in [RESULTS / "th-pool-table.csv.gz"] + [twins] * twins.exists():
+        more = _read(path, path.stat().st_mtime_ns).set_index("id")
+        out = out.join(more[[c for c in more if c not in out]])
+    return out
 
 
 def name_of(tree):
