@@ -1,0 +1,1049 @@
+family,draw,name,nodes,became,why
+signal,1,signal:seed=917931,253,signal-001,
+signal,2,signal:seed=918030,91,skipped,under 100 nodes
+signal,3,signal:seed=914046,1177,signal-002,
+signal,4,signal:seed=917516,3781,signal-003,
+signal,5,signal:seed=917837+depth:6,5941,signal-L01,
+signal,6,signal:seed=912778,38881,skipped,over 20000 nodes
+signal,7,signal:seed=916575+depth:6,577,signal-004,
+signal,8,signal:seed=918405,43,skipped,under 100 nodes
+signal,9,signal:seed=916883,421,signal-005,
+signal,10,signal:seed=911032,1891,signal-006,
+signal,11,signal:seed=917340,14257,signal-L02,
+signal,12,signal:seed=911067,91,skipped,under 100 nodes
+signal,13,signal:seed=912520,901,signal-007,
+signal,14,signal:seed=913171,5041,signal-L03,
+signal,15,signal:seed=915757,757,signal-008,
+signal,16,signal:seed=917553,241,signal-009,
+signal,17,signal:seed=915883,2773,signal-010,
+signal,18,signal:seed=918751,93151,skipped,over 20000 nodes
+signal,19,signal:seed=911952,325,skipped,same tree as signal:seed=67 of topic 34
+signal,20,signal:seed=913192,38881,skipped,over 20000 nodes
+signal,21,signal:seed=918178,421,signal-011,
+signal,22,signal:seed=918885,841,signal-012,
+signal,23,signal:seed=916202,207901,skipped,over 20000 nodes
+signal,24,signal:seed=912864+skew:0.5:914209,39361,skipped,over 20000 nodes
+signal,25,signal:seed=919210,9451,signal-L04,
+signal,26,signal:seed=911026,1891,signal-013,
+signal,27,signal:seed=911012,50569,skipped,over 20000 nodes
+signal,28,signal:seed=916649,50569,skipped,over 20000 nodes
+signal,29,signal:seed=918541+reveal:0.3,1323,signal-014,
+signal,30,signal:seed=917694,75601,skipped,over 20000 nodes
+signal,31,signal:seed=911288,18271,signal-L05,
+signal,32,signal:seed=911302,2161,signal-015,
+signal,33,signal:seed=916693+mistake:30:1:913093,12761,signal-L06,
+signal,34,signal:seed=913477,505,signal-016,
+signal,35,signal:seed=917004+dup:2:0.25:917049,541,signal-017,
+signal,36,signal:seed=917009,841,signal-018,
+signal,37,signal:seed=915239,451,skipped,same tree as signal:seed=8286 of topic 25
+signal,38,signal:seed=919946,3511,signal-019,
+signal,39,signal:seed=918222,91,skipped,under 100 nodes
+signal,40,signal:seed=913311,43,skipped,under 100 nodes
+signal,41,signal:seed=919783,1081,signal-020,
+signal,42,signal:seed=911541+noise:0.03:918745,3511,signal-021,
+signal,43,signal:seed=912662,451,signal-022,
+signal,44,signal:seed=919386,226,signal-023,
+signal,45,signal:seed=915974,14257,signal-L07,
+signal,46,signal:seed=911646,18271,signal-L08,
+signal,47,signal:seed=918483,1801,signal-024,
+signal,48,signal:seed=917977+drop:0.25:918681,2857,signal-025,
+signal,49,signal:seed=917091,3781,signal-026,
+signal,50,signal:seed=915517,55,skipped,under 100 nodes
+signal,51,signal:seed=913863,451,signal-027,
+signal,52,signal:seed=914326+dup:1:0.5:918208,7337,signal-L09,
+signal,53,signal:seed=917765,3511,signal-028,
+signal,54,signal:seed=915372,100981,skipped,over 20000 nodes
+signal,55,signal:seed=911790,14257,signal-L10,
+signal,56,signal:seed=914998,109,skipped,same tree as signal:seed=2688 of topic 25
+signal,57,signal:seed=918579+noise:0.3:919995,3376,signal-029,
+signal,58,signal:seed=917445,107731,skipped,over 20000 nodes
+signal,59,signal:seed=913362+depth:3,161,signal-030,
+signal,60,signal:seed=918517,3781,signal-031,
+signal,61,signal:seed=914550,841,signal-032,
+signal,62,signal:seed=913802,2026,signal-033,
+signal,63,signal:seed=912179,39361,skipped,over 20000 nodes
+signal,64,signal:seed=911591,325,signal-034,
+signal,65,signal:seed=918436,3781,signal-035,
+signal,66,signal:seed=912334+depth:3,97,skipped,under 100 nodes
+signal,67,signal:seed=915676,421,signal-036,
+signal,68,signal:seed=915789,75601,skipped,over 20000 nodes
+signal,69,signal:seed=918651,811,signal-037,
+signal,70,signal:seed=915662+skew:2:912046,109,signal-038,
+signal,71,signal:seed=912296,325,skipped,same tree as signal:seed=3236 of topic 35
+signal,72,signal:seed=919985+dup:1:0.5:915707,6883,signal-L11,
+signal,73,signal:seed=917113,181,skipped,same tree as signal:seed=57 of topic 4
+signal,74,signal:seed=912514,253,signal-039,
+signal,75,signal:seed=913917,20251,skipped,over 20000 nodes
+signal,76,signal:seed=912171+noise:0.1:919473,75601,skipped,over 20000 nodes
+signal,77,signal:seed=911598,1981,signal-040,
+signal,78,signal:seed=912637,1009,signal-041,
+signal,79,signal:seed=914853,1297,skipped,same tree as signal:seed=2672 of topic 35
+signal,80,signal:seed=919430,207901,skipped,over 20000 nodes
+signal,81,signal:seed=919442,18901,signal-L12,
+signal,82,signal:seed=912170,1297,signal-042,
+signal,83,signal:seed=918738,181,signal-043,
+signal,84,signal:seed=915319+drop:0.5:919522,163,signal-044,
+signal,85,signal:seed=915618+drop:0.25:916605,10,skipped,under 100 nodes
+signal,86,signal:seed=918597,4411,signal-045,
+signal,87,signal:seed=915996+noise:0.3:919165,91,skipped,under 100 nodes
+signal,88,signal:seed=919789,4801,signal-046,
+signal,89,signal:seed=915662,109,skipped,same tree as signal:seed=33 of topic 4
+signal,90,signal:seed=914732,376,signal-047,
+signal,91,signal:seed=916480+drop:0.25:918463,733,signal-048,
+signal,92,signal:seed=918176,5041,signal-L13,
+signal,93,signal:seed=919319,4411,signal-049,
+signal,94,signal:seed=913602,1513,signal-050,
+signal,95,signal:seed=913123,91,skipped,under 100 nodes
+signal,96,signal:seed=913269,36829,skipped,over 20000 nodes
+signal,97,signal:seed=912651+reveal:0.7,8823,signal-L14,
+signal,98,signal:seed=916725,82,skipped,under 100 nodes
+signal,99,signal:seed=918100+drop:0.25:912348,271,signal-051,
+signal,100,signal:seed=919690,405721,skipped,over 20000 nodes
+signal,101,signal:seed=915932+noise:0.1:915190,16741,skipped,no room: 14 larger ones are there
+signal,102,signal:seed=913405+skew:0.5:914184,241,signal-052,
+signal,103,signal:seed=913486,14257,skipped,no room: 14 larger ones are there
+signal,104,signal:seed=918164,451,skipped,same tree as signal:seed=3969 of topic 35
+signal,105,signal:seed=914769,1891,signal-053,
+signal,106,signal:seed=915069,76609,skipped,over 20000 nodes
+signal,107,signal:seed=918905,9451,skipped,no room: 14 larger ones are there
+signal,108,signal:seed=914780+drop:0.25:916370,91,skipped,under 100 nodes
+signal,109,signal:seed=915174,1981,signal-054,
+signal,110,signal:seed=911884,961,signal-055,
+signal,111,signal:seed=915639,3601,signal-056,
+signal,112,signal:seed=918124,82,skipped,under 100 nodes
+signal,113,signal:seed=915643+drop:0.5:919153,10083,skipped,no room: 14 larger ones are there
+signal,114,signal:seed=914839,1345,signal-057,
+signal,115,signal:seed=913862,75601,skipped,over 20000 nodes
+signal,116,signal:seed=911847,131761,skipped,over 20000 nodes
+signal,117,signal:seed=919377,26041,skipped,over 20000 nodes
+signal,118,signal:seed=915118+drop:0.25:915321,2193,signal-058,
+signal,119,signal:seed=915498,253,signal-059,
+signal,120,signal:seed=915806,1891,signal-060,
+signal,121,signal:seed=917678+skew:2:919588,256501,skipped,over 20000 nodes
+signal,122,signal:seed=915948,271,signal-061,
+signal,123,signal:seed=916013,631,signal-062,
+signal,124,signal:seed=919750,109,signal-063,
+signal,125,signal:seed=916678,337,signal-064,
+signal,126,signal:seed=912102,55891,skipped,over 20000 nodes
+signal,127,signal:seed=912404+reveal:0.7,1623,signal-065,
+signal,128,signal:seed=917652,271,skipped,same tree as signal:seed=5302+depth:5 of topic 17
+signal,129,signal:seed=912063,1009,signal-066,
+signal,130,signal:seed=918571,4801,signal-067,
+signal,131,signal:seed=916112,38881,skipped,over 20000 nodes
+signal,132,signal:seed=914133,9577,skipped,no room: 14 larger ones are there
+signal,133,signal:seed=919297,3781,signal-068,
+signal,134,signal:seed=919009,1981,signal-069,
+signal,135,signal:seed=912377,730,signal-070,
+signal,136,signal:seed=911517+mistake:100:0.5:919922,307405,skipped,over 20000 nodes
+signal,137,signal:seed=919397+skew:2:919869,757,signal-071,
+signal,138,signal:seed=915809,9451,skipped,no room: 14 larger ones are there
+signal,139,signal:seed=911339,1177,signal-072,
+signal,140,signal:seed=916098,31,skipped,under 100 nodes
+signal,141,signal:seed=911400,43,skipped,under 100 nodes
+signal,142,signal:seed=916736,43,skipped,under 100 nodes
+signal,143,signal:seed=912485+mistake:15:0.5:914363,127959,skipped,over 20000 nodes
+signal,144,signal:seed=913826+dup:1:0.5:911288,75,skipped,under 100 nodes
+signal,145,signal:seed=919203,1216,signal-073,
+signal,146,signal:seed=912206,1981,signal-074,
+signal,147,signal:seed=915252,253,signal-075,
+signal,148,signal:seed=912177+skew:1:918798,1261,signal-076,
+signal,149,signal:seed=919098,337,signal-077,
+signal,150,signal:seed=914259,451,skipped,same tree as leduc:rounds=1 of topic 4
+signal,151,signal:seed=914847+mistake:100:0.5:914954,305785,skipped,over 20000 nodes
+signal,152,signal:seed=917587,3511,signal-078,
+signal,153,signal:seed=916800,75601,skipped,over 20000 nodes
+signal,154,signal:seed=911846,27901,skipped,over 20000 nodes
+signal,155,signal:seed=915967,19,skipped,under 100 nodes
+signal,156,signal:seed=916795,1981,skipped,same tree as signal:seed=2108 of topic 17
+signal,157,signal:seed=917090,301,signal-079,
+signal,158,signal:seed=916874,4411,signal-080,
+signal,159,signal:seed=916042+skew:2:913574,1981,signal-081,
+signal,160,signal:seed=911255,271,signal-082,
+signal,161,signal:seed=911578,9451,skipped,no room: 14 larger ones are there
+signal,162,signal:seed=916415,256501,skipped,over 20000 nodes
+signal,163,signal:seed=917402,577,skipped,same tree as signal:seed=4920 of topic 17
+signal,164,signal:seed=918499,241,signal-083,
+signal,165,signal:seed=912305,20413,skipped,over 20000 nodes
+signal,166,signal:seed=911219,271,signal-084,
+signal,167,signal:seed=915403,271,skipped,same tree as signal:seed=5302+depth:5 of topic 17
+signal,168,signal:seed=914279,3511,signal-085,
+signal,169,signal:seed=911913,451,skipped,same tree as signal-022
+signal,170,signal:seed=919432,3781,skipped,same tree as signal-035
+signal,171,signal:seed=915782,19,skipped,under 100 nodes
+signal,172,signal:seed=916251+skew:1:912314,1981,signal-086,
+signal,173,signal:seed=911200,16741,skipped,no room: 14 larger ones are there
+signal,174,signal:seed=912807,577,signal-087,
+signal,175,signal:seed=911205,241,signal-088,
+signal,176,signal:seed=917853,3781,signal-089,
+signal,177,signal:seed=919413+mistake:15:0.5:914657,295,signal-090,
+signal,178,signal:seed=912182,1702,signal-091,
+signal,179,signal:seed=919870,181,skipped,same tree as signal:seed=6023 of topic 35
+signal,180,signal:seed=912254,196813,skipped,over 20000 nodes
+signal,181,signal:seed=913684+drop:0.5:919404,118,signal-092,
+signal,182,signal:seed=912458,109,signal-093,
+signal,183,signal:seed=915948+reveal:0.5,543,signal-094,
+signal,184,signal:seed=912258,325,skipped,same tree as signal-034
+signal,185,signal:seed=914520,207901,skipped,over 20000 nodes
+signal,186,signal:seed=917451,301,signal-095,
+signal,187,signal:seed=914595,253,skipped,same tree as signal-001
+signal,188,signal:seed=914235,841,signal-096,
+signal,189,signal:seed=916427,631,signal-097,
+signal,190,signal:seed=919153+noise:0.03:913583,100981,skipped,over 20000 nodes
+signal,191,signal:seed=915866,55351,skipped,over 20000 nodes
+signal,192,signal:seed=919563,47953,skipped,over 20000 nodes
+signal,193,signal:seed=916626,38881,skipped,over 20000 nodes
+signal,194,signal:seed=912477,4801,signal-098,
+signal,195,signal:seed=916735,2026,signal-099,
+signal,196,signal:seed=913779+reveal:0.7,5547,skipped,no room: 14 larger ones are there
+signal,197,signal:seed=918685,3781,signal-100,
+signal,198,signal:seed=914074,18271,skipped,no room: 14 larger ones are there
+signal,199,signal:seed=912101,1801,signal-101,
+signal,200,signal:seed=917191,145,signal-102,
+signal,201,signal:seed=913198,9451,skipped,no room: 14 larger ones are there
+signal,202,signal:seed=916133,36829,skipped,over 20000 nodes
+signal,203,signal:seed=916315,325,signal-103,
+signal,204,signal:seed=916661,541,signal-104,
+signal,205,signal:seed=918096,1297,signal-105,
+signal,206,signal:seed=913599,75601,skipped,over 20000 nodes
+signal,207,signal:seed=919105,3151,signal-106,
+signal,208,signal:seed=915401,6157,skipped,no room: 14 larger ones are there
+signal,209,signal:seed=911698+depth:5,229,signal-107,
+signal,210,signal:seed=912023+dup:2:0.25:919117,30505,skipped,over 20000 nodes
+signal,211,signal:seed=916474,109,skipped,same tree as signal:seed=2688 of topic 25
+signal,212,signal:seed=919404,1177,signal-108,
+signal,213,signal:seed=919618+noise:0.1:917683,3511,signal-109,
+signal,214,signal:seed=917738,100981,skipped,over 20000 nodes
+signal,215,signal:seed=912167+noise:0.03:914791,337,signal-110,
+signal,216,signal:seed=912392,1801,signal-111,
+signal,217,signal:seed=913984,421,signal-112,
+signal,218,signal:seed=919670+skew:0.5:913752,271,signal-113,
+signal,219,signal:seed=911975,631,skipped,same tree as signal-097
+signal,220,signal:seed=917358+noise:0.3:911977,4726,signal-114,
+signal,221,signal:seed=919535,2161,signal-115,
+signal,222,signal:seed=919276,631,signal-116,
+signal,223,signal:seed=915448+drop:0.5:913114,6661,skipped,no room: 14 larger ones are there
+signal,224,signal:seed=919381,20251,skipped,over 20000 nodes
+signal,225,signal:seed=912640,1513,signal-117,
+signal,226,signal:seed=916869,26041,skipped,over 20000 nodes
+signal,227,signal:seed=917926,253,signal-118,
+signal,228,signal:seed=916381,109,skipped,same tree as signal:seed=2688 of topic 25
+signal,229,signal:seed=919321,3151,skipped,same tree as signal:seed=1858 of topic 25
+signal,230,signal:seed=911916+drop:0.25:915915,4361,signal-119,
+signal,231,signal:seed=914017,38881,skipped,over 20000 nodes
+signal,232,signal:seed=917485+mistake:15:0.25:913329,397,signal-120,
+duel,1,duel:seed=916073,172,duel-001,
+duel,2,duel:seed=914411,41,skipped,under 100 nodes
+duel,3,duel:seed=915538+dup:2:0.5:919115,234264,skipped,over 20000 nodes
+duel,4,duel:seed=912975,932,duel-002,
+duel,5,duel:seed=911998,128,duel-003,
+duel,6,duel:seed=912055,112265,skipped,over 20000 nodes
+duel,7,duel:seed=914009,2764,duel-004,
+duel,8,duel:seed=912687,161,duel-005,
+duel,9,duel:seed=915353+skew:2:919226,61,skipped,under 100 nodes
+duel,10,duel:seed=914355,361,duel-006,
+duel,11,duel:seed=919687,24868,skipped,over 20000 nodes
+duel,12,duel:seed=911278,2116,duel-007,
+duel,13,duel:seed=911385,161,duel-008,
+duel,14,duel:seed=918772,4373,duel-009,
+duel,15,duel:seed=916129,20,skipped,under 100 nodes
+duel,16,duel:seed=911289,161,duel-010,
+duel,17,duel:seed=918785,112265,skipped,over 20000 nodes
+duel,18,duel:seed=918861+reveal:0.7,83,skipped,under 100 nodes
+duel,19,duel:seed=918676,41,skipped,under 100 nodes
+duel,20,duel:seed=919039,4373,duel-011,
+duel,21,duel:seed=913393,1964,duel-012,
+duel,22,duel:seed=916602,172,duel-013,
+duel,23,duel:seed=917701+depth:3,29,skipped,under 100 nodes
+duel,24,duel:seed=916893,941,duel-014,
+duel,25,duel:seed=916759,7853,duel-L01,
+duel,26,duel:seed=914533+reveal:0.7,19677,duel-L02,
+duel,27,duel:seed=914109,161,duel-015,
+duel,28,duel:seed=914023+dup:1:0.25:918677,176,duel-016,
+duel,29,duel:seed=915798,118097,skipped,over 20000 nodes
+duel,30,duel:seed=918341+depth:6,365,duel-017,
+duel,31,duel:seed=917098,24292,skipped,over 20000 nodes
+duel,32,duel:seed=914217,1013,duel-018,
+duel,33,duel:seed=919230,112265,skipped,over 20000 nodes
+duel,34,duel:seed=916851,161,duel-019,
+duel,35,duel:seed=916719,361,duel-020,
+duel,36,duel:seed=911520,17668,duel-L03,
+duel,37,duel:seed=919261,1144,duel-021,
+duel,38,duel:seed=914825,1013,duel-022,
+duel,39,duel:seed=913702,161,duel-023,
+duel,40,duel:seed=913717+reveal:0.1,41,skipped,under 100 nodes
+duel,41,duel:seed=916801+skew:2:918683,1013,duel-024,
+duel,42,duel:seed=914928,77,skipped,under 100 nodes
+duel,43,duel:seed=911279,220,duel-025,
+duel,44,duel:seed=917719,172,duel-026,
+duel,45,duel:seed=916673+skew:1:911350,20,skipped,under 100 nodes
+duel,46,duel:seed=919583,92620,skipped,over 20000 nodes
+duel,47,duel:seed=919032,941,duel-027,
+duel,48,duel:seed=919552+depth:5,173,duel-028,
+duel,49,duel:seed=919591,77,skipped,under 100 nodes
+duel,50,duel:seed=915692,1024,duel-029,
+duel,51,duel:seed=918680,118097,skipped,over 20000 nodes
+duel,52,duel:seed=911346,4373,duel-030,
+duel,53,duel:seed=912806,161,duel-031,
+duel,54,duel:seed=912415,28796,skipped,over 20000 nodes
+duel,55,duel:seed=916858,361,duel-032,
+duel,56,duel:seed=919399+dup:2:0.5:913827,82,skipped,under 100 nodes
+duel,57,duel:seed=911701,2828,duel-033,
+duel,58,duel:seed=919227,20129,skipped,over 20000 nodes
+duel,59,duel:seed=913158,2332,duel-034,
+duel,60,duel:seed=911215,361,duel-035,
+duel,61,duel:seed=916186,181153,skipped,over 20000 nodes
+duel,62,duel:seed=913223,1094,duel-036,
+duel,63,duel:seed=918231+noise:0.1:913258,3725,duel-037,
+duel,64,duel:seed=917964,77,skipped,under 100 nodes
+duel,65,duel:seed=912953+skew:1:912295,10797,duel-L04,
+duel,66,duel:seed=919701,172,duel-038,
+duel,67,duel:seed=915623,28067,skipped,over 20000 nodes
+duel,68,duel:seed=913130,172,duel-039,
+duel,69,duel:seed=915378,1828,duel-040,
+duel,70,duel:seed=915565+mistake:15:0.25:913865,29544,skipped,over 20000 nodes
+duel,71,duel:seed=917183,1094,duel-041,
+duel,72,duel:seed=918595,361,duel-042,
+duel,73,duel:seed=912367,4373,duel-043,
+duel,74,duel:seed=913762,24098,skipped,over 20000 nodes
+duel,75,duel:seed=916945+dup:2:0.5:914103,420,duel-044,
+duel,76,duel:seed=919666,941,duel-045,
+duel,77,duel:seed=912685,172,duel-046,
+duel,78,duel:seed=916783,9838,duel-L05,
+duel,79,duel:seed=917638,216874,skipped,over 20000 nodes
+duel,80,duel:seed=914557,11309,duel-L06,
+duel,81,duel:seed=913123,941,duel-047,
+duel,82,duel:seed=912156,1964,duel-048,
+duel,83,duel:seed=919868,41,skipped,under 100 nodes
+duel,84,duel:seed=915924,204,duel-049,
+duel,85,duel:seed=911599,9838,duel-L07,
+duel,86,duel:seed=914630,11309,duel-L08,
+duel,87,duel:seed=912475,1024,duel-050,
+duel,88,duel:seed=913818+drop:0.25:917317,4236,duel-051,
+duel,89,duel:seed=918233,236,duel-052,
+duel,90,duel:seed=913248,80513,skipped,over 20000 nodes
+duel,91,duel:seed=913034+dup:2:0.25:913479,5196,duel-L09,
+duel,92,duel:seed=917177,265717,skipped,over 20000 nodes
+duel,93,duel:seed=916509,941,duel-053,
+duel,94,duel:seed=918864,41,skipped,under 100 nodes
+duel,95,duel:seed=915043,172,duel-054,
+duel,96,duel:seed=917630,41,skipped,under 100 nodes
+duel,97,duel:seed=917710,17668,duel-L10,
+duel,98,duel:seed=918308+dup:1:0.25:912496,14106,duel-L11,
+duel,99,duel:seed=917179+mistake:30:0.25:914619,41,skipped,under 100 nodes
+duel,100,duel:seed=916210,118097,skipped,over 20000 nodes
+duel,101,duel:seed=917183+dup:2:0.25:913280,1094,skipped,same tree as duel-041
+duel,102,duel:seed=911008,77,skipped,under 100 nodes
+duel,103,duel:seed=914807+dup:1:0.25:916755,41,skipped,under 100 nodes
+duel,104,duel:seed=911625+reveal:0.3,83,skipped,under 100 nodes
+duel,105,duel:seed=912411,41,skipped,under 100 nodes
+duel,106,duel:seed=912839,161,duel-055,
+duel,107,duel:seed=916504+noise:0.1:916614,9838,duel-L12,
+duel,108,duel:seed=916027,20,skipped,under 100 nodes
+duel,109,duel:seed=913913+drop:0.5:915874,77,skipped,under 100 nodes
+duel,110,duel:seed=912923,8380,duel-L13,
+duel,111,duel:seed=916896,172,duel-056,
+duel,112,duel:seed=913015+skew:2:913532,161,duel-057,
+duel,113,duel:seed=914112,115181,skipped,over 20000 nodes
+duel,114,duel:seed=911975,41,skipped,under 100 nodes
+duel,115,duel:seed=917547,9325,skipped,no room: 13 larger ones are there
+duel,116,duel:seed=913426,172,duel-058,
+duel,117,duel:seed=911812+mistake:15:0.25:911742,25264,skipped,over 20000 nodes
+duel,118,duel:seed=912499,29525,skipped,over 20000 nodes
+duel,119,duel:seed=917192,161,duel-059,
+duel,120,duel:seed=918534,9838,skipped,no room: 13 larger ones are there
+duel,121,duel:seed=913406,20,skipped,under 100 nodes
+duel,122,duel:seed=916313,17668,skipped,no room: 13 larger ones are there
+duel,123,duel:seed=919581,20,skipped,under 100 nodes
+duel,124,duel:seed=912001,181153,skipped,over 20000 nodes
+duel,125,duel:seed=914935,216874,skipped,over 20000 nodes
+duel,126,duel:seed=919192,361,duel-060,
+duel,127,duel:seed=914766,161,duel-061,
+duel,128,duel:seed=911945,20,skipped,under 100 nodes
+duel,129,duel:seed=917531+drop:0.25:912189,1532,duel-062,
+duel,130,duel:seed=916501,9838,skipped,no room: 13 larger ones are there
+duel,131,duel:seed=919178+dup:2:0.5:913799,290,duel-063,
+duel,132,duel:seed=914038,932,duel-064,
+duel,133,duel:seed=912822,2764,duel-065,
+duel,134,duel:seed=919268,10292,skipped,no room: 13 larger ones are there
+duel,135,duel:seed=912483,41,skipped,under 100 nodes
+duel,136,duel:seed=916121+reveal:0.1,323,duel-066,
+duel,137,duel:seed=916555,32,skipped,under 100 nodes
+duel,138,duel:seed=913539+noise:0.03:916821,7853,skipped,no room: 13 larger ones are there
+duel,139,duel:seed=919401+depth:6,3277,duel-067,
+duel,140,duel:seed=913977,1964,duel-068,
+duel,141,duel:seed=912725,11309,skipped,no room: 13 larger ones are there
+duel,142,duel:seed=917072+skew:0.5:916403,20129,skipped,over 20000 nodes
+duel,143,duel:seed=916757,20,skipped,under 100 nodes
+duel,144,duel:seed=912568,20,skipped,under 100 nodes
+duel,145,duel:seed=917374,77,skipped,under 100 nodes
+duel,146,duel:seed=917758,172,duel-069,
+duel,147,duel:seed=912718,24292,skipped,over 20000 nodes
+duel,148,duel:seed=918066,7853,skipped,no room: 13 larger ones are there
+duel,149,duel:seed=917027,11053,skipped,no room: 13 larger ones are there
+duel,150,duel:seed=918324,41,skipped,under 100 nodes
+duel,151,duel:seed=918471,20,skipped,under 100 nodes
+duel,152,duel:seed=914246+skew:2:914424,7853,skipped,no room: 13 larger ones are there
+duel,153,duel:seed=912622,932,duel-070,
+duel,154,duel:seed=918964,2285,duel-071,
+duel,155,duel:seed=919551,3725,duel-072,
+duel,156,duel:seed=915671,9109,skipped,no room: 13 larger ones are there
+duel,157,duel:seed=913616,172,duel-073,
+duel,158,duel:seed=913643,41,skipped,under 100 nodes
+duel,159,duel:seed=917795,9838,skipped,no room: 13 larger ones are there
+duel,160,duel:seed=912949,2764,duel-074,
+duel,161,duel:seed=911894,4049,duel-075,
+duel,162,duel:seed=911499,572,duel-076,
+duel,163,duel:seed=913266+depth:5,77,skipped,under 100 nodes
+duel,164,duel:seed=914346,77,skipped,under 100 nodes
+duel,165,duel:seed=918053,236,duel-077,
+duel,166,duel:seed=911413,77,skipped,under 100 nodes
+duel,167,duel:seed=912192+reveal:0.5,1627,duel-078,
+duel,168,duel:seed=915319,172,duel-079,
+duel,169,duel:seed=917484+noise:0.1:915092,2116,duel-080,
+duel,170,duel:seed=912525,161,duel-081,
+duel,171,duel:seed=913495,361,duel-082,
+duel,172,duel:seed=912193+reveal:0.3,473,duel-083,
+duel,173,duel:seed=919780,172,duel-084,
+duel,174,duel:seed=915129+reveal:0.7,50889,skipped,over 20000 nodes
+duel,175,duel:seed=915192,252595,skipped,over 20000 nodes
+duel,176,duel:seed=912681+mistake:100:1:915765,130209,skipped,over 20000 nodes
+duel,177,duel:seed=914368,172,duel-085,
+duel,178,duel:seed=916088,813,duel-086,
+duel,179,duel:seed=912886,17668,skipped,no room: 13 larger ones are there
+duel,180,duel:seed=915602,361,duel-087,
+duel,181,duel:seed=911566+dup:2:0.5:915719,725,duel-088,
+duel,182,duel:seed=917982,8380,skipped,no room: 13 larger ones are there
+duel,183,duel:seed=914804,1094,duel-089,
+duel,184,duel:seed=912617,361,duel-090,
+duel,185,duel:seed=914204+reveal:0.3,4233,duel-091,
+duel,186,duel:seed=914450,2285,duel-092,
+duel,187,duel:seed=913240+mistake:15:0.5:917235,21321,skipped,over 20000 nodes
+duel,188,duel:seed=916053,161,duel-093,
+duel,189,duel:seed=914857,41,skipped,under 100 nodes
+duel,190,duel:seed=918677,29525,skipped,over 20000 nodes
+duel,191,duel:seed=918631,41,skipped,under 100 nodes
+duel,192,duel:seed=917479,77,skipped,under 100 nodes
+duel,193,duel:seed=913468,77,skipped,under 100 nodes
+duel,194,duel:seed=919069,1964,duel-094,
+duel,195,duel:seed=919087,11309,skipped,no room: 13 larger ones are there
+duel,196,duel:seed=919581,20,skipped,under 100 nodes
+duel,197,duel:seed=911930,118097,skipped,over 20000 nodes
+duel,198,duel:seed=912900,204,duel-095,
+duel,199,duel:seed=912524,11053,skipped,no room: 13 larger ones are there
+duel,200,duel:seed=914085,20,skipped,under 100 nodes
+duel,201,duel:seed=917950,118097,skipped,over 20000 nodes
+duel,202,duel:seed=917184,181153,skipped,over 20000 nodes
+duel,203,duel:seed=911691,28067,skipped,over 20000 nodes
+duel,204,duel:seed=912817+drop:0.25:914053,172,duel-096,
+duel,205,duel:seed=913739,1972,duel-097,
+duel,206,duel:seed=916787,9109,skipped,no room: 13 larger ones are there
+duel,207,duel:seed=918019+noise:0.3:919072,77,skipped,under 100 nodes
+duel,208,duel:seed=912246,172,duel-098,
+duel,209,duel:seed=914081,7853,skipped,no room: 13 larger ones are there
+duel,210,duel:seed=919303,172,duel-099,
+duel,211,duel:seed=911198,172,duel-100,
+duel,212,duel:seed=913923,20129,skipped,over 20000 nodes
+duel,213,duel:seed=911029,4373,duel-101,
+duel,214,duel:seed=914956+depth:4,361,duel-102,
+duel,215,duel:seed=919462,2332,duel-103,
+duel,216,duel:seed=919754+mistake:15:0.5:919803,27145,skipped,over 20000 nodes
+duel,217,duel:seed=912148,941,duel-104,
+duel,218,duel:seed=914464,1094,duel-105,
+duel,219,duel:seed=911970,136,duel-106,
+duel,220,duel:seed=919989+skew:1:919869,1094,duel-107,
+duel,221,duel:seed=912723,1964,duel-108,
+duel,222,duel:seed=913652+reveal:0.1,230363,skipped,over 20000 nodes
+duel,223,duel:seed=913320,41,skipped,under 100 nodes
+duel,224,duel:seed=919684,877,duel-109,
+duel,225,duel:seed=915006+dup:1:0.5:917693,77,skipped,under 100 nodes
+duel,226,duel:seed=918871,2332,duel-110,
+duel,227,duel:seed=915644,2116,duel-111,
+duel,228,duel:seed=916876,932,duel-112,
+duel,229,duel:seed=912525,161,skipped,same tree as duel-081
+duel,230,duel:seed=918319+dup:1:0.25:913268,1085,duel-113,
+duel,231,duel:seed=915818,28796,skipped,over 20000 nodes
+duel,232,duel:seed=918674+drop:0.25:918716,670,duel-114,
+duel,233,duel:seed=911964,136,duel-115,
+duel,234,duel:seed=915392,17668,skipped,no room: 13 larger ones are there
+duel,235,duel:seed=912688,1964,duel-116,
+duel,236,duel:seed=915196,2764,duel-117,
+duel,237,duel:seed=916617,1972,duel-118,
+duel,238,duel:seed=918551+reveal:0.7,192779,skipped,over 20000 nodes
+duel,239,duel:seed=917944,236,duel-119,
+duel,240,duel:seed=915636,2285,duel-120,
+leduc,1,leduc:table=915566+depth:6,3211,leduc-001,
+leduc,2,leduc:rounds=1+depth:5,451,skipped,same tree as leduc:rounds=1 of topic 4
+leduc,3,leduc:bets=2-2+depth:3+drop:0.25:913867,231,leduc-002,
+leduc,4,leduc:bets=1-3+reveal:0.7,18903,leduc-L01,
+leduc,5,leduc:rounds=1+depth:6,451,skipped,same tree as leduc:rounds=1 of topic 4
+leduc,6,leduc:ranks=4:cap=1+mistake:30:0.5:912205+drop:0.5:919323,8001,leduc-L02,
+leduc,7,leduc:table=919347+skew:0.5:916344,9451,leduc-L03,
+leduc,8,leduc:rounds=1+noise:0.1:913763,451,leduc-003,
+leduc,9,leduc:bets=1-3+noise:0.3:914705,9451,leduc-L04,
+leduc,10,leduc:table=918696+mistake:30:0.5:915259+skew:0.5:912936,11479,leduc-L05,
+leduc,11,leduc+mistake:100:0.25:911274,10469,leduc-L06,
+leduc,12,leduc:cap=1+skew:2:916653+depth:5,1111,leduc-004,
+leduc,13,leduc:bets=1-3+noise:0.03:919938,9451,leduc-L07,
+leduc,14,leduc:rounds=1+dup:1:0.25:912408+depth:4,501,leduc-005,
+leduc,15,leduc:bets=1-3+drop:0.25:912923,4899,leduc-006,
+leduc,16,leduc+mistake:15:0.5:919622+depth:3,301,leduc-007,
+leduc,17,leduc:ranks=4:cap=1+depth:6,6217,leduc-L08,
+leduc,18,leduc:bets=1-3+mistake:30:1:917812+drop:0.25:912338,12357,leduc-L09,
+leduc,19,leduc:suits=3:cap=1+drop:0.5:919585,2974,leduc-008,
+leduc,20,leduc:table=914027+drop:0.5:911602,2647,leduc-009,
+leduc,21,leduc:ranks=4:cap=1+drop:0.25:918492,6267,leduc-L10,
+leduc,22,leduc:bets=1-3+dup:2:0.25:915965,21715,skipped,over 20000 nodes
+leduc,23,leduc:bets=2-2+drop:0.25:916401,4055,leduc-010,
+leduc,24,leduc:table=915480+dup:1:0.25:914366+reveal:0.1,32751,skipped,over 20000 nodes
+leduc,25,leduc:bets=2-2+skew:1:917340,9451,leduc-L11,
+leduc,26,leduc:cap=1+mistake:15:0.5:916930+depth:4,531,leduc-011,
+leduc,27,leduc+dup:1:0.5:914060,17047,leduc-L12,
+leduc,28,leduc:suits=3:cap=1+noise:0.3:916633+mistake:100:0.25:917716,15883,leduc-L13,
+leduc,29,leduc:bets=1-3+depth:6,3211,leduc-012,
+leduc,30,leduc+skew:2:913392,9451,skipped,no room: 13 larger ones are there
+leduc,31,leduc:bets=2-2+drop:0.25:914797+reveal:0.1,9459,skipped,no room: 13 larger ones are there
+leduc,32,leduc:ranks=4:cap=1+noise:0.03:912730+noise:0.1:916910,9577,skipped,no room: 13 larger ones are there
+leduc,33,leduc:bets=2-2+dup:2:0.5:919019,27651,skipped,over 20000 nodes
+leduc,34,leduc+depth:5,1411,skipped,same tree as leduc+depth:5+depth:6 of topic 4
+leduc,35,leduc:suits=3:cap=1+depth:5,4177,leduc-013,
+leduc,36,leduc:ranks=4:cap=1+reveal:0.3,19155,skipped,same tree as leduc:ranks=4:cap=1+reveal:0.3 of topic 17
+leduc,37,leduc:table=917687+depth:6,3211,skipped,same tree as leduc-001
+leduc,38,leduc:cap=1+dup:1:0.25:914618,5337,skipped,no room: 13 larger ones are there
+leduc,39,leduc:table=912246+noise:0.1:917340,9451,skipped,no room: 13 larger ones are there
+leduc,40,leduc:suits=3:cap=1+dup:2:0.5:919323+mistake:30:1:911397,45379,skipped,over 20000 nodes
+leduc,41,leduc:bets=2-2+noise:0.3:918214,9451,skipped,no room: 13 larger ones are there
+leduc,42,leduc+dup:2:0.25:912132,18783,skipped,no room: 13 larger ones are there
+leduc,43,leduc:table=917152+reveal:0.7,18903,skipped,no room: 13 larger ones are there
+leduc,44,leduc:cap=1+depth:4,511,skipped,same tree as leduc:cap=1+depth:4 of topic 25
+leduc,45,leduc:table=911359+dup:1:0.25:915785+mistake:15:1:912092,16779,skipped,no room: 13 larger ones are there
+leduc,46,leduc:table=918764+skew:2:918224,9451,skipped,no room: 13 larger ones are there
+leduc,47,leduc:table=913834+drop:0.25:919687,5277,skipped,no room: 13 larger ones are there
+leduc,48,leduc:bets=1-3+reveal:0.5,18903,skipped,no room: 13 larger ones are there
+leduc,49,leduc:bets=1-3+reveal:0.5,18903,skipped,no room: 13 larger ones are there
+leduc,50,leduc:cap=1+noise:0.1:912203+drop:0.25:919635,1847,leduc-014,
+leduc,51,leduc:cap=1+dup:1:0.25:912606,5143,skipped,no room: 13 larger ones are there
+leduc,52,leduc:cap=1+noise:0.3:916383,3511,leduc-015,
+leduc,53,leduc:suits=3:cap=1+reveal:0.7,28515,skipped,over 20000 nodes
+leduc,54,leduc:ranks=4:cap=1+reveal:0.1+drop:0.5:916358,6233,skipped,no room: 13 larger ones are there
+leduc,55,leduc:bets=2-2+noise:0.03:914218,9451,skipped,no room: 13 larger ones are there
+leduc,56,leduc:suits=3:cap=1+dup:2:0.5:911547+skew:1:916348,63091,skipped,over 20000 nodes
+leduc,57,leduc:rounds=1+mistake:30:0.25:915141+noise:0.1:916858,501,leduc-016,
+leduc,58,leduc:ranks=4:cap=1+mistake:100:0.25:913537+noise:0.1:919620,10637,skipped,no room: 13 larger ones are there
+leduc,59,leduc:ranks=4:cap=1+reveal:0.3,19155,skipped,same tree as leduc:ranks=4:cap=1+reveal:0.3 of topic 17
+leduc,60,leduc:bets=2-2+noise:0.03:919571,9451,skipped,no room: 13 larger ones are there
+leduc,61,leduc:bets=1-3+mistake:100:1:919991+depth:6,4351,leduc-017,
+leduc,62,leduc:rounds=1+noise:0.3:913127+dup:2:0.5:911751,611,leduc-018,
+leduc,63,leduc:ranks=4:cap=1+mistake:30:0.5:912706+depth:3,491,leduc-019,
+leduc,64,leduc+mistake:15:1:912723,13231,skipped,no room: 13 larger ones are there
+leduc,65,leduc:cap=1+reveal:0.1,7023,skipped,no room: 13 larger ones are there
+leduc,66,leduc:suits=3:cap=1+dup:2:0.5:917923,58261,skipped,over 20000 nodes
+leduc,67,leduc+depth:6+drop:0.5:916318,1501,leduc-020,
+leduc,68,leduc:suits=3:cap=1+mistake:30:1:914974,20593,skipped,over 20000 nodes
+leduc,69,leduc:suits=3:cap=1+mistake:100:0.25:916841,15817,skipped,no room: 13 larger ones are there
+leduc,70,leduc:bets=2-2+drop:0.25:914184+reveal:0.1,3567,leduc-021,
+leduc,71,leduc:bets=1-3+dup:2:0.5:913413+skew:0.5:914085,35839,skipped,over 20000 nodes
+leduc,72,leduc:rounds=1+skew:2:917782,451,leduc-022,
+leduc,73,leduc:ranks=4:cap=1+noise:0.3:914475,9577,skipped,no room: 13 larger ones are there
+leduc,74,leduc:ranks=4:cap=1+reveal:0.3,19155,skipped,same tree as leduc:ranks=4:cap=1+reveal:0.3 of topic 17
+leduc,75,leduc:cap=1+depth:3,211,skipped,same tree as leduc:cap=1+depth:3 of topic 25
+leduc,76,leduc+skew:1:918687,9451,skipped,no room: 13 larger ones are there
+leduc,77,leduc:bets=1-3+noise:0.03:916548,9451,skipped,no room: 13 larger ones are there
+leduc,78,leduc:bets=2-2+drop:0.5:916700+skew:0.5:918420,2475,leduc-023,
+leduc,79,leduc:cap=1+depth:4,511,skipped,same tree as leduc:cap=1+depth:4 of topic 25
+leduc,80,leduc+drop:0.5:918999+skew:2:912984,2763,leduc-024,
+leduc,81,leduc:suits=3:cap=1+depth:5+dup:2:0.5:917218,15793,skipped,no room: 13 larger ones are there
+leduc,82,leduc:ranks=4:cap=1+skew:1:918718,9577,skipped,no room: 13 larger ones are there
+leduc,83,leduc:rounds=1+noise:0.3:916305+skew:2:913245,451,leduc-025,
+leduc,84,leduc+drop:0.5:915892+mistake:100:0.5:911058,1573,leduc-026,
+leduc,85,leduc:rounds=1+noise:0.1:917759,451,leduc-027,
+leduc,86,leduc:ranks=4:cap=1+dup:2:0.5:917522,59917,skipped,over 20000 nodes
+leduc,87,leduc:bets=2-2+noise:0.3:918355,9451,skipped,no room: 13 larger ones are there
+leduc,88,leduc:bets=1-3+dup:2:0.25:914426,26339,skipped,over 20000 nodes
+leduc,89,leduc:bets=2-2+depth:5+drop:0.25:919032,1093,leduc-028,
+leduc,90,leduc:rounds=1+mistake:15:0.5:914040,531,leduc-029,
+leduc,91,leduc:bets=2-2+depth:5+depth:6,1411,leduc-030,
+leduc,92,leduc:table=913270+reveal:0.1+skew:2:912376,18903,skipped,no room: 13 larger ones are there
+leduc,93,leduc:suits=3:cap=1+drop:0.5:914671+drop:0.5:911513,2146,leduc-031,
+leduc,94,leduc:table=914246+drop:0.5:919650,2445,leduc-032,
+leduc,95,leduc:cap=1+noise:0.3:919693,3511,leduc-033,
+leduc,96,leduc:cap=1+noise:0.03:914013,3511,leduc-034,
+leduc,97,leduc:rounds=1+drop:0.25:918049+drop:0.5:911722,163,leduc-035,
+leduc,98,leduc:rounds=1+dup:1:0.25:913959,501,leduc-036,
+leduc,99,leduc:ranks=4:cap=1+dup:1:0.25:914714+mistake:30:1:914493,18813,skipped,no room: 13 larger ones are there
+leduc,100,leduc:suits=3:cap=1+dup:1:0.5:919495,27949,skipped,over 20000 nodes
+leduc,101,leduc+noise:0.03:911941,9451,skipped,no room: 13 larger ones are there
+leduc,102,leduc:cap=1+depth:3,211,skipped,same tree as leduc:cap=1+depth:3 of topic 25
+leduc,103,leduc:ranks=4:cap=1+noise:0.1:914744+noise:0.3:918096,9577,skipped,no room: 13 larger ones are there
+leduc,104,leduc:bets=1-3+skew:2:919615+skew:1:912528,9451,skipped,no room: 13 larger ones are there
+leduc,105,leduc:rounds=1+depth:6,451,skipped,same tree as leduc:rounds=1 of topic 4
+leduc,106,leduc:rounds=1+dup:1:0.5:915414+depth:6,663,leduc-037,
+leduc,107,leduc:ranks=4:cap=1+drop:0.5:917016+reveal:0.3,4927,leduc-038,
+leduc,108,leduc+dup:2:0.25:919274,27723,skipped,over 20000 nodes
+leduc,109,leduc:rounds=1+reveal:0.1+mistake:100:0.25:918427,997,leduc-039,
+leduc,110,leduc:table=914960+drop:0.25:913347,4843,leduc-040,
+leduc,111,leduc:bets=2-2+reveal:0.7,18903,skipped,no room: 13 larger ones are there
+leduc,112,leduc:cap=1+dup:2:0.5:911382,9711,skipped,no room: 13 larger ones are there
+leduc,113,leduc:ranks=4:cap=1+skew:0.5:912535,9577,skipped,no room: 13 larger ones are there
+leduc,114,leduc:bets=2-2+skew:1:915921+mistake:100:1:919141,13231,skipped,no room: 13 larger ones are there
+leduc,115,leduc:suits=3:cap=1+dup:1:0.25:918920,19534,skipped,no room: 13 larger ones are there
+leduc,116,leduc:bets=1-3+mistake:30:0.5:913708+depth:5,1629,leduc-041,
+leduc,117,leduc+dup:1:0.25:911958,16149,skipped,no room: 13 larger ones are there
+leduc,118,leduc:ranks=4:cap=1+depth:4+noise:0.1:913599,1177,leduc-042,
+leduc,119,leduc:ranks=4:cap=1+noise:0.1:917646,9577,skipped,no room: 13 larger ones are there
+leduc,120,leduc:ranks=4:cap=1+mistake:30:0.5:913658+skew:0.5:919488,11669,skipped,no room: 13 larger ones are there
+leduc,121,leduc:ranks=4:cap=1+reveal:0.3+drop:0.5:917120,5927,skipped,no room: 13 larger ones are there
+leduc,122,leduc:cap=1+dup:1:0.5:915198,7981,skipped,no room: 13 larger ones are there
+leduc,123,leduc:rounds=1+drop:0.25:919597,295,leduc-043,
+leduc,124,leduc+skew:1:914664+dup:2:0.25:915786,34291,skipped,over 20000 nodes
+leduc,125,leduc:cap=1+dup:1:0.5:919749,5981,skipped,no room: 13 larger ones are there
+leduc,126,leduc:suits=3:cap=1+skew:2:914440,14257,skipped,no room: 13 larger ones are there
+leduc,127,leduc:rounds=1+dup:1:0.5:915076,585,leduc-044,
+leduc,128,leduc:rounds=1+depth:3,241,leduc-045,
+leduc,129,leduc:cap=1+skew:0.5:912785,3511,leduc-046,
+leduc,130,leduc+mistake:15:0.25:918103,10557,skipped,no room: 13 larger ones are there
+leduc,131,leduc:cap=1+mistake:100:1:911537,5071,skipped,no room: 13 larger ones are there
+leduc,132,leduc:ranks=4:cap=1+noise:0.1:913646+depth:3,393,leduc-047,
+leduc,133,leduc:bets=2-2+drop:0.5:916946,3213,leduc-048,
+leduc,134,leduc:cap=1+depth:6,2311,skipped,same tree as leduc:cap=1+depth:6 of topic 25
+leduc,135,leduc:bets=1-3+drop:0.5:919463,2527,leduc-049,
+leduc,136,leduc:bets=2-2+drop:0.5:914577,2193,leduc-050,
+leduc,137,leduc:table=918219+dup:2:0.25:915525+noise:0.1:912043,27523,skipped,over 20000 nodes
+leduc,138,leduc:ranks=4:cap=1+noise:0.3:918275,9577,skipped,no room: 13 larger ones are there
+leduc,139,leduc:bets=2-2+noise:0.3:917851+dup:1:0.5:911055,20683,skipped,over 20000 nodes
+leduc,140,leduc:rounds=1+skew:0.5:917756,451,leduc-051,
+leduc,141,leduc:rounds=1+drop:0.25:912201+dup:2:0.5:912747,699,leduc-052,
+leduc,142,leduc:suits=3:cap=1+skew:1:912475,14257,skipped,no room: 13 larger ones are there
+leduc,143,leduc:bets=1-3+noise:0.03:919483,9451,skipped,no room: 13 larger ones are there
+leduc,144,leduc:cap=1+mistake:15:0.25:915332,3901,leduc-053,
+leduc,145,leduc:bets=2-2+drop:0.5:915479,2239,leduc-054,
+leduc,146,leduc:ranks=4:cap=1+reveal:0.1,19155,skipped,same tree as leduc:ranks=4:cap=1+reveal:0.1 of topic 17
+leduc,147,leduc:table=917349+reveal:0.3,18903,skipped,no room: 13 larger ones are there
+leduc,148,leduc+drop:0.25:912190,5005,skipped,no room: 13 larger ones are there
+leduc,149,leduc:ranks=4:cap=1+skew:2:914783,9577,skipped,no room: 13 larger ones are there
+leduc,150,leduc:bets=1-3+dup:1:0.25:917548,11447,skipped,no room: 13 larger ones are there
+leduc,151,leduc:rounds=1+mistake:30:0.5:913692,551,leduc-055,
+leduc,152,leduc:cap=1+drop:0.5:916978+skew:0.5:919399,907,leduc-056,
+leduc,153,leduc:bets=1-3+drop:0.25:915466+dup:2:0.5:917473,19447,skipped,no room: 13 larger ones are there
+leduc,154,leduc:bets=1-3+noise:0.03:912799,9451,skipped,no room: 13 larger ones are there
+leduc,155,leduc+mistake:30:1:913849,13231,skipped,no room: 13 larger ones are there
+leduc,156,leduc:table=918019+depth:4,631,leduc-057,
+leduc,157,leduc:table=911807+depth:5,1411,leduc-058,
+leduc,158,leduc:ranks=4:cap=1+depth:5,2857,skipped,same tree as leduc:ranks=4:cap=1+depth:5 of topic 35
+leduc,159,leduc:table=913185+dup:1:0.25:918653,12489,skipped,no room: 13 larger ones are there
+leduc,160,leduc:bets=2-2+mistake:100:1:917144,13231,skipped,no room: 13 larger ones are there
+leduc,161,leduc:bets=2-2+reveal:0.5+mistake:15:0.25:911586,20922,skipped,over 20000 nodes
+leduc,162,leduc:bets=2-2+mistake:100:0.25:919928,10431,skipped,no room: 13 larger ones are there
+leduc,163,leduc:cap=1+reveal:0.5+reveal:0.5,14047,skipped,no room: 13 larger ones are there
+leduc,164,leduc:bets=2-2+reveal:0.1,18903,skipped,same tree as leduc:bets=2-2+reveal:0.1 of topic 17
+leduc,165,leduc:bets=2-2+depth:4+mistake:100:0.25:918594,661,leduc-059,
+leduc,166,leduc+mistake:100:0.5:915367,11281,skipped,no room: 13 larger ones are there
+leduc,167,leduc:cap=1+depth:4,511,skipped,same tree as leduc:cap=1+depth:4 of topic 25
+leduc,168,leduc:cap=1+skew:1:912892,3511,leduc-060,
+leduc,169,leduc:table=913428+skew:1:915297,9451,skipped,no room: 13 larger ones are there
+leduc,170,leduc:suits=3:cap=1+mistake:30:0.5:914642,17578,skipped,no room: 13 larger ones are there
+leduc,171,leduc:ranks=4:cap=1+mistake:100:1:913047,13833,skipped,same tree as leduc:ranks=4:cap=1+mistake:100:1:3199 of topic 17
+leduc,172,leduc:rounds=1+depth:3+noise:0.1:917955,241,leduc-061,
+leduc,173,leduc:bets=1-3+dup:1:0.25:917022+noise:0.03:914530,13461,skipped,no room: 13 larger ones are there
+leduc,174,leduc:table=914895+dup:1:0.5:912619,19913,skipped,no room: 13 larger ones are there
+leduc,175,leduc+drop:0.25:918002,6133,skipped,no room: 13 larger ones are there
+leduc,176,leduc:ranks=4:cap=1+noise:0.3:915917,9577,skipped,no room: 13 larger ones are there
+leduc,177,leduc:suits=3:cap=1+depth:3,505,skipped,same tree as leduc:suits=3:cap=1+depth:3 of topic 25
+leduc,178,leduc:bets=1-3+mistake:30:0.25:915385,10589,skipped,no room: 13 larger ones are there
+leduc,179,leduc:rounds=1+dup:2:0.25:918666,531,leduc-062,
+leduc,180,leduc+mistake:15:0.5:914171,11337,skipped,no room: 13 larger ones are there
+leduc,181,leduc:cap=1+reveal:0.3,7023,skipped,no room: 13 larger ones are there
+leduc,182,leduc:ranks=4:cap=1+reveal:0.3+mistake:30:0.25:917883,21378,skipped,over 20000 nodes
+leduc,183,leduc:bets=1-3+reveal:0.1+mistake:30:1:915131,26463,skipped,over 20000 nodes
+leduc,184,leduc:ranks=4:cap=1+skew:1:918905,9577,skipped,no room: 13 larger ones are there
+leduc,185,leduc:rounds=1+drop:0.25:912261,431,leduc-063,
+leduc,186,leduc:suits=3:cap=1+reveal:0.3,28515,skipped,over 20000 nodes
+leduc,187,leduc:table=914105+mistake:100:0.25:917088,10331,skipped,no room: 13 larger ones are there
+leduc,188,leduc:bets=1-3+depth:3,241,leduc-064,
+leduc,189,leduc+reveal:0.1+mistake:15:0.25:917256,20814,skipped,over 20000 nodes
+leduc,190,leduc+depth:3,241,leduc-065,
+leduc,191,leduc+dup:2:0.5:912524,48555,skipped,over 20000 nodes
+leduc,192,leduc:suits=3:cap=1+mistake:15:1:912987+depth:6,13033,skipped,no room: 13 larger ones are there
+leduc,193,leduc:bets=1-3+reveal:0.5+drop:0.25:919556,8391,skipped,no room: 13 larger ones are there
+leduc,194,leduc:bets=1-3+drop:0.25:916657,5161,skipped,no room: 13 larger ones are there
+leduc,195,leduc:table=911887+dup:2:0.25:912060+mistake:15:0.25:917460,16603,skipped,no room: 13 larger ones are there
+leduc,196,leduc:bets=2-2+mistake:100:0.5:915403,11365,skipped,no room: 13 larger ones are there
+leduc,197,leduc:bets=2-2+drop:0.5:919761,1389,leduc-066,
+leduc,198,leduc:cap=1+drop:0.25:919368+dup:1:0.5:916903,6221,skipped,no room: 13 larger ones are there
+leduc,199,leduc:bets=1-3+reveal:0.5,18903,skipped,no room: 13 larger ones are there
+leduc,200,leduc:bets=1-3+mistake:15:0.5:911265,11389,skipped,no room: 13 larger ones are there
+leduc,201,leduc:table=913233+drop:0.5:918608+depth:4,293,leduc-067,
+leduc,202,leduc:rounds=1+reveal:0.1,903,skipped,same tree as leduc:rounds=1+reveal:0.1 of topic 17
+leduc,203,leduc:ranks=4:cap=1+dup:1:0.25:915345,12483,skipped,no room: 13 larger ones are there
+leduc,204,leduc:table=918195+dup:1:0.5:918436,14755,skipped,no room: 13 larger ones are there
+leduc,205,leduc:table=919193+skew:1:919477,9451,skipped,no room: 13 larger ones are there
+leduc,206,leduc:suits=3:cap=1+dup:2:0.25:913636,37819,skipped,over 20000 nodes
+leduc,207,leduc:cap=1+noise:0.1:916528,3511,leduc-068,
+leduc,208,leduc:ranks=4:cap=1+skew:0.5:912310+drop:0.25:918289,4777,leduc-069,
+leduc,209,leduc:bets=2-2+noise:0.1:913324,9451,skipped,no room: 13 larger ones are there
+leduc,210,leduc:table=911061+depth:5+dup:2:0.25:916340,1875,leduc-070,
+leduc,211,leduc+mistake:100:0.5:919845+skew:2:918231,11197,skipped,no room: 13 larger ones are there
+leduc,212,leduc+reveal:0.3,18903,skipped,no room: 13 larger ones are there
+leduc,213,leduc:bets=1-3+reveal:0.1,18903,skipped,same tree as leduc:bets=1-3+reveal:0.1 of topic 17
+leduc,214,leduc:suits=3:cap=1+drop:0.5:914133+noise:0.3:916147,5356,skipped,no room: 13 larger ones are there
+leduc,215,leduc:bets=2-2+skew:2:914227+noise:0.03:919869,9451,skipped,no room: 13 larger ones are there
+leduc,216,leduc:table=919802+depth:6+reveal:0.3,6423,skipped,no room: 13 larger ones are there
+leduc,217,leduc:suits=3:cap=1+drop:0.5:919234,4819,leduc-071,
+leduc,218,leduc:bets=1-3+skew:0.5:918388+noise:0.3:913872,9451,skipped,no room: 13 larger ones are there
+leduc,219,leduc:ranks=4:cap=1+mistake:100:0.25:918311,10705,skipped,no room: 13 larger ones are there
+leduc,220,leduc:bets=2-2+noise:0.03:915587,9451,skipped,no room: 13 larger ones are there
+leduc,221,leduc:cap=1+skew:2:919010,3511,leduc-072,
+leduc,222,leduc:table=919924+noise:0.03:918799,9451,skipped,no room: 13 larger ones are there
+leduc,223,leduc:suits=3:cap=1+mistake:15:1:914365,20593,skipped,over 20000 nodes
+leduc,224,leduc:bets=1-3+depth:3,241,skipped,same tree as leduc-064
+leduc,225,leduc:table=919207+depth:6,3211,leduc-073,
+leduc,226,leduc:bets=2-2+skew:1:913243,9451,skipped,no room: 13 larger ones are there
+leduc,227,leduc:suits=3:cap=1+drop:0.25:912918,7597,skipped,no room: 13 larger ones are there
+leduc,228,leduc:bets=2-2+mistake:100:0.5:917826+skew:2:912894,11355,skipped,no room: 13 larger ones are there
+leduc,229,leduc:ranks=4:cap=1+drop:0.25:916294,5607,skipped,no room: 13 larger ones are there
+leduc,230,leduc:table=914294+depth:4,631,leduc-074,
+leduc,231,leduc:bets=2-2+noise:0.1:914128+reveal:0.3,18903,skipped,no room: 13 larger ones are there
+leduc,232,leduc+skew:1:915255,9451,skipped,no room: 13 larger ones are there
+leduc,233,leduc:rounds=1+noise:0.1:915923,451,leduc-075,
+leduc,234,leduc:suits=3:cap=1+skew:0.5:914024+reveal:0.5,28515,skipped,over 20000 nodes
+leduc,235,leduc:bets=1-3+drop:0.5:914127,2663,leduc-076,
+leduc,236,leduc:bets=2-2+mistake:15:1:916758+drop:0.5:915686,11275,skipped,no room: 13 larger ones are there
+leduc,237,leduc:rounds=1+depth:3+mistake:30:0.5:911858,271,leduc-077,
+leduc,238,leduc:bets=1-3+dup:2:0.25:915726+reveal:0.5,27127,skipped,over 20000 nodes
+leduc,239,leduc:bets=2-2+skew:1:914012+skew:1:916442,9451,skipped,no room: 13 larger ones are there
+leduc,240,leduc:ranks=4:cap=1+mistake:15:1:914068+depth:5,3753,leduc-078,
+leduc,241,leduc:rounds=1+drop:0.25:915160,133,leduc-079,
+leduc,242,leduc:cap=1+drop:0.5:913691,1503,leduc-080,
+leduc,243,leduc:cap=1+drop:0.5:919488+dup:1:0.25:915966,1367,leduc-081,
+leduc,244,leduc:cap=1+depth:6+mistake:100:1:915810,3271,leduc-082,
+leduc,245,leduc:suits=3:cap=1+dup:2:0.25:914609+reveal:0.5,48315,skipped,over 20000 nodes
+leduc,246,leduc:table=914301+drop:0.25:913453,4913,leduc-083,
+leduc,247,leduc:bets=1-3+reveal:0.3+reveal:0.3,37807,skipped,over 20000 nodes
+leduc,248,leduc+reveal:0.3,18903,skipped,no room: 13 larger ones are there
+leduc,249,leduc:cap=1+drop:0.5:912643+depth:3,161,leduc-084,
+leduc,250,leduc:rounds=1+noise:0.3:916391,451,leduc-085,
+leduc,251,leduc:bets=2-2+reveal:0.5+drop:0.5:911418,4229,leduc-086,
+leduc,252,leduc:table=917760+noise:0.03:915312+mistake:15:1:916585,13231,skipped,no room: 13 larger ones are there
+leduc,253,leduc:suits=3:cap=1+mistake:30:1:918546+skew:2:919924,20593,skipped,over 20000 nodes
+leduc,254,leduc:bets=2-2+dup:2:0.25:915470,15995,skipped,no room: 13 larger ones are there
+leduc,255,leduc:ranks=4:cap=1+drop:0.5:918527,3009,leduc-087,
+leduc,256,leduc:table=917056+dup:2:0.25:916877+depth:6,7891,skipped,no room: 13 larger ones are there
+leduc,257,leduc:rounds=1+drop:0.5:915416,239,leduc-088,
+leduc,258,leduc+depth:6,3211,skipped,same tree as leduc+depth:6 of topic 4
+leduc,259,leduc:cap=1+reveal:0.5,7023,skipped,no room: 13 larger ones are there
+leduc,260,leduc:suits=3:cap=1+depth:4,1657,skipped,same tree as leduc:suits=3:cap=1+depth:4 of topic 25
+leduc,261,leduc:table=911465+skew:1:916023,9451,skipped,no room: 13 larger ones are there
+leduc,262,leduc:rounds=1+reveal:0.3,903,skipped,same tree as leduc:rounds=1+reveal:0.3 of topic 35
+leduc,263,leduc:rounds=1+depth:4,391,leduc-089,
+leduc,264,leduc:rounds=1+reveal:0.1,903,skipped,same tree as leduc:rounds=1+reveal:0.1 of topic 17
+leduc,265,leduc:table=916894+reveal:0.1+noise:0.3:914446,18903,skipped,no room: 13 larger ones are there
+leduc,266,leduc:ranks=4:cap=1+depth:4,1177,skipped,same tree as leduc:ranks=4:cap=1+depth:4 of topic 25
+leduc,267,leduc:rounds=1+mistake:100:0.25:918947+noise:0.3:916988,501,leduc-090,
+leduc,268,leduc:cap=1+noise:0.3:912648+depth:3,211,leduc-091,
+leduc,269,leduc:ranks=4:cap=1+noise:0.1:916214,9577,skipped,no room: 13 larger ones are there
+leduc,270,leduc:bets=1-3+depth:6,3211,skipped,same tree as leduc-012
+leduc,271,leduc:rounds=1+mistake:30:0.5:917696+reveal:0.1,1143,leduc-092,
+leduc,272,leduc:suits=3:cap=1+noise:0.1:916524,14257,skipped,no room: 13 larger ones are there
+leduc,273,leduc+drop:0.5:917592+reveal:0.7,4207,leduc-093,
+leduc,274,leduc:bets=1-3+depth:5,1411,skipped,same tree as leduc:bets=1-3+depth:5 of topic 25
+leduc,275,leduc+drop:0.5:919351,1649,leduc-094,
+leduc,276,leduc:suits=3:cap=1+dup:2:0.25:918920,25843,skipped,over 20000 nodes
+leduc,277,leduc:cap=1+dup:1:0.25:919488+skew:2:913745,6009,skipped,no room: 13 larger ones are there
+leduc,278,leduc:bets=1-3+noise:0.1:912136,9451,skipped,no room: 13 larger ones are there
+leduc,279,leduc:table=917535+skew:1:914725+depth:6,3211,leduc-095,
+leduc,280,leduc:cap=1+dup:2:0.5:915651+drop:0.25:915791,7507,skipped,no room: 13 larger ones are there
+leduc,281,leduc+mistake:15:0.5:918218+drop:0.5:919008,4485,leduc-096,
+leduc,282,leduc:table=918670+dup:1:0.5:913425,24687,skipped,over 20000 nodes
+leduc,283,leduc:table=916262+dup:1:0.5:918033,14305,skipped,no room: 13 larger ones are there
+leduc,284,leduc:table=915094+dup:2:0.5:916975+dup:2:0.25:918547,53839,skipped,over 20000 nodes
+leduc,285,leduc:table=912659+depth:3+mistake:100:0.5:912452,301,leduc-097,
+leduc,286,leduc:suits=3:cap=1+mistake:30:1:915473+noise:0.1:911071,20593,skipped,over 20000 nodes
+leduc,287,leduc:bets=2-2+reveal:0.5,18903,skipped,no room: 13 larger ones are there
+leduc,288,leduc:cap=1+mistake:30:0.5:914523,4145,leduc-098,
+leduc,289,leduc:table=914166+drop:0.5:919598+reveal:0.3,5063,skipped,no room: 13 larger ones are there
+leduc,290,leduc+drop:0.5:918655+noise:0.03:912766,1945,leduc-099,
+leduc,291,leduc:bets=2-2+skew:1:914129+mistake:30:0.5:913558,11261,skipped,no room: 13 larger ones are there
+leduc,292,leduc:suits=3:cap=1+mistake:100:1:915165,20593,skipped,over 20000 nodes
+leduc,293,leduc:cap=1+reveal:0.1+depth:3,183,skipped,player 2 has no choice
+leduc,294,leduc:suits=3:cap=1+drop:0.25:911042+noise:0.1:911562,5782,skipped,no room: 13 larger ones are there
+leduc,295,leduc:ranks=4:cap=1+reveal:0.5,19155,skipped,no room: 13 larger ones are there
+leduc,296,leduc:suits=3:cap=1+mistake:100:1:911842,20593,skipped,over 20000 nodes
+leduc,297,leduc:rounds=1+skew:0.5:911320,451,leduc-100,
+leduc,298,leduc:bets=2-2+dup:1:0.5:911489+mistake:15:0.5:918228,22215,skipped,over 20000 nodes
+leduc,299,leduc:rounds=1+noise:0.3:919396+depth:4,391,leduc-101,
+leduc,300,leduc:bets=2-2+reveal:0.1,18903,skipped,same tree as leduc:bets=2-2+reveal:0.1 of topic 17
+leduc,301,leduc:rounds=1+drop:0.25:911312+noise:0.3:914219,265,leduc-102,
+leduc,302,leduc:cap=1+noise:0.03:917803,3511,leduc-103,
+leduc,303,leduc:ranks=4:cap=1+mistake:15:0.25:913987+reveal:0.5,21091,skipped,over 20000 nodes
+leduc,304,leduc:rounds=1+depth:6,451,skipped,same tree as leduc:rounds=1 of topic 4
+leduc,305,leduc:ranks=4:cap=1+reveal:0.5,19155,skipped,no room: 13 larger ones are there
+leduc,306,leduc:ranks=4:cap=1+drop:0.25:912033,4989,leduc-104,
+leduc,307,leduc+dup:2:0.25:912903,15067,skipped,no room: 13 larger ones are there
+leduc,308,leduc+reveal:0.7,18903,skipped,no room: 13 larger ones are there
+leduc,309,leduc:rounds=1+drop:0.25:912688,187,leduc-105,
+leduc,310,leduc:suits=3:cap=1+drop:0.25:911431,7120,skipped,no room: 13 larger ones are there
+leduc,311,leduc:suits=3:cap=1+skew:2:915659,14257,skipped,no room: 13 larger ones are there
+leduc,312,leduc:suits=3:cap=1+skew:2:916032,14257,skipped,no room: 13 larger ones are there
+leduc,313,leduc:bets=2-2+reveal:0.7,18903,skipped,no room: 13 larger ones are there
+leduc,314,leduc:rounds=1+drop:0.25:912487,321,leduc-106,
+leduc,315,leduc:suits=3:cap=1+drop:0.5:914379+depth:6,3919,leduc-107,
+leduc,316,leduc:bets=1-3+noise:0.03:917061,9451,skipped,no room: 13 larger ones are there
+leduc,317,leduc:cap=1+mistake:30:1:913991,5071,skipped,same tree as leduc:cap=1+mistake:30:1:6417 of topic 17
+leduc,318,leduc:bets=2-2+dup:1:0.25:911625+depth:3,285,leduc-108,
+leduc,319,leduc:bets=1-3+depth:4,631,leduc-109,
+leduc,320,leduc:suits=3:cap=1+noise:0.03:912097+noise:0.1:916906,14257,skipped,no room: 13 larger ones are there
+leduc,321,leduc:cap=1+mistake:100:1:913730,5071,skipped,no room: 13 larger ones are there
+leduc,322,leduc:ranks=4:cap=1+drop:0.25:914882+skew:1:913228,5059,skipped,no room: 13 larger ones are there
+leduc,323,leduc:ranks=4:cap=1+dup:1:0.5:917790+drop:0.5:913594,8367,skipped,no room: 13 larger ones are there
+leduc,324,leduc:bets=1-3+mistake:30:0.5:915411+noise:0.03:916516,11335,skipped,no room: 13 larger ones are there
+leduc,325,leduc:ranks=4:cap=1+reveal:0.3,19155,skipped,same tree as leduc:ranks=4:cap=1+reveal:0.3 of topic 17
+leduc,326,leduc:rounds=1+mistake:100:0.25:919379+drop:0.25:912425,441,leduc-110,
+leduc,327,leduc+dup:2:0.5:913949,42599,skipped,over 20000 nodes
+leduc,328,leduc:bets=2-2+mistake:100:1:912063+depth:6,4351,leduc-111,
+leduc,329,leduc:bets=1-3+mistake:100:0.25:913111+noise:0.1:914589,10375,skipped,no room: 13 larger ones are there
+leduc,330,leduc:ranks=4:cap=1+depth:6,6217,skipped,same tree as leduc-L08
+leduc,331,leduc:suits=3:cap=1+drop:0.25:917989,9340,skipped,no room: 13 larger ones are there
+leduc,332,leduc:rounds=1+mistake:100:0.25:914177,491,leduc-112,
+leduc,333,leduc:table=916311+drop:0.25:918115,3659,leduc-113,
+leduc,334,leduc:table=914833+dup:1:0.5:912066+skew:1:912902,13441,skipped,no room: 13 larger ones are there
+leduc,335,leduc:table=915232+reveal:0.5,18903,skipped,no room: 13 larger ones are there
+leduc,336,leduc:cap=1+drop:0.25:913122,1411,leduc-114,
+leduc,337,leduc:ranks=4:cap=1+reveal:0.7,19155,skipped,no room: 13 larger ones are there
+leduc,338,leduc+skew:2:915204,9451,skipped,no room: 13 larger ones are there
+leduc,339,leduc:ranks=4:cap=1+reveal:0.7,19155,skipped,no room: 13 larger ones are there
+leduc,340,leduc:rounds=1+reveal:0.3+noise:0.3:919727,903,leduc-115,
+leduc,341,leduc:ranks=4:cap=1+noise:0.3:917505+depth:3,393,leduc-116,
+leduc,342,leduc+mistake:100:0.5:914418,11325,skipped,no room: 13 larger ones are there
+leduc,343,leduc:bets=2-2+drop:0.5:913125,2311,leduc-117,
+leduc,344,leduc:cap=1+reveal:0.5,7023,skipped,no room: 13 larger ones are there
+leduc,345,leduc:table=911953+depth:5,1411,leduc-118,
+leduc,346,leduc:cap=1+mistake:100:0.5:912142+skew:0.5:917891,4325,leduc-119,
+leduc,347,leduc+mistake:30:0.25:911275,10401,skipped,no room: 13 larger ones are there
+leduc,348,leduc:bets=1-3+mistake:100:0.5:911210+noise:0.1:914976,11331,skipped,no room: 13 larger ones are there
+leduc,349,leduc:ranks=4:cap=1+skew:0.5:913496+skew:1:913281,9577,skipped,no room: 13 larger ones are there
+leduc,350,leduc:suits=3:cap=1+dup:2:0.5:919598,65533,skipped,over 20000 nodes
+leduc,351,leduc:suits=3:cap=1+drop:0.5:913957,2524,leduc-120,
+liars-dice,1,liars-dice:sides=4:dice=1-1:wild=0+drop:0.5:911404,7161,skipped,over 5000 nodes
+liars-dice,2,liars-dice:sides=2:dice=1-2:wild=1+depth:4,379,liars-dice-001,
+liars-dice,3,liars-dice:sides=4:dice=1-1:wild=1+reveal:0.7,16355,skipped,over 5000 nodes
+liars-dice,4,liars-dice:sides=2:dice=1-2:wild=1+mistake:100:0.5:915059,969,liars-dice-002,
+liars-dice,5,liars-dice:sides=2:dice=1-2:wild=0+skew:1:912757+skew:0.5:915727,763,liars-dice-003,
+liars-dice,6,liars-dice:sides=4:dice=1-1:wild=1+depth:3,721,liars-dice-004,
+liars-dice,7,liars-dice:sides=2:dice=1-2:wild=1+skew:2:912696+depth:3,169,liars-dice-005,
+liars-dice,8,liars-dice:sides=2:dice=1-2:wild=1+skew:1:916794,763,liars-dice-006,
+liars-dice,9,liars-dice:sides=2:dice=1-1:wild=1+mistake:30:0.25:917545,141,liars-dice-007,
+liars-dice,10,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.1+noise:0.3:913150,251,liars-dice-008,
+liars-dice,11,liars-dice:sides=2:dice=1-1:wild=1+noise:0.3:918279,125,liars-dice-009,
+liars-dice,12,liars-dice:sides=4:dice=1-1:wild=0+mistake:15:0.25:914738+skew:1:915852,9213,skipped,over 5000 nodes
+liars-dice,13,liars-dice:sides=2:dice=1-1:wild=0+skew:0.5:912854,125,liars-dice-010,
+liars-dice,14,liars-dice:sides=2:dice=1-2:wild=0+noise:0.03:915785,763,liars-dice-011,
+liars-dice,15,liars-dice:sides=4:dice=1-1:wild=1+reveal:0.5+drop:0.5:915113,14199,skipped,over 5000 nodes
+liars-dice,16,liars-dice:sides=4:dice=1-1:wild=1+depth:4,2065,liars-dice-012,
+liars-dice,17,liars-dice:sides=3:dice=1-1:wild=1+noise:0.1:912359+mistake:15:1:912532,1720,liars-dice-013,
+liars-dice,18,liars-dice:sides=4:dice=1-1:wild=1+mistake:30:1:915691,12273,skipped,over 5000 nodes
+liars-dice,19,liars-dice:sides=2:dice=1-1:wild=1+drop:0.5:919193+skew:2:917905,103,liars-dice-014,
+liars-dice,20,liars-dice:sides=3:dice=1-1:wild=0+depth:3,253,liars-dice-015,
+liars-dice,21,liars-dice:sides=3:dice=1-1:wild=1+noise:0.03:913140,1144,liars-dice-016,
+liars-dice,22,liars-dice:sides=3:dice=1-1:wild=0+noise:0.3:914285,1144,liars-dice-017,
+liars-dice,23,liars-dice:sides=3:dice=1-1:wild=1+drop:0.25:911982,1066,liars-dice-018,
+liars-dice,24,liars-dice:sides=2:dice=1-1:wild=0+depth:4,101,liars-dice-019,
+liars-dice,25,liars-dice:sides=3:dice=1-1:wild=1+drop:0.25:917294,1066,liars-dice-020,
+liars-dice,26,liars-dice:sides=2:dice=1-1:wild=0+mistake:100:0.5:919323+depth:4,123,liars-dice-021,
+liars-dice,27,liars-dice:sides=4:dice=1-1:wild=0+skew:1:918352,8177,skipped,over 5000 nodes
+liars-dice,28,liars-dice:sides=3:dice=1-1:wild=1+noise:0.3:914281,1144,liars-dice-022,
+liars-dice,29,liars-dice:sides=3:dice=1-1:wild=1+drop:0.5:919913+drop:0.25:914089,931,liars-dice-023,
+liars-dice,30,liars-dice:sides=4:dice=1-1:wild=1+dup:2:0.25:919125,27329,skipped,over 5000 nodes
+liars-dice,31,liars-dice:sides=2:dice=1-1:wild=1+dup:1:0.25:913031+dup:1:0.25:911212,205,liars-dice-024,
+liars-dice,32,liars-dice:sides=4:dice=1-1:wild=0+depth:4,2065,liars-dice-025,
+liars-dice,33,liars-dice:sides=4:dice=1-1:wild=1+dup:2:0.25:912919,34245,skipped,over 5000 nodes
+liars-dice,34,liars-dice:sides=4:dice=1-1:wild=1+dup:2:0.5:915001,101777,skipped,over 5000 nodes
+liars-dice,35,liars-dice:sides=2:dice=1-1:wild=1+skew:1:911024,125,liars-dice-026,
+liars-dice,36,liars-dice:sides=2:dice=1-1:wild=0+noise:0.1:916664,125,liars-dice-027,
+liars-dice,37,liars-dice:sides=4:dice=1-1:wild=0+dup:2:0.5:918523+skew:0.5:916070,74869,skipped,over 5000 nodes
+liars-dice,38,liars-dice:sides=3:dice=1-1:wild=1+drop:0.25:917330+skew:1:918440,1051,liars-dice-028,
+liars-dice,39,liars-dice:sides=4:dice=1-1:wild=1+dup:1:0.5:912967+skew:2:914287,26246,skipped,over 5000 nodes
+liars-dice,40,liars-dice:sides=3:dice=1-1:wild=0+noise:0.3:914173,1144,liars-dice-029,
+liars-dice,41,liars-dice:sides=3:dice=1-1:wild=1+noise:0.1:914432+noise:0.3:914265,1144,liars-dice-030,
+liars-dice,42,liars-dice:sides=2:dice=1-2:wild=1+dup:1:0.5:916889+skew:2:917211,1680,liars-dice-031,
+liars-dice,43,liars-dice:sides=3:dice=1-1:wild=0+drop:0.25:916278,1072,liars-dice-032,
+liars-dice,44,liars-dice:sides=4:dice=1-1:wild=0+depth:6+drop:0.5:917220,5309,skipped,over 5000 nodes
+liars-dice,45,liars-dice:sides=3:dice=1-1:wild=0+depth:3,253,skipped,same tree as liars-dice-015
+liars-dice,46,liars-dice:sides=2:dice=1-2:wild=1+depth:6,715,liars-dice-033,
+liars-dice,47,liars-dice:sides=2:dice=1-1:wild=1+skew:1:918274,125,liars-dice-034,
+liars-dice,48,liars-dice:sides=3:dice=1-1:wild=0+mistake:100:1:914084+noise:0.3:915365,1720,liars-dice-035,
+liars-dice,49,liars-dice:sides=3:dice=1-1:wild=0+mistake:15:0.25:914547,1270,liars-dice-036,
+liars-dice,50,liars-dice:sides=2:dice=1-1:wild=1+noise:0.03:919315+dup:1:0.5:917743,187,liars-dice-037,
+liars-dice,51,liars-dice:sides=4:dice=1-1:wild=0+depth:4,2065,skipped,same tree as liars-dice-025
+liars-dice,52,liars-dice:sides=4:dice=1-1:wild=0+dup:1:0.5:915868,31264,skipped,over 5000 nodes
+liars-dice,53,liars-dice:sides=3:dice=1-1:wild=0+mistake:30:1:914312+noise:0.03:914805,1720,liars-dice-038,
+liars-dice,54,liars-dice:sides=4:dice=1-1:wild=1+reveal:0.7,16355,skipped,over 5000 nodes
+liars-dice,55,liars-dice:sides=4:dice=1-1:wild=0+skew:0.5:915873,8177,skipped,over 5000 nodes
+liars-dice,56,liars-dice:sides=2:dice=1-1:wild=1+depth:4,101,liars-dice-039,
+liars-dice,57,liars-dice:sides=3:dice=1-1:wild=1+dup:1:0.25:919598,1784,liars-dice-040,
+liars-dice,58,liars-dice:sides=2:dice=1-2:wild=0+dup:1:0.25:912124,1203,liars-dice-041,
+liars-dice,59,liars-dice:sides=4:dice=1-1:wild=0+reveal:0.5,16355,skipped,over 5000 nodes
+liars-dice,60,liars-dice:sides=3:dice=1-1:wild=1+skew:2:911158+noise:0.3:914575,1144,liars-dice-042,
+liars-dice,61,liars-dice:sides=2:dice=1-1:wild=0+drop:0.25:919168,113,liars-dice-043,
+liars-dice,62,liars-dice:sides=2:dice=1-2:wild=1+depth:3+depth:3,169,liars-dice-044,
+liars-dice,63,liars-dice:sides=2:dice=1-1:wild=0+depth:6+drop:0.25:913228,121,liars-dice-045,
+liars-dice,64,liars-dice:sides=3:dice=1-1:wild=0+mistake:100:1:917644,1720,skipped,same tree as liars-dice:sides=3:dice=1-1:wild=0+mistake:100:1:9321 of topic 35
+liars-dice,65,liars-dice:sides=3:dice=1-1:wild=1+dup:2:0.5:916506,7192,skipped,over 5000 nodes
+liars-dice,66,liars-dice:sides=4:dice=1-1:wild=1+reveal:0.1,16355,skipped,over 5000 nodes
+liars-dice,67,liars-dice:sides=2:dice=1-1:wild=1+skew:2:918408,125,liars-dice-046,
+liars-dice,68,liars-dice:sides=2:dice=1-2:wild=1+mistake:15:1:914232,1147,liars-dice-047,
+liars-dice,69,liars-dice:sides=3:dice=1-1:wild=0+mistake:15:1:911251,1720,liars-dice-048,
+liars-dice,70,liars-dice:sides=4:dice=1-1:wild=0+dup:1:0.5:919968,32760,skipped,over 5000 nodes
+liars-dice,71,liars-dice:sides=3:dice=1-1:wild=1+depth:4,568,liars-dice-049,
+liars-dice,72,liars-dice:sides=2:dice=1-2:wild=1+dup:1:0.25:918995+depth:3,201,liars-dice-050,
+liars-dice,73,liars-dice:sides=3:dice=1-1:wild=0+skew:1:912812+noise:0.03:918143,1144,liars-dice-051,
+liars-dice,74,liars-dice:sides=2:dice=1-2:wild=0+dup:2:0.25:913188,2703,liars-dice-052,
+liars-dice,75,liars-dice:sides=3:dice=1-1:wild=1+noise:0.1:914930+skew:1:919144,1144,liars-dice-053,
+liars-dice,76,liars-dice:sides=2:dice=1-2:wild=0+depth:4+drop:0.5:913449,310,liars-dice-054,
+liars-dice,77,liars-dice:sides=4:dice=1-1:wild=0+reveal:0.5+mistake:15:1:915391,24547,skipped,over 5000 nodes
+liars-dice,78,liars-dice:sides=2:dice=1-2:wild=1+skew:2:914878+skew:2:912887,763,liars-dice-055,
+liars-dice,79,liars-dice:sides=4:dice=1-1:wild=0+skew:0.5:916726,8177,skipped,over 5000 nodes
+liars-dice,80,liars-dice:sides=4:dice=1-1:wild=1+skew:0.5:916322+noise:0.3:914678,8177,skipped,over 5000 nodes
+liars-dice,81,liars-dice:sides=3:dice=1-1:wild=1+drop:0.5:914776,1024,liars-dice-056,
+liars-dice,82,liars-dice:sides=2:dice=1-2:wild=1+drop:0.25:919373,693,liars-dice-057,
+liars-dice,83,liars-dice:sides=2:dice=1-2:wild=1+dup:1:0.25:917486+dup:2:0.5:915631,4759,liars-dice-058,
+liars-dice,84,liars-dice:sides=3:dice=1-1:wild=0+reveal:0.5,2289,liars-dice-059,
+liars-dice,85,liars-dice:sides=3:dice=1-1:wild=0+drop:0.25:911350+skew:2:914738,1072,liars-dice-060,
+goofspiel,1,goofspiel:4+noise:0.1:917358,2966,goofspiel-001,
+goofspiel,2,goofspiel:4:payoff=points+drop:0.5:918670,1315,goofspiel-002,
+goofspiel,3,goofspiel:3:payoff=points+depth:6,77,skipped,under 100 nodes
+goofspiel,4,goofspiel:3:info=winners+drop:0.25:918416,66,skipped,under 100 nodes
+goofspiel,5,goofspiel:4:info=winners:payoff=points+dup:1:0.5:915681,8750,skipped,over 5000 nodes
+goofspiel,6,goofspiel:4:order=random+skew:1:912066,68245,skipped,over 5000 nodes
+goofspiel,7,goofspiel:4:payoff=points+depth:3,22,skipped,under 100 nodes
+goofspiel,8,goofspiel:4:payoff=points+drop:0.5:911876,784,goofspiel-003,
+goofspiel,9,goofspiel:3:payoff=points+skew:1:912116+skew:0.5:911368,185,skipped,same tree as goofspiel:3:payoff=points+drop:0.25:4613 of topic 25
+goofspiel,10,goofspiel:4:info=winners+dup:2:0.5:918000+noise:0.1:919263,13734,skipped,over 5000 nodes
+goofspiel,11,goofspiel:4:info=winners+noise:0.3:917060,2966,goofspiel-004,
+goofspiel,12,goofspiel:4:order=random+skew:1:914933,68245,skipped,over 5000 nodes
+goofspiel,13,goofspiel:3:info=winners:payoff=points+noise:0.03:918673,185,goofspiel-005,
+goofspiel,14,goofspiel:4:info=winners:payoff=points+noise:0.1:913617+drop:0.25:911836,2258,goofspiel-006,
+goofspiel,15,goofspiel:4:info=winners+depth:3,22,skipped,under 100 nodes
+goofspiel,16,goofspiel:4:order=random+drop:0.25:916230,46148,skipped,over 5000 nodes
+goofspiel,17,goofspiel:4:info=winners+dup:2:0.25:918722+mistake:30:0.5:919310,8865,skipped,over 5000 nodes
+goofspiel,18,goofspiel:4:info=winners:payoff=points+skew:2:911079,2966,skipped,same tree as goofspiel:4:order=fixed:info=winners:payoff=points of topic 34
+goofspiel,19,goofspiel:4:info=winners+reveal:0.1+drop:0.5:913435,1759,goofspiel-007,
+goofspiel,20,goofspiel:4:payoff=points+skew:1:911383,2966,skipped,same tree as goofspiel:4:order=fixed:info=bids:payoff=points of topic 34
+goofspiel,21,goofspiel:3:payoff=points+depth:3,14,skipped,under 100 nodes
+goofspiel,22,goofspiel:3:info=winners:payoff=points+mistake:15:0.5:919008,243,goofspiel-008,
+goofspiel,23,goofspiel:3:info=winners:payoff=points+dup:2:0.5:915783,881,goofspiel-009,
+goofspiel,24,goofspiel:3:info=winners:payoff=points+noise:0.3:911260,185,goofspiel-010,
+goofspiel,25,goofspiel:3+depth:6,77,skipped,under 100 nodes
+goofspiel,26,goofspiel:4+noise:0.03:918895,2966,goofspiel-011,
+goofspiel,27,goofspiel:3:info=winners+noise:0.1:914258+depth:5,41,skipped,under 100 nodes
+goofspiel,28,goofspiel:4:payoff=points+depth:3,22,skipped,under 100 nodes
+goofspiel,29,goofspiel:4:info=winners+skew:0.5:917341+depth:6,230,skipped,same tree as goofspiel:4:info=winners+depth:6 of topic 34
+goofspiel,30,goofspiel:3:info=winners+skew:1:916681+reveal:0.5,371,goofspiel-012,
+goofspiel,31,goofspiel:3:info=winners:payoff=points+mistake:100:1:918736,288,goofspiel-013,
+goofspiel,32,goofspiel:4:order=random+reveal:0.3+reveal:0.7,272983,skipped,over 5000 nodes
+goofspiel,33,goofspiel:3:payoff=points+mistake:30:0.25:919140,226,goofspiel-014,
+goofspiel,34,goofspiel:4:order=random+dup:1:0.5:912035,240135,skipped,over 5000 nodes
+goofspiel,35,goofspiel:3:payoff=points+drop:0.5:912296,67,skipped,under 100 nodes
+goofspiel,36,goofspiel:4:order=random+skew:0.5:913723,68245,skipped,over 5000 nodes
+goofspiel,37,goofspiel:3:payoff=points+dup:2:0.5:915255,721,goofspiel-015,
+goofspiel,38,goofspiel:3:order=random+noise:0.1:912900,1066,goofspiel-016,
+goofspiel,39,goofspiel:4+drop:0.25:917060,2160,goofspiel-017,
+goofspiel,40,goofspiel:4:order=random+skew:0.5:918914,68245,skipped,over 5000 nodes
+goofspiel,41,goofspiel:4:payoff=points+drop:0.5:919435+reveal:0.1,2579,goofspiel-018,
+goofspiel,42,goofspiel:3+skew:2:917735,185,skipped,same tree as goofspiel:3:order=fixed:info=bids:payoff=winloss of topic 34
+goofspiel,43,goofspiel:3:info=winners+mistake:15:0.25:915678,207,goofspiel-019,
+goofspiel,44,goofspiel:3:payoff=points+reveal:0.5,371,goofspiel-020,
+goofspiel,45,goofspiel:4:order=random+dup:1:0.5:912087,215163,skipped,over 5000 nodes
+goofspiel,46,goofspiel:4+drop:0.25:919726,1976,goofspiel-021,
+goofspiel,47,goofspiel:4+drop:0.5:911059+depth:4,23,skipped,under 100 nodes
+goofspiel,48,goofspiel:3:payoff=points+depth:3,14,skipped,under 100 nodes
+goofspiel,49,goofspiel:3:payoff=points+dup:2:0.25:915804,329,goofspiel-022,
+goofspiel,50,goofspiel:3:payoff=points+reveal:0.7,371,goofspiel-023,
+goofspiel,51,goofspiel:3+dup:1:0.25:913735,254,goofspiel-024,
+goofspiel,52,goofspiel:3:info=winners+dup:2:0.5:912216,587,goofspiel-025,
+goofspiel,53,goofspiel:4:order=random+skew:2:911778,68245,skipped,over 5000 nodes
+goofspiel,54,goofspiel:4:order=random+drop:0.5:913070+skew:0.5:911914,23647,skipped,over 5000 nodes
+goofspiel,55,goofspiel:3:info=winners+drop:0.25:915478,167,goofspiel-026,
+goofspiel,56,goofspiel:3:info=winners+reveal:0.7,371,goofspiel-027,
+goofspiel,57,goofspiel:4+dup:2:0.5:914646,22256,skipped,over 5000 nodes
+goofspiel,58,goofspiel:3:order=random+noise:0.03:914054,1066,goofspiel-028,
+goofspiel,59,goofspiel:4:order=random+depth:4,277,goofspiel-029,
+goofspiel,60,goofspiel:4:order=random+mistake:15:1:916933,107049,skipped,over 5000 nodes
+goofspiel,61,goofspiel:3:info=winners:payoff=points+noise:0.1:919210+reveal:0.5,371,goofspiel-030,
+goofspiel,62,goofspiel:3:info=winners:payoff=points+drop:0.5:918689,40,skipped,under 100 nodes
+goofspiel,63,goofspiel:4:info=winners+reveal:0.3,5933,skipped,over 5000 nodes
+goofspiel,64,goofspiel:3:payoff=points+dup:2:0.5:911241,1613,goofspiel-031,
+goofspiel,65,goofspiel:4:info=winners+dup:1:0.5:913230,10145,skipped,over 5000 nodes
+goofspiel,66,goofspiel:3+depth:4,23,skipped,under 100 nodes
+goofspiel,67,goofspiel:4:info=winners+depth:6,230,skipped,same tree as goofspiel:4:info=winners+depth:6 of topic 34
+goofspiel,68,goofspiel:3:info=winners+dup:1:0.5:911733+drop:0.5:912331,211,goofspiel-032,
+goofspiel,69,goofspiel:3+reveal:0.5+dup:2:0.5:916638,2061,goofspiel-033,
+goofspiel,70,goofspiel:4:payoff=points+dup:2:0.25:912559,8782,skipped,over 5000 nodes
+goofspiel,71,goofspiel:3:info=winners:payoff=points+skew:0.5:912389+noise:0.3:913124,185,goofspiel-034,
+goofspiel,72,goofspiel:4:info=winners:payoff=points+mistake:15:1:916845,4619,goofspiel-035,
+goofspiel,73,goofspiel:3+dup:1:0.25:919770+dup:1:0.25:911607,352,goofspiel-036,
+goofspiel,74,goofspiel:3:info=winners:payoff=points+depth:6+reveal:0.7,155,goofspiel-037,
+goofspiel,75,goofspiel:3+drop:0.25:915657,138,goofspiel-038,
+goofspiel,76,goofspiel:4:order=random+mistake:100:1:918609,107049,skipped,over 5000 nodes
+goofspiel,77,goofspiel:3:info=winners:payoff=points+drop:0.5:916969,45,skipped,under 100 nodes
+goofspiel,78,goofspiel:4:payoff=points+noise:0.3:917117,2966,goofspiel-039,
+goofspiel,79,goofspiel:3:info=winners:payoff=points+skew:2:915221,185,skipped,same tree as goofspiel:3:order=fixed:info=winners:payoff=points of topic 34
+goofspiel,80,goofspiel:4:info=winners:payoff=points+dup:1:0.25:916344,5260,skipped,over 5000 nodes
+goofspiel,81,goofspiel:4+drop:0.25:914750,1741,goofspiel-040,
+goofspiel,82,goofspiel:3:info=winners+drop:0.25:915825,137,goofspiel-041,
+goofspiel,83,goofspiel:4:payoff=points+reveal:0.5+skew:0.5:918395,5933,skipped,over 5000 nodes
+goofspiel,84,goofspiel:4:info=winners:payoff=points+drop:0.5:917214+skew:0.5:915504,847,goofspiel-042,
+goofspiel,85,goofspiel:3:order=random+reveal:0.5,2133,goofspiel-043,
+goofspiel,86,goofspiel:3:order=random+drop:0.25:915959,796,goofspiel-044,
+goofspiel,87,goofspiel:4:info=winners:payoff=points+skew:2:914425,2966,skipped,same tree as goofspiel:4:order=fixed:info=winners:payoff=points of topic 34
+goofspiel,88,goofspiel:4:payoff=points+depth:6,230,skipped,same tree as goofspiel:4:payoff=points+depth:6 of topic 25
+goofspiel,89,goofspiel:4:info=winners+depth:6+dup:2:0.25:918238,302,goofspiel-045,
+goofspiel,90,goofspiel:4:info=winners+depth:4,38,skipped,under 100 nodes
+goofspiel,91,goofspiel:3:info=winners+reveal:0.7,371,skipped,same tree as goofspiel-027
+goofspiel,92,goofspiel:3:order=random+dup:2:0.5:911458+noise:0.1:917398,11756,skipped,over 5000 nodes
+goofspiel,93,goofspiel:3:info=winners:payoff=points+depth:6,77,skipped,under 100 nodes
+goofspiel,94,goofspiel:3+mistake:15:0.25:914928,230,goofspiel-046,
+goofspiel,95,goofspiel:3:payoff=points+reveal:0.5+depth:6,83,skipped,under 100 nodes
+goofspiel,96,goofspiel:4:info=winners+skew:0.5:919257,2966,skipped,same tree as goofspiel:4:info=winners+skew:0.5:463 of topic 34
+goofspiel,97,goofspiel:4:info=winners:payoff=points+skew:2:915407,2966,skipped,same tree as goofspiel:4:order=fixed:info=winners:payoff=points of topic 34
+goofspiel,98,goofspiel:3:info=winners:payoff=points+skew:1:914363+skew:2:913857,185,skipped,same tree as goofspiel:3:order=fixed:info=winners:payoff=points of topic 34
+goofspiel,99,goofspiel:3:info=winners:payoff=points+drop:0.5:914070,63,skipped,under 100 nodes
+goofspiel,100,goofspiel:4:order=random+reveal:0.3,136491,skipped,over 5000 nodes
+goofspiel,101,goofspiel:4:order=random+dup:1:0.25:918596,131566,skipped,over 5000 nodes
+goofspiel,102,goofspiel:4:payoff=points+dup:2:0.5:913210,34468,skipped,over 5000 nodes
+goofspiel,103,goofspiel:3:info=winners:payoff=points+reveal:0.1+drop:0.5:916629,171,goofspiel-047,
+goofspiel,104,goofspiel:3:order=random+mistake:15:1:912682,1672,goofspiel-048,
+goofspiel,105,goofspiel:4:order=random+dup:1:0.25:915700,114569,skipped,over 5000 nodes
+goofspiel,106,goofspiel:3:info=winners+depth:4,23,skipped,under 100 nodes
+goofspiel,107,goofspiel:4:order=random+skew:2:913218,68245,skipped,over 5000 nodes
+goofspiel,108,goofspiel:3:info=winners:payoff=points+mistake:15:0.25:917395,206,goofspiel-049,
+goofspiel,109,goofspiel:3:info=winners+depth:3,14,skipped,under 100 nodes
+goofspiel,110,goofspiel:4:info=winners:payoff=points+reveal:0.5,5933,skipped,over 5000 nodes
+goofspiel,111,goofspiel:4:order=random+noise:0.1:913520,68245,skipped,over 5000 nodes
+goofspiel,112,goofspiel:3:info=winners:payoff=points+noise:0.03:915641,185,goofspiel-050,
+goofspiel,113,goofspiel:3+skew:2:916563,185,skipped,same tree as goofspiel:3:order=fixed:info=bids:payoff=winloss of topic 34
+goofspiel,114,goofspiel:4:order=random+noise:0.03:919881+noise:0.03:919665,68245,skipped,over 5000 nodes
+goofspiel,115,goofspiel:4:order=random+mistake:30:0.5:918319,87724,skipped,over 5000 nodes
+goofspiel,116,goofspiel:3:payoff=points+noise:0.03:916086,185,goofspiel-051,
+goofspiel,117,goofspiel:4+mistake:15:1:911263+depth:4,43,skipped,under 100 nodes
+goofspiel,118,goofspiel:3:info=winners+noise:0.3:914200,185,goofspiel-052,
+goofspiel,119,goofspiel:4:order=random+drop:0.5:917835,19356,skipped,over 5000 nodes
+goofspiel,120,goofspiel:4+reveal:0.7,5933,skipped,over 5000 nodes
+goofspiel,121,goofspiel:4:payoff=points+mistake:30:0.5:911621,3778,goofspiel-053,
+goofspiel,122,goofspiel:4+skew:1:917274,2966,skipped,same tree as goofspiel:4:order=fixed:info=bids:payoff=winloss of topic 34
+goofspiel,123,goofspiel:3:order=random+drop:0.5:912434+dup:2:0.5:914645,4916,goofspiel-054,
+goofspiel,124,goofspiel:4+drop:0.5:911846,717,goofspiel-055,
+goofspiel,125,goofspiel:4:info=winners+noise:0.1:915430,2966,goofspiel-056,
+goofspiel,126,goofspiel:4:payoff=points+dup:2:0.25:915084,8586,skipped,over 5000 nodes
+goofspiel,127,goofspiel:4:payoff=points+skew:1:914385,2966,skipped,same tree as goofspiel:4:order=fixed:info=bids:payoff=points of topic 34
+goofspiel,128,goofspiel:4:order=random+noise:0.03:911038,68245,skipped,over 5000 nodes
+goofspiel,129,goofspiel:4:payoff=points+depth:4+mistake:100:0.25:919601,38,skipped,under 100 nodes
+goofspiel,130,goofspiel:4:info=winners+skew:1:912021,2966,skipped,same tree as goofspiel:4:info=winners+skew:0.5:463 of topic 34
+goofspiel,131,goofspiel:4:info=winners+depth:5,86,skipped,under 100 nodes
+goofspiel,132,goofspiel:3:order=random+skew:2:917352+reveal:0.5,2133,goofspiel-057,
+goofspiel,133,goofspiel:3:order=random+drop:0.25:919281+skew:1:916272,732,goofspiel-058,
+goofspiel,134,goofspiel:4:order=random+mistake:30:1:916816,107049,skipped,over 5000 nodes
+goofspiel,135,goofspiel:3:order=random+mistake:30:0.25:916252,1219,goofspiel-059,
+goofspiel,136,goofspiel:4:order=random+depth:4+depth:3,85,skipped,under 100 nodes
+goofspiel,137,goofspiel:4+reveal:0.3,5933,skipped,over 5000 nodes
+goofspiel,138,goofspiel:4:info=winners+dup:1:0.5:913391,11226,skipped,over 5000 nodes
+goofspiel,139,goofspiel:3+drop:0.5:919546+drop:0.5:916726,10,skipped,under 100 nodes
+goofspiel,140,goofspiel:4+dup:2:0.25:919542+drop:0.5:918153,1565,goofspiel-060,
