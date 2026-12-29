@@ -116,3 +116,5 @@
 /results/t30-*.csv
 /results/t31-*.csv
 /results/t20-*.csv
+**/__pycache__/
+*.pyc
