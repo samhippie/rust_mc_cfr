@@ -3,7 +3,7 @@ up to some 5,000 nodes). At clock c, so many passes after pass T0, a player's pl
 
     H.x + c G(x) - sum over its places of rho_I |x_I|            G(x): what x wins against a perfect opponent
 
-H: the sums its next play is made from at T0, by sequence. rho_I: the length of their positive part at place (information set) I.
+H: the regret sums at T0, by sequence. rho_I: the length of their positive part at place (information set) I.
 
     import th_games as G, th_slow as S                           # nothing but numpy and scipy
     state = G.run(game, rule, 300)
@@ -64,15 +64,16 @@ class Place:
 
 
 def start(state):
-    """(H, rho): the sums that the next plays of a th_games.State are made from, and their lengths. Both already times what the later
-    passes' discounts will leave of them, which matters at passes below some 30, or with a small alpha. (With alpha <= 1 they leave
-    nothing in the end. Then the sums are given as they are, and no clock below is the right one)"""
+    """(H, rho): the sums that the later plays of a th_games.State are made from, and their lengths. Two things matter at passes below
+    some 30. Later passes discount these sums, so they are given times what that will leave of them (also with a small alpha; with
+    alpha <= 1 nothing is left in the end, then they are given as they are, and no clock below is the right one). And the prediction,
+    theta times the last regrets, is left out: the next play has it, but it doesn't stay"""
     R, _ = state.begin()
     a, t, left = state.rule.alpha, state.t, 1.0
     if a is not None and a > 1:
         s = np.arange(t + 1.0, t + 2001)
         left = math.exp(-np.log1p(s ** -a).sum() - (t + 2000.5) ** (1 - a) / (a - 1))
-    H = [left * (R[p] + state.rule.theta * state.m[p]) for p in (0, 1)]
+    H = [left * r for r in R]
     return H, [length(side, np.maximum(v, 0.0)) for side, v in zip(state.game.side, H)]
 
 
@@ -536,7 +537,8 @@ class Course:
     """The way of both players from the state (H, rho) on, step by step up to `limit` or an error of `stop`, as lists: clock, error
     (NashConv), h (all rotations, largest first), and used (which moves both players come to use, a mark to compare). In a step no
     share changes by more than twice `step`, and steps grow at most by `grow`.
-    settled: the clock from which the used moves stay the same. high: the largest h on the whole way, to compare with `edge`"""
+    settled: the clock from which the used moves stay the same. high: the largest h on the way, to compare with `edge`, without the
+    first ten passes, in which plays made from the sums alone still settle"""
 
     def __init__(self, game, H, rho, limit, stop=0.0, step=0.06, first=3.0, grow=1.5):
         self.at, self.clock, self.error, self.h, self.used = Both(game, H, rho), [], [], [], []
@@ -547,7 +549,7 @@ class Course:
             self._enter()
             d *= min(grow, step / max(c, 1e-12))
         self.settled = self.clock[max((i + 1 for i, u in enumerate(self.used) if u != self.used[-1]), default=0)]
-        self.high = max(float(h.max(initial=0.0)) for h in self.h)
+        self.high = max(float(h.max(initial=0.0)) for c, h in zip(self.clock, self.h) if c >= min(10.0, self.clock[-1]))
 
     def _enter(self):
         game, b = self.at.game, self.at
