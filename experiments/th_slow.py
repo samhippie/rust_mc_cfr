@@ -14,12 +14,17 @@ H: the sums its next play is made from at T0, by sequence. rho_I: the length of 
                                                                  # solve the game exactly. s = G.solve(game, inner=True)
     f = S.forecast(game, H, rho, 1e5)                            # both players, clock by clock: f.clock, f.error (NashConv), f.h, f.x
     S.arrival(game, H, rho, 1e-6 * game.range)                   # the clock at which that error gets to a line, inf if not in time
+    c = S.Course(game, H, rho, 1e5, 1e-9 * game.range)           # both players, each against what the other really plays then: the
+    c.reaches(1e-6 * game.range, rule.theta)                     # run's own error, as long as c.high < S.edge(rule.theta)
 
 WHAT IT RESTS ON. The theorem holds as long as (1) every move that the opponent uses after T0 is a best reply to the present play,
 (2) no place that play gets to has only sums <= 0 unless all are 0, (3) no used move's sum is cut. rho is read at T0 and taken as
 fixed. In a run it grows if a rotation doesn't die down: compare f.h with `edge(theta)`. Above it the forecast is too early.
 It tells where a sliding player is, on 1,873-node poker trees to the pass. It doesn't tell the run's error: that also has the turns
 that haven't died down yet, and what the pair loses while the other player slides or turns slowly itself, which breaks (1).
+BOTH PLAYERS. `Course` lets both move, in long steps that are solved for their end: each step is one program with both lengths in it,
+and the players meet each other's plays at its end. No perfect opponent is needed, so (1) isn't either. Such steps damp every
+rotation at once. A run does it by exp(-theta h^2) a pass, so `reaches` adds the wait for the slowest one that is left at the end.
 WALLS. Rules with a floor forget what pushed a move below 0. `forecast` therefore starts afresh at each of its marks with the sums
 rho_I x_I / |x_I| (floor=True). With floor=False it is the single maximum from T0, right for rules that keep negative sums.
 PLACES WITHOUT SUMS (all H <= 0) play evenly in a run and take up whatever comes. Here they get tiny even sums, 1e-8 of the largest.
@@ -40,6 +45,7 @@ import th_games as G
 
 SMALL = 700                                                      # sequences of both players together
 TINY = 1e-8
+ROUND = 1e-15
 
 
 @dataclass
@@ -58,9 +64,15 @@ class Place:
 
 
 def start(state):
-    """(H, rho): the sums that the next plays of a th_games.State are made from, and their lengths"""
+    """(H, rho): the sums that the next plays of a th_games.State are made from, and their lengths. Both already times what the later
+    passes' discounts will leave of them, which matters at passes below some 30, or with a small alpha. (With alpha <= 1 they leave
+    nothing in the end. Then the sums are given as they are, and no clock below is the right one)"""
     R, _ = state.begin()
-    H = [R[p] + state.rule.theta * state.m[p] for p in (0, 1)]
+    a, t, left = state.rule.alpha, state.t, 1.0
+    if a is not None and a > 1:
+        s = np.arange(t + 1.0, t + 2001)
+        left = math.exp(-np.log1p(s ** -a).sum() - (t + 2000.5) ** (1 - a) / (a - 1))
+    H = [left * (R[p] + state.rule.theta * state.m[p]) for p in (0, 1)]
     return H, [length(side, np.maximum(v, 0.0)) for side, v in zip(state.game.side, H)]
 
 
@@ -144,102 +156,160 @@ class Part:
         return True
 
 
-def saddle(P, B, H, rho, free=None, end=1e-13, most=200):
+class Cones:
+    """At each place of a Part the pair (t, z), (r, -w): t >= |z| stands for the length of the plan there, w for r z / |z|, |w| <= r.
+    Both move together by Nesterov and Todd's scaling W: W (t, z) = W^-1 (r, -w) = L. W^2 = b (2 q q' - J), J = diag(1, -1, -1, ...)"""
+
+    def __init__(self, p, t, z, r, w):
+        nz, nw = np.sqrt(p.add(z * z)), np.sqrt(p.add(w * w))
+        shrink = np.minimum(1.0, (1 - ROUND) * r / np.maximum(nw, 1e-300))                       # so that rounding keeps it inside
+        t, w, nw = np.maximum(t, (1 + ROUND) * nz), shrink[p.info] * w, shrink * nw
+        self.p, self.t, self.z, self.r, self.w = p, t, z, r, w
+        self.xj, self.sj = np.sqrt((t - nz) * (t + nz)), np.sqrt((r - nw) * (r + nw))            # how far inside
+        i = p.info
+        g = np.sqrt((1 + (t * r - p.add(z * w)) / (self.xj * self.sj)) / 2)
+        self.b = self.sj / self.xj
+        self.q0, self.q = (r / self.sj + t / self.xj) / (2 * g), -(w / self.sj[i] + z / self.xj[i]) / (2 * g)[i]
+        self.top = 2 * self.q0 ** 2 - 1
+        self.k = (2 * self.q0 / self.top)[i] * self.q            # W^2's first column over its corner
+        self.v0 = np.sqrt((self.q0 + 1) / 2)                     # W = sqrt(b) (2 v v' - J)
+        self.v = self.q / (2 * self.v0)[i]
+        self.L = self.scaled(t, z)
+
+    def scaled(self, a0, a, back=False):
+        """W (a0, a), or W^-1 (a0, a)"""
+        v = -self.v if back else self.v
+        c, f = 2 * (self.v0 * a0 + self.p.add(v * a)), np.sqrt(self.b) ** (-1 if back else 1)
+        return f * (c * self.v0 - a0), f[self.p.info] * (c[self.p.info] * v + a)
+
+    def rows(self, N):
+        """Y with N' C N = sum b |N at the place|^2 - Y'Y, C the curvature that the cones add"""
+        return self.p.add(self.q[:, None] * N) * np.sqrt(2 * self.b / self.top)[:, None]
+
+    def pushed(self, mu, last=None):
+        """(first, h): W (what is missing in L). last: the step (dt, dz, dw) whose second order is to be made up for"""
+        (l0, l), i = self.L, self.p.info
+        d0, d = mu - l0 * l0 - self.p.add(l * l), -2 * l0[i] * l
+        if last is not None:
+            (a0, a), (b0, b) = self.scaled(last[0], last[1]), self.scaled(np.zeros(self.p.m), -last[2], True)
+            d0, d = d0 - a0 * b0 - self.p.add(a * b), d - a0[i] * b - b0[i] * a
+        e0 = (l0 * d0 - self.p.add(l * d)) / (self.xj * self.sj)
+        f0, f = self.scaled(e0, (d - e0[i] * l) / l0[i])
+        return f0, f - self.k * f0[i]
+
+    def step(self, dz, first, h):
+        """(dt, dw) that go with dz"""
+        i, along = self.p.info, self.p.add(self.q * dz)
+        return first / (self.b * self.top) - self.p.add(self.k * dz), self.b[i] * (dz - (2 / self.top * along)[i] * self.q) - h
+
+    def room(self, dt, dz, dw):
+        """The largest u up to 1 with both pairs, u of a step further, still inside"""
+        u = 1.0
+        for a0, a, d0, d, inside in ((self.t, self.z, dt, dz, self.xj), (self.r, self.w, 0.0 * dt, dw, self.sj)):
+            A, B, C = d0 * d0 - self.p.add(d * d), a0 * d0 - self.p.add(a * d), inside ** 2      # A u^2 + 2 B u + C > 0
+            D = B * B - A * C
+            with np.errstate(all="ignore"):
+                hit = np.where(D >= 0, np.where(B < 0, C / (-B + np.sqrt(np.abs(D))), np.where(A < 0, (B + np.sqrt(np.abs(D))) / -A, np.inf)), np.inf)
+            u = min(u, float(hit.min(initial=1.0)))
+        return u
+
+
+class Bend:
+    """The same with w = r z / |z| exactly: more digits near the end, but no way there"""
+
+    def __init__(self, p, t, z, r, w):
+        n = np.sqrt(p.add(z * z))
+        self.p, self.b, self.unit, self.w = p, r / n, z / n[p.info], (r / n)[p.info] * z
+
+    def rows(self, N):
+        return self.p.add(self.unit[:, None] * N) * np.sqrt(self.b)[:, None]
+
+    def pushed(self, mu, last=None):
+        return 0.0, 0.0
+
+    def step(self, dz, first, h):
+        return self.p.add(self.unit * dz), 0.0 * dz
+
+    def room(self, dt, dz, dw):
+        return 1.0
+
+
+def saddle(P, B, H, rho, free=None, end=1e-13, most=100):
     """(z, nu, steps, mu): the pair of plans z on the parts P that is the most over z[0] and the least over z[1] of
         H[0].z[0] - sum rho[0] |z[0] at each place| + z[0] B z[1] - H[1].z[1] + sum rho[1] |z[1] at each place|
-    by a primal-dual interior point method (Mehrotra's steps, kept near the central path). nu: how hard z >= 0 pushes back, by move.
-    mu: the last barrier. free: moves of player 1 whose weight may have any sign; then its plan has any size, too, and z[1] is a set of
-    multipliers"""
+    by a primal-dual interior point method for cones (Mehrotra's steps). nu: how hard z >= 0 pushes back, by move. mu: the last barrier.
+    A player has a rho > 0 at all its places or at none. free: moves of player 1 whose weight may have any sign; then its plan has any
+    size, too, and z[1] is a set of multipliers"""
     z = [p.even() for p in P]
     hold = [np.ones(P[0].n - 1, bool), np.ones(P[1].n - 1, bool) if free is None else ~free]
-    many = max(sum(int(h.sum()) for h in hold), 1)
     size = max(max(r.max(initial=0.0) for r in rho), 1e-300)
-    rounding = 4e-15 * max(abs(H[0]).max(), abs(H[1]).max(), (abs(B) @ z[1]).max(), (z[0] @ abs(B)).max())
-
-    def pull(z, nu):
-        """What is left of the payoffs after rho |z| and the barrier, along the directions N: 0 at the end"""
-        out = []
-        for p, u, r, v, w in zip(P, (H[0] + B @ z[1], H[1] - z[0] @ B), rho, z, nu):
-            t = v[1:]
-            force = u[1:] - (r / np.sqrt(p.add(t * t)))[p.info] * t
-            out.append((p.N[1:].T @ force + p.N[0] * u[0], p.N[1:].T @ w))
-        return out
-
-    def barrier(z, nu):
-        return sum(float(v[1:] @ w) for v, w in zip(z, nu)) / many
-
-    nu = []
-    for p, u, r, v, h in zip(P, (H[0] + B @ z[1], H[1] - z[0] @ B), rho, z, hold):
-        f = u[1:] - (r / np.sqrt(p.add(v[1:] ** 2)))[p.info] * v[1:]
-        most_f = max(abs(f - (p.add(f) / p.add(np.ones(p.n - 1)))[p.info]).max(initial=0.0), size)
+    bent = [bool((r > 0).any()) for r in rho]
+    many = max(sum(int(h.sum()) for h in hold) + sum(p.m for p, b in zip(P, bent) if b), 1)
+    t = [1.5 * np.sqrt(p.add(v[1:] ** 2)) for p, v in zip(P, z)]
+    w, nu = [np.zeros(p.n - 1) for p in P], []
+    for p, u, v, h in zip(P, (H[0] + B @ z[1], H[1] - z[0] @ B), z, hold):
+        most_f = max(abs(u[1:] - (p.add(u[1:]) / p.add(np.ones(p.n - 1)))[p.info]).max(initial=0.0), size)
         nu.append(np.where(h, most_f * v[1:].mean() / v[1:], 0.0))
-    K, last = None, math.inf
-    for step in range(most):
+    K, before, way, kept = None, math.inf, Cones, None
+    for step in range(most + 20):
         if any([P[0].directions(z[0]), P[1].directions(z[1], free)]):
             K = P[0].N.T @ B @ P[1].N
-        M, now = [], []
-        for p, r, v, w in zip(P, rho, z, nu):
-            t, N = v[1:], p.N[1:]
-            n = np.sqrt(p.add(t * t))
-            unit, q = t / n[p.info], r / n
-            Y, Z = p.add(unit[:, None] * N) * np.sqrt(q)[:, None], N * np.sqrt(q[p.info] + w / t)[:, None]
-            M.append(Z.T @ Z - Y.T @ Y)                          # the curvature of rho |x| and of the barrier
-            now.append((t, N, unit, q))
-        mu, d = barrier(z, nu), [m.shape[0] for m in M]
-        L0 = dpotrf(M[0] + np.diag(1e-14 * np.diagonal(M[0])), lower=1)[0] if d[0] else M[0]
+        U = H[0] + B @ z[1], H[1] - z[0] @ B
+        cones = [way(p, a, v[1:], r, c) if b else None for p, a, v, r, c, b in zip(P, t, z, rho, w, bent)]
+        w = [c.w if c else x for c, x in zip(cones, w)]
+        gap = sum(float(v[1:] @ x) for v, x in zip(z, nu))
+        if way is Cones:
+            gap += sum(float(r @ a - v[1:] @ c) for r, a, v, c, b in zip(rho, t, z, w, bent) if b)
+        mu, M = gap / many, []
+        for p, v, x, c in zip(P, z, nu, cones):
+            N = p.N[1:]
+            Z = N * np.sqrt(x / v[1:] + (c.b[p.info] if c else 0.0))[:, None]
+            Y = c.rows(N) if c else None
+            M.append(Z.T @ Z - Y.T @ Y if c else Z.T @ Z)
+        d = [m.shape[0] for m in M]
+        L0, bad = dpotrf(M[0] + np.diag(1e-14 * np.diagonal(M[0])), lower=1) if d[0] else (M[0], 0)
         W = dtrtrs(L0, K, lower=1)[0] if d[0] and d[1] else np.zeros(d)
         S = M[1] + W.T @ W
-        S[np.diag_indices(d[1])] += 1e-13 * np.diagonal(S) + 1e-15 * np.diagonal(S).max(initial=1e-300)
-        scale = [np.sqrt(np.diagonal(m) + 1e-300) for m in (M[0], S)]
-        far = lambda z, nu: max((np.maximum(abs(a + b) - rounding, 0.0) / s).max(initial=0.0) for (a, b), s in zip(pull(z, nu), scale))
-        off = far(z, nu)
-        if mu <= end * size and (off <= 1e-10 * math.sqrt(size) or off > 0.3 * last):
+        S[np.diag_indices(d[1])] += 1e-14 * np.diagonal(S) + (0.0 if free is None else 1e-15 * np.diagonal(S).max(initial=1e-300))
+        off = max((abs(p.N[1:].T @ (u[1:] - c + x) + p.N[0] * u[0]) / np.sqrt(np.diagonal(m) + 1e-300)).max(initial=0.0)
+                  for p, u, c, x, m in zip(P, U, w, nu, (M[0], S)))
+        if way is Cones and any(bent) and (mu <= 1e-9 * size or step == most - 1):
+            way, before, kept, many = Bend, math.inf, (z, nu, step, mu), sum(int(h.sum()) for h in hold)
+            continue
+        if mu <= end * size and (off <= 1e-10 * math.sqrt(size) or off > 0.3 * before):
             break
-        last = off
+        if way is Bend and step > kept[2] + 15:                  # it went astray
+            return kept
+        before = off
         L1, bad = dpotrf(S, lower=1) if d[1] else (S, 0)
         while bad:
             S[np.diag_indices(d[1])] *= 1 + 1e-9
             L1, bad = dpotrf(S, lower=1)
 
-        def solve(b0, b1):
-            y = dtrtrs(L0, b0, lower=1)[0] if d[0] else b0
-            u1 = dpotrs(L1, b1 - W.T @ y, lower=1)[0] if d[1] else b1
-            return P[0].N @ (dtrtrs(L0, y + W @ u1, lower=1, trans=1)[0] if d[0] else b0), P[1].N @ u1
+        def solve(goal, last):
+            """The step (dz, dt, dw, dnu) to the point of the path with barrier `goal`, with the second order of the step `last`"""
+            e = [np.where(h, (goal - (0.0 if last is None else last[0][q][1:] * last[3][q])) / v[1:], 0.0) for q, (h, v) in enumerate(zip(hold, z))]
+            f = [c.pushed(goal, last and (last[1][q], last[0][q][1:], last[2][q])) if c else (0.0, 0.0) for q, c in enumerate(cones)]
+            b = [p.N[1:].T @ (u[1:] - c + a[1] + g) + p.N[0] * u[0] for p, u, c, a, g in zip(P, U, w, f, e)]
+            y = dtrtrs(L0, b[0], lower=1)[0] if d[0] else b[0]
+            u1 = dpotrs(L1, b[1] - W.T @ y, lower=1)[0] if d[1] else b[1]
+            dz = P[0].N @ (dtrtrs(L0, y + W @ u1, lower=1, trans=1)[0] if d[0] else b[0]), P[1].N @ u1
+            bend = [c.step(v[1:], *a) if c else (np.zeros(p.m), np.zeros(p.n - 1)) for p, c, v, a in zip(P, cones, dz, f)]
+            return dz, [a for a, _ in bend], [a for _, a in bend], [np.where(h, g - x - x / v[1:] * dv[1:], 0.0) for h, g, v, x, dv in zip(hold, e, z, nu, dz)]
 
-        def room(dz, dn):
-            """How much of the step keeps everything above 0"""
-            s = 1.0
-            for v, w, dv, dw, h in zip(z, nu, dz, dn, hold):
-                for value, change in ((v[1:][h], dv[1:][h]), (w[h], dw[h])):
+        def room(s):
+            u = min([c.room(s[1][q], s[0][q][1:], s[2][q]) for q, c in enumerate(cones) if c], default=1.0)
+            for h, v, x, dv, dx in zip(hold, z, nu, s[0], s[3]):
+                for value, change in ((v[1:][h], dv[1:][h]), (x[h], dx[h])):
                     down = change < 0
-                    s = min(s, float((value[down] / -change[down]).min(initial=1.0)))
-            return s
+                    u = min(u, float((value[down] / -change[down]).min(initial=1.0)))
+            return u
 
-        a = [g for g, _ in pull(z, nu)]
-        dz = solve(*a)
-        dn = [np.where(h, -w - w / v[1:] * dv[1:], 0.0) for h, v, w, dv in zip(hold, z, nu, dz)]
-        s = room(dz, dn)
-        ahead = max(barrier([v + s * dv for v, dv in zip(z, dz)], [w + s * dw for w, dw in zip(nu, dn)]), 0.0)
-        goal = min(ahead / mu, 1.0) ** 3
-        for part, bend in ((goal, s), (max(goal, 0.1), 0.0), (0.5, 0.0), (1.0, 0.0)):              # with the second order, without, more and more back to the path
-            right, fix = [], []
-            for p, b, (t, N, unit, q), r, dv, dw, h in zip(P, a, now, rho, dz, dn, hold):
-                e, g = np.where(h, (part * mu - (bend > 0) * dv[1:] * dw) / t, 0.0), 0.99 * bend * dv[1:]
-                bent = r[p.info] * ((t + g) / np.sqrt(p.add((t + g) ** 2))[p.info] - unit) - q[p.info] * (g - unit * p.add(unit * g)[p.info])
-                fix.append(e)
-                right.append(b + N.T @ (e - bent))
-            ez = solve(*right)
-            en = [np.where(h, e - w - w / v[1:] * dv[1:], 0.0) for h, e, v, w, dv in zip(hold, fix, z, nu, ez)]
-            u = min(1.0, 0.995 * room(ez, en))
-            while True:
-                new = [v + u * dv for v, dv in zip(z, ez)], [w + u * dw for w, dw in zip(nu, en)]
-                near = far(*new) <= max(math.sqrt(0.1 * barrier(*new)), (1 - 0.1 * u) * off)
-                if near or part < 1 or u < 1e-6:
-                    break
-                u /= 2
-            if near:
-                break
-        z, nu = new
+        s = solve(0.0, None)
+        u = room(s)
+        s = solve(min((1 - u) ** 2, 1.0) * (1 - u) * mu, s)
+        u = min(1.0, 0.99 * room(s))
+        z, t, w, nu = ([a + u * da for a, da in zip(old, new)] for old, new in zip((z, t, w, nu), s))
     return z, nu, step, mu
 
 
@@ -358,12 +428,18 @@ class Forecast:
         return now
 
 
-def largest(game, x, rho):
-    """The largest h between the used moves of the plans x, with sums of the lengths rho. Places without sums don't count"""
+def turns(game, x, rho):
+    """The h of all rotations between the used moves of the plans x, with sums of the lengths rho, largest first. Places without sums
+    don't count, nor does an h below 1e-9 of the largest: a direction in which nothing turns"""
     sigma = game.strategies(x)
     S = [np.where(r > 2 * TINY * r.max(initial=0.0), r / length(side, s), 0.0) for side, s, r in zip(game.side, sigma, rho)]
     K = G.coupling(game, x, S)
-    return float(np.linalg.norm(K, 2)) if K.size else 0.0
+    h = np.linalg.svd(K, compute_uv=False) if K.any() else np.zeros(0)
+    return h[h > 1e-9 * h.max(initial=0.0)]
+
+
+def largest(game, x, rho):
+    return float(turns(game, x, rho).max(initial=0.0))
 
 
 def marks(limit, first=10.0, per=4):
@@ -397,3 +473,107 @@ def arrival(game, H, rho, lines, limit=1e6, first=10.0, per=4, floor=True, turns
         f.go(c)
         last = c
     return out, f
+
+
+# ------------------------------------------------------------------------------------------------ both players at once
+
+
+class Both:
+    """Both players from the state (H, rho) on, each meeting what the other plays then. `go(d)`: d passes further, in one implicit step:
+        H0 + d A y - ... and H1 - d A'x - ..., x and y being the plays at the END of the step
+    is one saddle point problem, of the same kind as above with both lengths in it. Turns that a run damps slowly are damped at once
+    here, all else is followed. x, sigma: the plays, H: the sums (0 where cut), clock: passes since the start"""
+
+    def __init__(self, game, H, rho):
+        self.game, self.clock, self.steps = game, 0.0, 0
+        self.H, self.rho = map(list, zip(*(even_out(side, h, r) for side, h, r in zip(game.side, H, rho))))
+        self.size = max(r.max(initial=0.0) for r in self.rho)
+        got = [soft(side, h, r) for side, h, r in zip(game.side, self.H, self.rho)]
+        self.H, self.sigma = [np.maximum(g[2], 0.0) for g in got], [g[1] for g in got]
+        self.x = game.plans(self.sigma)
+        small = sum(side.n for side in game.side) <= SMALL
+        self.on = [np.ones(side.n, bool) if small else x > 0 for side, x in zip(game.side, self.x)]
+
+    def ahead(self, d):
+        """(sums, strategies, plans) after d more passes"""
+        side, A = self.game.side, self.game.A.tocsr()
+        for _ in range(50):
+            self.on = [closed(q, on) for q, on in zip(side, self.on)]
+            P = [Part(q, on) for q, on in zip(side, self.on)]
+            z, _, steps, _ = saddle(P, d * A[P[0].seq][:, P[1].seq].toarray(), [H[p.seq] for H, p in zip(self.H, P)],
+                                    [r[p.places] for r, p in zip(self.rho, P)])
+            self.steps += steps
+            x = [np.zeros(q.n) for q in side]
+            x[0][P[0].seq], x[1][P[1].seq] = z
+            got = [soft(q, H + d * self.game.gradient(p, x[1 - p]), r) for p, (q, H, r) in enumerate(zip(side, self.H, self.rho))]
+            more = [on | (q.plan(s) > 0) & (sums > 1e-9 * self.size) for q, on, (_, s, sums) in zip(side, self.on, got)]
+            if all((a == b).all() for a, b in zip(self.on, more)):
+                break
+            self.on = more
+        sigma = []
+        for q, v, r, (_, s, sums) in zip(side, x, self.rho, got):
+            weak = np.r_[False, (r < 1e-6 * self.size)[q.info[1:]]]
+            sigma.append(np.where(v[q.above] > 1e-9, q.share(np.where((sums > 0) | weak, v, 0.0)), s))
+        return [np.maximum(sums, 0.0) for _, _, sums in got], sigma, self.game.plans(sigma)
+
+    def change(self, new):
+        """The largest change of a share, weighed by how much the player itself goes there"""
+        return max(float((abs(b - a) * np.maximum(u[q.above], v[q.above])).max())
+                   for q, a, b, u, v in zip(self.game.side, self.sigma, new[1], self.x, new[2]))
+
+    def go(self, d, most=math.inf):
+        """One step of d passes, or of fewer if a share would change by more than `most`. Returns the change"""
+        while (c := self.change(new := self.ahead(d))) > most and d > 1:
+            d = max(1.0, d * max(0.25, 0.7 * most / c))
+        (self.H, self.sigma, self.x), self.clock = new, self.clock + d
+        return d, c
+
+    def error(self):
+        return self.game.nash_conv(self.x)
+
+
+class Course:
+    """The way of both players from the state (H, rho) on, step by step up to `limit` or an error of `stop`, as lists: clock, error
+    (NashConv), h (all rotations, largest first), and used (which moves both players come to use, a mark to compare). In a step no
+    share changes by more than twice `step`, and steps grow at most by `grow`.
+    settled: the clock from which the used moves stay the same. high: the largest h on the whole way, to compare with `edge`"""
+
+    def __init__(self, game, H, rho, limit, stop=0.0, step=0.06, first=3.0, grow=1.5):
+        self.at, self.clock, self.error, self.h, self.used = Both(game, H, rho), [], [], [], []
+        d = first
+        self._enter()
+        while self.clock[-1] < limit and self.error[-1] > stop:
+            d, c = self.at.go(min(d, limit - self.clock[-1] + 1e-9), 2 * step)
+            self._enter()
+            d *= min(grow, step / max(c, 1e-12))
+        self.settled = self.clock[max((i + 1 for i, u in enumerate(self.used) if u != self.used[-1]), default=0)]
+        self.high = max(float(h.max(initial=0.0)) for h in self.h)
+
+    def _enter(self):
+        game, b = self.at.game, self.at
+        here = [(x > 0) & (game.reach(p, b.x)[side.info] > 0) for p, (side, x) in enumerate(zip(game.side, b.x))]
+        self.clock.append(b.clock)
+        self.error.append(b.error())
+        self.h.append(turns(game, b.x, b.rho))
+        self.used.append(b"".join(np.packbits(v[1:]).tobytes() for v in here))
+
+    def reaches(self, lines, theta=None):
+        """When the error is first at each of the lines, inf: not on this way. theta: the rule's prediction. Then the error that is
+        left when the used moves are settled dies down no faster than the slowest rotation there, by the factor exp(-theta h^2) a pass"""
+        clock, e = np.array(self.clock), np.maximum(self.error, 1e-300)
+        slow = 0.0
+        if theta is not None and len(self.h[-1]):
+            slow = theta * self.h[-1][-1] ** 2
+        out, start = [], np.interp(self.settled, clock, e)
+        for line in np.atleast_1d(lines):
+            k = np.flatnonzero(e <= line)
+            t = math.inf
+            if len(k) and k[0] == 0:
+                t = 0.0
+            elif len(k):                                         # between two points on a straight line of the two logarithms
+                a, b, part = max(clock[k[0] - 1], 1.0), max(clock[k[0]], 1.0), math.log(e[k[0] - 1] / line) / math.log(e[k[0] - 1] / e[k[0]])
+                t = a * (b / a) ** part
+            if slow and t >= self.settled and start > line:
+                t = max(t, self.settled + math.log(start / line) / slow)
+            out.append(t)
+        return np.array(out)

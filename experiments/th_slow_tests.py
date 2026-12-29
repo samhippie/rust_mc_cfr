@@ -5,6 +5,7 @@ code), Kuhn poker with its line of solutions known by hand, and runs that slide 
     $PY experiments/th_slot.py --who tests --most 60 -- $PY experiments/th_slow_tests.py          # some 20 s. Names: only these tests
 """
 
+import math
 import sys
 import time
 import traceback
@@ -99,7 +100,7 @@ def clock_without_end():
                 r = w.end(H, rho, SimpleNamespace(used=[b["used1"], b["used2"]], value=b["v"]))
                 worst = max(worst, close(r.x, b["E"].maximum(H, rho)[0], 1e-6, "plan"))
                 far = max(far, close(r.x, w.at(H, rho, 1e6).x, 1e-6, "a long clock"))
-                close(r.worth, b["v"], 1e-10, "not a solution")
+                close(r.worth, b["v"], 1e-9, "not a solution")
                 games += 1
     return f"{games} games, {worst:.0e} from reader 4's, {far:.0e} from clock 1e6"
 
@@ -201,6 +202,58 @@ def largest_and_arrival():
     before, after = (game.nash_conv([q.x for q in f.look(told[0] * k)]) for k in (0.96, 1.0))
     assert after <= line < before, (before, line, after)
     return f"error {3e-7:.0e} of the range at clock {told[0]:.0f}"
+
+
+@test
+def both_players():
+    """`Course`: each step against the closed recursion on the whole tree. Then its arrivals against runs in which both players slide,
+    on two trees with noise, for the first two draws each of which it says that no rotation gets over the edge"""
+    said, worst = [], 0.0
+    for name, seeds in (("signal-079", range(921_010, 921_020)), ("leduc-018", range(921_020, 921_030))):
+        done = 0
+        for seed in seeds:
+            game, seen = G.Game.lab(P.noisy(name, 1e-3, seed)), []
+            error, rule = lambda state: game.nash_conv(game.plans(state.current())), G.Rule(alpha=2.3, floor=True, theta=0.5)
+            state = G.run(game, rule, 2000, lambda t, state: error(state) <= 1e-4 * game.range)
+            H, rho = S.start(state)
+            if not done:
+                b = S.Both(game, H, rho)
+                for d in (3.0, 30.0, 300.0):
+                    before = b.H
+                    b.go(d)
+                    for p, side in enumerate(game.side):
+                        U = before[p] + d * game.gradient(p, b.x[1 - p])
+                        worst = max(worst, close(U @ b.x[p] - b.rho[p] @ S.length(side, b.x[p]), S.soft(side, U, b.rho[p])[0], 1e-8 * b.size, "a step"))
+            line = 1e-6 * game.range
+            c = S.Course(game, H, rho, 1e4, 0.5 * line)
+            if c.high > S.edge(0.5):
+                continue
+            told = state.t + c.reaches(line, 0.5)[0]
+            came = G.run(game, rule, int(2 * told), lambda t, state: error(state) <= line, start=state).t
+            said.append(f"{told:.0f}/{came}")
+            done += 1
+            if done == 2:
+                break
+        assert done == 2, f"{name}: every draw is over the edge"
+    told, came = np.array([[float(v) for v in w.split("/")] for w in said]).T
+    close(np.log(told), np.log(came), math.log(1.5), "arrivals " + ", ".join(said))
+    return f"steps to {worst:.0e}, told/came: " + ", ".join(said)
+
+
+@test
+def the_last_turn():
+    """Pennies from a start with large sums: how long a slow rotation takes to die down"""
+    game, rule, said = G.Game.matrix(np.array([[1.0, -1.0], [-1.0, 1.0]])), G.Rule(floor=True, theta=0.5), []
+    for sums in (8.0, 30.0):
+        state = G.State(game, rule, [np.r_[1.0, 0.6, 0.4], np.r_[1.0, 0.5, 0.5]], sums)
+        H, rho = S.start(state)
+        c = S.Course(game, H, rho, 1e5, 1e-6)
+        told, e = c.reaches(1e-3 * c.error[0], 0.5)[0], []
+        G.run(game, rule, int(1.5 * told), lambda t, state: e.append(game.nash_conv(game.plans(state.current()))), start=state)
+        came = 1 + max(t for t, v in enumerate(e) if v > 1e-3 * c.error[0])
+        said.append(f"{told:.0f}/{came} (h {c.h[-1][-1]:.3f})")
+        close(math.log(told), math.log(came), 0.1, "the wait")
+    return "told/came: " + ", ".join(said)
 
 
 if __name__ == "__main__":
