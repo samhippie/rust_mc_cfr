@@ -1,0 +1,649 @@
+kind,draw,arm,line,better,average,last,end
+second street,0,flat,0.01,3.0,4.0,3.0,45
+second street,1,flat,0.01,3.0,4.0,3.0,45
+second street,2,flat,0.01,3.0,4.0,3.0,45
+second street,3,flat,0.01,3.0,4.0,3.0,45
+second street,4,flat,0.01,3.0,4.0,3.0,45
+second street,5,flat,0.01,3.0,4.0,3.0,45
+second street,6,flat,0.01,3.0,4.0,3.0,45
+second street,7,flat,0.01,3.0,5.0,3.0,45
+second street,8,flat,0.01,2.0,3.0,2.0,45
+second street,9,flat,0.01,3.0,4.0,3.0,45
+second street,10,flat,0.01,3.0,5.0,3.0,45
+second street,11,flat,0.01,3.0,4.0,3.0,45
+second street,12,flat,0.01,3.0,4.0,3.0,45
+second street,13,flat,0.01,3.0,4.0,3.0,45
+second street,14,flat,0.01,3.0,4.0,3.0,45
+second street,15,flat,0.01,2.0,4.0,2.0,45
+second street,16,flat,0.01,3.0,4.0,3.0,45
+second street,17,flat,0.01,3.0,4.0,3.0,45
+second street,18,flat,0.01,3.0,4.0,3.0,45
+second street,19,flat,0.01,2.0,3.0,2.0,45
+second street,20,flat,0.01,3.0,4.0,3.0,45
+second street,21,flat,0.01,2.0,4.0,2.0,45
+second street,22,flat,0.01,3.0,4.0,3.0,45
+second street,23,flat,0.01,3.0,5.0,3.0,45
+second street,0,flat,0.001,5.0,7.0,5.0,45
+second street,1,flat,0.001,16.0,20.0,16.0,45
+second street,2,flat,0.001,8.0,10.0,8.0,45
+second street,3,flat,0.001,11.0,11.0,11.0,45
+second street,4,flat,0.001,13.0,16.0,13.0,45
+second street,5,flat,0.001,11.0,14.0,11.0,45
+second street,6,flat,0.001,7.0,9.0,7.0,45
+second street,7,flat,0.001,25.0,28.0,25.0,45
+second street,8,flat,0.001,8.0,10.0,8.0,45
+second street,9,flat,0.001,18.0,20.0,18.0,45
+second street,10,flat,0.001,16.0,20.0,16.0,45
+second street,11,flat,0.001,16.0,20.0,16.0,45
+second street,12,flat,0.001,9.0,11.0,9.0,45
+second street,13,flat,0.001,11.0,14.0,11.0,45
+second street,14,flat,0.001,13.0,14.0,13.0,45
+second street,15,flat,0.001,13.0,14.0,13.0,45
+second street,16,flat,0.001,11.0,14.0,11.0,45
+second street,17,flat,0.001,10.0,13.0,10.0,45
+second street,18,flat,0.001,13.0,16.0,13.0,45
+second street,19,flat,0.001,10.0,13.0,10.0,45
+second street,20,flat,0.001,45.0,inf,45.0,45
+second street,21,flat,0.001,8.0,11.0,8.0,45
+second street,22,flat,0.001,16.0,18.0,16.0,45
+second street,23,flat,0.001,13.0,16.0,13.0,45
+second street,0,flat,0.0001,100.0,112.0,100.0,200
+second street,1,flat,0.0001,200.0,inf,200.0,200
+second street,2,flat,0.0001,100.0,112.0,100.0,200
+second street,3,flat,0.0001,56.0,63.0,56.0,200
+second street,4,flat,0.0001,25.0,32.0,25.0,200
+second street,5,flat,0.0001,79.0,89.0,79.0,200
+second street,6,flat,0.0001,100.0,112.0,100.0,200
+second street,7,flat,0.0001,200.0,200.0,200.0,200
+second street,8,flat,0.0001,126.0,141.0,126.0,200
+second street,9,flat,0.0001,158.0,200.0,158.0,200
+second street,10,flat,0.0001,141.0,178.0,141.0,200
+second street,11,flat,0.0001,100.0,126.0,100.0,200
+second street,12,flat,0.0001,79.0,100.0,79.0,200
+second street,13,flat,0.0001,89.0,112.0,89.0,200
+second street,14,flat,0.0001,112.0,141.0,112.0,200
+second street,15,flat,0.0001,126.0,141.0,126.0,200
+second street,16,flat,0.0001,79.0,89.0,79.0,200
+second street,17,flat,0.0001,50.0,63.0,50.0,200
+second street,18,flat,0.0001,79.0,100.0,79.0,200
+second street,19,flat,0.0001,71.0,89.0,71.0,200
+second street,20,flat,0.0001,200.0,inf,200.0,200
+second street,21,flat,0.0001,126.0,126.0,126.0,200
+second street,22,flat,0.0001,126.0,158.0,126.0,200
+second street,23,flat,0.0001,158.0,178.0,158.0,200
+second street,0,forget,0.01,3.0,4.0,3.0,22
+second street,1,forget,0.01,3.0,4.0,3.0,22
+second street,2,forget,0.01,3.0,4.0,3.0,22
+second street,3,forget,0.01,3.0,4.0,3.0,22
+second street,4,forget,0.01,3.0,4.0,3.0,22
+second street,5,forget,0.01,3.0,4.0,3.0,22
+second street,6,forget,0.01,3.0,4.0,3.0,22
+second street,7,forget,0.01,3.0,5.0,3.0,22
+second street,8,forget,0.01,2.0,3.0,2.0,22
+second street,9,forget,0.01,3.0,4.0,3.0,22
+second street,10,forget,0.01,3.0,5.0,3.0,22
+second street,11,forget,0.01,3.0,4.0,3.0,22
+second street,12,forget,0.01,3.0,4.0,3.0,22
+second street,13,forget,0.01,3.0,4.0,3.0,22
+second street,14,forget,0.01,3.0,4.0,3.0,22
+second street,15,forget,0.01,2.0,4.0,2.0,22
+second street,16,forget,0.01,3.0,4.0,3.0,22
+second street,17,forget,0.01,3.0,4.0,3.0,22
+second street,18,forget,0.01,3.0,4.0,3.0,22
+second street,19,forget,0.01,2.0,3.0,2.0,22
+second street,20,forget,0.01,3.0,4.0,3.0,22
+second street,21,forget,0.01,2.0,4.0,2.0,22
+second street,22,forget,0.01,3.0,4.0,3.0,22
+second street,23,forget,0.01,3.0,4.0,3.0,22
+second street,0,forget,0.001,4.0,7.0,4.0,22
+second street,1,forget,0.001,10.0,13.0,10.0,22
+second street,2,forget,0.001,8.0,9.0,8.0,22
+second street,3,forget,0.001,7.0,10.0,7.0,22
+second street,4,forget,0.001,9.0,11.0,9.0,22
+second street,5,forget,0.001,8.0,10.0,8.0,22
+second street,6,forget,0.001,6.0,8.0,6.0,22
+second street,7,forget,0.001,14.0,22.0,14.0,22
+second street,8,forget,0.001,7.0,8.0,7.0,22
+second street,9,forget,0.001,14.0,14.0,14.0,22
+second street,10,forget,0.001,11.0,14.0,11.0,22
+second street,11,forget,0.001,10.0,13.0,10.0,22
+second street,12,forget,0.001,7.0,9.0,7.0,22
+second street,13,forget,0.001,9.0,11.0,9.0,22
+second street,14,forget,0.001,8.0,11.0,8.0,22
+second street,15,forget,0.001,10.0,11.0,10.0,22
+second street,16,forget,0.001,8.0,11.0,8.0,22
+second street,17,forget,0.001,7.0,10.0,7.0,22
+second street,18,forget,0.001,9.0,11.0,9.0,22
+second street,19,forget,0.001,8.0,10.0,8.0,22
+second street,20,forget,0.001,22.0,inf,22.0,22
+second street,21,forget,0.001,6.0,9.0,6.0,22
+second street,22,forget,0.001,10.0,13.0,10.0,22
+second street,23,forget,0.001,9.0,11.0,9.0,22
+second street,0,forget,0.0001,35.0,40.0,35.0,79
+second street,1,forget,0.0001,63.0,71.0,63.0,79
+second street,2,forget,0.0001,45.0,45.0,45.0,79
+second street,3,forget,0.0001,25.0,28.0,25.0,79
+second street,4,forget,0.0001,13.0,18.0,13.0,79
+second street,5,forget,0.0001,32.0,40.0,32.0,79
+second street,6,forget,0.0001,35.0,45.0,35.0,79
+second street,7,forget,0.0001,79.0,inf,79.0,79
+second street,8,forget,0.0001,40.0,50.0,40.0,79
+second street,9,forget,0.0001,50.0,63.0,50.0,79
+second street,10,forget,0.0001,45.0,63.0,45.0,79
+second street,11,forget,0.0001,63.0,79.0,63.0,79
+second street,12,forget,0.0001,32.0,40.0,32.0,79
+second street,13,forget,0.0001,40.0,50.0,40.0,79
+second street,14,forget,0.0001,45.0,50.0,45.0,79
+second street,15,forget,0.0001,50.0,50.0,inf,79
+second street,16,forget,0.0001,32.0,35.0,32.0,79
+second street,17,forget,0.0001,22.0,28.0,22.0,79
+second street,18,forget,0.0001,32.0,40.0,32.0,79
+second street,19,forget,0.0001,32.0,40.0,32.0,79
+second street,20,forget,0.0001,71.0,71.0,71.0,79
+second street,21,forget,0.0001,40.0,45.0,40.0,79
+second street,22,forget,0.0001,45.0,50.0,45.0,79
+second street,23,forget,0.0001,50.0,63.0,50.0,79
+second street,0,halving,0.01,3.0,5.0,3.0,16
+second street,1,halving,0.01,2.0,4.0,2.0,16
+second street,2,halving,0.01,2.0,3.0,2.0,16
+second street,3,halving,0.01,3.0,4.0,3.0,16
+second street,4,halving,0.01,3.0,4.0,3.0,16
+second street,5,halving,0.01,3.0,4.0,3.0,16
+second street,6,halving,0.01,2.0,4.0,2.0,16
+second street,7,halving,0.01,4.0,6.0,4.0,16
+second street,8,halving,0.01,2.0,3.0,2.0,16
+second street,9,halving,0.01,3.0,4.0,3.0,16
+second street,10,halving,0.01,3.0,5.0,3.0,16
+second street,11,halving,0.01,3.0,4.0,3.0,16
+second street,12,halving,0.01,3.0,4.0,3.0,16
+second street,13,halving,0.01,3.0,4.0,3.0,16
+second street,14,halving,0.01,3.0,4.0,3.0,16
+second street,15,halving,0.01,2.0,4.0,2.0,16
+second street,16,halving,0.01,3.0,4.0,3.0,16
+second street,17,halving,0.01,3.0,4.0,3.0,16
+second street,18,halving,0.01,3.0,4.0,3.0,16
+second street,19,halving,0.01,2.0,3.0,2.0,16
+second street,20,halving,0.01,3.0,4.0,3.0,16
+second street,21,halving,0.01,2.0,4.0,2.0,16
+second street,22,halving,0.01,3.0,4.0,3.0,16
+second street,23,halving,0.01,3.0,5.0,3.0,16
+second street,0,halving,0.001,7.0,9.0,7.0,16
+second street,1,halving,0.001,5.0,7.0,5.0,16
+second street,2,halving,0.001,5.0,6.0,5.0,16
+second street,3,halving,0.001,5.0,7.0,5.0,16
+second street,4,halving,0.001,11.0,13.0,11.0,16
+second street,5,halving,0.001,4.0,6.0,4.0,16
+second street,6,halving,0.001,3.0,6.0,3.0,16
+second street,7,halving,0.001,16.0,inf,16.0,16
+second street,8,halving,0.001,3.0,5.0,3.0,16
+second street,9,halving,0.001,4.0,7.0,4.0,16
+second street,10,halving,0.001,13.0,16.0,13.0,16
+second street,11,halving,0.001,9.0,13.0,9.0,16
+second street,12,halving,0.001,4.0,7.0,4.0,16
+second street,13,halving,0.001,6.0,8.0,6.0,16
+second street,14,halving,0.001,4.0,7.0,4.0,16
+second street,15,halving,0.001,4.0,7.0,4.0,16
+second street,16,halving,0.001,4.0,7.0,4.0,16
+second street,17,halving,0.001,3.0,6.0,3.0,16
+second street,18,halving,0.001,5.0,8.0,5.0,16
+second street,19,halving,0.001,5.0,6.0,5.0,16
+second street,20,halving,0.001,5.0,8.0,5.0,16
+second street,21,halving,0.001,4.0,6.0,4.0,16
+second street,22,halving,0.001,8.0,10.0,8.0,16
+second street,23,halving,0.001,6.0,9.0,6.0,16
+second street,0,halving,0.0001,112.0,inf,112.0,112
+second street,1,halving,0.0001,14.0,18.0,14.0,112
+second street,2,halving,0.0001,13.0,16.0,13.0,112
+second street,3,halving,0.0001,25.0,28.0,25.0,112
+second street,4,halving,0.0001,18.0,22.0,18.0,112
+second street,5,halving,0.0001,13.0,16.0,13.0,112
+second street,6,halving,0.0001,7.0,11.0,7.0,112
+second street,7,halving,0.0001,71.0,79.0,71.0,112
+second street,8,halving,0.0001,18.0,20.0,18.0,112
+second street,9,halving,0.0001,13.0,18.0,13.0,112
+second street,10,halving,0.0001,100.0,112.0,100.0,112
+second street,11,halving,0.0001,28.0,32.0,28.0,112
+second street,12,halving,0.0001,10.0,14.0,10.0,112
+second street,13,halving,0.0001,14.0,18.0,14.0,112
+second street,14,halving,0.0001,18.0,22.0,18.0,112
+second street,15,halving,0.0001,13.0,16.0,13.0,112
+second street,16,halving,0.0001,35.0,45.0,35.0,112
+second street,17,halving,0.0001,20.0,22.0,20.0,112
+second street,18,halving,0.0001,11.0,18.0,11.0,112
+second street,19,halving,0.0001,16.0,18.0,16.0,112
+second street,20,halving,0.0001,13.0,16.0,13.0,112
+second street,21,halving,0.0001,22.0,25.0,22.0,112
+second street,22,halving,0.0001,25.0,25.0,25.0,112
+second street,23,halving,0.0001,9.0,16.0,9.0,112
+sealed bids,0,flat,0.01,18.0,18.0,18.0,178
+sealed bids,1,flat,0.01,28.0,28.0,40.0,178
+sealed bids,2,flat,0.01,16.0,16.0,32.0,178
+sealed bids,3,flat,0.01,11.0,11.0,18.0,178
+sealed bids,4,flat,0.01,16.0,16.0,16.0,178
+sealed bids,5,flat,0.01,14.0,16.0,14.0,178
+sealed bids,6,flat,0.01,13.0,13.0,20.0,178
+sealed bids,7,flat,0.01,14.0,14.0,16.0,178
+sealed bids,8,flat,0.01,7.0,9.0,7.0,178
+sealed bids,9,flat,0.01,14.0,14.0,25.0,178
+sealed bids,10,flat,0.01,8.0,9.0,8.0,178
+sealed bids,11,flat,0.01,6.0,8.0,6.0,178
+sealed bids,12,flat,0.01,8.0,10.0,8.0,178
+sealed bids,13,flat,0.01,13.0,13.0,16.0,178
+sealed bids,14,flat,0.01,11.0,13.0,11.0,178
+sealed bids,15,flat,0.01,11.0,13.0,11.0,178
+sealed bids,16,flat,0.01,10.0,11.0,10.0,178
+sealed bids,17,flat,0.01,14.0,14.0,22.0,178
+sealed bids,18,flat,0.01,16.0,16.0,28.0,178
+sealed bids,19,flat,0.01,13.0,14.0,13.0,178
+sealed bids,20,flat,0.01,11.0,11.0,13.0,178
+sealed bids,21,flat,0.01,9.0,9.0,10.0,178
+sealed bids,22,flat,0.01,11.0,13.0,11.0,178
+sealed bids,23,flat,0.01,13.0,13.0,13.0,178
+sealed bids,0,flat,0.001,89.0,89.0,158.0,178
+sealed bids,1,flat,0.001,178.0,178.0,inf,178
+sealed bids,2,flat,0.001,126.0,126.0,inf,178
+sealed bids,3,flat,0.001,63.0,63.0,inf,178
+sealed bids,4,flat,0.001,79.0,79.0,178.0,178
+sealed bids,5,flat,0.001,141.0,141.0,inf,178
+sealed bids,6,flat,0.001,141.0,141.0,inf,178
+sealed bids,7,flat,0.001,126.0,126.0,inf,178
+sealed bids,8,flat,0.001,40.0,40.0,50.0,178
+sealed bids,9,flat,0.001,141.0,141.0,inf,178
+sealed bids,10,flat,0.001,56.0,56.0,71.0,178
+sealed bids,11,flat,0.001,45.0,45.0,71.0,178
+sealed bids,12,flat,0.001,56.0,56.0,89.0,178
+sealed bids,13,flat,0.001,63.0,63.0,inf,178
+sealed bids,14,flat,0.001,89.0,89.0,inf,178
+sealed bids,15,flat,0.001,89.0,89.0,158.0,178
+sealed bids,16,flat,0.001,71.0,71.0,141.0,178
+sealed bids,17,flat,0.001,79.0,79.0,178.0,178
+sealed bids,18,flat,0.001,141.0,141.0,inf,178
+sealed bids,19,flat,0.001,71.0,71.0,112.0,178
+sealed bids,20,flat,0.001,71.0,71.0,112.0,178
+sealed bids,21,flat,0.001,35.0,35.0,45.0,178
+sealed bids,22,flat,0.001,89.0,89.0,141.0,178
+sealed bids,23,flat,0.001,50.0,50.0,158.0,178
+sealed bids,0,flat,0.0001,398.0,398.0,708.0,1000
+sealed bids,1,flat,0.0001,inf,inf,inf,1000
+sealed bids,2,flat,0.0001,891.0,891.0,inf,1000
+sealed bids,3,flat,0.0001,200.0,200.0,inf,1000
+sealed bids,4,flat,0.0001,355.0,355.0,inf,1000
+sealed bids,5,flat,0.0001,562.0,562.0,inf,1000
+sealed bids,6,flat,0.0001,inf,inf,inf,1000
+sealed bids,7,flat,0.0001,631.0,631.0,inf,1000
+sealed bids,8,flat,0.0001,89.0,89.0,126.0,1000
+sealed bids,9,flat,0.0001,631.0,631.0,inf,1000
+sealed bids,10,flat,0.0001,355.0,355.0,631.0,1000
+sealed bids,11,flat,0.0001,224.0,224.0,398.0,1000
+sealed bids,12,flat,0.0001,282.0,282.0,794.0,1000
+sealed bids,13,flat,0.0001,708.0,708.0,inf,1000
+sealed bids,14,flat,0.0001,794.0,794.0,inf,1000
+sealed bids,15,flat,0.0001,794.0,794.0,inf,1000
+sealed bids,16,flat,0.0001,562.0,562.0,inf,1000
+sealed bids,17,flat,0.0001,inf,inf,inf,1000
+sealed bids,18,flat,0.0001,708.0,708.0,inf,1000
+sealed bids,19,flat,0.0001,355.0,355.0,794.0,1000
+sealed bids,20,flat,0.0001,447.0,447.0,inf,1000
+sealed bids,21,flat,0.0001,282.0,282.0,inf,1000
+sealed bids,22,flat,0.0001,631.0,631.0,inf,1000
+sealed bids,23,flat,0.0001,316.0,316.0,447.0,1000
+sealed bids,0,forget,0.01,28.0,28.0,32.0,251
+sealed bids,1,forget,0.01,32.0,32.0,45.0,251
+sealed bids,2,forget,0.01,18.0,18.0,32.0,251
+sealed bids,3,forget,0.01,16.0,16.0,20.0,251
+sealed bids,4,forget,0.01,20.0,20.0,35.0,251
+sealed bids,5,forget,0.01,18.0,18.0,32.0,251
+sealed bids,6,forget,0.01,25.0,25.0,28.0,251
+sealed bids,7,forget,0.01,14.0,14.0,50.0,251
+sealed bids,8,forget,0.01,9.0,13.0,9.0,251
+sealed bids,9,forget,0.01,14.0,14.0,14.0,251
+sealed bids,10,forget,0.01,7.0,7.0,9.0,251
+sealed bids,11,forget,0.01,5.0,6.0,5.0,251
+sealed bids,12,forget,0.01,11.0,11.0,22.0,251
+sealed bids,13,forget,0.01,11.0,11.0,25.0,251
+sealed bids,14,forget,0.01,16.0,16.0,18.0,251
+sealed bids,15,forget,0.01,13.0,13.0,25.0,251
+sealed bids,16,forget,0.01,11.0,11.0,25.0,251
+sealed bids,17,forget,0.01,16.0,16.0,16.0,251
+sealed bids,18,forget,0.01,13.0,13.0,18.0,251
+sealed bids,19,forget,0.01,9.0,9.0,16.0,251
+sealed bids,20,forget,0.01,13.0,13.0,25.0,251
+sealed bids,21,forget,0.01,11.0,11.0,25.0,251
+sealed bids,22,forget,0.01,16.0,16.0,63.0,251
+sealed bids,23,forget,0.01,8.0,9.0,8.0,251
+sealed bids,0,forget,0.001,71.0,71.0,inf,251
+sealed bids,1,forget,0.001,126.0,126.0,inf,251
+sealed bids,2,forget,0.001,100.0,100.0,224.0,251
+sealed bids,3,forget,0.001,63.0,63.0,inf,251
+sealed bids,4,forget,0.001,112.0,112.0,inf,251
+sealed bids,5,forget,0.001,112.0,112.0,inf,251
+sealed bids,6,forget,0.001,251.0,251.0,inf,251
+sealed bids,7,forget,0.001,89.0,89.0,inf,251
+sealed bids,8,forget,0.001,28.0,28.0,28.0,251
+sealed bids,9,forget,0.001,112.0,112.0,inf,251
+sealed bids,10,forget,0.001,56.0,56.0,inf,251
+sealed bids,11,forget,0.001,45.0,45.0,251.0,251
+sealed bids,12,forget,0.001,45.0,45.0,inf,251
+sealed bids,13,forget,0.001,71.0,71.0,inf,251
+sealed bids,14,forget,0.001,126.0,126.0,inf,251
+sealed bids,15,forget,0.001,100.0,100.0,inf,251
+sealed bids,16,forget,0.001,56.0,56.0,89.0,251
+sealed bids,17,forget,0.001,63.0,63.0,inf,251
+sealed bids,18,forget,0.001,100.0,100.0,inf,251
+sealed bids,19,forget,0.001,56.0,56.0,inf,251
+sealed bids,20,forget,0.001,63.0,63.0,112.0,251
+sealed bids,21,forget,0.001,56.0,56.0,inf,251
+sealed bids,22,forget,0.001,79.0,79.0,inf,251
+sealed bids,23,forget,0.001,126.0,126.0,inf,251
+sealed bids,0,forget,0.0001,447.0,447.0,inf,1000
+sealed bids,1,forget,0.0001,631.0,631.0,inf,1000
+sealed bids,2,forget,0.0001,447.0,447.0,inf,1000
+sealed bids,3,forget,0.0001,398.0,398.0,inf,1000
+sealed bids,4,forget,0.0001,501.0,501.0,inf,1000
+sealed bids,5,forget,0.0001,398.0,398.0,inf,1000
+sealed bids,6,forget,0.0001,inf,inf,inf,1000
+sealed bids,7,forget,0.0001,447.0,447.0,inf,1000
+sealed bids,8,forget,0.0001,63.0,63.0,63.0,1000
+sealed bids,9,forget,0.0001,794.0,794.0,inf,1000
+sealed bids,10,forget,0.0001,141.0,141.0,inf,1000
+sealed bids,11,forget,0.0001,251.0,251.0,562.0,1000
+sealed bids,12,forget,0.0001,251.0,251.0,inf,1000
+sealed bids,13,forget,0.0001,447.0,447.0,inf,1000
+sealed bids,14,forget,0.0001,708.0,708.0,inf,1000
+sealed bids,15,forget,0.0001,501.0,501.0,inf,1000
+sealed bids,16,forget,0.0001,200.0,200.0,282.0,1000
+sealed bids,17,forget,0.0001,398.0,398.0,inf,1000
+sealed bids,18,forget,0.0001,447.0,447.0,inf,1000
+sealed bids,19,forget,0.0001,282.0,282.0,inf,1000
+sealed bids,20,forget,0.0001,251.0,251.0,inf,1000
+sealed bids,21,forget,0.0001,316.0,316.0,inf,1000
+sealed bids,22,forget,0.0001,355.0,355.0,inf,1000
+sealed bids,23,forget,0.0001,316.0,316.0,501.0,1000
+sealed bids,0,halving,0.01,20.0,20.0,28.0,158
+sealed bids,1,halving,0.01,20.0,20.0,35.0,158
+sealed bids,2,halving,0.01,20.0,20.0,28.0,158
+sealed bids,3,halving,0.01,16.0,20.0,16.0,158
+sealed bids,4,halving,0.01,22.0,25.0,22.0,158
+sealed bids,5,halving,0.01,25.0,25.0,25.0,158
+sealed bids,6,halving,0.01,13.0,13.0,14.0,158
+sealed bids,7,halving,0.01,22.0,22.0,40.0,158
+sealed bids,8,halving,0.01,10.0,10.0,10.0,158
+sealed bids,9,halving,0.01,45.0,45.0,45.0,158
+sealed bids,10,halving,0.01,14.0,14.0,18.0,158
+sealed bids,11,halving,0.01,13.0,14.0,13.0,158
+sealed bids,12,halving,0.01,18.0,18.0,18.0,158
+sealed bids,13,halving,0.01,16.0,16.0,18.0,158
+sealed bids,14,halving,0.01,32.0,32.0,40.0,158
+sealed bids,15,halving,0.01,20.0,20.0,20.0,158
+sealed bids,16,halving,0.01,20.0,22.0,20.0,158
+sealed bids,17,halving,0.01,20.0,20.0,45.0,158
+sealed bids,18,halving,0.01,22.0,22.0,22.0,158
+sealed bids,19,halving,0.01,14.0,16.0,14.0,158
+sealed bids,20,halving,0.01,14.0,16.0,14.0,158
+sealed bids,21,halving,0.01,28.0,28.0,28.0,158
+sealed bids,22,halving,0.01,18.0,18.0,20.0,158
+sealed bids,23,halving,0.01,13.0,14.0,13.0,158
+sealed bids,0,halving,0.001,56.0,56.0,inf,158
+sealed bids,1,halving,0.001,89.0,89.0,100.0,158
+sealed bids,2,halving,0.001,89.0,89.0,100.0,158
+sealed bids,3,halving,0.001,71.0,71.0,100.0,158
+sealed bids,4,halving,0.001,79.0,79.0,112.0,158
+sealed bids,5,halving,0.001,79.0,79.0,inf,158
+sealed bids,6,halving,0.001,89.0,89.0,inf,158
+sealed bids,7,halving,0.001,158.0,158.0,inf,158
+sealed bids,8,halving,0.001,18.0,18.0,32.0,158
+sealed bids,9,halving,0.001,112.0,112.0,inf,158
+sealed bids,10,halving,0.001,35.0,35.0,40.0,158
+sealed bids,11,halving,0.001,40.0,40.0,63.0,158
+sealed bids,12,halving,0.001,71.0,71.0,141.0,158
+sealed bids,13,halving,0.001,71.0,71.0,89.0,158
+sealed bids,14,halving,0.001,158.0,158.0,inf,158
+sealed bids,15,halving,0.001,100.0,100.0,126.0,158
+sealed bids,16,halving,0.001,71.0,71.0,79.0,158
+sealed bids,17,halving,0.001,79.0,79.0,126.0,158
+sealed bids,18,halving,0.001,126.0,126.0,inf,158
+sealed bids,19,halving,0.001,40.0,40.0,71.0,158
+sealed bids,20,halving,0.001,50.0,50.0,79.0,158
+sealed bids,21,halving,0.001,126.0,126.0,inf,158
+sealed bids,22,halving,0.001,63.0,63.0,89.0,158
+sealed bids,23,halving,0.001,50.0,50.0,63.0,158
+sealed bids,0,halving,0.0001,562.0,562.0,inf,1000
+sealed bids,1,halving,0.0001,355.0,355.0,inf,1000
+sealed bids,2,halving,0.0001,501.0,501.0,inf,1000
+sealed bids,3,halving,0.0001,158.0,158.0,708.0,1000
+sealed bids,4,halving,0.0001,316.0,316.0,708.0,1000
+sealed bids,5,halving,0.0001,501.0,501.0,inf,1000
+sealed bids,6,halving,0.0001,1000.0,1000.0,inf,1000
+sealed bids,7,halving,0.0001,708.0,708.0,inf,1000
+sealed bids,8,halving,0.0001,40.0,40.0,40.0,1000
+sealed bids,9,halving,0.0001,794.0,794.0,inf,1000
+sealed bids,10,halving,0.0001,112.0,112.0,178.0,1000
+sealed bids,11,halving,0.0001,200.0,200.0,282.0,1000
+sealed bids,12,halving,0.0001,355.0,355.0,1000.0,1000
+sealed bids,13,halving,0.0001,501.0,501.0,891.0,1000
+sealed bids,14,halving,0.0001,562.0,562.0,891.0,1000
+sealed bids,15,halving,0.0001,355.0,355.0,891.0,1000
+sealed bids,16,halving,0.0001,316.0,316.0,891.0,1000
+sealed bids,17,halving,0.0001,891.0,891.0,inf,1000
+sealed bids,18,halving,0.0001,inf,inf,inf,1000
+sealed bids,19,halving,0.0001,282.0,282.0,631.0,1000
+sealed bids,20,halving,0.0001,282.0,282.0,inf,1000
+sealed bids,21,halving,0.0001,562.0,562.0,inf,1000
+sealed bids,22,halving,0.0001,447.0,447.0,inf,1000
+sealed bids,23,halving,0.0001,501.0,562.0,501.0,1000
+hide and seek,0,flat,0.01,9.0,9.0,35.0,50
+hide and seek,1,flat,0.01,14.0,14.0,25.0,50
+hide and seek,2,flat,0.01,13.0,13.0,13.0,50
+hide and seek,3,flat,0.01,9.0,9.0,9.0,50
+hide and seek,4,flat,0.01,11.0,13.0,11.0,50
+hide and seek,5,flat,0.01,10.0,10.0,11.0,50
+hide and seek,6,flat,0.01,8.0,9.0,8.0,50
+hide and seek,7,flat,0.01,8.0,10.0,8.0,50
+hide and seek,8,flat,0.01,8.0,8.0,13.0,50
+hide and seek,9,flat,0.01,10.0,10.0,11.0,50
+hide and seek,10,flat,0.01,10.0,10.0,11.0,50
+hide and seek,11,flat,0.01,10.0,11.0,10.0,50
+hide and seek,12,flat,0.01,8.0,9.0,8.0,50
+hide and seek,13,flat,0.01,9.0,10.0,9.0,50
+hide and seek,14,flat,0.01,9.0,10.0,9.0,50
+hide and seek,15,flat,0.01,10.0,10.0,25.0,50
+hide and seek,16,flat,0.01,10.0,10.0,10.0,50
+hide and seek,17,flat,0.01,9.0,10.0,9.0,50
+hide and seek,18,flat,0.01,10.0,10.0,22.0,50
+hide and seek,19,flat,0.01,10.0,10.0,10.0,50
+hide and seek,20,flat,0.01,8.0,10.0,8.0,50
+hide and seek,21,flat,0.01,13.0,13.0,25.0,50
+hide and seek,22,flat,0.01,10.0,10.0,45.0,50
+hide and seek,23,flat,0.01,8.0,8.0,9.0,50
+hide and seek,0,flat,0.001,35.0,35.0,inf,50
+hide and seek,1,flat,0.001,28.0,28.0,45.0,50
+hide and seek,2,flat,0.001,18.0,18.0,22.0,50
+hide and seek,3,flat,0.001,14.0,14.0,inf,50
+hide and seek,4,flat,0.001,18.0,18.0,20.0,50
+hide and seek,5,flat,0.001,50.0,50.0,inf,50
+hide and seek,6,flat,0.001,13.0,13.0,16.0,50
+hide and seek,7,flat,0.001,14.0,14.0,16.0,50
+hide and seek,8,flat,0.001,28.0,28.0,inf,50
+hide and seek,9,flat,0.001,35.0,35.0,inf,50
+hide and seek,10,flat,0.001,22.0,22.0,35.0,50
+hide and seek,11,flat,0.001,28.0,32.0,28.0,50
+hide and seek,12,flat,0.001,28.0,32.0,28.0,50
+hide and seek,13,flat,0.001,13.0,13.0,14.0,50
+hide and seek,14,flat,0.001,14.0,14.0,16.0,50
+hide and seek,15,flat,0.001,22.0,22.0,inf,50
+hide and seek,16,flat,0.001,18.0,18.0,20.0,50
+hide and seek,17,flat,0.001,13.0,13.0,14.0,50
+hide and seek,18,flat,0.001,25.0,25.0,32.0,50
+hide and seek,19,flat,0.001,14.0,14.0,16.0,50
+hide and seek,20,flat,0.001,14.0,14.0,14.0,50
+hide and seek,21,flat,0.001,45.0,45.0,45.0,50
+hide and seek,22,flat,0.001,40.0,40.0,inf,50
+hide and seek,23,flat,0.001,14.0,14.0,32.0,50
+hide and seek,0,flat,0.0001,71.0,71.0,141.0,282
+hide and seek,1,flat,0.0001,45.0,45.0,63.0,282
+hide and seek,2,flat,0.0001,32.0,32.0,35.0,282
+hide and seek,3,flat,0.0001,50.0,50.0,inf,282
+hide and seek,4,flat,0.0001,28.0,28.0,28.0,282
+hide and seek,5,flat,0.0001,79.0,79.0,126.0,282
+hide and seek,6,flat,0.0001,22.0,22.0,25.0,282
+hide and seek,7,flat,0.0001,28.0,28.0,251.0,282
+hide and seek,8,flat,0.0001,71.0,71.0,178.0,282
+hide and seek,9,flat,0.0001,100.0,100.0,200.0,282
+hide and seek,10,flat,0.0001,40.0,40.0,251.0,282
+hide and seek,11,flat,0.0001,32.0,45.0,32.0,282
+hide and seek,12,flat,0.0001,45.0,45.0,100.0,282
+hide and seek,13,flat,0.0001,22.0,22.0,inf,282
+hide and seek,14,flat,0.0001,20.0,20.0,32.0,282
+hide and seek,15,flat,0.0001,56.0,56.0,inf,282
+hide and seek,16,flat,0.0001,282.0,inf,282.0,282
+hide and seek,17,flat,0.0001,20.0,20.0,20.0,282
+hide and seek,18,flat,0.0001,35.0,35.0,45.0,282
+hide and seek,19,flat,0.0001,158.0,200.0,158.0,282
+hide and seek,20,flat,0.0001,100.0,100.0,158.0,282
+hide and seek,21,flat,0.0001,71.0,71.0,inf,282
+hide and seek,22,flat,0.0001,71.0,71.0,126.0,282
+hide and seek,23,flat,0.0001,28.0,28.0,112.0,282
+hide and seek,0,forget,0.01,18.0,18.0,inf,89
+hide and seek,1,forget,0.01,18.0,18.0,inf,89
+hide and seek,2,forget,0.01,14.0,14.0,inf,89
+hide and seek,3,forget,0.01,20.0,20.0,inf,89
+hide and seek,4,forget,0.01,18.0,18.0,inf,89
+hide and seek,5,forget,0.01,20.0,20.0,inf,89
+hide and seek,6,forget,0.01,6.0,6.0,inf,89
+hide and seek,7,forget,0.01,16.0,16.0,inf,89
+hide and seek,8,forget,0.01,18.0,18.0,inf,89
+hide and seek,9,forget,0.01,20.0,20.0,inf,89
+hide and seek,10,forget,0.01,20.0,20.0,inf,89
+hide and seek,11,forget,0.01,20.0,20.0,inf,89
+hide and seek,12,forget,0.01,14.0,14.0,14.0,89
+hide and seek,13,forget,0.01,16.0,16.0,inf,89
+hide and seek,14,forget,0.01,20.0,20.0,inf,89
+hide and seek,15,forget,0.01,18.0,18.0,inf,89
+hide and seek,16,forget,0.01,18.0,18.0,inf,89
+hide and seek,17,forget,0.01,16.0,16.0,inf,89
+hide and seek,18,forget,0.01,20.0,20.0,inf,89
+hide and seek,19,forget,0.01,14.0,16.0,14.0,89
+hide and seek,20,forget,0.01,18.0,18.0,inf,89
+hide and seek,21,forget,0.01,20.0,20.0,inf,89
+hide and seek,22,forget,0.01,22.0,22.0,inf,89
+hide and seek,23,forget,0.01,20.0,20.0,inf,89
+hide and seek,0,forget,0.001,71.0,71.0,inf,89
+hide and seek,1,forget,0.001,79.0,79.0,inf,89
+hide and seek,2,forget,0.001,89.0,89.0,inf,89
+hide and seek,3,forget,0.001,89.0,89.0,inf,89
+hide and seek,4,forget,0.001,79.0,79.0,inf,89
+hide and seek,5,forget,0.001,89.0,89.0,inf,89
+hide and seek,6,forget,0.001,71.0,71.0,inf,89
+hide and seek,7,forget,0.001,89.0,89.0,inf,89
+hide and seek,8,forget,0.001,63.0,63.0,inf,89
+hide and seek,9,forget,0.001,79.0,79.0,inf,89
+hide and seek,10,forget,0.001,89.0,89.0,inf,89
+hide and seek,11,forget,0.001,71.0,71.0,inf,89
+hide and seek,12,forget,0.001,79.0,79.0,inf,89
+hide and seek,13,forget,0.001,79.0,79.0,inf,89
+hide and seek,14,forget,0.001,89.0,89.0,inf,89
+hide and seek,15,forget,0.001,89.0,89.0,inf,89
+hide and seek,16,forget,0.001,79.0,79.0,inf,89
+hide and seek,17,forget,0.001,79.0,79.0,inf,89
+hide and seek,18,forget,0.001,79.0,79.0,inf,89
+hide and seek,19,forget,0.001,56.0,56.0,inf,89
+hide and seek,20,forget,0.001,71.0,71.0,inf,89
+hide and seek,21,forget,0.001,71.0,71.0,inf,89
+hide and seek,22,forget,0.001,89.0,89.0,inf,89
+hide and seek,23,forget,0.001,79.0,79.0,inf,89
+hide and seek,0,forget,0.0001,355.0,355.0,inf,398
+hide and seek,1,forget,0.0001,355.0,355.0,inf,398
+hide and seek,2,forget,0.0001,355.0,355.0,inf,398
+hide and seek,3,forget,0.0001,355.0,355.0,inf,398
+hide and seek,4,forget,0.0001,355.0,355.0,inf,398
+hide and seek,5,forget,0.0001,355.0,355.0,inf,398
+hide and seek,6,forget,0.0001,282.0,282.0,inf,398
+hide and seek,7,forget,0.0001,355.0,355.0,inf,398
+hide and seek,8,forget,0.0001,251.0,251.0,inf,398
+hide and seek,9,forget,0.0001,355.0,355.0,inf,398
+hide and seek,10,forget,0.0001,355.0,355.0,inf,398
+hide and seek,11,forget,0.0001,355.0,355.0,inf,398
+hide and seek,12,forget,0.0001,398.0,398.0,inf,398
+hide and seek,13,forget,0.0001,398.0,398.0,inf,398
+hide and seek,14,forget,0.0001,355.0,355.0,inf,398
+hide and seek,15,forget,0.0001,355.0,355.0,inf,398
+hide and seek,16,forget,0.0001,355.0,355.0,inf,398
+hide and seek,17,forget,0.0001,398.0,398.0,inf,398
+hide and seek,18,forget,0.0001,355.0,355.0,inf,398
+hide and seek,19,forget,0.0001,398.0,398.0,inf,398
+hide and seek,20,forget,0.0001,355.0,355.0,inf,398
+hide and seek,21,forget,0.0001,355.0,355.0,inf,398
+hide and seek,22,forget,0.0001,355.0,355.0,inf,398
+hide and seek,23,forget,0.0001,355.0,355.0,inf,398
+hide and seek,0,halving,0.01,63.0,63.0,71.0,224
+hide and seek,1,halving,0.01,50.0,50.0,63.0,224
+hide and seek,2,halving,0.01,40.0,40.0,56.0,224
+hide and seek,3,halving,0.01,45.0,45.0,63.0,224
+hide and seek,4,halving,0.01,56.0,56.0,71.0,224
+hide and seek,5,halving,0.01,45.0,45.0,56.0,224
+hide and seek,6,halving,0.01,50.0,50.0,79.0,224
+hide and seek,7,halving,0.01,56.0,56.0,63.0,224
+hide and seek,8,halving,0.01,50.0,50.0,89.0,224
+hide and seek,9,halving,0.01,45.0,45.0,56.0,224
+hide and seek,10,halving,0.01,40.0,40.0,50.0,224
+hide and seek,11,halving,0.01,45.0,45.0,56.0,224
+hide and seek,12,halving,0.01,35.0,35.0,35.0,224
+hide and seek,13,halving,0.01,45.0,45.0,50.0,224
+hide and seek,14,halving,0.01,50.0,56.0,50.0,224
+hide and seek,15,halving,0.01,50.0,50.0,63.0,224
+hide and seek,16,halving,0.01,40.0,40.0,56.0,224
+hide and seek,17,halving,0.01,40.0,40.0,50.0,224
+hide and seek,18,halving,0.01,50.0,50.0,71.0,224
+hide and seek,19,halving,0.01,45.0,45.0,56.0,224
+hide and seek,20,halving,0.01,45.0,45.0,56.0,224
+hide and seek,21,halving,0.01,50.0,50.0,63.0,224
+hide and seek,22,halving,0.01,50.0,50.0,126.0,224
+hide and seek,23,halving,0.01,50.0,50.0,79.0,224
+hide and seek,0,halving,0.001,126.0,126.0,178.0,224
+hide and seek,1,halving,0.001,100.0,100.0,158.0,224
+hide and seek,2,halving,0.001,71.0,71.0,100.0,224
+hide and seek,3,halving,0.001,89.0,89.0,126.0,224
+hide and seek,4,halving,0.001,89.0,89.0,126.0,224
+hide and seek,5,halving,0.001,89.0,89.0,112.0,224
+hide and seek,6,halving,0.001,112.0,112.0,158.0,224
+hide and seek,7,halving,0.001,112.0,112.0,141.0,224
+hide and seek,8,halving,0.001,200.0,200.0,224.0,224
+hide and seek,9,halving,0.001,100.0,100.0,inf,224
+hide and seek,10,halving,0.001,79.0,79.0,112.0,224
+hide and seek,11,halving,0.001,79.0,79.0,112.0,224
+hide and seek,12,halving,0.001,224.0,224.0,inf,224
+hide and seek,13,halving,0.001,89.0,89.0,112.0,224
+hide and seek,14,halving,0.001,79.0,79.0,112.0,224
+hide and seek,15,halving,0.001,89.0,89.0,100.0,224
+hide and seek,16,halving,0.001,89.0,89.0,126.0,224
+hide and seek,17,halving,0.001,89.0,89.0,126.0,224
+hide and seek,18,halving,0.001,112.0,112.0,158.0,224
+hide and seek,19,halving,0.001,89.0,89.0,141.0,224
+hide and seek,20,halving,0.001,79.0,79.0,100.0,224
+hide and seek,21,halving,0.001,178.0,200.0,178.0,224
+hide and seek,22,halving,0.001,126.0,126.0,158.0,224
+hide and seek,23,halving,0.001,100.0,100.0,141.0,224
+hide and seek,0,halving,0.0001,200.0,200.0,282.0,794
+hide and seek,1,halving,0.0001,178.0,178.0,282.0,794
+hide and seek,2,halving,0.0001,126.0,126.0,178.0,794
+hide and seek,3,halving,0.0001,141.0,141.0,200.0,794
+hide and seek,4,halving,0.0001,158.0,158.0,224.0,794
+hide and seek,5,halving,0.0001,141.0,141.0,178.0,794
+hide and seek,6,halving,0.0001,200.0,200.0,282.0,794
+hide and seek,7,halving,0.0001,178.0,178.0,200.0,794
+hide and seek,8,halving,0.0001,316.0,316.0,355.0,794
+hide and seek,9,halving,0.0001,316.0,316.0,inf,794
+hide and seek,10,halving,0.0001,126.0,126.0,200.0,794
+hide and seek,11,halving,0.0001,126.0,126.0,200.0,794
+hide and seek,12,halving,0.0001,398.0,398.0,398.0,794
+hide and seek,13,halving,0.0001,141.0,141.0,224.0,794
+hide and seek,14,halving,0.0001,126.0,126.0,178.0,794
+hide and seek,15,halving,0.0001,355.0,355.0,355.0,794
+hide and seek,16,halving,0.0001,794.0,inf,794.0,794
+hide and seek,17,halving,0.0001,141.0,141.0,200.0,794
+hide and seek,18,halving,0.0001,178.0,178.0,282.0,794
+hide and seek,19,halving,0.0001,224.0,251.0,224.0,794
+hide and seek,20,halving,0.0001,141.0,141.0,200.0,794
+hide and seek,21,halving,0.0001,282.0,282.0,282.0,794
+hide and seek,22,halving,0.0001,200.0,200.0,251.0,794
+hide and seek,23,halving,0.0001,158.0,158.0,200.0,794
