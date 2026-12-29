@@ -4,10 +4,11 @@
     python th03_after.py waits         trees without a rotation that were exact late: which losing move they waited for (point 2)
     python th03_after.py firm          who carries line 1, the misses of lines 1, 2 and 4, the falls of the tables (the misses, How firm, point 6)
     python th03_after.py paths         the misses of line 1 pass by pass: run beside law (the table of the six misses)
-    python th03_after.py mended        lines 1, 2 and 4 with the mended law, all others must stay the same (How firm). 35 core-seconds, so through th_slot.py
+    python th03_after.py mended        lines 1, 2 and 4 with the mended law, and how far all other forecasts move (How firm). 35 core-seconds, so through th_slot.py
     python th03_after.py randoms       line 12: who is fed at the end, and which speeds stand near 1 : 2 (points 4 and 5)
     python th03_after.py size          line 12's `kept` by the plain formula, without the law's own split into swings (To count it again)
     python th03_after.py example       quiet test trees with one rotation: step, angle, clock, told and run (the page's example)
+    python th03_after.py recount       what I looked up for "After the recount": how far the sums really get in D passes, games with many solutions, how picky the builder is
 
     python th03_after.py all           all of them in this order, about a minute, so through th_slot.py
 
@@ -167,7 +168,8 @@ def randoms():
         D3 = stored(f"trees-{half}")
         for i in R.pick(half):
             if 2 <= t.rotations[i] <= R.MOST:
-                o = T.Own(P.load(i)[0], [r[1] for r in D3[i]["R"]])
+                k = [int(x) for x in D3[i]["t"]].index(10_000)
+                o = T.Own(P.load(i)[0], [r[k] for r in D3[i]["R"]])
                 if o.ok and len(o.h) > 1:
                     a, turn = o.angle2(o.swings(o.R)[2]), np.arcsin(np.minimum(o.h / 2, 1))
                     m = np.argmax(a)
@@ -224,8 +226,45 @@ def example():
               f" {e('near_last')}, around 86,600 {e('from3_far_last')} {e('far_last')} | average {e('start_average')}, {e('from3_near_average')} {e('near_average')}, {e('from3_far_average')} {e('far_average')}")
 
 
+def recount():
+    rows, t = [], P.table().set_index("id")
+    for half in ("look", "test"):                                 # the look half's states go up to pass 100,000
+        D, d = stored(f"trees-{half}"), table("trees", half, "id")
+        for i in d.index[(d.rotations <= R.MOST) & d.quiet3]:
+            g, at = P.load(i)[0], [int(x) for x in D[i]["t"]]
+            o = {x: T.Own(g, [r[k] for r in D[i]["R"]]) for k, x in enumerate(at)}
+            if o[1000].ok and len(o[1000].h):
+                c = T.clock(o[1000], o[1000].swings(o[1000].R)[2])
+                rows += [(i, (x - 1000) / c, sum(o[x].L) / sum(o[1000].L)) for x in at[1:] if o[x].ok]
+    v = pd.DataFrame(rows, columns=["id", "D", "grew"])
+    print("the stored runs, trees quiet at pass 1000, D as read then, passes gone since in D: how many times as large the sums are, .1 .5 .9")
+    for lo, hi in ((.7, 1.4), (1.4, 3), (3, 8), (8, 16), (16, 60)):
+        w = v[(v.D > lo) & (v.D <= hi)].sort_values("D").groupby("id").tail(1)
+        print(f"   {lo} to {hi} D: {len(w)} trees, {quant(w.grew)}, doubled in {(w.grew >= 2).sum()}")
+    r = pd.concat(map(standard, ("look", "test"))).id.unique()
+    turn, free = t.rotations[r] > 0, t.free_path0[r] + t.free_path1[r] > 0
+    print(f"{len(r)} trees: somebody is free in {free.sum()}, with a rotation in {(free & turn).sum()} of {turn.sum()}, without in {(free & ~turn).sum()} of {(~turn).sum()}")
+    tries = []
+    for seed in range(937_500, 937_540):                          # T3's test tables: solutions drawn until one passes
+        rng, k, n = np.random.default_rng(seed), 0, 3 + seed % 2
+        while not rng_draw(rng, n):
+            k += 1
+        tries.append(k + 1)
+    print("random solutions drawn for one of the 40 tables: mean", np.mean(tries), "median", np.median(tries))
+
+
+def rng_draw(rng, n):
+    """One turn of th03_games.directions, with table's marks"""
+    x, y = rng.dirichlet(np.full(n, 3.0)), rng.dirichlet(np.full(n, 3.0))
+    if min(x.min(), y.min()) < .08:
+        return False
+    p, q = (np.linalg.svd(v[None])[2][1:].T @ np.linalg.qr(rng.normal(size=(n - 1, n - 1)))[0] for v in (x, y))
+    beta, g = (x @ x) * p.sum(0) ** 2 + (y @ y) * q.sum(0) ** 2, M.shares(np.r_[2.0, M.THIRD ** np.arange(n - 2.0)])
+    return beta[0] - g[0, 1:] @ beta[1:] - .5 - 2 * beta[1] * g[0, 1] > .1
+
+
 if __name__ == "__main__":
-    parts = {f.__name__: f for f in (kinds, waits, firm, paths, mended, randoms, size, example)}
+    parts = {f.__name__: f for f in (kinds, waits, firm, paths, mended, randoms, size, example, recount)}
     for part in parts if sys.argv[1] == "all" else sys.argv[1:]:
         print(f"\n==== {part}")
         parts[part]()
