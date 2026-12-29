@@ -74,7 +74,8 @@ def trees(half):
                 continue
             try:
                 f = T.foretell(game, D[i], list(D[i]["t"]).index(t0), t0, times)
-            except np.linalg.LinAlgError:
+            except Exception as e:                                # no forecast, so a miss
+                print(f"no forecast for {i} from pass {t0}: {type(e).__name__}: {e}")
                 f = []
             for v in f:
                 w = {t0: "start", 8660: "near", 86_600: "far"}[v["t"]]
@@ -148,8 +149,11 @@ def randoms(half):
             row |= dict(kept=np.sqrt(a.sum() / before), size=np.sqrt(before), grew=sum(end.L) / sum(o.L),
                         partner=bool(((abs(r - 1) < .05) | (abs(r / 2 - 1) < .05) | (abs(2 * r - 1) < .05)).any()))
             for name in ("law", "one_pace") if row["kept"] >= .6 or seed % 25 == 0 else ():
-                o = T.Own(game, [R[0] for R in S["R"]])
-                row |= {name: np.sqrt(o.angle2(v).sum() / before) for _, v, _ in T.follow(o, z, N // 100, [N], one_pace=name == "one_pace")}
+                try:
+                    o = T.Own(game, [R[0] for R in S["R"]])
+                    row |= {name: np.sqrt(o.angle2(v).sum() / before) for _, v, _ in T.follow(o, z, N // 100, [N], one_pace=name == "one_pace")}
+                except Exception as e:                            # no forecast, so a miss
+                    print(f"no forecast for {seed}, {name}: {type(e).__name__}: {e}")
         rows.append(row)
     pd.DataFrame(rows).to_csv(RESULTS / f"th03-randoms-{half}.csv", index=False, float_format="%.5g")
 
