@@ -2,13 +2,15 @@
 everything here is seen afterwards. Printed: topics/theory/batch-01/T1-printed/seen.txt
 
     PY=C:/Users/Sam/.venvs/cfr-lab/Scripts/python.exe
-    $PY experiments/th_slot.py --who T01 --most 60 -- $PY experiments/th01_seen.py tables        # or more; from the stored cases, 2 s
+    $PY experiments/th_slot.py --who T01 --most 60 -- $PY experiments/th01_seen.py tables        # or more, or choice; from the stored cases, 2 s
     $PY experiments/th_slot.py --who T01 --most 60 -- $PY experiments/th01_seen.py flicker       # small restless trees run again
 
 tables   the cases without a T0 by pass 3,000, which the lines leave out; the wait at each dose, and how it goes with the dose; where calm
          cases are missed, and on which side; the size of the waits
 more     line 5 by the kind of wait; line 8 with the games left out, and how many restless games came as told; near-ties in quick games;
          the three rules on quick and on slow games
+choice   after the recount: how far off the forecast is for restless cases, picked by when they came (known only afterwards) or by when they
+         were told to come (known at T0)
 flicker  own payoffs, restless, not done after 7,000 passes, up to 1,300 nodes. Between passes 9,000 and 10,000: in how many passes does a
          move in use come or go, how large is the largest h? Then 3,000 passes more, with all sums as they are or 1.3 times as large
 """
@@ -95,6 +97,24 @@ def more():
         print(f"  {name}, {len(q)} games: over UC's passes, median: half prediction {math.exp(half.median()):.2f}, RSHALF {math.exp(rs.median()):.2f}; never by 100,000: half {np.isinf(q.came6).sum()}, RSHALF {np.isinf(q.RSHALF6).sum()}, UC {np.isinf(q.UC6).sum()}")
 
 
+def choice():
+    d = T.cases("test")
+    q = T.noisy(d[d.fresh], 6)
+    q = q[(q.failed == "") & (q.high > 1)].copy()
+    q["x"] = np.log(q.came6.clip(upper=2 * LAST) / np.minimum(T.never(q.told6), 2 * LAST))
+    start = q["T0"]
+    for name, k in (("all", q), ("came at 10 T0 or later", q[q.came6 >= 10 * start]), ("told to come at 10 T0 or later", q[q.told6 >= 10 * start]), ("told to come before", q[q.told6 < 10 * start])):
+        w = 1 / k.groupby("tree").tree.transform("count")
+        share = lambda m: f"{(w * m).sum() / w.sum():.0%}"
+
+        def middle(v):
+            v = v.sort_values()
+            c = w[v.index].cumsum()
+            return f"{math.exp(v[c >= w.sum() / 2].iloc[0]):.2f}"
+        print(f"restless, {name}: {len(k)} cases, {k.tree.nunique()} trees; came over told {middle(k.x)}, typical miss {middle(k.x.abs())}; too early by more than 1.5 times {share(k.x > math.log(1.5))}, "
+              f"too late {share(k.x < -math.log(1.5))}; not there by {LAST:,} {share(np.isinf(k.came6))} (cases {np.isinf(k.came6).mean():.0%})")
+
+
 def flicker():
     d = T.cases("test")
     d = d[d.fresh & (d.dose == 0) & (d.high > 1) & (d.came6 > 7000) & (d.nodes <= 1300)].sort_values("nodes")
@@ -128,6 +148,6 @@ def flicker():
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    if sys.argv[1:] not in (["tables"], ["more"], ["flicker"]):
+    if sys.argv[1:] not in (["tables"], ["more"], ["choice"], ["flicker"]):
         sys.exit(__doc__)
-    {"tables": tables, "more": more, "flicker": flicker}[sys.argv[1]]()
+    {"tables": tables, "more": more, "choice": choice, "flicker": flicker}[sys.argv[1]]()
