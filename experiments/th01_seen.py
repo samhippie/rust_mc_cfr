@@ -2,11 +2,13 @@
 everything here is seen afterwards. Printed: topics/theory/batch-01/T1-printed/seen.txt
 
     PY=C:/Users/Sam/.venvs/cfr-lab/Scripts/python.exe
-    $PY experiments/th_slot.py --who T01 --most 60 -- $PY experiments/th01_seen.py tables        # from the stored cases, 2 s
+    $PY experiments/th_slot.py --who T01 --most 60 -- $PY experiments/th01_seen.py tables        # or more; from the stored cases, 2 s
     $PY experiments/th_slot.py --who T01 --most 60 -- $PY experiments/th01_seen.py flicker       # small restless trees run again
 
 tables   the cases without a T0 by pass 3,000, which the lines leave out; the wait at each dose, and how it goes with the dose; where calm
          cases are missed, and on which side; the size of the waits
+more     line 5 by the kind of wait; line 8 with the games left out, and how many restless games came as told; near-ties in quick games;
+         line 9 where one game counts as much as another; the orders that couldn't be built
 flicker  own payoffs, restless, not done after 7,000 passes, up to 1,300 nodes. Between passes 9,000 and 10,000: in how many passes does a
          move in use come or go, how large is the largest h? Then 3,000 passes more, with all sums as they are or 1.3 times as large
 """
@@ -66,6 +68,35 @@ def tables():
           f"in the others {np.mean(c[c.kind != 'slide'].least_loss < 1e-4):.0%}")
 
 
+def more():
+    d = T.cases("test")
+    d = d[d.fresh]
+    cap = lambda v: v.clip(upper=2 * LAST)
+    a, b = (d[(d.free > 0) & (d.dose == x)].set_index("tree") for x in (1e-3, 0.0))
+    kind = np.where(a.failed != "", "failed", np.where(a.high.isna(), "no T0", np.where(a.error <= 1e-6, "there at T0", a.kind)))
+    for rule in ("RSHALF6", "UC6", "came6"):
+        times = np.log(cap(a[rule]) / cap(b[rule].reindex(a.index)))
+        print(f"noise 1e-3 over own payoffs, {rule}, median factor by the wait foretold with noise:",
+              ", ".join(f"{k} {math.exp(times[kind == k].median()):.2f} ({(kind == k).sum()})" for k in sorted(set(kind))))
+    o = d[d.dose == 0]
+    slow = o[o.came6 >= 1000]
+    known = slow[slow.high.notna()]
+    print(f"own payoffs, 1,000 passes or more: {len(slow)} games, {len(slow) - len(known)} without a T0; kinds {known.kind.value_counts().to_dict()}")
+    r = known[known.kind == "restless"]
+    x = np.minimum(r.came6, LAST) / np.minimum(T.never(r.told6), LAST)
+    print(f"  restless ones: later than told by more than 1.5 times {(x > 1.5).sum()}, as told or earlier {(x <= 1.5).sum()}: " + ", ".join(f"{t} h {h:.2f} x{v:.2f}" for t, h, v in zip(r.tree, r.high, x)))
+    for name, q in (("slow slides", known[known.kind == "slide"]), ("other slow games", known[known.kind != "slide"]), ("quick games", o[o.came6 < 1000])):
+        v = q.least_loss.dropna()
+        print(f"  an unused move that loses less than 1e-4 of the range: {name} {np.mean(v < 1e-4):.0%} of {len(v)}; less than 1e-5: {np.mean(v < 1e-5):.0%}")
+    v = known[known.kind == "slide"].least_loss
+    print(f"  slow slides, least loss from {v.min():.1e} to {v.max():.1e}; somebody free in {(known[known.kind == 'slide'].free > 0).sum()} of {len(v)}")
+    for name, q in (("all own payoffs", o), ("slow", slow), ("quick", o[o.came6 < 1000])):
+        half, rs = (np.log(cap(q[k]) / cap(q.UC6)) for k in ("came6", "RSHALF6"))
+        print(f"  {name}, {len(q)} games: over UC's passes, median: half prediction {math.exp(half.median()):.2f}, RSHALF {math.exp(rs.median()):.2f}; never by 100,000: half {np.isinf(q.came6).sum()}, RSHALF {np.isinf(q.RSHALF6).sum()}, UC {np.isinf(q.UC6).sum()}")
+    import json
+    print("orders built:", [json.loads(l)[0] for l in open(R.HOME / "orders-test.jsonl", encoding="utf-8")])
+
+
 def flicker():
     d = T.cases("test")
     d = d[d.fresh & (d.dose == 0) & (d.high > 1) & (d.came6 > 7000) & (d.nodes <= 1300)].sort_values("nodes")
@@ -99,6 +130,6 @@ def flicker():
 
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
-    if sys.argv[1:] not in (["tables"], ["flicker"]):
+    if sys.argv[1:] not in (["tables"], ["more"], ["flicker"]):
         sys.exit(__doc__)
-    {"tables": tables, "flicker": flicker}[sys.argv[1]]()
+    {"tables": tables, "more": more, "flicker": flicker}[sys.argv[1]]()
