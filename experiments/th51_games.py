@@ -158,6 +158,8 @@ class Slope:
         low, high, one = np.r_[np.zeros(n), np.full(N - n, -np.inf)], np.r_[np.where(self.used[p], np.inf, 0.0), np.full(N - n, np.inf)], np.eye(1, H.shape[0])[0]
         out = np.zeros(luck.shape)
         for j, a in enumerate(luck.T):
+            if not a.any():                                      # no luck at all: nothing to win by it
+                continue
             y = G._program(np.r_[-a / abs(a).max(), np.zeros(N - n)], -M[open_], np.zeros(open_.sum()), H, one, low, high).x[:n] - x
             out[:, j] = y * (y @ a > 0)
         return out
