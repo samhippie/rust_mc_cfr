@@ -1,0 +1,28 @@
+today all looks, settled ones as misses 1157 of 1296: 89.3% (84.1% to 93.7%) | without them 1157 of 1290: 89.7% (84.9% to 93.8%)
+   settled: game                                                    
+row_1164622_2_3_2_0  6  4.440892e-16  0.001263  0.028746 inside among them 0
+   band 0.8 to 1.5, all looks 1137 of 1296: 87.7% (82.5% to 92.3%) | without settled 1137 of 1290: 88.1% (83.4% to 92.3%)
+   duels 186 of 270: 68.9% (55.2% to 81.5%) | others, all 971 of 1026: 94.6% (90.2% to 98.1%) | others without settled 971 of 1020: 95.2% (91.7% to 98.0%)
+   typical miss by look [1.13, 1.13, 1.13, 1.11, 1.1, 1.09] with settled [1.13, 1.13, 1.13, 1.11, 1.1, 1.09]
+   mean reading over error by look [1.09, 1.01, 0.95, 0.89, 0.89, 0.91] without the solved game [1.06, 0.99, 0.93, 0.87, 0.88, 0.89]
+   within by look, all ['85%', '89%', '90%', '88%', '90%', '93%']
+   kuhn                        sum  size
+game                            
+kuhn_1164601_40_2_0_0   15    18
+kuhn_1164602_52_1_0_0   11    18
+ci all looks, settled ones as misses 1143 of 1296: 88.2% (83.4% to 92.3%) | without them 1143 of 1291: 88.5% (84.3% to 92.5%)
+   settled: game                                           
+row_1164622_2_3_2_0  5  0.0  0.012045  0.049586 inside among them 0
+   band 0.8 to 1.5, all looks 1114 of 1296: 86.0% (81.0% to 90.4%) | without settled 1114 of 1291: 86.3% (81.6% to 90.6%)
+   duels 184 of 270: 68.1% (58.1% to 77.4%) | others, all 959 of 1026: 93.5% (89.0% to 96.8%) | others without settled 959 of 1021: 93.9% (90.4% to 96.8%)
+   typical miss by look [1.14, 1.15, 1.15, 1.19, 1.18, 1.18] with settled [1.14, 1.15, 1.15, 1.19, 1.18, 1.18]
+   mean reading over error by look [1.45, 1.34, 1.23, 0.98, 1.28, 1.29] without the solved game [1.07, 0.99, 0.9, 0.84, 0.84, 0.86]
+   within by look, all ['84%', '86%', '88%', '90%', '91%', '91%']
+   kuhn                        sum  size
+game                            
+kuhn_1164601_40_2_0_0   18    18
+kuhn_1164602_52_1_0_0   18    18
+
+five families 432 all looks: within 390 of 432: 90.3% (81.5% to 97.2%) band 379 of 432: 87.7% (79.2% to 94.9%) | without settled 390 of 432: 90.3% (81.9% to 97.2%) 379 of 432: 87.7% (79.2% to 94.7%)
+other kinds 288 all looks: within 250 of 288: 86.8% (72.2% to 96.5%) band 244 of 288: 84.7% (70.8% to 95.1%) | without settled 250 of 282: 88.7% (77.8% to 96.5%) 244 of 282: 86.5% (75.4% to 95.1%)
+nodes of the recount's games 1024 294877 40
