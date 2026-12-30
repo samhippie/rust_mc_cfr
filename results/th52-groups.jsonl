@@ -1,0 +1,80 @@
+{"arm": "one deck", "k": 0, "groups": "none", "hands": 64, "rotations": 6, "ok": true, "spread": 2.5676401421273005, "error": 5.238864897449957e-16}
+{"arm": "one deck", "k": 0, "groups": "lowest eighth", "hands": 57, "rotations": 6, "ok": true, "spread": 2.5674509310328943, "error": 3.0531133177191805e-16}
+{"arm": "one deck", "k": 0, "groups": "twos", "hands": 32, "rotations": 6, "ok": true, "spread": 2.567764829628879, "error": 0.000888331586510055}
+{"arm": "one deck", "k": 0, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 2.0392777323354223, "error": 0.0035288209083943166}
+{"arm": "one deck", "k": 1, "groups": "none", "hands": 64, "rotations": 6, "ok": true, "spread": 2.4627090420078037, "error": 9.71445146547012e-17}
+{"arm": "one deck", "k": 1, "groups": "lowest eighth", "hands": 57, "rotations": 6, "ok": true, "spread": 2.4050742759262516, "error": 0.0}
+{"arm": "one deck", "k": 1, "groups": "twos", "hands": 32, "rotations": 5, "ok": true, "spread": 2.310403920678435, "error": 0.0008606215067458109}
+{"arm": "one deck", "k": 1, "groups": "fours", "hands": 16, "rotations": 3, "ok": true, "spread": 1.0029106467610862, "error": 0.0072379132001899014}
+{"arm": "one deck", "k": 2, "groups": "none", "hands": 64, "rotations": 3, "ok": true, "spread": 1.000849485338873, "error": 1.5612511283791264e-16}
+{"arm": "one deck", "k": 2, "groups": "lowest eighth", "hands": 57, "rotations": 3, "ok": true, "spread": 1.0015755404931814, "error": 0.0009036862209044552}
+{"arm": "one deck", "k": 2, "groups": "twos", "hands": 32, "rotations": 4, "ok": true, "spread": 1.7190392175382303, "error": 0.0019774022259013736}
+{"arm": "one deck", "k": 2, "groups": "fours", "hands": 16, "rotations": 3, "ok": true, "spread": 1.0012540514271477, "error": 0.007398674667667027}
+{"arm": "one deck", "k": 3, "groups": "none", "hands": 64, "rotations": 6, "ok": true, "spread": 1.7534670210695635, "error": 3.5388358909926865e-16}
+{"arm": "one deck", "k": 3, "groups": "lowest eighth", "hands": 57, "rotations": 6, "ok": true, "spread": 1.7543852618063993, "error": 1.7694179454963432e-16}
+{"arm": "one deck", "k": 3, "groups": "twos", "hands": 32, "rotations": 3, "ok": true, "spread": 1.0006503608884847, "error": 0.0007324574519183349}
+{"arm": "one deck", "k": 3, "groups": "fours", "hands": 16, "rotations": 3, "ok": true, "spread": 1.0019086764853768, "error": 0.005485679933894531}
+{"arm": "one deck", "k": 4, "groups": "none", "hands": 64, "rotations": 4, "ok": true, "spread": 1.0113151747500606, "error": 2.402592014227878e-16}
+{"arm": "one deck", "k": 4, "groups": "lowest eighth", "hands": 57, "rotations": 4, "ok": true, "spread": 3.4014021347223133, "error": 0.0007551481716463046}
+{"arm": "one deck", "k": 4, "groups": "twos", "hands": 32, "rotations": 3, "ok": true, "spread": 1.001863014663825, "error": 0.0008613292248056906}
+{"arm": "one deck", "k": 4, "groups": "fours", "hands": 16, "rotations": 3, "ok": true, "spread": 1.0032763790949888, "error": 0.0017003297117608278}
+{"arm": "one deck", "k": 5, "groups": "none", "hands": 64, "rotations": 6, "ok": true, "spread": 2.329842011419277, "error": 2.220446049250313e-16}
+{"arm": "one deck", "k": 5, "groups": "lowest eighth", "hands": 57, "rotations": 6, "ok": true, "spread": 2.476691561700826, "error": 4.163336342344337e-17}
+{"arm": "one deck", "k": 5, "groups": "twos", "hands": 32, "rotations": 6, "ok": true, "spread": 1.3472042102195496, "error": 0.0015268340466459487}
+{"arm": "one deck", "k": 5, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 2.1864682419024404, "error": 0.0029522786979498256}
+{"arm": "one deck", "k": 6, "groups": "none", "hands": 64, "rotations": 4, "ok": true, "spread": 1.0015886085212462, "error": 0.0}
+{"arm": "one deck", "k": 6, "groups": "lowest eighth", "hands": 57, "rotations": 4, "ok": true, "spread": 1.0034760186100207, "error": 0.0007265019251716208}
+{"arm": "one deck", "k": 6, "groups": "twos", "hands": 32, "rotations": 5, "ok": true, "spread": 1.5191420604338541, "error": 0.0012277667008396866}
+{"arm": "one deck", "k": 6, "groups": "fours", "hands": 16, "rotations": 5, "ok": true, "spread": 1.7529603750941056, "error": 0.005233823452486765}
+{"arm": "one deck", "k": 7, "groups": "none", "hands": 64, "rotations": 5, "ok": true, "spread": 1.3480080023067507, "error": 3.157196726277789e-16}
+{"arm": "one deck", "k": 7, "groups": "lowest eighth", "hands": 57, "rotations": 6, "ok": true, "spread": 2.5464787126820463, "error": 0.0008797722515093177}
+{"arm": "one deck", "k": 7, "groups": "twos", "hands": 32, "rotations": 5, "ok": true, "spread": 1.176411723559383, "error": 0.0019212296745689458}
+{"arm": "one deck", "k": 7, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 2.4011561776738968, "error": 0.006326580363757564}
+{"arm": "one deck", "k": 8, "groups": "none", "hands": 64, "rotations": 5, "ok": true, "spread": 1.494715203065792, "error": 1.8561541192951836e-16}
+{"arm": "one deck", "k": 8, "groups": "lowest eighth", "hands": 57, "rotations": 5, "ok": true, "spread": 2.229316386454556, "error": 0.0008759248195543395}
+{"arm": "one deck", "k": 8, "groups": "twos", "hands": 32, "rotations": 6, "ok": true, "spread": 1.6609192310429073, "error": 0.0014284753807427865}
+{"arm": "one deck", "k": 8, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 1.9984050627828134, "error": 0.0035812866026748782}
+{"arm": "one deck", "k": 9, "groups": "none", "hands": 64, "rotations": 6, "ok": true, "spread": 1.9641770935915788, "error": 3.226585665316861e-16}
+{"arm": "one deck", "k": 9, "groups": "lowest eighth", "hands": 57, "rotations": 5, "ok": true, "spread": 1.4235289691791286, "error": 0.0009106766244198344}
+{"arm": "one deck", "k": 9, "groups": "twos", "hands": 32, "rotations": 6, "ok": true, "spread": 3.1385997888039285, "error": 0.0010375878809886115}
+{"arm": "one deck", "k": 9, "groups": "fours", "hands": 16, "rotations": 5, "ok": true, "spread": 1.7540355353673438, "error": 0.0041754148412958755}
+{"arm": "small bet one deck", "k": 0, "groups": "none", "hands": 64, "rotations": 11, "ok": true, "spread": 6.244028642232521, "error": 7.28583859910259e-17}
+{"arm": "small bet one deck", "k": 0, "groups": "lowest eighth", "hands": 57, "rotations": 5, "ok": true, "spread": 5.741750241964903, "error": 0.0021620164471417985}
+{"arm": "small bet one deck", "k": 0, "groups": "twos", "hands": 32, "rotations": 7, "ok": true, "spread": 5.1888431325817574, "error": 0.0006387775080534605}
+{"arm": "small bet one deck", "k": 0, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 7.440435611496832, "error": 0.002502034831531403}
+{"arm": "small bet one deck", "k": 1, "groups": "none", "hands": 64, "rotations": 13, "ok": true, "spread": 9.597594877871948, "error": 8.326672684688674e-17}
+{"arm": "small bet one deck", "k": 1, "groups": "lowest eighth", "hands": 57, "rotations": 7, "ok": true, "spread": 2.691560450748263, "error": 0.0017066277418325629}
+{"arm": "small bet one deck", "k": 1, "groups": "twos", "hands": 32, "rotations": 9, "ok": true, "spread": 10.84653887431316, "error": 0.0013449459814559098}
+{"arm": "small bet one deck", "k": 1, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 3.30955785263193, "error": 0.002208220212225387}
+{"arm": "small bet one deck", "k": 2, "groups": "none", "hands": 64, "rotations": 6, "ok": true, "spread": 1.44791753002096, "error": 1.8735013540549517e-16}
+{"arm": "small bet one deck", "k": 2, "groups": "lowest eighth", "hands": 57, "rotations": 6, "ok": true, "spread": 1.704529752763094, "error": 0.0022890478971925032}
+{"arm": "small bet one deck", "k": 2, "groups": "twos", "hands": 32, "rotations": 6, "ok": true, "spread": 1.992255055211677, "error": 0.0005584643341346937}
+{"arm": "small bet one deck", "k": 2, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 1.3354962511833954, "error": 0.0015433392597106015}
+{"arm": "small bet one deck", "k": 3, "groups": "none", "hands": 64, "rotations": 13, "ok": true, "spread": 7.968054188923098, "error": 2.0816681711721685e-17}
+{"arm": "small bet one deck", "k": 3, "groups": "lowest eighth", "hands": 57, "rotations": 7, "ok": true, "spread": 3.2454136449565176, "error": 0.0017532263487630914}
+{"arm": "small bet one deck", "k": 3, "groups": "twos", "hands": 32, "rotations": 9, "ok": true, "spread": 7.517385352752604, "error": 0.0007193335546086047}
+{"arm": "small bet one deck", "k": 3, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 3.8397769709806293, "error": 0.0027180898632485698}
+{"arm": "small bet one deck", "k": 4, "groups": "none", "hands": 64, "rotations": 5, "ok": true, "spread": 1.0031185280446242, "error": 3.7470027081099033e-16}
+{"arm": "small bet one deck", "k": 4, "groups": "lowest eighth", "hands": 57, "rotations": 5, "ok": true, "spread": 1.465935266023577, "error": 0.0017044001256649281}
+{"arm": "small bet one deck", "k": 4, "groups": "twos", "hands": 32, "rotations": 6, "ok": true, "spread": 2.8170078875777205, "error": 0.0008223287460488657}
+{"arm": "small bet one deck", "k": 4, "groups": "fours", "hands": 16, "rotations": 5, "ok": true, "spread": 3.0555461544721645, "error": 0.002059594679002498}
+{"arm": "small bet one deck", "k": 5, "groups": "none", "hands": 64, "rotations": 12, "ok": true, "spread": 7.838103451656766, "error": 2.498001805406602e-16}
+{"arm": "small bet one deck", "k": 5, "groups": "lowest eighth", "hands": 57, "rotations": 7, "ok": true, "spread": 47.27124816221743, "error": 0.001854268930384484}
+{"arm": "small bet one deck", "k": 5, "groups": "twos", "hands": 32, "rotations": 8, "ok": true, "spread": 7.299301664075276, "error": 0.0011035064256814456}
+{"arm": "small bet one deck", "k": 5, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 13.558877547890038, "error": 0.0028200850336708994}
+{"arm": "small bet one deck", "k": 6, "groups": "none", "hands": 64, "rotations": 11, "ok": true, "spread": 9.779709951755795, "error": 1.3877787807814457e-16}
+{"arm": "small bet one deck", "k": 6, "groups": "lowest eighth", "hands": 57, "rotations": 5, "ok": true, "spread": 5.511072210516744, "error": 0.0020911477570344957}
+{"arm": "small bet one deck", "k": 6, "groups": "twos", "hands": 32, "rotations": 7, "ok": true, "spread": 5.601701908493771, "error": 0.0005235635627939307}
+{"arm": "small bet one deck", "k": 6, "groups": "fours", "hands": 16, "rotations": 5, "ok": true, "spread": 1.0041564001003005, "error": 0.001484375117933718}
+{"arm": "small bet one deck", "k": 7, "groups": "none", "hands": 64, "rotations": 13, "ok": true, "spread": 7.902545053030078, "error": 1.491862189340054e-16}
+{"arm": "small bet one deck", "k": 7, "groups": "lowest eighth", "hands": 57, "rotations": 7, "ok": true, "spread": 3.309437336584836, "error": 0.0017826016143117109}
+{"arm": "small bet one deck", "k": 7, "groups": "twos", "hands": 32, "rotations": 5, "ok": true, "spread": 1.002569454558407, "error": 0.0005666247189549632}
+{"arm": "small bet one deck", "k": 7, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 3.319745253529416, "error": 0.0019341002994285837}
+{"arm": "small bet one deck", "k": 8, "groups": "none", "hands": 64, "rotations": 12, "ok": true, "spread": 7.081515295747938, "error": 3.469446951953614e-17}
+{"arm": "small bet one deck", "k": 8, "groups": "lowest eighth", "hands": 57, "rotations": 6, "ok": true, "spread": 2.5331763744329785, "error": 0.0021553665382912854}
+{"arm": "small bet one deck", "k": 8, "groups": "twos", "hands": 32, "rotations": 6, "ok": true, "spread": 2.533478409058472, "error": 0.0008495472221593837}
+{"arm": "small bet one deck", "k": 8, "groups": "fours", "hands": 16, "rotations": 6, "ok": true, "spread": 2.0359140797702366, "error": 0.003315843507486687}
+{"arm": "small bet one deck", "k": 9, "groups": "none", "hands": 64, "rotations": 12, "ok": true, "spread": 7.350633090797202, "error": 6.938893903907228e-18}
+{"arm": "small bet one deck", "k": 9, "groups": "lowest eighth", "hands": 57, "rotations": 5, "ok": true, "spread": 1.9403225486154758, "error": 0.0017324325211975355}
+{"arm": "small bet one deck", "k": 9, "groups": "twos", "hands": 32, "rotations": 8, "ok": true, "spread": 9.061249646698826, "error": 0.0009952612074348166}
+{"arm": "small bet one deck", "k": 9, "groups": "fours", "hands": 16, "rotations": 5, "ok": true, "spread": 1.0026407095768655, "error": 0.002450909024363363}

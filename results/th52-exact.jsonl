@@ -1,0 +1,160 @@
+{"arm": "independent", "bets": 2, "R": 8, "k": 0, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "independent", "bets": 2, "R": 8, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "independent", "bets": 2, "R": 8, "k": 2, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.02}
+{"arm": "independent", "bets": 2, "R": 8, "k": 3, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.03}
+{"arm": "independent", "bets": 2, "R": 8, "k": 4, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.02}
+{"arm": "independent", "bets": 3, "R": 8, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "independent", "bets": 3, "R": 8, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "independent", "bets": 3, "R": 8, "k": 2, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "independent", "bets": 3, "R": 8, "k": 3, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "independent", "bets": 3, "R": 8, "k": 4, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "one deck", "bets": 2, "R": 8, "k": 0, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.03}
+{"arm": "one deck", "bets": 2, "R": 8, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "one deck", "bets": 2, "R": 8, "k": 2, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.03}
+{"arm": "one deck", "bets": 2, "R": 8, "k": 3, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.02}
+{"arm": "one deck", "bets": 2, "R": 8, "k": 4, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.03}
+{"arm": "one deck", "bets": 3, "R": 8, "k": 0, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.03}
+{"arm": "one deck", "bets": 3, "R": 8, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "one deck", "bets": 3, "R": 8, "k": 2, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "one deck", "bets": 3, "R": 8, "k": 3, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "one deck", "bets": 3, "R": 8, "k": 4, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.03}
+{"arm": "small bet independent", "bets": 2, "R": 8, "k": 0, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "small bet independent", "bets": 2, "R": 8, "k": 1, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "small bet independent", "bets": 2, "R": 8, "k": 2, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.02}
+{"arm": "small bet independent", "bets": 2, "R": 8, "k": 3, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "small bet independent", "bets": 2, "R": 8, "k": 4, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "small bet independent", "bets": 3, "R": 8, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "small bet independent", "bets": 3, "R": 8, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "small bet independent", "bets": 3, "R": 8, "k": 2, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "small bet independent", "bets": 3, "R": 8, "k": 3, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "small bet independent", "bets": 3, "R": 8, "k": 4, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "small bet one deck", "bets": 2, "R": 8, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "small bet one deck", "bets": 2, "R": 8, "k": 1, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.02}
+{"arm": "small bet one deck", "bets": 2, "R": 8, "k": 2, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "small bet one deck", "bets": 2, "R": 8, "k": 3, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.03}
+{"arm": "small bet one deck", "bets": 2, "R": 8, "k": 4, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "small bet one deck", "bets": 3, "R": 8, "k": 0, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.03}
+{"arm": "small bet one deck", "bets": 3, "R": 8, "k": 1, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "small bet one deck", "bets": 3, "R": 8, "k": 2, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.05}
+{"arm": "small bet one deck", "bets": 3, "R": 8, "k": 3, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "small bet one deck", "bets": 3, "R": 8, "k": 4, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.02}
+{"arm": "smooth 1", "bets": 2, "R": 8, "k": 0, "solver": 0, "exact": [0, 0], "proved": true, "seconds": 0.03}
+{"arm": "smooth 1", "bets": 2, "R": 8, "k": 1, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "smooth 1", "bets": 2, "R": 8, "k": 2, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "smooth 1", "bets": 2, "R": 8, "k": 3, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "smooth 1", "bets": 2, "R": 8, "k": 4, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "smooth 1", "bets": 3, "R": 8, "k": 0, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "smooth 1", "bets": 3, "R": 8, "k": 1, "solver": 0, "exact": [0, 0], "proved": true, "seconds": 0.03}
+{"arm": "smooth 1", "bets": 3, "R": 8, "k": 2, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "smooth 1", "bets": 3, "R": 8, "k": 3, "solver": 0, "exact": [0, 0], "proved": true, "seconds": 0.03}
+{"arm": "smooth 1", "bets": 3, "R": 8, "k": 4, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.3", "bets": 2, "R": 8, "k": 0, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.3", "bets": 2, "R": 8, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.3", "bets": 2, "R": 8, "k": 2, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.3", "bets": 2, "R": 8, "k": 3, "solver": 0, "exact": [0, 0], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.3", "bets": 2, "R": 8, "k": 4, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.3", "bets": 3, "R": 8, "k": 0, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.3", "bets": 3, "R": 8, "k": 1, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.3", "bets": 3, "R": 8, "k": 2, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.3", "bets": 3, "R": 8, "k": 3, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.3", "bets": 3, "R": 8, "k": 4, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.1", "bets": 2, "R": 8, "k": 0, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.1", "bets": 2, "R": 8, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.1", "bets": 2, "R": 8, "k": 2, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.1", "bets": 2, "R": 8, "k": 3, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.0}
+{"arm": "smooth 0.1", "bets": 2, "R": 8, "k": 4, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.1", "bets": 3, "R": 8, "k": 0, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.1", "bets": 3, "R": 8, "k": 1, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.1", "bets": 3, "R": 8, "k": 2, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.1", "bets": 3, "R": 8, "k": 3, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.1", "bets": 3, "R": 8, "k": 4, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.03}
+{"arm": "cards 2", "bets": 2, "R": 8, "k": 0, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "cards 2", "bets": 2, "R": 8, "k": 1, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.02}
+{"arm": "cards 2", "bets": 2, "R": 8, "k": 2, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "cards 2", "bets": 2, "R": 8, "k": 3, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.02}
+{"arm": "cards 2", "bets": 2, "R": 8, "k": 4, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.02}
+{"arm": "cards 2", "bets": 3, "R": 8, "k": 0, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.03}
+{"arm": "cards 2", "bets": 3, "R": 8, "k": 1, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.03}
+{"arm": "cards 2", "bets": 3, "R": 8, "k": 2, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.02}
+{"arm": "cards 2", "bets": 3, "R": 8, "k": 3, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "cards 2", "bets": 3, "R": 8, "k": 4, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.03}
+{"arm": "cards 4", "bets": 2, "R": 8, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.02}
+{"arm": "cards 4", "bets": 2, "R": 8, "k": 1, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.02}
+{"arm": "cards 4", "bets": 2, "R": 8, "k": 2, "solver": 0, "exact": [0, 0], "proved": true, "seconds": 0.03}
+{"arm": "cards 4", "bets": 2, "R": 8, "k": 3, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.0}
+{"arm": "cards 4", "bets": 2, "R": 8, "k": 4, "solver": 8, "exact": [8, 8], "proved": true, "seconds": 0.02}
+{"arm": "cards 4", "bets": 3, "R": 8, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "cards 4", "bets": 3, "R": 8, "k": 1, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "cards 4", "bets": 3, "R": 8, "k": 2, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.03}
+{"arm": "cards 4", "bets": 3, "R": 8, "k": 3, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.02}
+{"arm": "cards 4", "bets": 3, "R": 8, "k": 4, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.03}
+{"arm": "cards 8", "bets": 2, "R": 8, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "cards 8", "bets": 2, "R": 8, "k": 1, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.0}
+{"arm": "cards 8", "bets": 2, "R": 8, "k": 2, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "cards 8", "bets": 2, "R": 8, "k": 3, "solver": 0, "exact": [0, 0], "proved": true, "seconds": 0.02}
+{"arm": "cards 8", "bets": 2, "R": 8, "k": 4, "solver": 4, "exact": [null, null], "proved": false, "seconds": 0.02}
+{"arm": "cards 8", "bets": 3, "R": 8, "k": 0, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "cards 8", "bets": 3, "R": 8, "k": 1, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "cards 8", "bets": 3, "R": 8, "k": 2, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.03}
+{"arm": "cards 8", "bets": 3, "R": 8, "k": 3, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.02}
+{"arm": "cards 8", "bets": 3, "R": 8, "k": 4, "solver": 0, "exact": [0, 0], "proved": true, "seconds": 0.03}
+{"arm": "cards 16", "bets": 2, "R": 8, "k": 0, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.0}
+{"arm": "cards 16", "bets": 2, "R": 8, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "cards 16", "bets": 2, "R": 8, "k": 2, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.02}
+{"arm": "cards 16", "bets": 2, "R": 8, "k": 3, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.02}
+{"arm": "cards 16", "bets": 2, "R": 8, "k": 4, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.02}
+{"arm": "cards 16", "bets": 3, "R": 8, "k": 0, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.03}
+{"arm": "cards 16", "bets": 3, "R": 8, "k": 1, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.02}
+{"arm": "cards 16", "bets": 3, "R": 8, "k": 2, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "cards 16", "bets": 3, "R": 8, "k": 3, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "cards 16", "bets": 3, "R": 8, "k": 4, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "independent", "bets": 2, "R": 16, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.06}
+{"arm": "independent", "bets": 2, "R": 16, "k": 1, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.05}
+{"arm": "independent", "bets": 3, "R": 16, "k": 0, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.06}
+{"arm": "independent", "bets": 3, "R": 16, "k": 1, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.06}
+{"arm": "one deck", "bets": 2, "R": 16, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.06}
+{"arm": "one deck", "bets": 2, "R": 16, "k": 1, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.05}
+{"arm": "one deck", "bets": 3, "R": 16, "k": 0, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.06}
+{"arm": "one deck", "bets": 3, "R": 16, "k": 1, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.06}
+{"arm": "small bet independent", "bets": 2, "R": 16, "k": 0, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.06}
+{"arm": "small bet independent", "bets": 2, "R": 16, "k": 1, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.05}
+{"arm": "small bet independent", "bets": 3, "R": 16, "k": 0, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.06}
+{"arm": "small bet independent", "bets": 3, "R": 16, "k": 1, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.06}
+{"arm": "small bet one deck", "bets": 2, "R": 16, "k": 0, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.06}
+{"arm": "small bet one deck", "bets": 2, "R": 16, "k": 1, "solver": 8, "exact": [8, 8], "proved": true, "seconds": 0.05}
+{"arm": "small bet one deck", "bets": 3, "R": 16, "k": 0, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.06}
+{"arm": "small bet one deck", "bets": 3, "R": 16, "k": 1, "solver": 8, "exact": [8, 8], "proved": true, "seconds": 0.08}
+{"arm": "smooth 1", "bets": 2, "R": 16, "k": 0, "solver": 0, "exact": [0, 0], "proved": true, "seconds": 0.02}
+{"arm": "smooth 1", "bets": 2, "R": 16, "k": 1, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.05}
+{"arm": "smooth 1", "bets": 3, "R": 16, "k": 0, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.05}
+{"arm": "smooth 1", "bets": 3, "R": 16, "k": 1, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.05}
+{"arm": "smooth 0.3", "bets": 2, "R": 16, "k": 0, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.3", "bets": 2, "R": 16, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.02}
+{"arm": "smooth 0.3", "bets": 3, "R": 16, "k": 0, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.06}
+{"arm": "smooth 0.3", "bets": 3, "R": 16, "k": 1, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.1", "bets": 2, "R": 16, "k": 0, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.05}
+{"arm": "smooth 0.1", "bets": 2, "R": 16, "k": 1, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.03}
+{"arm": "smooth 0.1", "bets": 3, "R": 16, "k": 0, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.06}
+{"arm": "smooth 0.1", "bets": 3, "R": 16, "k": 1, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.06}
+{"arm": "cards 2", "bets": 2, "R": 16, "k": 0, "solver": 4, "exact": [4, 4], "proved": true, "seconds": 0.03}
+{"arm": "cards 2", "bets": 2, "R": 16, "k": 1, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.05}
+{"arm": "cards 2", "bets": 3, "R": 16, "k": 0, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.05}
+{"arm": "cards 2", "bets": 3, "R": 16, "k": 1, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.06}
+{"arm": "cards 4", "bets": 2, "R": 16, "k": 0, "solver": 9, "exact": [9, 9], "proved": true, "seconds": 0.03}
+{"arm": "cards 4", "bets": 2, "R": 16, "k": 1, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.03}
+{"arm": "cards 4", "bets": 3, "R": 16, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.06}
+{"arm": "cards 4", "bets": 3, "R": 16, "k": 1, "solver": 10, "exact": [10, 10], "proved": true, "seconds": 0.05}
+{"arm": "cards 8", "bets": 2, "R": 16, "k": 0, "solver": 1, "exact": [1, 1], "proved": true, "seconds": 0.05}
+{"arm": "cards 8", "bets": 2, "R": 16, "k": 1, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.03}
+{"arm": "cards 8", "bets": 3, "R": 16, "k": 0, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.05}
+{"arm": "cards 8", "bets": 3, "R": 16, "k": 1, "solver": 3, "exact": [3, 3], "proved": true, "seconds": 0.06}
+{"arm": "cards 16", "bets": 2, "R": 16, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.02}
+{"arm": "cards 16", "bets": 2, "R": 16, "k": 1, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.05}
+{"arm": "cards 16", "bets": 3, "R": 16, "k": 0, "solver": 2, "exact": [2, 2], "proved": true, "seconds": 0.06}
+{"arm": "cards 16", "bets": 3, "R": 16, "k": 1, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.03}
+{"arm": "small bet independent", "bets": 2, "R": 16, "k": 6, "solver": 5, "exact": [5, 5], "proved": true, "seconds": 0.06}
+{"arm": "small bet independent", "bets": 3, "R": 16, "k": 6, "solver": 7, "exact": [7, 7], "proved": true, "seconds": 0.06}
+{"arm": "one deck", "bets": 2, "R": 32, "k": 0, "solver": 6, "exact": [6, 6], "proved": true, "seconds": 0.16}
+{"arm": "one deck", "bets": 3, "R": 32, "k": 0, "solver": 8, "exact": [8, 8], "proved": true, "seconds": 0.22}
+{"arm": "small bet one deck", "bets": 2, "R": 32, "k": 0, "solver": 8, "exact": [8, 8], "proved": true, "seconds": 0.16}
+{"arm": "small bet one deck", "bets": 3, "R": 32, "k": 0, "solver": 10, "exact": [10, 10], "proved": true, "seconds": 0.22}

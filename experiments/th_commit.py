@@ -3,7 +3,7 @@
     python th_commit.py docs "MESSAGE" PATH ...       pokemon-cfr-theory (documents)
     python th_commit.py lab  "MESSAGE" PATH ...       pokemon-cfr-theory/code/rust_mc_cfr-lab (code and small results)
 
-Paths are seen from the top of that worktree. A deleted file may be named, too. Refused: another branch than `theory`, a folder, a file over 5 MB, no path at all.
+Paths are seen from the top of that worktree. A deleted file may be named, too. Refused: a branch whose name does not begin with `theory`, a folder, a file over 5 MB, no path at all.
 Several helpers share the worktrees, so commits wait for each other. The repository's housekeeping is off, as other sessions use the same store. Nothing is ever pushed.
 """
 
@@ -29,7 +29,7 @@ if __name__ == "__main__":
     if len(sys.argv) < 4 or sys.argv[1] not in WHERE:
         sys.exit(__doc__)
     top, message, paths = WHERE[sys.argv[1]], sys.argv[2].strip(), [p.replace("\\", "/") for p in sys.argv[3:]]
-    if os.path.basename(TOP) != "pokemon-cfr-theory" or git(top, "branch", "--show-current") != "theory":
+    if os.path.basename(TOP) != "pokemon-cfr-theory" or not git(top, "branch", "--show-current").startswith("theory"):
         sys.exit(f"{top} isn't the theory worktree")
     for p in paths:
         full = os.path.join(top, p)
