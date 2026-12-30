@@ -1,6 +1,7 @@
 """Topic T51 of the theory branch: reads the runs by the lines of the plan (topics/theory/side-1/T51.md in the docs repository), then prints tables.
 
     python experiments/th51_read.py trial|test
+    python experiments/th51_read.py after            looked at after the lines were read (written afterwards, too): who carries the main line, and what else shows
     python experiments/th51_read.py chance           how often the lines say yes if the truth is as in the trial, and what luck alone would do
 
 A game's gain = geometric mean of the error with the draws as dealt over that with other draws, after 3 million nodes. Told: the same of the forecasts. Bands: 95%, t over games
@@ -114,9 +115,49 @@ def chance():
         print(f"{name}: main yes {np.mean(out, 0)[0]:.0%}, no {np.mean(out, 0)[1]:.0%}" + ("" if mixed else f"; S1 worth it {np.mean(out, 0)[2]:.0%}, not {np.mean(out, 0)[3]:.0%}"))
 
 
+def after(d):
+    """Seen afterwards: no line. One question asked many times, so a single band that just leaves out 1 means little"""
+    told = pd.read_csv(OUT / "th51-told-test.csv").set_index("id")
+    pick = lambda call, arm: d[(d.call == call) & (d.arm == arm) & d.dial.isna()]
+    a = pick("plain", "best")
+    groups = {"all": a.family != "", "duels": a.family == "duel", "all but duels": a.family != "duel", "all but duel-9": a.id != "duel-9", "foretold 1.5 or more": a.told >= np.log(1.5),
+              "foretold under 1.5": a.told < np.log(1.5), "no player has an open choice": a.id.map(told.open) == 0}
+    print("Main line by groups: games; found, told; found over told; how much more 'no gain' misses; closer")
+    for name, keep in groups.items():
+        b = a[keep]
+        miss = abs(b.gain - b.told)
+        print(f"  {name:28} {len(b):2}  {show(mean_band(b.gain))}  {np.exp(b.told.mean()):.2f}  {show(mean_band(b.gain - b.told))}  {show(mean_band(abs(b.gain) - miss))}  {(miss < abs(b.gain)).mean():.0%}")
+    print("Found gain by family (95%), and without each family")
+    for call, arm in (("plain", "best"), ("plain", "first"), ("today", "based"), ("today", "rough")):
+        b = pick(call, arm)
+        print(f"  {call} {arm}: " + "; ".join(f"{f} {show(mean_band(e.gain))}, without {show(mean_band(b.gain[b.family != f]))}" for f, e in b.groupby("family", sort=False)))
+    print("Share of games with found gain below 1: " + ", ".join(f"{c} {x} {(pick(c, x).gain < 0).mean():.0%}" for c, x in (("plain", "best"), ("plain", "first"), ("today", "based"), ("today", "rough"), ("today", "raw"))))
+    b = pick("today", "based").set_index("id")
+    f = pick("plain", "first").set_index("id")
+    print("The number r and the found gain (rank correlation): opening deal, plain "
+          f"{f.gain.corr(np.log(f.bound), method='spearman'):.2f}, today {b.gain.corr(np.log(told.bound_based[b.index]), method='spearman'):.2f}; r of 2 and more: today's gain "
+          f"{show(mean_band(b.gain[told.bound_based[b.index] >= 2]))} ({(told.bound_based[b.index] >= 2).sum()} games), under 2: {show(mean_band(b.gain[told.bound_based[b.index] < 2]))}")
+    print(f"Opening deal: found gain over the root of r, largest {np.exp((f.gain - np.log(f.bound) / 2).max()):.2f}; worked out only: opponent's moves drawn otherwise, too, error x {np.exp(np.log(told.moves).mean()):.2f}, "
+          f"draws of its own for each player x {np.exp(np.log(told.own).mean()):.2f}")
+    e = d[d.dial.notna()]
+    for call, arm in (("plain", "best"), ("today", "based")):
+        for see, x in e[(e.call == call) & (e.arm == arm)].groupby("family", sort=False):
+            r = linregress(x.told, x.gain)
+            h = student.ppf(0.975, len(x) - 2) * r.stderr
+            print(f"Built, {call} {arm}, {see} sees the card: power {r.slope:.2f} ({r.slope - h:.2f} to {r.slope + h:.2f}), found over told {show(mean_band(x.gain - x.told))}; largest found gain over the root of r "
+                  f"{np.exp((x.gain - np.log(x.bound) / 2).max()):.2f}")
+
+    for name, see, dials in (("not seen by both, width 1.5 or more", ("nobody", "one"), (1.5, 2.25)), ("not seen by both, width up to 0.75", ("nobody", "one"), (0.0, 0.75)),
+                             ("seen by both, width 1.5 or more", ("both",), (1.5, 2.25)), ("seen by both, width up to 0.75", ("both",), (0.0, 0.75))):
+        x = e[(e.call == "today") & e.family.isin(see) & e.dial.isin(dials)]
+        print(f"Built, today's call, card {name} ({x.id.nunique()} games): " + ", ".join(f"{arm} {show(mean_band(x.gain[x.arm == arm]))}" for arm in ("raw", "based")))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "chance":
         sys.exit(chance())
+    if sys.argv[1] == "after":
+        sys.exit(after(table("test")))
     data = table(sys.argv[1])
     lines(data)
     tables(data)
