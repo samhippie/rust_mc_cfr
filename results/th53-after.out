@@ -1,0 +1,24 @@
+today: lean over always apart, mean over the dial, by look: 0.48 (0.40 to 0.57), 0.61 (0.49 to 0.77), 0.65 (0.51 to 0.83); over always joined: 0.95 (0.88 to 1.02), 0.45 (0.33 to 0.61), 0.13 (0.07 to 0.23)
+  at 6000: the arm that was better at 600, over the better one: 1.45 (1.24 to 1.69), worst cell 15.3; lean 0.96 (0.86 to 1.07), worst cell 3.3
+  at 60000: the arm that was better at 6000, over the better one: 1.14 (1.05 to 1.24), worst cell 18.5; lean 0.96 (0.84 to 1.09), worst cell 3.9
+  cells above 1.8: 7 of 288: 3.9 g00 cards3x2-1030000 dial 0.03 at 60000; 3.3 g00 cards3x2-1030000 dial 0.1 at 6000; 2.8 g09 cards3x3-1030009 dial 0.03 at 60000; 2.5 g11 cards5x3-1030011 dial 0.03 at 60000; 2.3 g09 cards3x3-1030009 dial 0.03 at 6000; 1.9 g02 cards5x2-1030002 dial 0.03 at 60000; 1.8 g20 leduc:rounds=1:ranks=4:cap=1:suits=1+skew:1:1030068 dial 0.03 at 600
+  lean better than both by over 1.2 times in 18% of the cells, worse than the better one by over 1.2 times in 15%
+plain: lean over always apart, mean over the dial, by look: 0.50 (0.42 to 0.61), 0.53 (0.44 to 0.63), 0.61 (0.50 to 0.74); over always joined: 1.06 (1.00 to 1.13), 0.78 (0.68 to 0.89), 0.43 (0.32 to 0.56)
+  at 6000: the arm that was better at 600, over the better one: 1.12 (1.05 to 1.19), worst cell 4.8; lean 0.98 (0.92 to 1.05), worst cell 1.7
+  at 60000: the arm that was better at 6000, over the better one: 1.14 (1.08 to 1.21), worst cell 4.1; lean 0.95 (0.88 to 1.02), worst cell 1.8
+  cells above 1.8: 1 of 288: 1.8 g08 cards5x2-1030008 dial 0.1 at 60000
+  lean better than both by over 1.2 times in 21% of the cells, worse than the better one by over 1.2 times in 21%
+useless, 16 signals, no rotation (7 games): own error grew 11.0 times, the other's 1.3; told over found own 1.40, other's 1.56; the other's grew more in 0
+useless, 16 signals, with rotation (17 games): own error grew 1.7 times, the other's 1.8; told over found own 1.36, other's 1.25; the other's grew more in 9
+useless, 64 signals, no rotation (7 games): own error grew 39.1 times, the other's 1.9; told over found own 1.30, other's 1.48; the other's grew more in 0
+useless, 64 signals, with rotation (17 games): own error grew 3.3 times, the other's 3.0; told over found own 1.33, other's 1.14; the other's grew more in 9
+own error, correlation of the logarithms told and found: 0.89; of the growth 0.95
+other error, correlation of the logarithms told and found: 0.90; of the growth 0.30
+seconds: one arm at a time, 4 runs of 60,000 traversals, 16 signals, dial 0.1
+  cards5x3-1030005 plain: lean takes 1.20 times apart's time
+  cards5x3-1030005 today: lean takes 1.18 times apart's time
+  duel:seed=1030016 plain: lean takes 1.16 times apart's time
+  duel:seed=1030016 today: lean takes 1.19 times apart's time
+  leduc:rounds=1:ranks=3:cap=2:suits=2+skew:1:1030021 plain: lean takes 1.20 times apart's time
+  leduc:rounds=1:ranks=3:cap=2:suits=2+skew:1:1030021 today: lean takes 1.24 times apart's time
+th_slot: exit 0, 12.0 core-seconds, 13.0 s, 132 MB, slot 0
