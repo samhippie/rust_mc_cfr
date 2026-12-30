@@ -88,7 +88,7 @@ def _append_jsonl(path: Path, rows):
             f.write(json.dumps(r) + "\n")
 
 
-def run_t11a_batch(cohort: str, seeds, eps_list, horizon: int):
+def run_t11a_batch(cohort: str, seeds, eps_list, horizon: int, stop_below=None):
     """Run all (seed, eps) D_neither_two_stage jobs via a tiny inline Python driver inside one th_slot.py call."""
     out = HOME / f"t11a_{cohort}.jsonl"
     done = _load_jsonl(out, lambda r: (r["seed"], round(float(r["eps"]), 12), r["horizon"]))
@@ -116,6 +116,7 @@ def run_t11a_batch(cohort: str, seeds, eps_list, horizon: int):
     man_file.write_text(json.dumps(manifest), encoding="utf-8")
 
     # Run all th09_exact.exe invocations sequentially inside ONE th_slot.py slot (fast, minimal overhead)
+    sb_args = f"['--stop-below', '{stop_below}']" if stop_below is not None else "[]"
     driver = HOME / f"driver_{cohort}.py"
     driver.write_text(f"""import json, subprocess, sys
 manifest = json.load(open({str(man_file)!r}))
@@ -123,15 +124,16 @@ exe = {str(TH09_EXE)!r}
 out = {str(out)!r}
 horizon = {horizon}
 cohort = {cohort!r}
+sb_args = {sb_args}
 with open(out, 'a', encoding='utf-8', newline='\\n') as f:
     for idx, (seed, eps, tb, nnodes, ninfo, rng) in enumerate(manifest, 1):
-        p = subprocess.run([exe, 'pdcfr+', tb, str(horizon), '--deltas', '0.1,0.01,1e-3,1e-4', '--print-nc'],
+        p = subprocess.run([exe, 'pdcfr+', tb, str(horizon), '--deltas', '0.1,0.01,1e-3,1e-4', '--print-nc'] + sb_args,
                            capture_output=True, text=True, check=True)
         rec = json.loads(p.stdout.strip())
-        rec.update(cohort=cohort, used=(cohort != 'fresh'), seed=seed, eps=eps, nodes=nnodes, infosets=ninfo, range=rng)
+        rec.update(cohort=cohort, used=(cohort != 'fresh'), seed=seed, eps=eps, nodes=nnodes, infosets=ninfo, range=rng, stop_below={stop_below!r})
         f.write(json.dumps(rec) + '\\n')
         f.flush()
-        print(f"[{{idx}}/{{len(manifest)}}] {{cohort}} seed={{seed}} eps={{eps:.4g}} w01={{rec['wait_last'][1]}} cens={{rec['cens_last'][1]}} burst={{rec['max_burst_last']:.3e}}@{{rec['max_burst_step']}} ms={{rec['elapsed_ms']:.0f}}", flush=True)
+        print(f"[{{idx}}/{{len(manifest)}}] {{cohort}} seed={{seed}} eps={{eps:.4g}} steps={{rec['steps']}} w01={{rec['wait_last'][1]}} cens={{rec['cens_last'][1]}} burst={{rec['max_burst_last']:.3e}}@{{rec['max_burst_step']}} ms={{rec['elapsed_ms']:.0f}}", flush=True)
 """, encoding="utf-8")
 
     stdout, _stderr, core_s = _run_slot([PY, str(driver)], most=600, gb=6)
@@ -217,11 +219,11 @@ if __name__ == "__main__":
     if cmd == "bench":
         run_bench()
     elif cmd == "t11a-used":
-        run_t11a_batch("used", M11.T11A_USED_SEEDS, M11.T11A_EPS, M11.T11A_HORIZON)
+        run_t11a_batch("used", M11.T11A_USED_SEEDS, M11.T11A_EPS, M11.T11A_HORIZON, stop_below=1e-6)
     elif cmd == "t11a-d9":
-        run_t11a_batch("used_d9", [17009], [1e-3], M11.T11A_HORIZON)
+        run_t11a_batch("used_d9", [17009], [0.1, 10.0 ** -1.5, 0.01, 1e-3], M11.T11A_HORIZON, stop_below=None)
     elif cmd == "t11a-fresh":
-        run_t11a_batch("fresh", M11.T11A_FRESH_SEEDS, M11.T11A_EPS, M11.T11A_HORIZON)
+        run_t11a_batch("fresh", M11.T11A_FRESH_SEEDS, M11.T11A_EPS, M11.T11A_HORIZON, stop_below=1e-7)
     elif cmd == "t11b-gapb":
         run_t11b_gapb()
     elif cmd == "t11b-p2-50m":
