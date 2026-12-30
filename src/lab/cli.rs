@@ -56,7 +56,13 @@ lab run options:
                    /rollback:R goes back to the regrets before a restart if the run
                    then goes R times the last stretch between restarts without one.
                    /cap:K allows at most K restarts; /warmup:N makes no checks before
-                   iteration N. /trigger:bound restarts without
+                   iteration N. With full passes, /freecheck[:every] scores nothing:
+                   the run's own regrets since the restart tell the average's exact
+                   NashConv, the last passes' and an extrapolation's, by a walk over
+                   the infosets. Checks no longer count in --steps; the average is
+                   judged before /sparse cuts it, and an extrapolation that a cut or
+                   a weight below 0 changes is passed over. With :every, a check
+                   after every iteration. /trigger:bound restarts without
                    checks when the regret bound falls to F times its value at the last
                    restart, /trigger:double[:N] after N (10) iterations and then twice
                    the last stretch. /rescale scales each infoset's regret sum at a
