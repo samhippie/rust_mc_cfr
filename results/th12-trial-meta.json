@@ -1,0 +1,91 @@
+{
+  "tag": "trial",
+  "seed_start": 965900,
+  "seed_end": 965999,
+  "n_per_cell": 2,
+  "passes": 5000,
+  "conv_tol": 0.001,
+  "strict_tol": 0.0001,
+  "arms": [
+    {
+      "name": "half_r0",
+      "init_mode": "r0",
+      "s0_mult": 0.0,
+      "s1_mult": 0.0,
+      "rule_lab": "dcfr:-:-:2.0+/predict/guess:cur:1:0.5"
+    },
+    {
+      "name": "cfrplus_r0",
+      "init_mode": "r0",
+      "s0_mult": 0.0,
+      "s1_mult": 0.0,
+      "rule_lab": "dcfr:-:-:1.0+"
+    },
+    {
+      "name": "dcfr_r0",
+      "init_mode": "r0",
+      "s0_mult": 0.0,
+      "s1_mult": 0.0,
+      "rule_lab": "dcfr:1.5:0.0:2.0"
+    },
+    {
+      "name": "lcfr_r0",
+      "init_mode": "r0",
+      "s0_mult": 0.0,
+      "s1_mult": 0.0,
+      "rule_lab": "dcfr:1.0:-:1.0+"
+    },
+    {
+      "name": "half_tiny_025",
+      "init_mode": "tiny",
+      "s0_mult": 1e-05,
+      "s1_mult": 4e-05,
+      "rule_lab": "dcfr:-:-:2.0+/predict/guess:cur:1:0.5"
+    },
+    {
+      "name": "half_tiny_400",
+      "init_mode": "tiny",
+      "s0_mult": 4e-05,
+      "s1_mult": 1e-05,
+      "rule_lab": "dcfr:-:-:2.0+/predict/guess:cur:1:0.5"
+    }
+  ],
+  "n_games": 7,
+  "n_runs": 42,
+  "n_pairs": 63,
+  "dedup_meta": {
+    "max_nodes": 600,
+    "pool_ok": 200,
+    "pool_skipped_size": 320,
+    "pool_fail": 0,
+    "th_pool_used_ok": 537,
+    "th_pool_used_skipped_size": 805,
+    "th_pool_used_fail": 0,
+    "wiki_ok": 13,
+    "wiki_skipped_size": 70,
+    "wiki_skip": 9,
+    "unique_numbers": 700,
+    "base_source": "F:\\claude-hdd-scratch\\theory\\T10\\dedup_index.json",
+    "t10_main_added": 72,
+    "t10_trial_added": 10,
+    "unique_numbers_total": 781
+  },
+  "draw_stats": {
+    "tried": 54,
+    "dup_skipped": 6,
+    "too_large": 29,
+    "unique_polytope_skipped": 9,
+    "inactive_2stage_skipped": 0,
+    "solve_fail": 0,
+    "box_tiny_skipped": 0,
+    "cell_full_skipped": 3,
+    "accepted": 7,
+    "counts": {
+      "two_stage_norot": 2,
+      "two_stage_rot": 2,
+      "natural_norot": 2,
+      "natural_rot": 1
+    }
+  },
+  "wall_s": 17.67
+}
