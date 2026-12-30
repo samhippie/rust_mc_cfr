@@ -4183,15 +4183,19 @@ impl<'g> Solver<'g> {
         }
         if (every || state.count >= state.next_check) && state.gap > state.floor {
             state.next_check = (state.count + 1).max((state.count as f64 * growth) as u64);
-            let mut current = vec![];
-            self.current_strategy(&mut current);
-            // without the actions the run has dropped, and whether there were any
+            // cuts the actions the run has dropped, and says whether there were any. Only a
+            // candidate that is good enough is worth it: the coming strategy costs more than
+            // the readings
             let cut = |target: &mut [f64]| {
                 let mut any = false;
-                for (x, &now) in target.iter_mut().zip(&current) {
-                    if sparse && now <= 0.0 && *x > 0.0 {
-                        *x = 0.0;
-                        any = true;
+                if sparse {
+                    let mut current = vec![];
+                    self.current_strategy(&mut current);
+                    for (x, &now) in target.iter_mut().zip(&current) {
+                        if now <= 0.0 && *x > 0.0 {
+                            *x = 0.0;
+                            any = true;
+                        }
                     }
                 }
                 any
@@ -4211,7 +4215,7 @@ impl<'g> Solver<'g> {
                 && let Some((mut target, weights, inside)) = state.snapshots.extrapolated_with_weights()
             {
                 spread = weights.iter().map(|c| c.abs()).sum();
-                if inside && !cut(&mut target) {
+                if inside {
                     let mut regrets = vec![0.0; target.len()];
                     for (snapshot, &c) in state.free.snapshots.iter().zip(&weights) {
                         for (sum, &r) in regrets.iter_mut().zip(snapshot) {
@@ -4220,8 +4224,12 @@ impl<'g> Solver<'g> {
                     }
                     extrapolated = state.free.nash_conv(g, &regrets, &target);
                     if extrapolated <= need && found.as_ref().is_none_or(|f| extrapolated < f.0) {
-                        let answer = self.shares(&target);
-                        found = Some((extrapolated, target, answer, 1));
+                        if cut(&mut target) {
+                            extrapolated = f64::NAN;
+                        } else {
+                            let answer = self.shares(&target);
+                            found = Some((extrapolated, target, answer, 1));
+                        }
                     }
                 }
             }
