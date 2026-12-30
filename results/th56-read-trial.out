@@ -1,0 +1,73 @@
+
+today: 18 games, 324 readings
+   0.1 visits: miss 1.17, within 1.5  91%, reading over error 1.05 (0.89 to 1.39), furthest 0.61 and 9.33, error 1.1e+00
+   0.3 visits: miss 1.14, within 1.5  91%, reading over error 0.99 (0.87 to 1.19), furthest 0.63 and 5.32, error 1.0e+00
+     1 visits: miss 1.15, within 1.5  89%, reading over error 0.93 (0.86 to 1.04), furthest 0.49 and 2.18, error 6.5e-01
+     3 visits: miss 1.11, within 1.5  93%, reading over error 0.86 (0.80 to 0.91), furthest 0.51 and 1.08, error 3.4e-01
+    10 visits: miss 1.08, within 1.5  94%, reading over error 0.90 (0.85 to 0.94), furthest 0.51 and 1.41, error 1.1e-01
+    30 visits: miss 1.08, within 1.5  98%, reading over error 0.90 (0.87 to 0.93), furthest 0.57 and 1.06, error 3.8e-02
+  size of the sums x factor                 : misses by 1.50 (1.24 to 1.90) times as much as the reading. Its miss by look 1.48 1.43 1.36 1.53 1.61 1.60
+  usual bound x factor                      : misses by 1.44 (1.19 to 1.83) times as much as the reading. Its miss by look 1.49 1.39 1.42 1.47 1.39 1.46
+  online gap (known)                        : misses by 1.33 (1.16 to 1.57) times as much as the reading. Its miss by look 1.31 1.31 1.26 1.23 1.20 1.27
+  halves doubled                            : misses by 1.05 (1.01 to 1.10) times as much as the reading. Its miss by look 1.20 1.17 1.14 1.16 1.20 1.16
+  fresh samples, as told                    : misses by 1.08 (1.01 to 1.17) times as much as the reading. Its miss by look 1.23 1.22 1.21 1.15 1.10 1.09
+  fresh samples, mean of told and crosswise : misses by 1.02 (0.99 to 1.06) times as much as the reading. Its miss by look 1.12 1.13 1.11 1.12 1.11 1.09
+  within 1.5 times: 92.6% of all. LINE: yes
+
+ci: 18 games, 324 readings
+   0.1 visits: miss 1.22, within 1.5  81%, reading over error 0.98 (0.82 to 1.29), furthest 0.48 and 8.97, error 1.2e+00
+   0.3 visits: miss 1.21, within 1.5  83%, reading over error 0.94 (0.82 to 1.16), furthest 0.51 and 5.56, error 1.1e+00
+     1 visits: miss 1.19, within 1.5  85%, reading over error 0.90 (0.82 to 1.02), furthest 0.62 and 2.27, error 7.5e-01
+     3 visits: miss 1.20, within 1.5  87%, reading over error 0.82 (0.78 to 0.87), furthest 0.52 and 1.07, error 3.9e-01
+    10 visits: miss 1.21, within 1.5  93%, reading over error 0.84 (0.79 to 0.88), furthest 0.54 and 1.27, error 1.6e-01
+    30 visits: miss 1.16, within 1.5  96%, reading over error 0.84 (0.80 to 0.88), furthest 0.48 and 1.14, error 5.7e-02
+  size of the sums x factor                 : misses by 1.45 (1.19 to 1.85) times as much as the reading. Its miss by look 1.40 1.39 1.46 1.64 1.81 1.61
+  usual bound x factor                      : misses by 1.40 (1.14 to 1.80) times as much as the reading. Its miss by look 1.37 1.36 1.40 1.57 1.54 1.62
+  online gap (known)                        : misses by 1.21 (1.01 to 1.61) times as much as the reading. Its miss by look 1.30 1.26 1.26 1.16 1.18 1.20
+  halves doubled                            : misses by 0.97 (0.92 to 1.03) times as much as the reading. Its miss by look 1.14 1.14 1.11 1.14 1.14 1.12
+  within 1.5 times: 87.7% of all. LINE: undecided
+
+es: 18 games, 324 readings
+   0.1 visits: miss 1.29, within 1.5  72%, reading over error 1.13 (0.91 to 1.55), furthest 0.31 and 11.99, error 1.6e+00
+   0.3 visits: miss 1.27, within 1.5  78%, reading over error 0.96 (0.80 to 1.27), furthest 0.37 and 6.64, error 1.3e+00
+     1 visits: miss 1.24, within 1.5  81%, reading over error 0.89 (0.78 to 1.08), furthest 0.51 and 4.04, error 8.4e-01
+     3 visits: miss 1.22, within 1.5  80%, reading over error 0.83 (0.75 to 0.95), furthest 0.33 and 2.34, error 4.8e-01
+    10 visits: miss 1.22, within 1.5  78%, reading over error 0.80 (0.73 to 0.88), furthest 0.37 and 1.51, error 2.2e-01
+    30 visits: miss 1.18, within 1.5  85%, reading over error 0.83 (0.76 to 0.89), furthest 0.45 and 1.45, error 9.8e-02
+  size of the sums x factor                 : misses by 1.36 (1.13 to 1.69) times as much as the reading. Its miss by look 1.59 1.57 1.45 1.54 1.62 1.64
+  usual bound x factor                      : misses by 1.32 (1.10 to 1.62) times as much as the reading. Its miss by look 1.51 1.48 1.43 1.50 1.62 1.54
+  online gap (known)                        : misses by 1.36 (1.12 to 1.73) times as much as the reading. Its miss by look 1.60 1.40 1.27 1.20 1.19 1.31
+  halves doubled                            : misses by 0.98 (0.93 to 1.05) times as much as the reading. Its miss by look 1.31 1.23 1.12 1.13 1.15 1.15
+  within 1.5 times: 79.0% of all. LINE: undecided
+
+Band, today: the error lies between 0.80 and 1.5 times the reading in 90.7% (below 4.6%, above 4.6%), by look 85% 89% 87% 93% 93% 98%. LINE: yes
+Rare huge losses, today: 3 games, miss by look 1.13 1.12 1.07 1.14 1.06 1.17, within 2 times 100%, lowest 0.69, highest 1.23. LINE: yes
+Rare huge losses, ci: 3 games, miss by look 1.12 1.11 1.10 1.08 1.16 1.14, within 2 times 100%, lowest 0.67, highest 1.26
+Rare huge losses, es: 3 games, miss by look 1.09 1.08 1.03 1.08 1.07 1.09, within 2 times 100%, lowest 0.63, highest 1.23
+
+The sign. Independent draws, 3 to 30 visits, reading over error 0.83 (0.80 to 0.86). LINE: yes
+Fresh samples of plays that stand still, over error 1.27 (1.13 to 1.51). LINE: yes
+Halves doubled, independent draws, 3 to 30 visits, over error 1.04 (0.97 to 1.11). LINE: yes
+At 30 visits, today's reading over error over that of independent draws 1.07 (1.02 to 1.12). LINE: yes
+  reads its error, today: yes
+  reads its error, ci: undecided
+  reads its error, es: undecided
+  band: yes
+  rare: yes
+  too low once the learner answers: yes
+  too high where nobody learns: yes
+  half the draws, doubled, read right: yes
+  even draws read better late: yes
+
+Without a line: large and huge trees below a tenth of a visit, and the huge ones, today's call
+  large  0.01 visits: reading over error 1.06 1.06 1.10, error 3.8e+00
+  large  0.03 visits: reading over error 1.06 0.86 0.99, error 3.4e+00
+  today, 0.1 visits, reading over error by family: duel 1.79, goofspiel 1.05, leduc 0.94, liars-dice 0.86, signal 0.90
+  today, 3 to 30 visits, reading over error by family: duel 0.79, goofspiel 0.96, leduc 0.87, liars-dice 0.88, signal 0.91
+  ci, 0.1 visits, reading over error by family: duel 1.70, goofspiel 0.98, leduc 0.79, liars-dice 0.82, signal 0.91
+  ci, 3 to 30 visits, reading over error by family: duel 0.83, goofspiel 0.90, leduc 0.83, liars-dice 0.79, signal 0.80
+Seconds, today, at 30 visits (medians over runs): the run so far, one reading, one exact scoring, fresh samples
+  signal:seed=1118662                                              107731 nodes    1440 places     0.069 0.000027 0.00074 0.069
+  leduc:suits=4:table=1118662                                      100981 nodes     288 places     0.068 0.000002 0.00052 0.072
+  goofspiel:5:info=winners+dup:1:0.5:1118661                       386399 nodes   18520 places     0.182 0.000213 0.00361 0.177
+left out, as the error had fallen below 1e-9 of its first value: 0 of 1188 readings

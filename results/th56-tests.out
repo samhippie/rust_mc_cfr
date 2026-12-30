@@ -1,0 +1,61 @@
+leduc:cap=1                                  today     400 traversals, nodes 5756 (lab 5756), error 1.1325902080e+00 (lab 1.1325902077e+00), off by 3e-10
+leduc:cap=1                                  today    4000 traversals, nodes 57788 (lab 57788), error 2.0479720090e-01 (lab 2.0479720138e-01), off by 2e-09
+leduc:cap=1                                  today   40000 traversals, nodes 596218 (lab 596218), error 2.3650788350e-02 (lab 2.3650788375e-02), off by 1e-09
+leduc:cap=1                                  ci        400 traversals, nodes 5954 (lab 5954), error 1.5059326520e+00 (lab 1.5059326519e+00), off by 4e-11
+leduc:cap=1                                  ci       4000 traversals, nodes 58023 (lab 58023), error 2.0986214880e-01 (lab 2.0986214880e-01), off by 2e-11
+leduc:cap=1                                  ci      40000 traversals, nodes 586663 (lab 586663), error 6.4896162400e-02 (lab 6.4896162379e-02), off by 3e-10
+leduc:cap=1                                  es        400 traversals, nodes 5760 (lab 5760), error 1.5587913420e+00 (lab 1.5587913415e+00), off by 3e-10
+leduc:cap=1                                  es       4000 traversals, nodes 55664 (lab 55664), error 3.4048193100e-01 (lab 3.4048193150e-01), off by 1e-09
+leduc:cap=1                                  es      40000 traversals, nodes 580746 (lab 580746), error 1.1049579150e-01 (lab 1.1049579149e-01), off by 8e-11
+liars-dice:sides=3:dice=1-1                  today     400 traversals, nodes 7609 (lab 7609), error 2.2192372950e-01 (lab 2.2192372960e-01), off by 4e-10
+liars-dice:sides=3:dice=1-1                  today    4000 traversals, nodes 70538 (lab 70538), error 1.5896661020e-02 (lab 1.5896661028e-02), off by 5e-10
+liars-dice:sides=3:dice=1-1                  today   40000 traversals, nodes 697330 (lab 697330), error 2.2718420200e-04 (lab 2.2718420140e-04), off by 3e-09
+liars-dice:sides=3:dice=1-1                  ci        400 traversals, nodes 7763 (lab 7763), error 3.7590422100e-01 (lab 3.7590422130e-01), off by 8e-10
+liars-dice:sides=3:dice=1-1                  ci       4000 traversals, nodes 73256 (lab 73256), error 5.5365273900e-02 (lab 5.5365273851e-02), off by 9e-10
+liars-dice:sides=3:dice=1-1                  ci      40000 traversals, nodes 721726 (lab 721726), error 3.2306133800e-03 (lab 3.2306133785e-03), off by 5e-10
+liars-dice:sides=3:dice=1-1                  es        400 traversals, nodes 8539 (lab 8539), error 4.7318772500e-01 (lab 4.7318772537e-01), off by 8e-10
+liars-dice:sides=3:dice=1-1                  es       4000 traversals, nodes 76551 (lab 76551), error 9.3415128900e-02 (lab 9.3415128938e-02), off by 4e-10
+liars-dice:sides=3:dice=1-1                  es      40000 traversals, nodes 692657 (lab 692657), error 9.1167928800e-03 (lab 9.1167928723e-03), off by 8e-10
+goofspiel:4:info=winners+mistake:30:0.5:254  today     400 traversals, nodes 71839 (lab 71839), error 4.9669821300e+00 (lab 4.9669821350e+00), off by 1e-09
+goofspiel:4:info=winners+mistake:30:0.5:254  today    4000 traversals, nodes 717422 (lab 717422), error 3.6581396900e-01 (lab 3.6581396923e-01), off by 6e-10
+goofspiel:4:info=winners+mistake:30:0.5:254  today   40000 traversals, nodes 7151321 (lab 7151321), error 7.9781152800e-03 (lab 7.9781152805e-03), off by 6e-11
+goofspiel:4:info=winners+mistake:30:0.5:254  ci        400 traversals, nodes 71613 (lab 71613), error 6.8548607900e+00 (lab 6.8548607908e+00), off by 1e-10
+goofspiel:4:info=winners+mistake:30:0.5:254  ci       4000 traversals, nodes 714305 (lab 714305), error 5.1334215500e-01 (lab 5.1334215568e-01), off by 1e-09
+goofspiel:4:info=winners+mistake:30:0.5:254  ci      40000 traversals, nodes 7130166 (lab 7130166), error 2.3434376980e-02 (lab 2.3434377000e-02), off by 8e-10
+goofspiel:4:info=winners+mistake:30:0.5:254  es        400 traversals, nodes 71474 (lab 71474), error 4.4218566400e+00 (lab 4.4218566365e+00), off by 8e-10
+goofspiel:4:info=winners+mistake:30:0.5:254  es       4000 traversals, nodes 714726 (lab 714726), error 4.2436579500e-01 (lab 4.2436579553e-01), off by 1e-09
+goofspiel:4:info=winners+mistake:30:0.5:254  es      40000 traversals, nodes 7154037 (lab 7154037), error 4.7847258500e-02 (lab 4.7847258422e-02), off by 2e-09
+worst relative difference 2.6e-09
+leduc:cap=1                                  half prediction, pass  10: average 2.616675800e-01 (lab 2.616675800e-01)
+leduc:cap=1                                  half prediction, pass  50: average 2.177391804e-02 (lab 2.177391804e-02)
+leduc:cap=1                                  half prediction, pass 200: average 3.966061993e-03 (lab 3.966061993e-03)
+liars-dice:sides=3:dice=1-1                  half prediction, pass  10: average 5.199479684e-02 (lab 5.199479684e-02)
+liars-dice:sides=3:dice=1-1                  half prediction, pass  50: average 4.597643443e-06 (lab 4.597643443e-06)
+liars-dice:sides=3:dice=1-1                  half prediction, pass 200: average 1.173269717e-09 (lab 1.173269841e-09)
+goofspiel:4:info=winners+mistake:30:0.5:254  half prediction, pass  10: average 1.223107031e+00 (lab 1.223107031e+00)
+goofspiel:4:info=winners+mistake:30:0.5:254  half prediction, pass  50: average 7.736728020e-02 (lab 7.736728020e-02)
+goofspiel:4:info=winners+mistake:30:0.5:254  half prediction, pass 200: average 3.538070715e-04 (lab 3.538070715e-04)
+leduc:cap=1                                  none     2.1076621430e+00 read 2.1076621430e+00 | 3.0971838400e-01 read 3.0971838400e-01 | 3.7655954500e-02 read 3.7655954500e-02 | 6.2318615900e-03 read 6.2318615900e-03
+leduc:cap=1                                  none+pl  2.1076621430e+00 read 2.1076621430e+00 | 3.0971838400e-01 read 3.0971838400e-01 | 4.1248377700e-02 read 4.1248377700e-02 | 1.2515803800e-02 read 1.2515803800e-02
+leduc:cap=1                                  full, pass    1: lab's average 2.483333e+00, average as met 2.233333333333e+00 read 2.233333333333e+00 | last play 2.233333333333e+00 read 2.233333333333e+00
+leduc:cap=1                                  full, pass   10: lab's average 2.616676e-01, average as met 2.323700983676e-01 read 2.323700983676e-01 | last play 4.781937702913e-01 read 4.781937702913e-01
+leduc:cap=1                                  full, pass  100: lab's average 1.076072e-02, average as met 1.096429863120e-02 read 1.096429863120e-02 | last play 2.208336525539e-02 read 2.208336525539e-02
+leduc:cap=1                                  full, pass 1000: lab's average 3.074882e-04, average as met 3.076332388479e-04 read 3.076332388480e-04 | last play 4.905020673918e-03 read 4.905020673918e-03
+liars-dice:sides=3:dice=1-1                  none     5.5213784400e-01 read 5.5213784400e-01 | 5.5006234900e-02 read 5.5006234900e-02 | 3.6670823200e-03 read 3.6670823200e-03 | 2.0002267200e-04 read 2.0002267200e-04
+liars-dice:sides=3:dice=1-1                  none+pl  5.5213784400e-01 read 5.5213784400e-01 | 5.5006234900e-02 read 5.5006234900e-02 | 5.5006234800e-03 read 5.5006234800e-03 | 1.1001246970e-03 read 1.1001246970e-03
+liars-dice:sides=3:dice=1-1                  full, pass    1: lab's average 1.111111e+00, average as met 7.603265133051e-01 read 7.603265133051e-01 | last play 7.603265133051e-01 read 7.603265133051e-01
+liars-dice:sides=3:dice=1-1                  full, pass   10: lab's average 5.199480e-02, average as met 3.155548253608e-02 read 3.155548253608e-02 | last play 7.687839592229e-03 read 7.687839592229e-03
+liars-dice:sides=3:dice=1-1                  full, pass  100: lab's average 7.398234e-08, average as met 4.086492107203e-08 read 4.086492109369e-08 | last play -1.387778780781e-17 read 4.675590424161e-18
+liars-dice:sides=3:dice=1-1                  full, pass 1000: lab's average 7.606415e-14, average as met 4.209133042110e-14 read 4.197402962055e-14 | last play -5.551115123126e-17 read 1.770391039681e-17
+goofspiel:4:info=winners+mistake:30:0.5:254  none     1.7349232900e+01 read 1.7349232900e+01 | 2.3070387810e+00 read 2.3070387810e+00 | 1.6276053720e-01 read 1.6276053720e-01 | 2.3305043360e-02 read 2.3305043360e-02
+goofspiel:4:info=winners+mistake:30:0.5:254  none+pl  1.7349232900e+01 read 1.7349232900e+01 | 2.3070387810e+00 read 2.3070387810e+00 | 2.4730347240e-01 read 2.4730347240e-01 | 5.2913090900e-02 read 5.2913090900e-02
+goofspiel:4:info=winners+mistake:30:0.5:254  full, pass    1: lab's average 3.934583e+01, average as met 2.206629320086e+01 read 2.206629320086e+01 | last play 2.206629320086e+01 read 2.206629320086e+01
+goofspiel:4:info=winners+mistake:30:0.5:254  full, pass   10: lab's average 1.223107e+00, average as met 1.203596206748e+00 read 1.203596206748e+00 | last play 1.316103648433e+00 read 1.316103648433e+00
+goofspiel:4:info=winners+mistake:30:0.5:254  full, pass  100: lab's average 5.170762e-03, average as met 4.890575664613e-03 read 4.890575664613e-03 | last play 1.579070893081e-02 read 1.579070893081e-02
+goofspiel:4:info=winners+mistake:30:0.5:254  full, pass 1000: lab's average 3.626568e-09, average as met 3.490441392954e-09 read 3.490441432544e-09 | last play 2.887520805794e-09 read 2.887520812841e-09
+leduc:cap=1                                  fresh samples over the truth: as told 1.146 +- 0.040, crosswise 0.717 +- 0.051
+liars-dice:sides=3:dice=1-1                  fresh samples over the truth: as told 1.071 +- 0.020, crosswise 0.809 +- 0.036
+goofspiel:4:info=winners+mistake:30:0.5:254  fresh samples over the truth: as told 1.021 +- 0.010, crosswise 0.928 +- 0.024
+planted: low by 0.05, spread 0.12: typical miss 1.089 (for a normal log about 1.084), line yes (wanted yes); all: {'reads its error, today': 'yes', 'reads its error, ci': 'yes', 'reads its error, es': 'yes', 'band': 'yes', 'rare': 'yes', 'too low once the learner answers': 'yes', 'too high where nobody learns': 'yes', 'half the draws, doubled, read right': 'yes', 'even draws read better late': 'undecided'}
+planted: low by 0.05, spread 0.3: typical miss 1.249 (for a normal log about 1.224), line undecided (wanted undecided); all: {'reads its error, today': 'undecided', 'reads its error, ci': 'undecided', 'reads its error, es': 'undecided', 'band': 'no', 'rare': 'yes', 'too low once the learner answers': 'yes', 'too high where nobody learns': 'yes', 'half the draws, doubled, read right': 'yes', 'even draws read better late': 'undecided'}
+planted: low by 0.05, spread 0.9: typical miss 1.857 (for a normal log about 1.835), line no (wanted no); all: {'reads its error, today': 'no', 'reads its error, ci': 'no', 'reads its error, es': 'no', 'band': 'no', 'rare': 'no', 'too low once the learner answers': 'no', 'too high where nobody learns': 'yes', 'half the draws, doubled, read right': 'yes', 'even draws read better late': 'undecided'}
