@@ -1,0 +1,122 @@
+{
+  "tag": "main",
+  "seed_start": 983000,
+  "seed_end": 983899,
+  "n_per_cell": 12,
+  "passes": 15000,
+  "conv_tol": 0.001,
+  "strict_tol": 0.0001,
+  "tie_tol_mult": 1e-12,
+  "jump_thresh_005": 0.05,
+  "jump_thresh_002": 0.02,
+  "arms": [
+    {
+      "name": "dcfr_full_r0",
+      "rule_key": "dcfr_full",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "rule_lab": "dcfr:1.5:0.0:2.0"
+    },
+    {
+      "name": "dcfr_full_1e8",
+      "rule_key": "dcfr_full",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "rule_lab": "dcfr:1.5:0.0:2.0"
+    },
+    {
+      "name": "dcfr_floored_r0",
+      "rule_key": "dcfr_floored",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "rule_lab": "dcfr:1.5:-:2.0+"
+    },
+    {
+      "name": "dcfr_floored_1e8",
+      "rule_key": "dcfr_floored",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "rule_lab": "dcfr:1.5:-:2.0+"
+    },
+    {
+      "name": "dcfr_nopos_r0",
+      "rule_key": "dcfr_nopos",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "rule_lab": "dcfr:-:0.0:2.0"
+    },
+    {
+      "name": "dcfr_nopos_1e8",
+      "rule_key": "dcfr_nopos",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "rule_lab": "dcfr:-:0.0:2.0"
+    },
+    {
+      "name": "dcfr_linavg_r0",
+      "rule_key": "dcfr_linavg",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "rule_lab": "dcfr:1.5:0.0:1.0"
+    },
+    {
+      "name": "dcfr_linavg_1e8",
+      "rule_key": "dcfr_linavg",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "rule_lab": "dcfr:1.5:0.0:1.0"
+    },
+    {
+      "name": "cfrplus_1e8",
+      "rule_key": "cfrplus",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "rule_lab": "dcfr:-:-:1.0+"
+    }
+  ],
+  "n_games": 48,
+  "n_runs": 432,
+  "n_pairs": 816,
+  "n_r0_tie_flags_identical": 48,
+  "dedup_meta": {
+    "max_nodes": 600,
+    "pool_ok": 200,
+    "pool_skipped_size": 320,
+    "pool_fail": 0,
+    "th_pool_used_ok": 537,
+    "th_pool_used_skipped_size": 805,
+    "th_pool_used_fail": 0,
+    "wiki_ok": 13,
+    "wiki_skipped_size": 70,
+    "wiki_skip": 9,
+    "unique_numbers": 700,
+    "base_source": "F:\\claude-hdd-scratch\\theory\\T17\\dedup_index.json",
+    "t10_main_added": 72,
+    "t10_trial_added": 10,
+    "unique_numbers_total": 948,
+    "t12_main_added": 48,
+    "t12_trial_added": 7,
+    "t15_main_added": 48,
+    "t15_trial_added": 8,
+    "t17_main_added": 48,
+    "t17_trial_added": 8
+  },
+  "draw_stats": {
+    "tried": 272,
+    "dup_skipped": 30,
+    "too_large": 152,
+    "unique_polytope_skipped": 25,
+    "inactive_2stage_skipped": 2,
+    "solve_fail": 0,
+    "box_tiny_skipped": 0,
+    "cell_full_skipped": 15,
+    "accepted": 48,
+    "counts": {
+      "two_stage_norot": 12,
+      "two_stage_rot": 12,
+      "natural_norot": 12,
+      "natural_rot": 12
+    }
+  },
+  "wall_s": 456.1933262000093
+}
