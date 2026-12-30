@@ -272,9 +272,9 @@ if __name__ == "__main__":
                 add(file(what, part), dict(game=f"both:{seed}", runs={repr(z): curves(o) for z, o in zip((0, *TWIST_SIZES), got)}))
     elif what == "stop":
         path = F.HOME / f"stop{'-trial' if TRIAL else ''}.jsonl"
-        for name, kind, f in jobs():
-            if name.split(":")[0] in F.USED and (kind, name.split(":")[0]) not in NOTHING:
-                g = f(1e-4)
+        for seed in list(SEEDS)[part::parts]:                               # the test ran `stop 0 2`, half of the tables, as the budget was nearly spent
+            for kind, on in [c for c in CELLS if c not in NOTHING]:
+                name, g = f"{on}:{seed}", F.changed(F.easy(on, seed), kind, 1e-4)
                 s, exact = T.G.State(g, T.HALF), T.G.solve(g, inner=True)
                 while s.t < 2000:
                     s.step()
