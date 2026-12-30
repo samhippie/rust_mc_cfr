@@ -489,6 +489,7 @@ def rare(who, eps, usual, E, sigma):
     ends = np.flatnonzero(game.nodes["kind"] == 0) >= game.child[1]
     alone = copy.copy(game)
     alone.A = sp.csr_matrix(((game.end_chance * game.end_value)[ends], tuple(game.end_seq[:, ends])), shape=game.A.shape)
+    alone.AT = alone.A.T.tocsr()
     x = game.plans([np.r_[1.0, np.concatenate([share[p][k] for k in side.keys])] for p, side in enumerate(game.side)])
     return game, alone, x
 
