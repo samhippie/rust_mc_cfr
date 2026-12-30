@@ -2,7 +2,8 @@
 
 python f7_free.py draw [trial]          games -> results/f7-games.csv (every draw, with what became of it); trees of the builders -> HOME/trees
 python f7_free.py run SET PART PARTS    SET fresh | other | large | trial -> HOME/runs-SET-PART.jsonl; finished games are kept
-python f7_free.py read [trial]          the lines -> results/f7-read.txt
+python f7_free.py more SET              runs that --stop ended before the run itself knew, run on -> HOME/more-SET.jsonl (added after the first reading of the lines)
+python f7_free.py read [trial] [first]  the lines -> results/f7-read.md (first: as read first, without those -> f7-read-first.md)
 
 The page is topics/theory/side-3/F7.md. The lot, the builders and the band are those of F4's recount (side-2/F4-recount), with seeds of their own:
 1,170,000-1,170,999 names (fresh), 1,171,000-1,171,199 (large), 1,171,200-1,171,299 lots, 1,171,300-499 builders, 500-599 dear, 600-699 cards, 700-799 matrix, 800-899 uneven.
@@ -191,6 +192,26 @@ def run(kind, part, parts):
         print(f"{r['name'][:70]} ({nodes}): {time.perf_counter() - t0:.1f} s, pass {p['us']} us, ends at {({a: x['at'][-1] for a, x in got.items()})}", flush=True)
 
 
+def more(kind):
+    """The runs were ended once the last strategy was at 1e-10, sometimes before the run's next check. Its user would have gone on: so does this, to 3 times the length, then 12"""
+    for r in C.stored(f"runs-{kind}-*.jsonl", HOME):
+        r["price"] = {k: v if v is not None else 0 for k, v in r["price"].items()}
+        for a in ("uc", "quiet", "free", "every"):
+            x = r["arms"].get(a)
+            if not x or x["at"][-1] >= x["most"]:
+                continue
+            tried = 0
+            while tried < 2 and any(arrives(r, a, m, True)[1] is None for m in MARKS):
+                last = min(x["most"], (3, 12)[tried] * x["at"][-1] + 200)
+                size, game = next((float(g["range"]), g["game"]) for g in games(kind) if g["name"] == r["name"])
+                r["arms"][a] = dict(x, events=C.run(game, size, [a], last, end=None, at=[last], tag=f"more-{kind}")[a]["events"])
+                tried += 1
+            if tried:
+                left = [m for m in MARKS if arrives(r, a, m, True)[1] is None]
+                C.add(HOME / f"more-{kind}.jsonl", dict(name=r["name"], arm=a, last=last, events=r["arms"][a]["events"]))
+                print(r["name"][:60], a, "from", x["at"][-1], "to", last, "still not known:", left, flush=True)
+
+
 def looks(most):
     """7% apart"""
     a = [1]
@@ -227,7 +248,8 @@ def counted(a, events):
 def arrives(r, a, m, know):
     """(passes, seconds in passes) until the error is at most m and stays there, looks for free (know False), or until the user knows of a strategy that is (know True). (most + 1, None): never"""
     x, most = r["arms"][a], r["arms"][a]["most"]
-    events, tally = x["events"], counted(a, x["events"])
+    events = x.get("longer", x["events"]) if know else x["events"]                    # looks for free come from the run as it was, knowing from the run that went on
+    tally = counted(a, events)
     if not know:
         w = C.reach(x["at"], C.best(x), m, most)
         if w > most:
@@ -284,7 +306,7 @@ def ratio(T, a, b, m, k=1):
     return np.where(p & q, 1.0, np.where(p, np.inf, np.where(q, 0.0, x / y)))
 
 
-def read(kinds):
+def read(kinds, first=False):
     say = []
 
     def tell(*x):
@@ -296,6 +318,10 @@ def read(kinds):
         R = C.stored(f"runs-{kind}-*.jsonl", HOME)
         if not R:
             continue
+        on = {} if first else {(x["name"], x["arm"]): x["events"] for x in C.stored(f"more-{kind}.jsonl", HOME)}
+        for r in R:
+            for a, x in r["arms"].items():
+                x["longer"] = on.get((r["name"], a), x["events"])
         tell(f"\n## {kind} ({len(R)} trees, {min(r['nodes'] for r in R)} to {max(r['nodes'] for r in R)} nodes)\n")
         blank = [r for r in R if r["price"]["score"] is None]
         for r in blank:
@@ -345,9 +371,10 @@ def read(kinds):
             for a in ("uc", "quiet", "free"):
                 w = [C.reach(r["arms"][a]["at"], C.best(r["arms"][a]), m, r["arms"][a]["most"]) for r in D]
                 S[a] = np.array([np.interp(t, r["direct"][a + "_at"], r["direct"][a]) if t <= r["arms"][a]["most"] else np.nan for t, r in zip(w, D)])
-            q = lambda a, b: (lambda v: f(v) if len(v) else "none")((S[a] / S[b])[np.isfinite(S[a] / S[b])])
-            tell(f"- the program's own seconds, free looks, to {m:.0e}: all together uc {np.nansum(S['uc']):.2f}, quiet {np.nansum(S['quiet']):.2f}, free {np.nansum(S['free']):.2f}; free over uc {q('free', 'uc')}, free over quiet {q('free', 'quiet')}")
-    (HOME / "read-trial.txt" if kinds == ["trial"] else LABDIR / "results/f7-read.txt").write_text("\n".join(say) + "\n", encoding="utf-8", newline="\n")
+            ok = np.isfinite(S["uc"] + S["quiet"] + S["free"])
+            q = lambda a, b: f((S[a] / S[b])[ok])
+            tell(f"- the program's own seconds, free looks, to {m:.0e}: {ok.sum()} trees where all three arrive, together uc {S['uc'][ok].sum():.2f}, quiet {S['quiet'][ok].sum():.2f}, free {S['free'][ok].sum():.2f}" + (f"; free over uc {q('free', 'uc')}, free over quiet {q('free', 'quiet')}" if ok.sum() else ""))
+    (HOME / "read-trial.txt" if kinds == ["trial"] else LABDIR / f"results/f7-read{'-first' if first else ''}.md").write_text("\n".join(say) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
@@ -356,5 +383,7 @@ if __name__ == "__main__":
         draw("trial" in sys.argv)
     elif what == "run":
         run(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))
+    elif what == "more":
+        more(sys.argv[2])
     else:
-        read(["trial"] if "trial" in sys.argv else ["fresh", "other", "large"])
+        read(["trial"] if "trial" in sys.argv else ["fresh", "other", "large"], "first" in sys.argv)
