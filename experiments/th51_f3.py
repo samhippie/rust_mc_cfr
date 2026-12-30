@@ -5,6 +5,7 @@ Specification: topics/theory/side-1/review-batch.md, section 5. Tests: th51_f3_t
     python experiments/th51_f3.py run HALF K N       every N-th game from the K-th on, both arms. What is done is skipped, so it may be stopped
     python experiments/th51_f3.py found HALF         results/th51-f3-found-HALF.csv: a row for each run and look
     python experiments/th51_f3.py read HALF          the lines, then tables
+    python experiments/th51_f3.py after              seen afterwards, written after the test was read: who carries the line, were the stakes typical, games without a rotation
     python experiments/th51_f3.py chance             how often the line says what, by the trial's games
 
 Player 1 of the texts is player 0 of the code. Raw output: F:/claude-hdd-scratch/theory/T51/f3-runs-HALF-*.jsonl
@@ -199,5 +200,33 @@ def chance():
         print(f"{name}: yes {np.mean(out, 0)[0]:.0%}, no {np.mean(out, 0)[1]:.0%}, undecided {np.mean(out, 0)[2]:.0%}; more than 5 games worse {np.mean(out, 0)[3]:.0%}")
 
 
+def after():
+    """No line"""
+    d, line = table("test"), lambda v: f"{E.show(E.mean_band(v))}, {answer(v)[1]}"
+    print("Without one family: " + "; ".join(f"{f} {line(d.gain[d.family != f])}" for f in d.family.unique()))
+    print("Without the largest gain: " + line(d.gain.drop(d.gain.idxmax())) + "; without the three largest: " + line(d.gain.drop(d.gain.nlargest(3).index)))
+    luck = np.random.default_rng(1_019_598)
+    typical = []
+    for _ in range(20_000):                                      # the recipe of `stakes`, with one stream for all
+        p = np.exp(0.7 * luck.normal(size=CARDS))
+        s = np.exp(WIDTH * luck.normal(size=CARDS))
+        p /= p.sum()
+        typical.append(np.log(np.sqrt(p @ s ** 2) / (p @ s)))
+    typical, trial = np.array(typical), table("trial")
+    groups = typical[:len(typical) // 24 * 24].reshape(-1, 24).mean(1)
+    print(f"Root mean square of the stakes, geometric mean: test {np.exp(np.log(d.uneven).mean()):.2f}, trial {np.exp(np.log(trial.uneven).mean()):.2f}, 20,000 draws by the recipe {np.exp(typical.mean()):.2f}; "
+          f"share of made-up sets of 24 above the test's {(groups > np.log(d.uneven).mean()).mean():.0%}, of 12 below the trial's {(typical[:19992].reshape(-1, 12).mean(1) < np.log(trial.uneven).mean()).mean():.0%}")
+    fit = E.linregress(np.log(d.uneven), d.gain)
+    half = E.student.ppf(0.975, len(d) - 2) * fit.stderr
+    print(f"Found gain by that number, all 24: power {fit.slope:.2f} ({fit.slope - half:.2f} to {fit.slope + half:.2f}); at the typical number {np.exp(fit.intercept + fit.slope * typical.mean()):.2f}")
+    for name, k in (("with a rotation", d.rotations > 0), ("without", d.rotations == 0)):
+        e = d[k]
+        print(f"{name}: beyond two noises better {list(e.index[e.gain > 2 * e.gain_noise])}, worse {list(e.index[e.gain < -2 * e.gain_noise])}; error falls {e.falls.min():.0f} to {e.falls.max():.0f} times; "
+              f"spread of the gain's logarithm {e.gain.std():.2f}, median noise {e.gain_noise.median():.2f}")
+    both = pd.concat([d, trial])
+    print("Test and trial together, without a rotation: " + E.show(E.mean_band(both.gain[both.rotations == 0])) + f" ({(both.rotations == 0).sum()} games), with one " + E.show(E.mean_band(both.gain[both.rotations > 0]))
+          + f" ({(both.rotations > 0).sum()}); over the root mean square with one " + E.show(E.mean_band((both.gain - np.log(both.uneven))[both.rotations > 0])))
+
+
 if __name__ == "__main__":
-    dict(names=names, run=run, found=found, read=read, chance=chance)[sys.argv[1]](*sys.argv[2:])
+    dict(after=after, names=names, run=run, found=found, read=read, chance=chance)[sys.argv[1]](*sys.argv[2:])
