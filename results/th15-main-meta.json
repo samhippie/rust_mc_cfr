@@ -1,0 +1,104 @@
+{
+  "tag": "main",
+  "seed_start": 973000,
+  "seed_end": 973899,
+  "n_per_cell": 12,
+  "passes": 15000,
+  "conv_tol": 0.001,
+  "strict_tol": 0.0001,
+  "denom_tol_mult": 1e-06,
+  "denom_strict_mult": 0.01,
+  "tie_tol_mult": 1e-12,
+  "jump_thresh": 0.05,
+  "weak_opps": [
+    "uniform",
+    "cfr10",
+    "tremble_ne"
+  ],
+  "tremble_eps": 0.2,
+  "cfr10_passes": 10,
+  "arms": [
+    {
+      "name": "cfrplus_r0",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "rule_lab": "dcfr:-:-:1.0+"
+    },
+    {
+      "name": "half_r0",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "rule_lab": "dcfr:-:-:2.0+/predict/guess:cur:1:0.5"
+    },
+    {
+      "name": "dcfr_r0",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "rule_lab": "dcfr:1.5:0.0:2.0"
+    },
+    {
+      "name": "lcfr_r0",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "rule_lab": "dcfr:1.0:-:1.0+"
+    },
+    {
+      "name": "half_sym_1e-8",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "rule_lab": "dcfr:-:-:2.0+/predict/guess:cur:1:0.5"
+    },
+    {
+      "name": "half_sym_1e-6",
+      "init_mode": "sym",
+      "eps_mult": 1e-06,
+      "rule_lab": "dcfr:-:-:2.0+/predict/guess:cur:1:0.5"
+    },
+    {
+      "name": "half_sym_1e-4",
+      "init_mode": "sym",
+      "eps_mult": 0.0001,
+      "rule_lab": "dcfr:-:-:2.0+/predict/guess:cur:1:0.5"
+    }
+  ],
+  "n_games": 48,
+  "n_runs": 336,
+  "n_pairs": 576,
+  "dedup_meta": {
+    "max_nodes": 600,
+    "pool_ok": 200,
+    "pool_skipped_size": 320,
+    "pool_fail": 0,
+    "th_pool_used_ok": 537,
+    "th_pool_used_skipped_size": 805,
+    "th_pool_used_fail": 0,
+    "wiki_ok": 13,
+    "wiki_skipped_size": 70,
+    "wiki_skip": 9,
+    "unique_numbers": 700,
+    "base_source": "F:\\claude-hdd-scratch\\theory\\T12\\dedup_index.json",
+    "t10_main_added": 72,
+    "t10_trial_added": 10,
+    "unique_numbers_total": 836,
+    "t12_main_added": 48,
+    "t12_trial_added": 7
+  },
+  "draw_stats": {
+    "tried": 315,
+    "dup_skipped": 28,
+    "too_large": 187,
+    "unique_polytope_skipped": 23,
+    "inactive_2stage_skipped": 1,
+    "solve_fail": 0,
+    "box_tiny_skipped": 0,
+    "cell_full_skipped": 28,
+    "accepted": 48,
+    "counts": {
+      "two_stage_norot": 12,
+      "two_stage_rot": 12,
+      "natural_norot": 12,
+      "natural_rot": 12
+    }
+  },
+  "wall_s": 351.48
+}
