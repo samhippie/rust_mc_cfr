@@ -2,7 +2,7 @@
 
     f4_quiet.py trial                 a few used trees, six arms: what a run costs, and whether the checks are counted right -> HOME/trial.jsonl
     f4_quiet.py draw                  every game of the test -> results/f4-quiet-games.csv (every draw of a tree: HOME/draws.csv)
-    f4_quiet.py run SET PART PARTS    SET fresh | easy | tables | published | large | large-more | stuck | old -> HOME/runs-SET-PART.jsonl. Finished games are kept
+    f4_quiet.py run SET PART PARTS [NODES]   SET fresh | easy | tables | published | large | large-more | stuck | old -> HOME/runs-SET-PART.jsonl. Finished games are kept. NODES: none larger
     f4_quiet.py trainer               five games in the main program and in the lab -> HOME/trainer.txt
 Read by f4_quiet_read.py. No noise is added to the trees. All runs by the lab's program LAB, one thread. (The other f4_*.py belong to F4 of batch 7.)"""
 import csv
@@ -243,11 +243,11 @@ def cap(game, size, dearest):
     return min(MOST, max(1000, int(dearest / each / 500) * 500))
 
 
-def run(kind, part, parts):
+def run(kind, part, parts, largest=10 ** 9):
     path, arms = HOME / f"runs-{kind}-{part}.jsonl", SETS[kind]
     done, before = {x["name"] for x in rows(f"runs-{kind}-*.jsonl")}, {x["name"]: x for x in rows("runs-large-*.jsonl")}
     for i, r in enumerate(games(kind)):
-        if i % parts != part or r["name"] in done:
+        if i % parts != part or r["name"] in done or int(r["nodes"]) > largest:
             continue
         size, big = float(r["range"]), kind in ("large", "large-more", "old")
         most = before[r["name"]]["most"] if kind == "large-more" else cap(r["game"], size, DEAREST[kind]) if big else MOST
@@ -280,7 +280,7 @@ def trainer():
     """The call of the main program with --warmup 100 on all five games that its --full-width knows, beside the lab's: passes and errors at the same looks.
     The trainer keeps its exponent 2.3 with 32 bits (2.29999995). Leduc blows such a difference up, so the lab is asked for its own 2.3 and for that number"""
     say, flags = [], "--full-width --algorithm pdcfr+ --restarts --gainp 10:0.6 --pace 0.1:undo --pace-cap 100".split()
-    for g in ("kuhn", "leduc", "ocp", "rps", "liars-dice"):
+    for g in sys.argv[2:] or ("kuhn", "leduc", "ocp", "rps", "liars-dice"):
         most = 125 if g == "liars-dice" else 400                                                      # 294,877 nodes
         for more, algo in (([], UC), (["--warmup", "100"], ARMS["q100"])):
             r = subprocess.run([TRAINER, g, *flags, *more, "--iterations", str(most), "--eval-every", "25"], capture_output=True, text=True, creationflags=0x40)

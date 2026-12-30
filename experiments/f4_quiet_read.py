@@ -114,9 +114,9 @@ def why(rows, P):
     tell(f"Restarts from the average or a projection before pass 100: median {np.median(real):.0f} (mean {real.mean():.1f}; 0 in {int((real == 0).sum())} games). Checks after which only the average starts anew: {np.median(kept):.0f}.")
     to = [e[2] for v in early for e in v]
     tell(f"Kinds of all {len(to)} early checks:", {k: to.count(k) for k in dict.fromkeys(to)})
-    gain = [e[6] / np.nanmin(e[4:6]) for v in early for e in v if e[2] in ("average", "extrapolated")]
+    gain = [np.nanmin(e[4:6]) / e[6] for v in early for e in v if e[2] in ("average", "extrapolated") and e[6] > 0]
     if gain:
-        tell(f"At an early restart the point it goes on from has {1 / np.median(gain):.2f} times the error of the strategy it leaves (median)")
+        tell(f"At an early restart the point it goes on from has {np.median(gain):.2f} times the error of the strategy it leaves (median)")
     Q = np.array([[stays(r["arms"]["uc"], m, r["most"], free(r["arms"]["uc"])) for m in MARKS] for r in rows], float)
     tell("\n| | " + " | ".join(f"{m:.0e}" for m in MARKS) + " |\n|" + "---|" * 7)
     for t, x, y in (("the checks' cost: UC with free early checks over UC", Q, P["uc"]), ("the restarts: quiet UC over UC with free early checks", P["q100"], Q), ("both: quiet UC over UC", P["q100"], P["uc"])):
