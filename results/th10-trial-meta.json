@@ -1,0 +1,44 @@
+{
+  "tag": "trial",
+  "seed_start": 962900,
+  "seed_end": 962999,
+  "n_per_cell": 3,
+  "passes": 5000,
+  "early_t": 100,
+  "conv_tol": 0.001,
+  "strict_tol": 0.0001,
+  "n_games": 10,
+  "n_runs": 60,
+  "n_pairs": 50,
+  "dedup_meta": {
+    "max_nodes": 600,
+    "pool_ok": 200,
+    "pool_skipped_size": 320,
+    "pool_fail": 0,
+    "th_pool_used_ok": 537,
+    "th_pool_used_skipped_size": 805,
+    "th_pool_used_fail": 0,
+    "wiki_ok": 13,
+    "wiki_skipped_size": 70,
+    "wiki_skip": 9,
+    "unique_numbers": 700
+  },
+  "draw_stats": {
+    "tried": 58,
+    "dup_skipped": 5,
+    "too_large": 26,
+    "unique_polytope_skipped": 13,
+    "inactive_2stage_skipped": 1,
+    "solve_fail": 0,
+    "box_tiny_skipped": 0,
+    "cell_full_skipped": 3,
+    "accepted": 10,
+    "counts": {
+      "two_stage_norot": 3,
+      "two_stage_rot": 3,
+      "natural_norot": 1,
+      "natural_rot": 3
+    }
+  },
+  "wall_s": 28.14
+}

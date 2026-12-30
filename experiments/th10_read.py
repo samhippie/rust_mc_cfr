@@ -329,7 +329,7 @@ def print_report(rep: dict) -> None:
     for tr, b in rep["diag_dist_to_lp_inner"].items():
         print(f"  {tr:5s}: n={b['n']} med={b['med']:.4f} exact95=[{b['lo']:.4f}, {b['hi']:.4f}] max={b['max']:.4f}")
     if rep.get("diag_dist_outside_E0_box"):
-        print("\n--- Diagnostic: d_box_outside_E0 (HalfPCFR+ r1.0, converged) ---")
+        print("\n--- Diagnostic: d_box_outside_E0 (HalfPCFR+, all ratios, converged) ---")
         for tr, b in rep["diag_dist_outside_E0_box"].items():
             print(f"  {tr:5s}: n={b['n']} med={b['med']:.4f} p75={b['p75']:.4f} max={b['max']:.4f}")
 
