@@ -333,38 +333,77 @@ def run_part_a2() -> None:
         }])
 
 
+def _foretell_with_timeout(game_path: Path, state_path: Path, out_json: Path, timeout_s: float = 60.0) -> tuple[float | None, bool, str]:
+    """Run th03_law.foretell in a subprocess with hard timeout so high-rotation trees cannot hang."""
+    code = (
+        "import json, sys, numpy as np; "
+        f"sys.path.insert(0, {str(Path(__file__).resolve().parent)!r}); "
+        "import th_games as G, th03_law as T3; "
+        f"g = G.Game.load({str(game_path)!r}); "
+        f"z = np.load({str(state_path)!r}); "
+        "D = dict(R=[z['R0'], z['R1']], G=[z['G0'], z['G1']]); "
+        "f = T3.foretell(g, D, 0, 1000, [86603]); "
+        f"open({str(out_json)!r}, 'w').write(json.dumps({{'ok': bool(f), 'avg': float(f[0]['average']) if f else None}}))"
+    )
+    try:
+        r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, creationflags=IDLE, timeout=timeout_s)
+        if r.returncode != 0:
+            return None, False, f"err:{r.stderr.strip()[:120]}"
+        obj = json.loads(out_json.read_text())
+        if not obj["ok"]:
+            return None, False, "empty_forecast"
+        return float(obj["avg"]), False, ""
+    except subprocess.TimeoutExpired:
+        return None, True, "foretell_timeout"
+    finally:
+        for p in (state_path, out_json):
+            if p.exists():
+                p.unlink()
+
+
 def run_part_a3(suite_a: list) -> None:
     out_path = HOME / "part_a3_quiet.csv"
     done = _done_set(out_path)
+    cols = ["tree", "family", "rotations", "quiet", "found_avg", "pred_law", "pred_rival",
+            "rel_miss_law", "rel_miss_rival", "wall_s", "censored", "note"]
     for g, _, s, rot, meta in suite_a:
         if rot < 1 or len(g.nodes) > 6000 or g.name in done:
             continue
+        tpath = G7.TREE_DIR / f"{g.name}.tree"
+        if not tpath.exists():
+            g.save(str(tpath))
         D, wall, cens = run_t03(g, 100_000, [1000], [1000, 75_000, 100_000], tag=g.name, timeout=300)
+        row = {c: np.nan for c in cols}
+        row.update({"tree": g.name, "family": meta["family"], "rotations": rot, "quiet": False,
+                    "wall_s": wall, "censored": bool(cens), "note": ""})
         if cens or D is None:
-            _append_rows(out_path, [{"tree": g.name, "family": meta["family"], "rotations": rot, "quiet": False, "censored": True, "wall_s": wall}])
+            row["note"] = "t03_timeout"
+            _append_rows(out_path, [row])
             continue
         win = D["win"]
-        # Window 1 is (1000..75000], window 2 is (75000..100000]
         mean_ln_avg = float(win[-1, 4])
-        # Quiet check: no move came into play or went out after pass 1000
         last_change = int(win[-1, 8])
         quiet = (last_change <= 1000)
-        # Forecast from state at pass 1000
-        f = T3.foretell(g, D, 0, 1000, [86_603])
-        if not f:
-            _append_rows(out_path, [{"tree": g.name, "family": meta["family"], "rotations": rot, "quiet": False, "censored": False, "wall_s": wall, "note": "empty_forecast"}])
-            continue
+        row["quiet"] = bool(quiet)
         found = float(np.exp(mean_ln_avg))
-        pred_law = float(np.exp(f[0]["average"]))
         last_err_1000 = float(np.exp(win[0, 2]))
         pred_rival = last_err_1000 / 86_603.0
-        _append_rows(out_path, [{
-            "tree": g.name, "family": meta["family"], "rotations": rot, "quiet": quiet,
-            "found_avg": found, "pred_law": pred_law, "pred_rival": pred_rival,
-            "rel_miss_law": abs(found - pred_law) / max(found, 1e-300),
-            "rel_miss_rival": abs(found - pred_rival) / max(found, 1e-300),
-            "wall_s": wall, "censored": False,
-        }])
+        row["found_avg"] = found
+        row["pred_rival"] = pred_rival
+        row["rel_miss_rival"] = abs(found - pred_rival) / max(found, 1e-300)
+        st_path = HOME / f"a3_st_{g.name}.npz"
+        oj_path = HOME / f"a3_oj_{g.name}.json"
+        np.savez(st_path, R0=D["R"][0][0:1], R1=D["R"][1][0:1], G0=D["G"][0][0:1], G1=D["G"][1][0:1])
+        t_f0 = time.perf_counter()
+        pred_ln_avg, f_cens, note = _foretell_with_timeout(tpath, st_path, oj_path, timeout_s=60.0)
+        row["wall_s"] = wall + (time.perf_counter() - t_f0)
+        row["censored"] = bool(f_cens)
+        row["note"] = note
+        if pred_ln_avg is not None:
+            pred_law = float(np.exp(pred_ln_avg))
+            row["pred_law"] = pred_law
+            row["rel_miss_law"] = abs(found - pred_law) / max(found, 1e-300)
+        _append_rows(out_path, [row])
 
 
 def run_part_b1(n_per_family: int = 12) -> None:
