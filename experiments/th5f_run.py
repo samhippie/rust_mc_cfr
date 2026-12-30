@@ -4,6 +4,7 @@
     python experiments/th5f_run.py draw HALF      results/th5f-draws-HALF.csv: every name drawn and what became of it. HALF is trial or test. Only DCFR with full passes runs here, for the filter
     python experiments/th5f_run.py run HALF       raw output F:/claude-hdd-scratch/theory/F5/runs-HALF.jsonl, a line for each game and call. What is done is skipped, so it may be stopped
     python experiments/th5f_run.py read HALF      the table of the page
+    python experiments/th5f_run.py test           the settled variant on the test's games, and on up to 8 of its draws that DCFR solves (runs-solved.jsonl, a look for harm)
 """
 import csv
 import io
@@ -27,7 +28,8 @@ VARIANTS = ("pull:23:run:0:1", "pull:5:run:0:1", "pull:2:run:0:1", "pull:5:place
 EACH = dict(trial=(3, 3, 2, 2, 2), test=(5, 5, 5, 5, 4))
 NAMES = dict(trial=(1_055_000, 1_055_499), test=(1_053_000, 1_054_499))              # seeds in the names of games
 LOTS = dict(trial=1_055_500, test=1_054_500)                                         # and 1 to 4 after it
-SAMPLING = dict(trial=1_055_600, test=1_054_600)
+SAMPLING = dict(trial=1_055_600, test=1_054_600, solved=1_054_900)
+CHOSEN = "pull:5:place:0:1"                                                          # settled on the trial
 CALLS = dict(today=("dcfr:2:0.5:1", "es+even:opp/predict", "1000/hold:10"), plain=("cfr", "es", "1"))
 
 
@@ -60,6 +62,8 @@ def draw(half):
 
 
 def games(half):
+    if half == "solved":
+        return [r for r in csv.DictReader(open(X.RESULTS / "th5f-draws-test.csv", encoding="utf-8")) if r["became"] == "DCFR is exact"][:8]
     return [r for r in csv.DictReader(open(X.RESULTS / f"th5f-draws-{half}.csv", encoding="utf-8")) if r["became"] == "kept"]
 
 
@@ -128,6 +132,25 @@ def read(half):
             print(f"    {arm:17}", ", ".join(mean(x) for x in q), "| seconds", mean(e.loc[2].seconds / base.loc[2].seconds), "| below 1 in", (q[2] < 1).sum(), "| by family", " ".join(f"{f} {np.exp(np.log(q[2][e.loc[2].family == f]).mean()):.2f}" for f in e.loc[2].family.unique()))
 
 
+        for arm in d.arm.unique() if half != "trial" else (CHOSEN,):
+            if arm == "none":
+                continue
+            e = d[(d.call == call) & (d.arm == arm)].set_index(["look", "name"])
+            q, names = e.loc[2].error / base.loc[2].error, e.loc[2].index
+            cut = np.sort(q)[1:-1]
+            y = [np.log(e.loc[k].error) for k in range(3)]
+            x = [np.log(e.loc[k].seconds) for k in range(3)]
+            same = np.exp(y[2] - (y[2] - y[1]) / (x[2] - x[1]) * (x[2] - np.log(base.loc[2].seconds))) / base.loc[2].error           # its error when the call without it ends
+            print(f"    {arm}, last look: without the largest gain and loss {mean(cut)}, median {np.median(q):.2f}, at equal seconds {mean(same)}")
+            for n in names:
+                print(f"        {n:75} {e.loc[2, n].nodes:6} nodes, the call's own {base.error[2, n]:.4f}, ratios", " ".join(f"{e.error[k, n] / base.error[k, n]:.2f}" for k in range(3)))
+
+
+def test():
+    run("test", arms=("none", CHOSEN), runs=5, more=0)
+    run("solved", arms=("none", CHOSEN), runs=5, more=0)
+
+
 if __name__ == "__main__":
     what = sys.argv[1]
-    match() if what == "match" else dict(draw=draw, run=run, read=read)[what](*sys.argv[2:])
+    match() if what == "match" else test() if what == "test" else dict(draw=draw, run=run, read=read)[what](*sys.argv[2:])

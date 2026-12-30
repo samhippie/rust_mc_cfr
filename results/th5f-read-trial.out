@@ -1,0 +1,46 @@
+
+today, 12 games: error over the call's own at 100,000, 600,000, 3,600,000 nodes; seconds over its own at the last
+    the call itself: error over the payoff range 0.0113 0.0018 0.0004
+    floor             1.37 (1.08 to 1.74), 1.63 (1.12 to 2.39), 1.73 (0.94 to 3.20) | seconds 1.02 (1.00 to 1.03) | below 1 in 3 | by family signal 3.80 duel 0.96 leduc 2.62 liars-dice 3.44 goofspiel 0.43
+    pull:23:run:0:1   0.93 (0.84 to 1.03), 0.84 (0.68 to 1.06), 0.83 (0.50 to 1.37) | seconds 1.33 (1.24 to 1.42) | below 1 in 7 | by family signal 1.16 duel 0.82 leduc 0.97 liars-dice 1.43 goofspiel 0.25
+    pull:5:run:0:1    0.87 (0.80 to 0.95), 0.86 (0.70 to 1.05), 0.82 (0.53 to 1.28) | seconds 1.32 (1.24 to 1.40) | below 1 in 5 | by family signal 1.14 duel 0.78 leduc 1.03 liars-dice 1.25 goofspiel 0.29
+    pull:2:run:0:1    0.84 (0.75 to 0.94), 0.90 (0.78 to 1.05), 0.89 (0.67 to 1.17) | seconds 1.31 (1.24 to 1.39) | below 1 in 5 | by family signal 1.14 duel 0.76 leduc 1.01 liars-dice 1.15 goofspiel 0.53
+    pull:5:place:0:1  0.88 (0.81 to 0.96), 0.89 (0.76 to 1.04), 0.79 (0.50 to 1.26) | seconds 1.11 (1.07 to 1.15) | below 1 in 5 | by family signal 1.09 duel 0.77 leduc 1.00 liars-dice 1.09 goofspiel 0.29
+    pull:23:run:1:1   1.27 (1.05 to 1.54), 1.24 (0.95 to 1.62), 1.02 (0.63 to 1.67) | seconds 1.34 (1.25 to 1.44) | below 1 in 4 | by family signal 1.59 duel 0.81 leduc 1.52 liars-dice 1.60 goofspiel 0.33
+    pull:5:run:1:1    1.16 (0.98 to 1.35), 1.09 (0.86 to 1.37), 1.02 (0.75 to 1.38) | seconds 1.31 (1.23 to 1.39) | below 1 in 4 | by family signal 1.36 duel 0.86 leduc 1.22 liars-dice 1.38 goofspiel 0.53
+    pull:5:place:0:1, last look: without the largest gain and loss 0.94 (0.80 to 1.11), median 1.01, at equal seconds 0.87 (0.55 to 1.39)
+        signal:seed=1055157                                                          20251 nodes, the call's own 0.0055, ratios 0.93 0.95 1.00
+        signal:seed=1055229+mistake:30:0.5:1055489                                    3655 nodes, the call's own 0.0020, ratios 0.91 1.34 1.24
+        signal:seed=1055124                                                          47953 nodes, the call's own 0.0039, ratios 0.80 0.88 1.05
+        duel:seed=1055051+mistake:100:0.25:1055100                                   18343 nodes, the call's own 0.0057, ratios 1.06 0.93 0.84
+        duel:seed=1055459                                                             9109 nodes, the call's own 0.0004, ratios 0.97 0.70 0.51
+        duel:seed=1055428                                                             2828 nodes, the call's own 0.0002, ratios 0.80 0.66 1.06
+        leduc+skew:2:1055177                                                          9451 nodes, the call's own 0.0113, ratios 0.90 0.97 0.95
+        leduc:bets=1-3+skew:1:1055303                                                 9451 nodes, the call's own 0.0123, ratios 0.78 0.88 1.05
+        liars-dice:sides=3:dice=1-1:wild=0+noise:0.1:1055212                          1144 nodes, the call's own 0.0009, ratios 0.97 1.08 1.17
+        liars-dice:sides=3:dice=1-1:wild=0+noise:0.3:1055026                          1144 nodes, the call's own 0.0010, ratios 0.95 1.03 1.02
+        goofspiel:4:order=random+drop:0.25:1055019+drop:0.25:1055448                 29812 nodes, the call's own 0.0058, ratios 0.96 0.98 0.97
+        goofspiel:4:info=winners+dup:1:0.5:1055226+drop:0.5:1055095                   4363 nodes, the call's own 0.0201, ratios 0.64 0.53 0.09
+
+plain, 12 games: error over the call's own at 100,000, 600,000, 3,600,000 nodes; seconds over its own at the last
+    the call itself: error over the payoff range 0.0217 0.0074 0.0025
+    floor             1.39 (1.16 to 1.67), 1.72 (1.32 to 2.24), 2.17 (1.59 to 2.96) | seconds 1.06 (1.04 to 1.07) | below 1 in 1 | by family signal 2.47 duel 1.20 leduc 2.07 liars-dice 3.10 goofspiel 3.18
+    pull:23:run:0:1   0.95 (0.88 to 1.03), 0.86 (0.78 to 0.95), 0.87 (0.78 to 0.97) | seconds 1.60 (1.52 to 1.69) | below 1 in 11 | by family signal 0.87 duel 0.92 leduc 0.78 liars-dice 0.79 goofspiel 1.01
+    pull:5:run:0:1    0.88 (0.78 to 0.99), 0.88 (0.81 to 0.97), 0.91 (0.82 to 1.01) | seconds 1.58 (1.49 to 1.68) | below 1 in 10 | by family signal 0.83 duel 0.93 leduc 0.79 liars-dice 0.97 goofspiel 1.10
+    pull:2:run:0:1    0.88 (0.80 to 0.98), 0.86 (0.77 to 0.96), 0.92 (0.83 to 1.02) | seconds 1.56 (1.49 to 1.64) | below 1 in 8 | by family signal 0.81 duel 0.87 leduc 0.86 liars-dice 1.12 goofspiel 1.08
+    pull:5:place:0:1  0.89 (0.80 to 1.00), 0.84 (0.75 to 0.93), 0.84 (0.79 to 0.89) | seconds 1.20 (1.17 to 1.24) | below 1 in 12 | by family signal 0.78 duel 0.89 leduc 0.78 liars-dice 0.86 goofspiel 0.92
+    pull:23:run:1:1   1.32 (1.14 to 1.54), 1.49 (1.23 to 1.82), 1.66 (1.30 to 2.11) | seconds 1.65 (1.57 to 1.73) | below 1 in 1 | by family signal 1.79 duel 1.11 leduc 1.60 liars-dice 2.08 goofspiel 2.22
+    pull:5:run:1:1    1.23 (1.08 to 1.41), 1.38 (1.14 to 1.66), 1.55 (1.24 to 1.93) | seconds 1.63 (1.55 to 1.72) | below 1 in 1 | by family signal 1.58 duel 1.08 leduc 1.47 liars-dice 2.04 goofspiel 2.05
+    pull:5:place:0:1, last look: without the largest gain and loss 0.85 (0.80 to 0.89), median 0.85, at equal seconds 0.94 (0.88 to 1.02)
+        signal:seed=1055157                                                          20251 nodes, the call's own 0.0313, ratios 0.89 0.73 0.76
+        signal:seed=1055229+mistake:30:0.5:1055489                                    3655 nodes, the call's own 0.0072, ratios 0.70 0.62 0.76
+        signal:seed=1055124                                                          47953 nodes, the call's own 0.0310, ratios 0.89 0.84 0.81
+        duel:seed=1055051+mistake:100:0.25:1055100                                   18343 nodes, the call's own 0.0422, ratios 1.13 1.06 0.94
+        duel:seed=1055459                                                             9109 nodes, the call's own 0.0179, ratios 1.11 1.08 0.93
+        duel:seed=1055428                                                             2828 nodes, the call's own 0.0097, ratios 0.93 0.87 0.81
+        leduc+skew:2:1055177                                                          9451 nodes, the call's own 0.0538, ratios 0.99 0.88 0.87
+        leduc:bets=1-3+skew:1:1055303                                                 9451 nodes, the call's own 0.0612, ratios 0.81 0.75 0.71
+        liars-dice:sides=3:dice=1-1:wild=0+noise:0.1:1055212                          1144 nodes, the call's own 0.0076, ratios 0.62 0.69 0.84
+        liars-dice:sides=3:dice=1-1:wild=0+noise:0.3:1055026                          1144 nodes, the call's own 0.0082, ratios 0.88 0.93 0.88
+        goofspiel:4:order=random+drop:0.25:1055019+drop:0.25:1055448                 29812 nodes, the call's own 0.0400, ratios 1.00 0.89 0.89
+        goofspiel:4:info=winners+dup:1:0.5:1055226+drop:0.5:1055095                   4363 nodes, the call's own 0.0071, ratios 0.91 0.83 0.96
