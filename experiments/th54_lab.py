@@ -2,6 +2,7 @@
 
     th54_lab.py same          five commands by the program before (lab-edf5768) and after: every column but the seconds, to the last digit
     th54_lab.py check         20 test trees by lot: passes to the four errors by the lab, th54_run.rs and the recounter's mine.rs
+    th54_lab.py luck          the trees on which these three parted: th54_run.rs with payoffs moved by about their last digit
     th54_lab.py draw          60 fresh trees (12 a family, 101 to 5,000 nodes) and 10 large ones (2 a family, 5,001 to 30,000) -> results/th54-draws-lab.csv
     th54_lab.py run  PART PARTS     c = 23, half prediction and UC on them, all by the lab -> HOME/lab-runs-PART.jsonl
     th54_lab.py look PART PARTS     c = 10, 15, 23, 35, 50 on the 40 trial trees and the 60 fresh ones, by th54_run.rs -> HOME/lab-look-PART.jsonl

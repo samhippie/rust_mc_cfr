@@ -60,27 +60,27 @@ if __name__ == "__main__":
             positive = np.linalg.eigvalsh(form(h, p))[0] > 0
             n, wrong, narrower = n + 1, wrong + (positive and not inside), narrower + (inside and not positive)
     print(f"   {n} pairs: positive outside the bounds {wrong}, inside the bounds and not positive {narrower}")
-    print("3. K(h, q), q = 2 p / h at the start: |s_t| <= K prod(1 - p) |s_1| for every falling sequence of pulls. Beside it the largest seen with p = c / (t + 2c), c = 5 log10(t + 1), 200 starts")
+    print("3. K(h, q), q = 2 p / h at the start: |s_t| <= K prod(1 - p) |s_1| for every falling sequence of pulls (a grid of pulls, upper bound only). Beside it the largest seen with")
+    print("   p = 23 / (t + 46) from the very pull p = q h / 2 on, 200 starts. '-': p over 1/2, outside theorem 3. 'edge': condition (i) fails at that pull")
     for q in (0.25, 0.5, 0.75, 0.9):
         out = []
         for h in (0.01, 0.03, 0.1, 0.3, 0.6, 1.0, 1.5, 1.8):
-            c = lambda t: 5 * np.log10(t + 1)
-            pull = lambda t: c(t) / (t + 2 * c(t))
-            t1 = 1
-            while pull(t1) > q * h / 2:
-                t1 += 1
-            if pull(t1) > 0.4:
+            p1 = q * h / 2
+            if p1 > 0.5:
                 out.append(f"{h}: -")
+                continue
+            if h >= (2 - p1) ** 2 / (2 * np.sqrt(1 - p1)):
+                out.append(f"{h}: edge")
                 continue
             S = rng.standard_normal((4, 200))
             S /= np.linalg.norm(S, axis=0)
-            seen, left, low = 1.0, 1.0, 1.0
-            for t in range(t1, t1 + int(60 / h) + 400):
-                S = matrix(h, pull(t)) @ S
-                left *= 1 - pull(t)
+            t, left, seen, low = 23 / p1 - 46, 1.0, 1.0, 1.0
+            for _ in range(min(int(60 / h) + 400, 4000)):
+                p = 23 / (t + 46)
+                S, left, t = matrix(h, p) @ S, left * (1 - p), t + 1
                 size = np.linalg.norm(S, axis=0) / left
                 seen, low = max(seen, size.max()), min(low, size.min())
-            out.append(f"{h}: {constant(h, pull(t1)):.1f} ({seen:.1f}, least {low:.2f})")
+            out.append(f"{h}: {constant(h, p1):.1f} ({seen:.1f}, least {low:.2f})")
         print(f"   q = {q}:  " + "  ".join(out))
     print("4. A slide alone: passes until a sum R0 is gone that loses g a pass, over R0 / g. Foretold in the limit: (2c + 1) / (c + 1), and 2 for the growing constant")
     for c in (5, 23, "log"):
