@@ -70,5 +70,36 @@ for m in (1e-2, 1e-3):
     for each in (1, 2):
         q, h = (np.array([known(r["arms"][a], m, r["most"], each) for r in R], float) for a in ("q100", "half"))
         say.append(f"- to {m:.0e}, {each} a look: quiet UC over UC {med(q / u)}, over half prediction {med(q / h)}; median passes UC {np.median(u):.0f}, quiet {np.median(q):.0f}, half {np.median(h):.0f}; sums {u.sum():.0f}, {q.sum():.0f}, {h.sum():.0f}")
+# After the recount (side-2/F4-recount.md): the same in seconds, a check or look at 0.78 of a pass, quiet UC looked at from outside only until pass 100, then its own checks tell. UC's checks after pass 100
+# aren't in the stored runs, so from there on both know at the first stored look (5% apart), which is a little early for both
+PRICE = 0.78
+
+
+def quiet_seconds(a, m, most, each):
+    n = 0
+    for t in looks:
+        if t >= 100:
+            break
+        n += 1
+        i = np.searchsorted(a["at"], t, side="right") - 1
+        if (a["average"][i] if each == 1 else min(a["last"][i], a["average"][i])) <= m:
+            return t + PRICE * each * n
+    return max(100, to(a, m, most)) + PRICE * each * n
+
+
+def uc_seconds(a, m, most):
+    done = 0
+    for e in a["early"]:
+        if e[0] < 100:
+            done += e[3]
+            if np.nanmin(e[4:6]) <= m:
+                return e[1] + e[3] - 1 - (1 - PRICE) * done
+    return max(to(a, m, most), a["early"][-1][1]) - (1 - PRICE) * done
+
+
+say.append("\n**After the recount: its price for looks on these 150 trees,** in seconds (a pass is 1, a check or look 0.78). Quiet UC over UC")
+for m, each in ((1e-3, 1), (1e-6, 1), (1e-6, 2)):
+    u, q = (np.array([f(r["arms"][a], m, r["most"], *more) for r in R], float) for f, a, more in ((uc_seconds, "uc", ()), (quiet_seconds, "q100", (each,))))
+    say.append(f"- to {m:.0e}, looks at {'the average' if each == 1 else 'average and last strategy'}: {med(q / u)}; sums {u.sum():.0f}, {q.sum():.0f}")
 open("results/f4-quiet-after.md", "w", encoding="utf-8", newline="\n").write("\n".join(say) + "\n")
 print("\n".join(say))

@@ -18,3 +18,8 @@
 - to 1e-02, 2 a look: quiet UC over UC 1.092 [1.022, 1.167], over half prediction 1.000 [1.000, 1.000]; median passes UC 22, quiet 27, half 21; sums 3532, 3651, 3488
 - to 1e-03, 1 a look: quiet UC over UC 0.737 [0.692, 0.812], over half prediction 1.000 [1.000, 1.000]; median passes UC 56, quiet 37, half 37; sums 10232, 8125, 8991
 - to 1e-03, 2 a look: quiet UC over UC 0.900 [0.852, 0.955], over half prediction 1.000 [1.000, 1.000]; median passes UC 56, quiet 46, half 46; sums 10232, 9216, 9892
+
+**After the recount: its price for looks on these 150 trees,** in seconds (a pass is 1, a check or look 0.78). Quiet UC over UC
+- to 1e-03, looks at the average: 0.781 [0.734, 0.845]; sums 9379, 7610
+- to 1e-06, looks at the average: 1.010 [0.945, 1.050]; sums 134675, 131332
+- to 1e-06, looks at average and last strategy: 0.970 [0.905, 1.065]; sums 134675, 131783
