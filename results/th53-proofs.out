@@ -1,0 +1,41 @@
+1. One decision, many signals, mean lead m, usefulness t, luck of a mean 1 (n visits a signal). Loss of lean with the right weight over the better of apart and joined
+   m \ t    0.25    0.5    1.0    2.0    4.0
+     0.0    1.00   1.00   1.00   1.00   1.00
+    0.25    1.00   0.85   0.96   1.00   1.00
+     0.5    1.00   0.98   0.86   0.99   1.00
+     1.0     nan   1.00   0.70   0.95   1.00
+     2.0     nan    nan   0.94   0.81   0.99
+     4.0     nan    nan    nan   0.54   0.94
+2. The same with k = 16 signals, 2 moves, everything estimated by the topic's rule from 40 visits a signal: loss over the better of apart and joined; and squared error over that of apart
+   m \ t     0.0   0.25    0.5    1.0    2.0    4.0    squared error over apart's:     0.0   0.25    0.5    1.0    2.0    4.0
+     0.0     nan   1.13   1.24   1.21   1.04   1.01                                    0.11   0.16   0.30   0.59   0.84   0.95
+    0.25    1.23   1.06   0.96   1.14   1.04   1.01                                    0.11   0.16   0.30   0.59   0.84   0.95
+     0.5    2.45   2.03   1.10   0.99   1.03   1.01                                    0.11   0.16   0.30   0.59   0.84   0.95
+     1.0     nan    nan   3.35   0.77   1.00   1.01                                    0.11   0.16   0.30   0.59   0.84   0.95
+     2.0     nan    nan    nan   1.37   0.86   0.99                                    0.11   0.16   0.30   0.59   0.84   0.95
+     4.0     nan    nan    nan    nan   0.60   0.97                                    0.11   0.16   0.30   0.59   0.84   0.95
+2. The same with k = 16 signals, 3 moves, everything estimated by the topic's rule from 40 visits a signal: loss over the better of apart and joined; and squared error over that of apart
+   m \ t     0.0   0.25    0.5    1.0    2.0    4.0    squared error over apart's:     0.0   0.25    0.5    1.0    2.0    4.0
+     0.0     nan   1.14   1.24   1.14   1.02   1.01                                    0.09   0.14   0.28   0.56   0.83   0.95
+    0.25    1.14   1.03   1.01   1.10   1.02   1.01                                    0.09   0.14   0.28   0.57   0.83   0.95
+     0.5    1.82   1.64   1.05   0.99   1.01   1.00                                    0.09   0.14   0.28   0.56   0.83   0.95
+     1.0     nan  56.59   2.34   0.74   0.98   1.01                                    0.09   0.14   0.28   0.57   0.83   0.95
+     2.0     nan    nan    nan   1.18   0.87   0.99                                    0.09   0.14   0.28   0.57   0.83   0.95
+     4.0     nan    nan    nan    nan   0.56   0.96                                    0.09   0.14   0.28   0.57   0.82   0.95
+2. The same with k = 4 signals, 2 moves, everything estimated by the topic's rule from 40 visits a signal: loss over the better of apart and joined; and squared error over that of apart
+   m \ t     0.0   0.25    0.5    1.0    2.0    4.0    squared error over apart's:     0.0   0.25    0.5    1.0    2.0    4.0
+     0.0     nan   1.09   1.18   1.27   1.24   1.11                                    0.38   0.41   0.51   0.74   0.96   1.01
+    0.25    1.07   0.99   1.04   1.23   1.23   1.09                                    0.37   0.41   0.51   0.74   0.95   1.01
+     0.5    1.20   1.14   0.96   1.13   1.23   1.10                                    0.38   0.42   0.51   0.74   0.96   1.01
+     1.0    2.10   2.03   1.61   0.77   1.11   1.09                                    0.37   0.41   0.51   0.74   0.96   1.01
+     2.0     nan  75.39  20.44   2.14   0.90   1.08                                    0.38   0.41   0.51   0.74   0.95   1.01
+     4.0     nan    nan    nan    nan   0.71   0.99                                    0.38   0.42   0.51   0.74   0.96   1.01
+3. A fixed weight w: signals 1 and 2 pay 1 for the first move, signal 3 pays d = (1 - w) / (1 + 2w) for the second. Largest regret a visit of signal 3 after 100, 1,000 and 10,000 rounds
+   w = 0.0: d = 1.000; without the guard 1.000, 1.000, 1.000; with the guard at 2 0.195, 0.062, 0.020
+   w = 0.5: d = 0.250; without the guard 0.250, 0.250, 0.250; with the guard at 2 0.046, 0.015, 0.005
+   w = 0.9: d = 0.036; without the guard 0.036, 0.036, 0.036; with the guard at 2 0.007, 0.002, 0.001
+4. The estimated weight against an opponent who sees the play: both signals are pushed to one move until it is played for good, then for 20 rounds signal 1 is paid for the other move and signal 2 for this one, then the same with the moves exchanged
+   guard inf: regret a visit of the two signals 0.018/0.000, 0.142/-0.117, 0.120/-0.110; largest positive regret over root of the sum of squares 0.71, 6.71, 19.37 (proved: inf)
+   guard 2.0: regret a visit of the two signals 0.018/0.000, 0.054/-0.054, 0.016/-0.017; largest positive regret over root of the sum of squares 0.71, 2.04, 2.04 (proved: 2.24)
+5. 200 random opponents, half of them set against the play, random fixed weights, guard 2: the largest ratio seen is 2.22, proved 2.24
+th_slot: exit 0, 15.9 core-seconds, 17.3 s, 108 MB, slot 0
