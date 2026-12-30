@@ -1,0 +1,159 @@
+{
+  "tag": "main",
+  "seed_start": 977000,
+  "seed_end": 977899,
+  "n_per_cell": 12,
+  "cont_per_cell": 3,
+  "cont_subset_ids": [
+    "ts-977000",
+    "ts-977002",
+    "ts-977004",
+    "ts-977006",
+    "ts-977012",
+    "ts-977020",
+    "nat-977005",
+    "nat-977019",
+    "nat-977029",
+    "nat-977041",
+    "nat-977065",
+    "nat-977081"
+  ],
+  "passes": 15000,
+  "conv_tol": 0.001,
+  "strict_tol": 0.0001,
+  "tie_tol_mult": 1e-12,
+  "jump_thresh": 0.05,
+  "arms": [
+    {
+      "name": "cfrplus_r0",
+      "rule_key": "cfrplus",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "is_continuity": false,
+      "rule_lab": "dcfr:-:-:1.0+"
+    },
+    {
+      "name": "cfrplus_1e8",
+      "rule_key": "cfrplus",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "is_continuity": false,
+      "rule_lab": "dcfr:-:-:1.0+"
+    },
+    {
+      "name": "half_r0",
+      "rule_key": "half",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "is_continuity": false,
+      "rule_lab": "dcfr:-:-:2.0+/predict/guess:cur:1:0.5"
+    },
+    {
+      "name": "half_1e8",
+      "rule_key": "half",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "is_continuity": false,
+      "rule_lab": "dcfr:-:-:2.0+/predict/guess:cur:1:0.5"
+    },
+    {
+      "name": "dcfr_r0",
+      "rule_key": "dcfr",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "is_continuity": false,
+      "rule_lab": "dcfr:1.5:0.0:2.0"
+    },
+    {
+      "name": "dcfr_1e8",
+      "rule_key": "dcfr",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "is_continuity": false,
+      "rule_lab": "dcfr:1.5:0.0:2.0"
+    },
+    {
+      "name": "lcfr_r0",
+      "rule_key": "lcfr",
+      "init_mode": "r0",
+      "eps_mult": 0.0,
+      "is_continuity": false,
+      "rule_lab": "dcfr:1.0:-:1.0+"
+    },
+    {
+      "name": "lcfr_1e8",
+      "rule_key": "lcfr",
+      "init_mode": "sym",
+      "eps_mult": 1e-08,
+      "is_continuity": false,
+      "rule_lab": "dcfr:1.0:-:1.0+"
+    },
+    {
+      "name": "cfrplus_1e6",
+      "rule_key": "cfrplus",
+      "init_mode": "sym",
+      "eps_mult": 1e-06,
+      "is_continuity": true,
+      "rule_lab": "dcfr:-:-:1.0+"
+    },
+    {
+      "name": "dcfr_1e6",
+      "rule_key": "dcfr",
+      "init_mode": "sym",
+      "eps_mult": 1e-06,
+      "is_continuity": true,
+      "rule_lab": "dcfr:1.5:0.0:2.0"
+    },
+    {
+      "name": "lcfr_1e6",
+      "rule_key": "lcfr",
+      "init_mode": "sym",
+      "eps_mult": 1e-06,
+      "is_continuity": true,
+      "rule_lab": "dcfr:1.0:-:1.0+"
+    }
+  ],
+  "n_games": 48,
+  "n_runs": 420,
+  "n_pairs": 840,
+  "n_r0_tie_flags_identical": 48,
+  "dedup_meta": {
+    "max_nodes": 600,
+    "pool_ok": 200,
+    "pool_skipped_size": 320,
+    "pool_fail": 0,
+    "th_pool_used_ok": 537,
+    "th_pool_used_skipped_size": 805,
+    "th_pool_used_fail": 0,
+    "wiki_ok": 13,
+    "wiki_skipped_size": 70,
+    "wiki_skip": 9,
+    "unique_numbers": 700,
+    "base_source": "F:\\claude-hdd-scratch\\theory\\T15\\dedup_index.json",
+    "t10_main_added": 72,
+    "t10_trial_added": 10,
+    "unique_numbers_total": 892,
+    "t12_main_added": 48,
+    "t12_trial_added": 7,
+    "t15_main_added": 48,
+    "t15_trial_added": 8
+  },
+  "draw_stats": {
+    "tried": 268,
+    "dup_skipped": 22,
+    "too_large": 157,
+    "unique_polytope_skipped": 22,
+    "inactive_2stage_skipped": 2,
+    "solve_fail": 0,
+    "box_tiny_skipped": 0,
+    "cell_full_skipped": 17,
+    "accepted": 48,
+    "counts": {
+      "two_stage_norot": 12,
+      "two_stage_rot": 12,
+      "natural_norot": 12,
+      "natural_rot": 12
+    }
+  },
+  "wall_s": 446.49
+}
