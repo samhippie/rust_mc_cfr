@@ -1,0 +1,102 @@
+family,draw,name,nodes,dcfr,became
+signal,1,signal:seed=1053953,14257,1.2e-04,kept
+signal,2,signal:seed=1053187,2161,3.5e-03,twin of signal:seed=1040106
+signal,3,signal:seed=1053833+mistake:100:0.5:1053855,995,,size
+signal,4,signal:seed=1053531+dup:1:0.25:1054478,685,,size
+signal,5,signal:seed=1054177,631,,size
+signal,6,signal:seed=1053867,3151,7.0e-03,twin of signal:seed=4883
+signal,7,signal:seed=1053123+reveal:0.3,3963,0.0e+00,DCFR is exact
+signal,8,signal:seed=1054467,75601,,size
+signal,9,signal:seed=1053880,337,,size
+signal,10,signal:seed=1054419+skew:0.5:1053842,301,,size
+signal,11,signal:seed=1053570,3601,4.4e-03,kept
+signal,12,signal:seed=1053931,3511,3.1e-03,kept
+signal,13,signal:seed=1053724,19,,size
+signal,14,signal:seed=1054220+mistake:100:0.5:1053226,178981,,size
+signal,15,signal:seed=1053329,36829,6.8e-04,kept
+signal,16,signal:seed=1054244,1345,3.6e-04,kept
+duel,1,duel:seed=1054103+noise:0.03:1054372,1964,2.9e-03,kept
+duel,2,duel:seed=1053378,161,,size
+duel,3,duel:seed=1053813,9208,0.0e+00,DCFR is exact
+duel,4,duel:seed=1053146,10797,1.1e-02,kept
+duel,5,duel:seed=1053463,941,,size
+duel,6,duel:seed=1054330+dup:2:0.25:1053844,451239,,size
+duel,7,duel:seed=1053183,236,,size
+duel,8,duel:seed=1053456+dup:2:0.5:1054150,718093,,size
+duel,9,duel:seed=1054191,77,,size
+duel,10,duel:seed=1053439,181153,,size
+duel,11,duel:seed=1054308,77,,size
+duel,12,duel:seed=1053191+skew:0.5:1053129,1094,2.3e-02,kept
+duel,13,duel:seed=1053967,24868,0.0e+00,DCFR is exact
+duel,14,duel:seed=1053319,1024,0.0e+00,DCFR is exact
+duel,15,duel:seed=1053874,9109,0.0e+00,DCFR is exact
+duel,16,duel:seed=1053049+drop:0.5:1053445,20,,size
+duel,17,duel:seed=1053730+mistake:100:0.5:1053473,272656,,size
+duel,18,duel:seed=1054139,161,,size
+duel,19,duel:seed=1053887+mistake:30:1:1053982,177,,size
+duel,20,duel:seed=1053747+noise:0.03:1053272,80513,,size
+duel,21,duel:seed=1054224,9838,2.7e-03,kept
+duel,22,duel:seed=1054233+mistake:100:0.5:1054452,1029,2.3e-04,kept
+leduc,1,leduc:rounds=1+drop:0.25:1054189,321,,size
+leduc,2,leduc:ranks=4:cap=1+mistake:30:0.25:1053388+noise:0.1:1054381,10689,1.5e-03,kept
+leduc,3,leduc:bets=1-3+dup:2:0.5:1054482,32927,9.3e-03,kept
+leduc,4,leduc:bets=2-2+depth:5,1411,,used
+leduc,5,leduc:table=1053459+drop:0.5:1054190,2287,1.3e-04,kept
+leduc,6,leduc:bets=2-2+reveal:0.5+noise:0.03:1054217,18903,5.9e-03,kept
+leduc,7,leduc:bets=1-3+depth:3,241,,size
+leduc,8,leduc:suits=3:cap=1+dup:2:0.25:1054215,30559,5.1e-03,kept
+liars-dice,1,liars-dice:sides=4:dice=1-1:wild=1+skew:1:1054493,8177,3.1e-02,kept
+liars-dice,2,liars-dice:sides=3:dice=1-1:wild=0+dup:1:0.25:1054002,1762,1.5e-33,DCFR is exact
+liars-dice,3,liars-dice:sides=2:dice=1-2:wild=1+noise:0.3:1053391,763,,size
+liars-dice,4,liars-dice:sides=3:dice=1-1:wild=0+dup:1:0.5:1054047+noise:0.1:1053145,3593,1.3e-02,kept
+liars-dice,5,liars-dice:sides=2:dice=1-2:wild=0+dup:1:0.25:1053631,1546,6.4e-02,kept
+liars-dice,6,liars-dice:sides=3:dice=1-1:wild=1+drop:0.5:1053580,997,,size
+liars-dice,7,liars-dice:sides=2:dice=1-1:wild=1+mistake:15:1:1054087,189,,size
+liars-dice,8,liars-dice:sides=4:dice=1-1:wild=0+mistake:100:1:1054336,12273,4.8e-36,DCFR is exact
+liars-dice,9,liars-dice:sides=4:dice=1-1:wild=0+drop:0.25:1053815+noise:0.3:1053900,7653,7.5e-03,kept
+liars-dice,10,liars-dice:sides=3:dice=1-1:wild=0+mistake:100:0.5:1054328,1405,0.0e+00,DCFR is exact
+liars-dice,11,liars-dice:sides=3:dice=1-1:wild=1+mistake:30:0.25:1053557,1282,0.0e+00,DCFR is exact
+liars-dice,12,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.1,2289,0.0e+00,DCFR is exact
+liars-dice,13,liars-dice:sides=4:dice=1-1:wild=0+drop:0.25:1053887,7757,1.9e-02,kept
+goofspiel,1,goofspiel:4:payoff=points+dup:2:0.5:1053573,38292,0.0e+00,DCFR is exact
+goofspiel,2,goofspiel:4:order=random+noise:0.1:1053667,68245,,size
+goofspiel,3,goofspiel:4:payoff=points+dup:1:0.5:1053707+mistake:100:0.5:1053080,10688,0.0e+00,DCFR is exact
+goofspiel,4,goofspiel:3:info=winners:payoff=points+dup:2:0.5:1054235,675,,size
+goofspiel,5,goofspiel:3:payoff=points+noise:0.03:1053533+mistake:15:0.5:1053178,241,,size
+goofspiel,6,goofspiel:3:info=winners:payoff=points+reveal:0.5+depth:5,47,,size
+goofspiel,7,goofspiel:4+reveal:0.5,5933,2.3e-33,DCFR is exact
+goofspiel,8,goofspiel:3:payoff=points+noise:0.03:1054306+skew:0.5:1053466,185,,size
+goofspiel,9,goofspiel:3+noise:0.03:1054270,185,,size
+goofspiel,10,goofspiel:4:payoff=points+noise:0.03:1054212,2966,0.0e+00,DCFR is exact
+goofspiel,11,goofspiel:3:info=winners:payoff=points+dup:2:0.25:1053233,841,,size
+goofspiel,12,goofspiel:4:info=winners+dup:2:0.25:1054119,7558,3.3e-02,kept
+goofspiel,13,goofspiel:4:order=random+skew:2:1053767,68245,,size
+goofspiel,14,goofspiel:3:info=winners:payoff=points+mistake:100:0.5:1053304+dup:2:0.5:1054021,1769,0.0e+00,DCFR is exact
+goofspiel,15,goofspiel:4+dup:2:0.5:1053465+reveal:0.5,44649,1.9e-33,DCFR is exact
+goofspiel,16,goofspiel:4:payoff=points+dup:1:0.5:1053183,8281,0.0e+00,DCFR is exact
+goofspiel,17,goofspiel:4+reveal:0.3+mistake:30:0.25:1053065,6739,-5.1e-35,DCFR is exact
+goofspiel,18,goofspiel:3:info=winners+dup:2:0.25:1053363,523,,size
+goofspiel,19,goofspiel:3:info=winners+mistake:15:0.25:1053286,202,,size
+goofspiel,20,goofspiel:4:order=random+reveal:0.3,136491,,size
+goofspiel,21,goofspiel:4+reveal:0.5,5933,2.3e-33,DCFR is exact
+goofspiel,22,goofspiel:3:info=winners:payoff=points+depth:6+depth:3,14,,size
+goofspiel,23,goofspiel:4+skew:2:1053797,2966,,used
+goofspiel,24,goofspiel:4:info=winners:payoff=points+noise:0.1:1053896,2966,8.8e-03,kept
+goofspiel,25,goofspiel:3:info=winners:payoff=points+noise:0.1:1054207,185,,size
+goofspiel,26,goofspiel:4:order=random+mistake:100:0.25:1054207,77979,,size
+goofspiel,27,goofspiel:3:info=winners:payoff=points+drop:0.5:1054205,143,,size
+goofspiel,28,goofspiel:4+depth:4,38,,size
+goofspiel,29,goofspiel:3:payoff=points+reveal:0.7+depth:6,83,,size
+goofspiel,30,goofspiel:4:order=random+reveal:0.5,136491,,size
+goofspiel,31,goofspiel:3:payoff=points+mistake:30:0.25:1053065+reveal:0.1,419,,size
+goofspiel,32,goofspiel:4:info=winners:payoff=points+dup:2:0.5:1053425,44214,0.0e+00,DCFR is exact
+goofspiel,33,goofspiel:4:order=random+depth:3+mistake:15:0.5:1053717,90,,size
+goofspiel,34,goofspiel:4:payoff=points+skew:0.5:1053089,2966,,used
+goofspiel,35,goofspiel:3:info=winners:payoff=points+reveal:0.1,371,,size
+goofspiel,36,goofspiel:3:order=random+drop:0.5:1053244+reveal:0.5,975,,size
+goofspiel,37,goofspiel:3+dup:2:0.25:1053024+drop:0.5:1053557,749,,size
+goofspiel,38,goofspiel:4:info=winners:payoff=points+mistake:100:0.25:1053724,3360,4.5e-04,kept
+goofspiel,39,goofspiel:3:info=winners+mistake:15:1:1054043,288,,size
+goofspiel,40,goofspiel:3:payoff=points+dup:2:0.25:1053352,859,,size
+goofspiel,41,goofspiel:3+noise:0.03:1054331+noise:0.1:1054483,185,,size
+goofspiel,42,goofspiel:4:order=random+depth:6+reveal:0.3,5163,1.2e-02,kept

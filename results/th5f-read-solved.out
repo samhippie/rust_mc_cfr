@@ -1,0 +1,26 @@
+
+today, 8 games: error over the call's own at 100,000, 600,000, 3,600,000 nodes; seconds over its own at the last
+    the call itself: error over the payoff range 0.0083 0.0005 0.0000
+    pull:5:place:0:1  0.93 (0.86 to 1.01), 0.93 (0.76 to 1.15), 1.01 (0.85 to 1.20) | seconds 1.11 (1.07 to 1.15) | below 1 in 5 | by family signal 0.98 duel 0.99 liars-dice 1.03
+    pull:5:place:0:1, last look: without the largest gain and loss 1.02 (0.90 to 1.16), median 0.98, at equal seconds 1.21 (1.05 to 1.40)
+        signal:seed=1053123+reveal:0.3                                                3963 nodes, the call's own 0.0002, ratios 0.94 0.97 0.98
+        duel:seed=1053813                                                             9208 nodes, the call's own 0.0000, ratios 0.97 0.98 0.98
+        duel:seed=1053967                                                            24868 nodes, the call's own 0.0000, ratios 1.06 1.09 1.18
+        duel:seed=1053319                                                             1024 nodes, the call's own 0.0000, ratios 0.92 0.93 0.93
+        duel:seed=1053874                                                             9109 nodes, the call's own 0.0000, ratios 0.91 0.91 0.91
+        liars-dice:sides=3:dice=1-1:wild=0+dup:1:0.25:1054002                         1762 nodes, the call's own 0.0006, ratios 0.92 1.46 1.33
+        liars-dice:sides=4:dice=1-1:wild=0+mistake:100:1:1054336                     12273 nodes, the call's own 0.0117, ratios 0.98 0.70 0.69
+        liars-dice:sides=3:dice=1-1:wild=0+mistake:100:0.5:1054328                    1405 nodes, the call's own 0.0007, ratios 0.76 0.65 1.20
+
+plain, 8 games: error over the call's own at 100,000, 600,000, 3,600,000 nodes; seconds over its own at the last
+    the call itself: error over the payoff range 0.0234 0.0052 0.0010
+    pull:5:place:0:1  0.96 (0.86 to 1.07), 0.91 (0.81 to 1.03), 0.87 (0.73 to 1.03) | seconds 1.19 (1.15 to 1.23) | below 1 in 6 | by family signal 0.83 duel 1.00 liars-dice 0.73
+    pull:5:place:0:1, last look: without the largest gain and loss 0.91 (0.82 to 0.99), median 0.90, at equal seconds 1.02 (0.84 to 1.23)
+        signal:seed=1053123+reveal:0.3                                                3963 nodes, the call's own 0.0150, ratios 0.83 0.83 0.83
+        duel:seed=1053813                                                             9208 nodes, the call's own 0.0017, ratios 1.00 0.98 0.98
+        duel:seed=1053967                                                            24868 nodes, the call's own 0.0011, ratios 1.00 1.01 1.01
+        duel:seed=1053319                                                             1024 nodes, the call's own 0.0070, ratios 1.04 1.01 0.96
+        duel:seed=1053874                                                             9109 nodes, the call's own 0.0021, ratios 1.01 1.05 1.06
+        liars-dice:sides=3:dice=1-1:wild=0+dup:1:0.25:1054002                         1762 nodes, the call's own 0.0072, ratios 0.77 0.69 0.54
+        liars-dice:sides=4:dice=1-1:wild=0+mistake:100:1:1054336                     12273 nodes, the call's own 0.3083, ratios 1.16 0.95 0.82
+        liars-dice:sides=3:dice=1-1:wild=0+mistake:100:0.5:1054328                    1405 nodes, the call's own 0.0340, ratios 0.95 0.85 0.85

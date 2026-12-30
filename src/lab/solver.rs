@@ -51,6 +51,11 @@ pub struct Rule {
     /// by 1 where the file names none. On top of the rule's own scale; a gain then holds the
     /// product to what it allows. The regrets, the average and the restarts are untouched.
     pub guess_at: bool,
+    /// With full passes of a floored predictive rule (`/pull:C`, theory topic 54): in place of
+    /// the guess, each pass pulls the regrets R towards their running average U by the share
+    /// p = C / (t + 2C): R <- [R + r - p (R - U)]+ and then U <- U + p (R - U), r the pass's
+    /// regrets, U discounted as R is. The strategy is R's shares.
+    pub pull: Option<f64>,
     /// With full passes of a floored rule (`/sumat:N`, topic 30): from iteration N on, after
     /// every pass, multiply the updated infosets' regrets so that their sum is the value the
     /// per-infoset file gives (`lab run --pace-signal`, `Solver::pace_signal`, in payoff units).
@@ -672,6 +677,7 @@ impl Rule {
             initial: None,
             guess: Guess::default(),
             guess_at: false,
+            pull: None,
             sum_at: None,
             local: false,
             soft_floor: None,
@@ -1005,6 +1011,9 @@ impl Rule {
                     rule.shrink = Some(number(k).ok().filter(|&k| k > 0.0).ok_or_else(|| format!("{}: shrinking weighs the noise by a factor above 0", text))?)
                 }
                 Some(("guess", g)) => rule.guess = Guess::parse(g)?,
+                Some(("pull", c)) => {
+                    rule.pull = Some(number(c).ok().filter(|&c| c > 0.0 && c.is_finite()).ok_or_else(|| format!("{}: a pull takes its constant, above 0", text))?)
+                }
                 Some((kind @ ("adapt" | "flip"), spec)) => {
                     let (m, low) = spec.split_once(':').unwrap_or((spec, "0"));
                     let m = m.parse::<u32>().ok().filter(|&m| m >= 1);
@@ -1244,7 +1253,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), guess_at: false, sum_at: None, local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, fit_min: None, fit_skip: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_from: None, undo_peak: false, undo_add: false, undo_win: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_grow_from: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), guess_at: false, pull: None, sum_at: None, local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, fit_min: None, fit_skip: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_from: None, undo_peak: false, undo_add: false, undo_win: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_grow_from: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1285,6 +1294,9 @@ impl Rule {
         }
         if self.guess_at {
             label += "/guessat";
+        }
+        if let Some(c) = self.pull {
+            label += &format!("/pull:{}", c);
         }
         if let Some(n) = self.sum_at {
             label += &format!("/sumat:{}", n);
@@ -2014,6 +2026,11 @@ impl Algo {
         if rule.guess_at && (rule.pace_pun.is_some() || rule.pace_gate || rule.pace_grow_coin.is_some_and(|(_, _, own)| own)) {
             return Err(format!("{}: /guessat, /pacepun, /pacegate and /pacegrowcoin:...:own read the same per-infoset values, so only one of them can", rule.label()));
         }
+        if rule.pull.is_some()
+            && (sampled || *rule != Rule { alpha: rule.alpha, beta: rule.beta, gamma: rule.gamma, delay: rule.delay, simultaneous: rule.simultaneous, pull: rule.pull, ..Rule::predictive_plus() })
+        {
+            return Err(format!("{}: /pull takes the guess's place in a floored predictive rule with full passes, and goes with no other modifier than /delay and /sim", rule.label()));
+        }
         if rule.sum_at.is_some() && (sampled || !rule.floor || rule.mmd.is_some() || rule.greedy.is_some()) {
             return Err(format!("{}: /sumat holds the regret sums of a floored rule with full passes", rule.label()));
         }
@@ -2291,6 +2308,8 @@ pub struct Solver<'g> {
     last: Vec<u64>,
     /// The regrets the last iteration added, per action: the prediction, and MMD's feedback
     instant: Vec<f64>,
+    /// With a pull: the running average of the regrets, per action
+    pulled: Vec<f64>,
     /// With sampling and prediction: the iteration whose regrets `instant` holds, per
     /// infoset; with a guess that isn't the current one, the iteration `pending` is
     /// collecting; under sampled MMD, the iteration whose feedback `instant` collects
@@ -2539,6 +2558,7 @@ impl<'g> Solver<'g> {
             strategy_sums: vec![0.0; actions],
             last: vec![0; infosets],
             instant: vec![0.0; if instant { actions } else { 0 }],
+            pulled: vec![0.0; if rule.pull.is_some() { actions } else { 0 }],
             instant_at: vec![0; if sampled_prediction || sampled_mmd { infosets } else { 0 }],
             pending: vec![0.0; if pending { actions } else { 0 }],
             local_count: vec![0; if rule.local || sampled_mmd { infosets } else { 0 }],
@@ -3507,6 +3527,7 @@ impl<'g> Solver<'g> {
         let rule = &self.algo.rule;
         let mut scale = match rule.switch {
             Some((other, _, _)) if self.switched => other,
+            _ if rule.pull.is_some() => 0.0,
             _ => rule.guess.scale,
         };
         if rule.guess_at
@@ -4443,8 +4464,14 @@ impl<'g> Solver<'g> {
                 self.catch_up(infoset, t);
             }
         }
+        // Under a pull a player's strategy only changes with the player's own pass, since
+        // discounts leave R's shares alone: the one about to pass keeps the one it has
+        let kept = self.algo.rule.pull.is_some() && active != [true, true] && (t > 1 || active[1]);
         let mut sigma = std::mem::take(&mut self.sigma);
         for infoset in 0..game.infosets() {
+            if kept && active[game.info_player[infoset] as usize] {
+                continue;
+            }
             self.strategy_of(infoset, &mut sigma[game.actions(infoset)]);
         }
         self.sigma = sigma;
@@ -4605,6 +4632,8 @@ impl<'g> Solver<'g> {
         let projected = chop_abs || chop_reach || mi.is_some();
         let greedy = self.algo.rule.greedy.is_some();
         let weight = if greedy { self.greedy_weight(active) } else { 1.0 };
+        // The pull's share this pass, and what its running averages owe in discounts
+        let pull = self.algo.rule.pull.map(|c| (c / (t as f64 + 2.0 * c), if t > 1 { self.algo.rule.discount(t - 1, t).0 } else { 1.0 }));
         for (infoset, &owner) in g.info_player.iter().enumerate() {
             if !active[owner as usize] {
                 continue;
@@ -4612,6 +4641,14 @@ impl<'g> Solver<'g> {
             let range = g.actions(infoset);
             if mmd {
                 self.mmd_step(infoset, t, self.reach_sum[infoset]);
+                continue;
+            }
+            if let Some((p, owed)) = pull {
+                for a in range {
+                    let (r, u) = (self.regrets[a], owed * self.pulled[a]);
+                    self.regrets[a] = (r + self.instant[a] - p * (r - u)).max(0.0);
+                    self.pulled[a] = u + p * (self.regrets[a] - u);
+                }
                 continue;
             }
             if let Some((memory, _)) = self.algo.rule.adapt {
@@ -6382,6 +6419,58 @@ mod tests {
             }
         }
         assert!(solver.paced_down > 0 && shrunk > 0, "{} {}", solver.paced_down, shrunk);
+    }
+
+    /// The pull (theory topic 54): the label reads back; it is refused under sampling, without a
+    /// floor or a guess to replace, and with what else moves regrets or guesses; its regrets and
+    /// their average are those of the formula; and each player passes with the shares of the
+    /// regrets its last pass left
+    #[test]
+    fn pull_follows_its_formula() {
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        for text in ["pdcfr+/pull:23", "pcfr+/pull:0.5", "pdcfr+/delay:3/sim/pull:23"] {
+            let rule = Rule::parse(text).unwrap();
+            assert_eq!(rule.label(), text);
+            assert_eq!(Rule::parse(&rule.label()).unwrap(), rule);
+            assert!(full(text).check().is_ok());
+        }
+        for text in ["dcfr/pull:23", "dcfr+/pull:23", "dcfr/predict/pull:23", "pdcfr+/guess:cur:1:0.5/pull:23", "pdcfr+/pull:23/restart-avg:0.5:1.5", "pdcfr+/pull:23/local", "pdcfr+/gain:10:0.3/pull:23"] {
+            assert!(full(text).check().is_err(), "{}", text);
+        }
+        assert!(Algo::new(Rule::parse("pdcfr+/pull:23").unwrap(), Estimator::External, 1).check().is_err());
+        for text in ["pdcfr+/pull:0", "pdcfr+/pull:-1", "pdcfr+/pull", "pdcfr+/pull:x", "pdcfr+/pull:inf"] {
+            assert!(Rule::parse(text).is_err(), "{}", text);
+        }
+        let (game, c) = (tree_of("leduc"), 23.0);
+        for text in ["pdcfr+/pull:23", "pdcfr+/sim/pull:23"] {
+            let mut solver = Solver::new(&game, full(text), 0);
+            let mut average = vec![0.0f64; game.num_actions()];
+            let (mut before, mut after) = (vec![], vec![]);
+            for t in 1..=300 {
+                let old = solver.regrets.clone();
+                solver.current_strategy(&mut before);
+                solver.step();
+                solver.current_strategy(&mut after);
+                let x = (t as f64 - 1.0).powf(2.3);
+                let d = if t == 1 { 1.0 } else { x / (x + 1.0) };
+                let p = c / (t as f64 + 2.0 * c);
+                for i in 0..game.infosets() {
+                    // what `sigma` holds after an iteration: with /sim and for P2 the strategy
+                    // it passed with, for P1 the one P2 has just passed against
+                    let shares = if game.info_player[i] == 1 || solver.algo.rule.simultaneous { &before } else { &after };
+                    for a in game.actions(i) {
+                        let (r, u) = (d * old[a], d * average[a]);
+                        let new = (r + solver.instant[a] - p * (r - u)).max(0.0);
+                        average[a] = u + p * (new - u);
+                        assert!((solver.regrets[a] - new).abs() <= 1e-12 * (1.0 + new), "{} {} {}", text, t, a);
+                        assert!((solver.pulled[a] - average[a]).abs() <= 1e-12 * (1.0 + average[a]), "{} {} {}", text, t, a);
+                        assert!((solver.sigma[a] - shares[a]).abs() <= 1e-12, "{} {} {}", text, t, a);
+                    }
+                }
+            }
+            // with /sim it is slow, about as slow as without a guess or a pull
+            assert!(solver.algo.rule.simultaneous || exploitability(&game, &solver) < 5e-3, "{}", text);
+        }
     }
 
     /// The guess's scale per infoset (topic 19): the label reads back, it needs prediction and

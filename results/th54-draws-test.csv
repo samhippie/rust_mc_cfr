@@ -1,0 +1,2378 @@
+family,draw,name,nodes,dcfr,became
+signal,1,signal:seed=1045572,75601,,size
+signal,2,signal:seed=1043678,207901,,size
+signal,3,signal:seed=1041732,196813,,size
+signal,4,signal:seed=1043300+dup:2:0.5:1044749,1182,3.2e-03,kept
+signal,5,signal:seed=1041627,181,0.0e+00,DCFR is exact
+signal,6,signal:seed=1042323,26041,,size
+signal,7,signal:seed=1047028,27901,,size
+signal,8,signal:seed=1040677+drop:0.25:1047652,337,0.0e+00,DCFR is exact
+signal,9,signal:seed=1041152,1297,1.6e-03,twin of signal:seed=1322
+signal,10,signal:seed=1040719,1177,,used
+signal,11,signal:seed=1043627+drop:0.5:1044243,5821,,size
+signal,12,signal:seed=1047542,36829,,size
+signal,13,signal:seed=1044480,20251,,size
+signal,14,signal:seed=1048080,1261,,used
+signal,15,signal:seed=1048390+dup:1:0.25:1048973,348,-5.9e-35,DCFR is exact
+signal,16,signal:seed=1042078,196813,,size
+signal,17,signal:seed=1040370,1981,1.6e-03,twin of signal:seed=2405
+signal,18,signal:seed=1040516,253,,used
+signal,19,signal:seed=1045614+reveal:0.1,363,0.0e+00,DCFR is exact
+signal,20,signal:seed=1043494+noise:0.03:1044395,451,2.2e-04,kept
+signal,21,signal:seed=1048175+skew:0.5:1041607,19,,size
+signal,22,signal:seed=1045997+noise:0.03:1042185,301,1.4e-03,kept
+signal,23,signal:seed=1045977+depth:3,33,,size
+signal,24,signal:seed=1042639,6157,,size
+signal,25,signal:seed=1044481+skew:1:1043066,271,0.0e+00,DCFR is exact
+signal,26,signal:seed=1042222,2161,1.2e-02,kept
+signal,27,signal:seed=1044314,757,0.0e+00,DCFR is exact
+signal,28,signal:seed=1044720,37,,size
+signal,29,signal:seed=1046705,3781,0.0e+00,DCFR is exact
+signal,30,signal:seed=1045454+reveal:0.5,1263,0.0e+00,DCFR is exact
+signal,31,signal:seed=1047244,1297,5.1e-03,twin of signal:seed=912170
+signal,32,signal:seed=1040106,2161,3.5e-03,kept
+signal,33,signal:seed=1041281+skew:2:1044707,541,1.8e-03,kept
+signal,34,signal:seed=1043568,1009,,used
+signal,35,signal:seed=1047672,3511,3.4e-03,twin of signal:seed=1592
+signal,36,signal:seed=1048130,100981,,size
+signal,37,signal:seed=1040644,4411,,used
+signal,38,signal:seed=1047859+skew:1:1041555,2161,2.4e-03,kept
+signal,39,signal:seed=1040813,1801,8.1e-03,kept
+signal,40,signal:seed=1044084,3511,5.9e-03,kept
+signal,41,signal:seed=1045691,18271,,size
+signal,42,signal:seed=1042617,3151,,used
+signal,43,signal:seed=1043993+dup:1:0.5:1047799,61606,,size
+signal,44,signal:seed=1047849+drop:0.5:1047086,15081,,size
+signal,45,signal:seed=1044739,9451,,size
+signal,46,signal:seed=1043749+reveal:0.3,1001703,,size
+signal,47,signal:seed=1040990,451,,used
+signal,48,signal:seed=1047325+noise:0.03:1040406,577,3.9e-04,kept
+signal,49,signal:seed=1040493,38881,,size
+signal,50,signal:seed=1044332,14257,,size
+signal,51,signal:seed=1041734,31,,size
+signal,52,signal:seed=1041251,1981,4.7e-03,kept
+signal,53,signal:seed=1045333,47953,,size
+signal,54,signal:seed=1046172,6157,,size
+signal,55,signal:seed=1047463+depth:6,5941,,size
+signal,56,signal:seed=1042928,18271,,size
+signal,57,signal:seed=1044743,75601,,size
+signal,58,signal:seed=1047754,271,-3.9e-35,DCFR is exact
+signal,59,signal:seed=1046865+noise:0.1:1045563,421,1.7e-03,kept
+signal,60,signal:seed=1042127,19,,size
+signal,61,signal:seed=1045879,3781,0.0e+00,DCFR is exact
+signal,62,signal:seed=1045705,127,4.9e-03,twin of signal:seed=64
+signal,63,signal:seed=1045727,3025,4.2e-03,twin of signal:seed=1947
+signal,64,signal:seed=1047987+dup:2:0.5:1045327,2053,2.8e-03,kept
+signal,65,signal:seed=1045503,4726,3.4e-03,twin of signal:seed=6221
+signal,66,signal:seed=1046484,505,,used
+signal,67,signal:seed=1042129,271,0.0e+00,DCFR is exact
+signal,68,signal:seed=1041220,253,9.6e-36,DCFR is exact
+signal,69,signal:seed=1041551,253,1.2e-34,DCFR is exact
+signal,70,signal:seed=1042944,4726,7.2e-03,kept
+signal,71,signal:seed=1045164,26041,,size
+signal,72,signal:seed=1040884,757,7.2e-35,DCFR is exact
+signal,73,signal:seed=1044525,207901,,size
+signal,74,signal:seed=1044073,9577,,size
+signal,75,signal:seed=1047519+reveal:0.5,171,0.0e+00,DCFR is exact
+signal,76,signal:seed=1043264+reveal:0.1,415803,,size
+signal,77,signal:seed=1043979,127,0.0e+00,DCFR is exact
+signal,78,signal:seed=1043119,1873,4.0e-04,kept
+signal,79,signal:seed=1046903,43,,size
+signal,80,signal:seed=1044367,9745,,size
+signal,81,signal:seed=1048549,38881,,size
+signal,82,signal:seed=1043856,1981,3.6e-03,kept
+signal,83,signal:seed=1042023,541,3.5e-02,kept
+signal,84,signal:seed=1047245,1801,,used
+signal,85,signal:seed=1042475,2101,3.4e-03,twin of signal:seed=73
+signal,86,signal:seed=1044660,217,9.3e-03,twin of signal:seed=9217
+signal,87,signal:seed=1041020,50569,,size
+signal,88,signal:seed=1044809,841,2.6e-03,twin of signal:seed=9834
+signal,89,signal:seed=1043121,9577,,size
+signal,90,signal:seed=1047402,1801,3.0e-03,kept
+signal,91,signal:seed=1043219+mistake:30:1:1047571,349,1.2e-03,kept
+signal,92,signal:seed=1044088+drop:0.25:1042115,889,-3.1e-34,DCFR is exact
+signal,93,signal:seed=1043587,190,9.7e-04,kept
+signal,94,signal:seed=1046544,9241,,size
+signal,95,signal:seed=1046842,811,7.5e-03,twin of signal:seed=4665
+signal,96,signal:seed=1047943,145,9.4e-04,twin of signal:seed=1049623
+signal,97,signal:seed=1040946,20251,,size
+signal,98,signal:seed=1041092,505,1.3e-02,twin of signal:seed=3657
+signal,99,signal:seed=1040228,421,2.7e-03,twin of signal:seed=60
+signal,100,signal:seed=1045718+mistake:15:0.25:1047060,2053,1.3e-03,kept
+signal,101,signal:seed=1041787+dup:1:0.25:1047212,257,0.0e+00,DCFR is exact
+signal,102,signal:seed=1041117,4726,3.4e-03,twin of signal:seed=6221
+signal,103,signal:seed=1043323+skew:1:1041171,18271,,size
+signal,104,signal:seed=1041625,82,,size
+signal,105,signal:seed=1048961,1891,7.5e-03,twin of signal:seed=7218
+signal,106,signal:seed=1044661,32509,,size
+signal,107,signal:seed=1046775,5041,,size
+signal,108,signal:seed=1044704+reveal:0.5,33483,,size
+signal,109,signal:seed=1046021+noise:0.3:1043133,405721,,size
+signal,110,signal:seed=1047707+mistake:30:0.25:1048684,83965,,size
+signal,111,signal:seed=1043443,145,1.3e-34,DCFR is exact
+signal,112,signal:seed=1042558,541,0.0e+00,DCFR is exact
+signal,113,signal:seed=1048709,3151,,used
+signal,114,signal:seed=1047256,207901,,size
+signal,115,signal:seed=1040158,107731,,size
+signal,116,signal:seed=1041229,505,3.0e-03,kept
+signal,117,signal:seed=1046224+depth:6,451,,used
+signal,118,signal:seed=1048440,9241,,size
+signal,119,signal:seed=1043637,337,,used
+signal,120,signal:seed=1044667,649,,used
+signal,121,signal:seed=1043536+mistake:15:0.25:1043766,73,,size
+signal,122,signal:seed=1046323,19,,size
+signal,123,signal:seed=1047133,2101,3.3e-03,kept
+signal,124,signal:seed=1048552,91,,size
+signal,125,signal:seed=1043625,253,2.4e-03,twin of signal:seed=917931
+signal,126,signal:seed=1044721,217,0.0e+00,DCFR is exact
+signal,127,signal:seed=1042706+reveal:0.5,18483,,size
+signal,128,signal:seed=1042523+dup:2:0.5:1048919,163411,,size
+signal,129,signal:seed=1041658,3025,1.3e-03,kept
+signal,130,signal:seed=1042607,3511,9.9e-03,kept
+signal,131,signal:seed=1041974+noise:0.3:1043372,1009,2.2e-03,kept
+signal,132,signal:seed=1047763,43,,size
+signal,133,signal:seed=1040517+skew:0.5:1048814,181,2.1e-03,kept
+signal,134,signal:seed=1043509,3601,4.6e-03,kept
+signal,135,signal:seed=1047861,1189,7.5e-03,twin of signal:seed=72
+signal,136,signal:seed=1047476+reveal:0.5,73659,,size
+signal,137,signal:seed=1046755+noise:0.03:1041541,841,6.1e-05,kept
+signal,138,signal:seed=1047262+reveal:0.7,217731,,size
+signal,139,signal:seed=1046399,421,2.7e-03,twin of signal:seed=60
+signal,140,signal:seed=1044867,75601,,size
+signal,141,signal:seed=1042337,301,3.6e-03,twin of signal:seed=6491
+signal,142,signal:seed=1044113,207901,,size
+signal,143,signal:seed=1040556,451,,used
+signal,144,signal:seed=1047142+reveal:0.5,543,0.0e+00,DCFR is exact
+signal,145,signal:seed=1047597+reveal:0.1,543,2.4e-36,DCFR is exact
+signal,146,signal:seed=1045190,181,3.8e-03,twin of signal:seed=2926
+signal,147,signal:seed=1047547,253,0.0e+00,DCFR is exact
+signal,148,signal:seed=1041421+reveal:0.3,28803,,size
+signal,149,signal:seed=1042721,961,3.5e-03,twin of signal:seed=1461
+signal,150,signal:seed=1045175+depth:6,245,0.0e+00,DCFR is exact
+signal,151,signal:seed=1045903,181,8.0e-03,twin of signal:seed=8300
+signal,152,signal:seed=1046450+dup:2:0.5:1044996,1633,9.9e-03,kept
+signal,153,signal:seed=1046322,500851,,size
+signal,154,signal:seed=1042238+drop:0.5:1046310,47,,size
+signal,155,signal:seed=1047582+depth:3,211,7.3e-03,kept
+signal,156,signal:seed=1043137+depth:4,226,5.7e-03,twin of signal:seed=2248
+signal,157,signal:seed=1043767,207901,,size
+signal,158,signal:seed=1040383,631,9.6e-36,DCFR is exact
+signal,159,signal:seed=1045991,207901,,size
+signal,160,signal:seed=1040888,1345,1.7e-03,twin of signal:seed=8122
+signal,161,signal:seed=1046118,1891,7.5e-03,twin of signal:seed=7218
+signal,162,signal:seed=1042311,1801,6.3e-03,kept
+signal,163,signal:seed=1045019,631,,used
+signal,164,signal:seed=1045033,37,,size
+signal,165,signal:seed=1047498+depth:4,1009,0.0e+00,DCFR is exact
+signal,166,signal:seed=1041345,109,0.0e+00,DCFR is exact
+signal,167,signal:seed=1042485+skew:2:1040897,1261,1.2e-02,kept
+signal,168,signal:seed=1043047+reveal:0.7,201963,,size
+signal,169,signal:seed=1043198+depth:6,9217,,size
+signal,170,signal:seed=1047487,757,,used
+signal,171,signal:seed=1047668,196813,,size
+signal,172,signal:seed=1044266,649,0.0e+00,DCFR is exact
+signal,173,signal:seed=1046283,109,,used
+signal,174,signal:seed=1042323+noise:0.03:1040491,26041,,size
+signal,175,signal:seed=1044558,32509,,size
+signal,176,signal:seed=1042354,4726,7.2e-03,twin of signal:seed=1042944
+signal,177,signal:seed=1040343,1981,-1.5e-34,DCFR is exact
+signal,178,signal:seed=1042818,505,2.5e-03,twin of signal:seed=1075345
+signal,179,signal:seed=1040632,3511,6.7e-03,kept
+signal,180,signal:seed=1043702,26041,,size
+signal,181,signal:seed=1041146,1891,2.5e-03,twin of signal:seed=9911
+signal,182,signal:seed=1043770,451,0.0e+00,DCFR is exact
+signal,183,signal:seed=1043964,1177,4.5e-04,twin of signal:seed=1959
+signal,184,signal:seed=1045316,149101,,size
+signal,185,signal:seed=1043079,50569,,size
+signal,186,signal:seed=1045088,18271,,size
+signal,187,signal:seed=1045782,181,0.0e+00,DCFR is exact
+signal,188,signal:seed=1041380,19,,size
+signal,189,signal:seed=1043795,75601,,size
+signal,190,signal:seed=1045696,271,,used
+signal,191,signal:seed=1045810,190,1.7e-03,kept
+signal,192,signal:seed=1046762,131761,,size
+signal,193,signal:seed=1041646+noise:0.03:1048322,1702,1.5e-03,kept
+signal,194,signal:seed=1043138,196813,,size
+signal,195,signal:seed=1047767,1873,5.8e-03,kept
+signal,196,signal:seed=1040839,109,,used
+signal,197,signal:seed=1048379,1351,,used
+signal,198,signal:seed=1046953+depth:4,3151,1.3e-03,kept
+signal,199,signal:seed=1044386,500851,,size
+signal,200,signal:seed=1043771+reveal:0.3,9603,,size
+signal,201,signal:seed=1041737,82,,size
+signal,202,signal:seed=1046864,3511,2.8e-03,kept
+signal,203,signal:seed=1044850,541,4.0e-03,twin of signal:seed=6774
+signal,204,signal:seed=1047629,3151,2.4e-03,twin of signal:seed=9442
+signal,205,signal:seed=1041779,38881,,size
+signal,206,signal:seed=1041030+noise:0.3:1044948,541,0.0e+00,DCFR is exact
+signal,207,signal:seed=1045039,1513,3.6e-03,kept
+signal,208,signal:seed=1042566,451,,used
+signal,209,signal:seed=1046634,3781,3.5e-03,kept
+signal,210,signal:seed=1048612,1009,5.9e-35,DCFR is exact
+signal,211,signal:seed=1040057,1891,4.7e-03,twin of signal:seed=6702
+signal,212,signal:seed=1047175,631,,used
+signal,213,signal:seed=1047696,217,2.6e-34,DCFR is exact
+signal,214,signal:seed=1043145,1513,0.0e+00,DCFR is exact
+signal,215,signal:seed=1048948,2773,7.6e-04,twin of signal:seed=1077877
+signal,216,signal:seed=1045079,19,,size
+signal,217,signal:seed=1040743,301,3.3e-04,twin of signal:seed=7564
+signal,218,signal:seed=1042366+mistake:30:0.5:1040523,20683,,size
+signal,219,signal:seed=1046029,241,3.5e-03,kept
+signal,220,signal:seed=1048698,1891,,used
+signal,221,signal:seed=1040342,20413,,size
+signal,222,signal:seed=1045550,1351,,used
+signal,223,signal:seed=1047308,207901,,size
+signal,224,signal:seed=1044289+reveal:0.1,9603,,size
+signal,225,signal:seed=1046537,38881,,size
+signal,226,signal:seed=1047061,109,0.0e+00,DCFR is exact
+signal,227,signal:seed=1046885,253,,used
+signal,228,signal:seed=1043444,31,,size
+signal,229,signal:seed=1042269,75601,,size
+signal,230,signal:seed=1040386,1009,0.0e+00,DCFR is exact
+signal,231,signal:seed=1040140+dup:1:0.25:1048041,981,0.0e+00,DCFR is exact
+signal,232,signal:seed=1045014,76501,,size
+signal,233,signal:seed=1046396,271,0.0e+00,DCFR is exact
+signal,234,signal:seed=1040409+noise:0.1:1048756,75601,,size
+signal,235,signal:seed=1048175,19,,size
+signal,236,signal:seed=1041625,82,,size
+signal,237,signal:seed=1045986,9451,,size
+signal,238,signal:seed=1048273,55,,size
+signal,239,signal:seed=1042523,38881,,size
+signal,240,signal:seed=1044783,3511,8.9e-03,kept
+signal,241,signal:seed=1046918+dup:1:0.5:1040704,277,8.1e-04,kept
+signal,242,signal:seed=1044674,91,,size
+signal,243,signal:seed=1047653,451,,used
+signal,244,signal:seed=1044320,1981,1.5e-02,kept
+signal,245,signal:seed=1040592,526,3.4e-03,twin of signal:seed=8525
+signal,246,signal:seed=1042407,1177,1.7e-03,twin of signal:seed=32
+signal,247,signal:seed=1041192,18901,,size
+signal,248,signal:seed=1048458,3781,4.2e-35,DCFR is exact
+signal,249,signal:seed=1042898,26041,,size
+signal,250,signal:seed=1044003,505,3.0e-03,twin of signal:seed=1041229
+signal,251,signal:seed=1041174,649,4.5e-03,kept
+signal,252,signal:seed=1041127,1177,8.1e-04,twin of signal:seed=3309
+signal,253,signal:seed=1048136,91,,size
+signal,254,signal:seed=1045378,1501,2.4e-03,kept
+signal,255,signal:seed=1045728,376,5.0e-03,kept
+signal,256,signal:seed=1041518,301,3.3e-04,twin of signal:seed=7564
+signal,257,signal:seed=1046826+noise:0.03:1048437,36829,,size
+signal,258,signal:seed=1044208+noise:0.03:1047171,217,6.6e-06,kept
+signal,259,signal:seed=1043501,31,,size
+signal,260,signal:seed=1046777,811,7.5e-03,twin of signal:seed=4665
+signal,261,signal:seed=1048713,16741,,size
+signal,262,signal:seed=1046154,9241,,size
+signal,263,signal:seed=1047973,91,,size
+signal,264,signal:seed=1045510,9451,,size
+signal,265,signal:seed=1046986,1891,2.5e-03,twin of signal:seed=9911
+signal,266,signal:seed=1041481+drop:0.25:1043343,1471,7.7e-03,kept
+signal,267,signal:seed=1040525,14257,,size
+signal,268,signal:seed=1048751,1261,0.0e+00,DCFR is exact
+signal,269,signal:seed=1044085,811,3.8e-03,twin of signal:seed=4248
+signal,270,signal:seed=1046427,75601,,size
+signal,271,signal:seed=1044210,31,,size
+signal,272,signal:seed=1040359,757,0.0e+00,DCFR is exact
+signal,273,signal:seed=1047878,2773,2.9e-03,kept
+signal,274,signal:seed=1045342,55,,size
+signal,275,signal:seed=1048918,75601,,size
+signal,276,signal:seed=1040669,181,9.8e-03,twin of signal:seed=1079450
+signal,277,signal:seed=1048138,500851,,size
+signal,278,signal:seed=1042432,3781,2.1e-02,kept
+signal,279,signal:seed=1047487+depth:4,157,0.0e+00,DCFR is exact
+signal,280,signal:seed=1045690,38881,,size
+signal,281,signal:seed=1043756,1351,3.3e-03,kept
+signal,282,signal:seed=1041885+drop:0.25:1042013,125,0.0e+00,DCFR is exact
+signal,283,signal:seed=1048820+drop:0.25:1047511,637,0.0e+00,DCFR is exact
+signal,284,signal:seed=1041006,18271,,size
+signal,285,signal:seed=1047164,82,,size
+signal,286,signal:seed=1041765+depth:4,1171,4.0e-03,kept
+signal,287,signal:seed=1047353,181,6.5e-03,twin of signal:seed=7382
+signal,288,signal:seed=1046443,20413,,size
+signal,289,signal:seed=1047280,649,4.5e-03,twin of signal:seed=1041174
+signal,290,signal:seed=1048152,50569,,size
+signal,291,signal:seed=1041247+reveal:0.1,543,0.0e+00,DCFR is exact
+signal,292,signal:seed=1047632,757,0.0e+00,DCFR is exact
+signal,293,signal:seed=1043330,9451,,size
+signal,294,signal:seed=1040575,31,,size
+signal,295,signal:seed=1047510,631,,used
+signal,296,signal:seed=1040663,1501,,used
+signal,297,signal:seed=1048284,36829,,size
+signal,298,signal:seed=1047835,811,6.6e-03,twin of signal:seed=1076721
+signal,299,signal:seed=1045780,9451,,size
+signal,300,signal:seed=1044401+dup:1:0.25:1045865,268,3.5e-03,kept
+signal,301,signal:seed=1042423,757,6.4e-03,kept
+signal,302,signal:seed=1044117+reveal:0.5,1683,1.3e-03,kept
+signal,303,signal:seed=1045608+mistake:15:0.25:1045276,1275,5.5e-04,kept
+signal,304,signal:seed=1042666,2026,5.7e-03,twin of signal:seed=916735
+signal,305,signal:seed=1042781+dup:1:0.25:1044198,59938,,size
+signal,306,signal:seed=1044984,93151,,size
+signal,307,signal:seed=1043494+mistake:30:0.5:1041994,521,0.0e+00,DCFR is exact
+signal,308,signal:seed=1045254,1981,1.6e-03,twin of signal:seed=2405
+signal,309,signal:seed=1043751,37,,size
+signal,310,signal:seed=1045404,9577,,size
+signal,311,signal:seed=1043213,451,,used
+signal,312,signal:seed=1048937,36829,,size
+signal,313,signal:seed=1042249,75601,,size
+signal,314,signal:seed=1040665+depth:6,829,2.2e-03,kept
+signal,315,signal:seed=1046064,109,,used
+signal,316,signal:seed=1045941,1009,0.0e+00,DCFR is exact
+signal,317,signal:seed=1041279,20251,,size
+signal,318,signal:seed=1040522,5041,,size
+signal,319,signal:seed=1041642+dup:2:0.25:1045326,5131,,size
+signal,320,signal:seed=1045644+skew:2:1043248,757,1.7e-34,DCFR is exact
+signal,321,signal:seed=1042056,14257,,size
+signal,322,signal:seed=1041013,3151,2.8e-03,twin of signal:seed=62
+signal,323,signal:seed=1047736,207901,,size
+signal,324,signal:seed=1045776+mistake:15:1:1047178,25231,,size
+signal,325,signal:seed=1045493,181,0.0e+00,DCFR is exact
+signal,326,signal:seed=1046478,196813,,size
+signal,327,signal:seed=1043177,451,0.0e+00,DCFR is exact
+signal,328,signal:seed=1040714,405721,,size
+signal,329,signal:seed=1041514,1009,0.0e+00,DCFR is exact
+signal,330,signal:seed=1047218,127,0.0e+00,DCFR is exact
+signal,331,signal:seed=1043564+skew:2:1040357,541,6.6e-05,kept
+signal,332,signal:seed=1046477,271,5.2e-03,twin of signal:seed=5302+depth:5
+signal,333,signal:seed=1046074,27901,,size
+signal,334,signal:seed=1042236+depth:6,31,,size
+signal,335,signal:seed=1047076,811,8.1e-03,twin of signal:seed=5311
+signal,336,signal:seed=1046221,526,7.2e-03,kept
+signal,337,signal:seed=1040115,127,0.0e+00,DCFR is exact
+signal,338,signal:seed=1044632,271,7.1e-03,twin of signal:seed=1798
+signal,339,signal:seed=1043954,145,0.0e+00,DCFR is exact
+signal,340,signal:seed=1048131,181,0.0e+00,DCFR is exact
+signal,341,signal:seed=1040545,1351,3.6e-03,kept
+signal,342,signal:seed=1047487+mistake:30:0.25:1044968,811,0.0e+00,DCFR is exact
+signal,343,signal:seed=1044508,207901,,size
+signal,344,signal:seed=1043877+mistake:100:1:1043461,925,3.9e-36,DCFR is exact
+signal,345,signal:seed=1040640+noise:0.03:1045336,1351,1.4e-03,kept
+signal,346,signal:seed=1043914,405721,,size
+signal,347,signal:seed=1044419,3781,,used
+signal,348,signal:seed=1043189,100981,,size
+signal,349,signal:seed=1043395,2773,7.6e-04,twin of signal:seed=1077877
+signal,350,signal:seed=1047812+noise:0.1:1045376,109,0.0e+00,DCFR is exact
+signal,351,signal:seed=1045751,1216,-1.1e-34,DCFR is exact
+signal,352,signal:seed=1048372,145,3.5e-03,twin of signal:seed=5131
+signal,353,signal:seed=1040743,301,3.3e-04,twin of signal:seed=7564
+signal,354,signal:seed=1042820,207901,,size
+signal,355,signal:seed=1046468,901,5.7e-03,kept
+signal,356,signal:seed=1044487+drop:0.5:1041464,1261,0.0e+00,DCFR is exact
+signal,357,signal:seed=1048541,253,2.4e-34,DCFR is exact
+signal,358,signal:seed=1047720+drop:0.25:1048642,233,0.0e+00,DCFR is exact
+signal,359,signal:seed=1047606,337,1.3e-03,kept
+signal,360,signal:seed=1045005,811,1.1e-02,kept
+signal,361,signal:seed=1042709,757,2.2e-34,DCFR is exact
+signal,362,signal:seed=1045658,109,2.3e-34,DCFR is exact
+signal,363,signal:seed=1044847+reveal:0.3,1263,4.6e-03,kept
+signal,364,signal:seed=1047618,271,,used
+signal,365,signal:seed=1040932,811,7.5e-03,twin of signal:seed=4665
+signal,366,signal:seed=1047453,577,5.1e-03,twin of signal:seed=51
+signal,367,signal:seed=1045918,757,0.0e+00,DCFR is exact
+signal,368,signal:seed=1043531,91,,size
+signal,369,signal:seed=1044052,1981,5.3e-03,kept
+signal,370,signal:seed=1046136,271,,used
+signal,371,signal:seed=1043811,55891,,size
+signal,372,signal:seed=1046888,181,8.0e-03,twin of signal:seed=8300
+signal,373,signal:seed=1040856,1177,8.1e-04,twin of signal:seed=3309
+signal,374,signal:seed=1041239,1873,8.0e-03,kept
+signal,375,signal:seed=1044921,1891,7.5e-03,twin of signal:seed=7218
+signal,376,signal:seed=1040197,253,0.0e+00,DCFR is exact
+signal,377,signal:seed=1041209,136,1.8e-03,kept
+signal,378,signal:seed=1043739+drop:0.25:1041883,213,0.0e+00,DCFR is exact
+signal,379,signal:seed=1041179+mistake:100:0.25:1047105,226759,,size
+signal,380,signal:seed=1044313+drop:0.25:1042551,3160,8.2e-35,DCFR is exact
+signal,381,signal:seed=1047808+mistake:30:0.5:1044080,1081,5.8e-04,kept
+signal,382,signal:seed=1042990,541,1.2e-34,DCFR is exact
+signal,383,signal:seed=1048108,271,5.2e-03,twin of signal:seed=5302+depth:5
+signal,384,signal:seed=1040346+depth:6,451,,used
+signal,385,signal:seed=1042879,2773,2.7e-03,twin of signal:seed=2088
+signal,386,signal:seed=1045799+noise:0.1:1040883,9745,,size
+signal,387,signal:seed=1040512,109,0.0e+00,DCFR is exact
+signal,388,signal:seed=1041709,1891,2.9e-03,twin of signal:seed=42
+signal,389,signal:seed=1040059+drop:0.5:1044420,892,0.0e+00,DCFR is exact
+signal,390,signal:seed=1047327,9451,,size
+signal,391,signal:seed=1046763,47953,,size
+signal,392,signal:seed=1044492,257041,,size
+signal,393,signal:seed=1045690+noise:0.3:1048756,38881,,size
+signal,394,signal:seed=1040360,3781,4.4e-03,kept
+signal,395,signal:seed=1046011,217,1.9e-34,DCFR is exact
+signal,396,signal:seed=1044260,217,,used
+signal,397,signal:seed=1047859,2161,2.0e-03,kept
+signal,398,signal:seed=1042625,3781,,used
+signal,399,signal:seed=1043267,3781,5.1e-03,kept
+signal,400,signal:seed=1040292,9451,,size
+signal,401,signal:seed=1048073,811,7.5e-03,twin of signal:seed=4665
+signal,402,signal:seed=1043968,253,3.7e-03,twin of signal:seed=9941
+signal,403,signal:seed=1045952,3781,8.5e-04,kept
+signal,404,signal:seed=1046178,3151,,used
+signal,405,signal:seed=1045386,107731,,size
+signal,406,signal:seed=1045067,36829,,size
+signal,407,signal:seed=1046346,55,,size
+signal,408,signal:seed=1041604,325,0.0e+00,DCFR is exact
+signal,409,signal:seed=1043846,9241,,size
+signal,410,signal:seed=1041748,3025,1.3e-03,twin of signal:seed=1041658
+signal,411,signal:seed=1048250,505,2.8e-03,twin of signal:seed=3991
+signal,412,signal:seed=1041351,1702,-5.8e-35,DCFR is exact
+signal,413,signal:seed=1044459,4726,3.3e-03,kept
+signal,414,signal:seed=1041621+dup:1:0.25:1042840,1036,6.3e-03,kept
+signal,415,signal:seed=1045208+depth:4,261,2.8e-03,kept
+signal,416,signal:seed=1045630,1891,7.5e-03,kept
+signal,417,signal:seed=1042498,9241,,size
+signal,418,signal:seed=1044381,241,1.7e-03,twin of signal:seed=3343
+signal,419,signal:seed=1040242,20251,,size
+signal,420,signal:seed=1045139,301,,used
+signal,421,signal:seed=1047062,75601,,size
+signal,422,signal:seed=1048807,1981,,used
+signal,423,signal:seed=1043645,9751,,size
+signal,424,signal:seed=1046387,55,,size
+signal,425,signal:seed=1042551,93151,,size
+signal,426,signal:seed=1046687,451,2.3e-03,twin of leduc:rounds=1
+signal,427,signal:seed=1044775,811,3.8e-03,twin of signal:seed=4248
+signal,428,signal:seed=1043003,3511,1.2e-35,DCFR is exact
+signal,429,signal:seed=1045050,100981,,size
+signal,430,signal:seed=1044169,61,,size
+signal,431,signal:seed=1043893,757,,used
+signal,432,signal:seed=1042865,2026,6.7e-03,kept
+duel,1,duel:seed=1041435,1094,2.9e-02,kept
+duel,2,duel:seed=1040199+drop:0.5:1048959,2396,1.4e-03,kept
+duel,3,duel:seed=1043307,161,1.6e-02,kept
+duel,4,duel:seed=1043909+noise:0.3:1047886,115181,,size
+duel,5,duel:seed=1045468,161,3.1e-02,kept
+duel,6,duel:seed=1048102+mistake:100:0.5:1045239,1001,8.3e-05,kept
+duel,7,duel:seed=1041696,941,0.0e+00,DCFR is exact
+duel,8,duel:seed=1046961,1964,0.0e+00,DCFR is exact
+duel,9,duel:seed=1045253,161,5.0e-04,kept
+duel,10,duel:seed=1040250+depth:6,172,0.0e+00,DCFR is exact
+duel,11,duel:seed=1042353,28067,,size
+duel,12,duel:seed=1048193+depth:6,253,0.0e+00,DCFR is exact
+duel,13,duel:seed=1041870,216874,,size
+duel,14,duel:seed=1046911,41,,size
+duel,15,duel:seed=1047486+mistake:15:0.25:1043265,1106,2.0e-04,kept
+duel,16,duel:seed=1044609+skew:2:1048857,2116,0.0e+00,DCFR is exact
+duel,17,duel:seed=1041449,7853,,size
+duel,18,duel:seed=1040824,4049,7.5e-03,kept
+duel,19,duel:seed=1046651+reveal:0.3,323,4.5e-05,kept
+duel,20,duel:seed=1040506,161,8.4e-04,kept
+duel,21,duel:seed=1048476+noise:0.3:1044999,20,,size
+duel,22,duel:seed=1043735,41,,size
+duel,23,duel:seed=1046509,1964,0.0e+00,DCFR is exact
+duel,24,duel:seed=1045437,1024,6.2e-03,kept
+duel,25,duel:seed=1048639,813,0.0e+00,DCFR is exact
+duel,26,duel:seed=1046726,77,,size
+duel,27,duel:seed=1040532,32,,size
+duel,28,duel:seed=1043973,172,6.9e-03,kept
+duel,29,duel:seed=1046779,118097,,size
+duel,30,duel:seed=1044081,5140,,size
+duel,31,duel:seed=1047828+depth:5,485,5.4e-03,kept
+duel,32,duel:seed=1042011,161,8.4e-03,kept
+duel,33,duel:seed=1041187,1094,8.8e-03,kept
+duel,34,duel:seed=1046439+reveal:0.1,18651,,size
+duel,35,duel:seed=1048941,77,,size
+duel,36,duel:seed=1041629,77,,size
+duel,37,duel:seed=1041910+dup:2:0.5:1043073,77620,,size
+duel,38,duel:seed=1040202+depth:4,41,,size
+duel,39,duel:seed=1045543,41,,size
+duel,40,duel:seed=1048347+dup:1:0.5:1046675,161,0.0e+00,DCFR is exact
+duel,41,duel:seed=1040328,7853,,size
+duel,42,duel:seed=1043764,361,5.9e-03,kept
+duel,43,duel:seed=1046595,9325,,size
+duel,44,duel:seed=1046788,572,3.4e-02,kept
+duel,45,duel:seed=1041262+depth:4,77,,size
+duel,46,duel:seed=1044590,361,1.3e-02,kept
+duel,47,duel:seed=1048788,125,3.1e-04,kept
+duel,48,duel:seed=1045001,24098,,size
+duel,49,duel:seed=1042760,24292,,size
+duel,50,duel:seed=1041983,161,5.4e-04,kept
+duel,51,duel:seed=1040357+dup:2:0.5:1042102,94403,,size
+duel,52,duel:seed=1046136,1972,0.0e+00,DCFR is exact
+duel,53,duel:seed=1045737,361,5.2e-05,kept
+duel,54,duel:seed=1043882,172,0.0e+00,DCFR is exact
+duel,55,duel:seed=1042649,2116,3.1e-03,kept
+duel,56,duel:seed=1043730,932,4.0e-03,kept
+duel,57,duel:seed=1046209,4373,8.3e-03,kept
+duel,58,duel:seed=1047807,96389,,size
+duel,59,duel:seed=1047407+dup:2:0.25:1045118,77,,size
+duel,60,duel:seed=1045670,172,0.0e+00,DCFR is exact
+duel,61,duel:seed=1043252,77,,size
+duel,62,duel:seed=1040704+drop:0.5:1046319,115,2.1e-03,kept
+duel,63,duel:seed=1041236,172,1.4e-02,kept
+duel,64,duel:seed=1041179+noise:0.3:1047779,7853,,size
+duel,65,duel:seed=1045109,2764,2.3e-03,kept
+duel,66,duel:seed=1041459+noise:0.1:1043934,41,,size
+duel,67,duel:seed=1040973+reveal:0.5,4233,0.0e+00,DCFR is exact
+duel,68,duel:seed=1047136,20,,size
+duel,69,duel:seed=1042601,236,0.0e+00,DCFR is exact
+duel,70,duel:seed=1047235,10797,,size
+duel,71,duel:seed=1047720,136,0.0e+00,DCFR is exact
+duel,72,duel:seed=1046400,41165,,size
+duel,73,duel:seed=1040362,28796,,size
+duel,74,duel:seed=1043135,161,0.0e+00,DCFR is exact
+duel,75,duel:seed=1047215,20,,size
+duel,76,duel:seed=1046041,41,,size
+duel,77,duel:seed=1047034,9838,,size
+duel,78,duel:seed=1044053,361,3.0e-04,kept
+duel,79,duel:seed=1048049,2764,4.4e-02,kept
+duel,80,duel:seed=1040186,1964,0.0e+00,DCFR is exact
+duel,81,duel:seed=1048257,136,0.0e+00,DCFR is exact
+duel,82,duel:seed=1043727+mistake:30:1:1043530,241210,,size
+duel,83,duel:seed=1044530,11053,,size
+duel,84,duel:seed=1040477,41,,size
+duel,85,duel:seed=1045620,96389,,size
+duel,86,duel:seed=1048210+dup:1:0.25:1041700,4984,0.0e+00,DCFR is exact
+duel,87,duel:seed=1044248,2700,4.9e-02,kept
+duel,88,duel:seed=1040060,4373,0.0e+00,DCFR is exact
+duel,89,duel:seed=1042521,1094,0.0e+00,DCFR is exact
+duel,90,duel:seed=1046454,25444,,size
+duel,91,duel:seed=1047650,941,0.0e+00,DCFR is exact
+duel,92,duel:seed=1048885,161,0.0e+00,DCFR is exact
+duel,93,duel:seed=1040405,24292,,size
+duel,94,duel:seed=1043155,204,0.0e+00,DCFR is exact
+duel,95,duel:seed=1043222,9325,,size
+duel,96,duel:seed=1044032,17668,,size
+duel,97,duel:seed=1041615,1094,5.4e-03,kept
+duel,98,duel:seed=1048343,172,7.1e-03,kept
+duel,99,duel:seed=1042404,112265,,size
+duel,100,duel:seed=1048894,2116,0.0e+00,DCFR is exact
+duel,101,duel:seed=1043426,112265,,size
+duel,102,duel:seed=1048243+dup:2:0.25:1048482,22850,,size
+duel,103,duel:seed=1048018,2764,6.3e-03,kept
+duel,104,duel:seed=1042198,17668,,size
+duel,105,duel:seed=1043274,9109,,size
+duel,106,duel:seed=1040474,361,5.1e-03,kept
+duel,107,duel:seed=1042431,181153,,size
+duel,108,duel:seed=1047966+reveal:0.1,345,0.0e+00,DCFR is exact
+duel,109,duel:seed=1044862,41,,size
+duel,110,duel:seed=1048685+skew:0.5:1042926,41,,size
+duel,111,duel:seed=1045811,941,9.9e-04,kept
+duel,112,duel:seed=1043639+reveal:0.5,48585,,size
+duel,113,duel:seed=1047188,77,,size
+duel,114,duel:seed=1043026,172,0.0e+00,DCFR is exact
+duel,115,duel:seed=1044903,2116,0.0e+00,DCFR is exact
+duel,116,duel:seed=1047669,20,,size
+duel,117,duel:seed=1041026,259156,,size
+duel,118,duel:seed=1041664,259156,,size
+duel,119,duel:seed=1042194,361,0.0e+00,DCFR is exact
+duel,120,duel:seed=1048861,361,7.3e-04,kept
+duel,121,duel:seed=1044568,4049,6.3e-03,kept
+duel,122,duel:seed=1044329+reveal:0.5,230363,,size
+duel,123,duel:seed=1047704,24098,,size
+duel,124,duel:seed=1041825,115181,,size
+duel,125,duel:seed=1041332,28796,,size
+duel,126,duel:seed=1043624,216874,,size
+duel,127,duel:seed=1040820,77,,size
+duel,128,duel:seed=1042064,2116,0.0e+00,DCFR is exact
+duel,129,duel:seed=1047761+noise:0.3:1040121,1828,4.9e-03,kept
+duel,130,duel:seed=1048403,361,1.1e-02,kept
+duel,131,duel:seed=1042929+reveal:0.5,18417,,size
+duel,132,duel:seed=1040323,20,,size
+duel,133,duel:seed=1040372,172,0.0e+00,DCFR is exact
+duel,134,duel:seed=1041634+skew:0.5:1048187,41,,size
+duel,135,duel:seed=1040909,236,0.0e+00,DCFR is exact
+duel,136,duel:seed=1040785,20,,size
+duel,137,duel:seed=1040493+depth:5,173,7.9e-03,kept
+duel,138,duel:seed=1043989+drop:0.5:1047127,736,1.3e-02,kept
+duel,139,duel:seed=1044188,236,3.0e-03,kept
+duel,140,duel:seed=1044273+mistake:30:1:1041985,104968,,size
+duel,141,duel:seed=1046371,8380,,size
+duel,142,duel:seed=1048242+depth:3,118,3.5e-03,kept
+duel,143,duel:seed=1042119,7853,,size
+duel,144,duel:seed=1043767+mistake:15:0.5:1045631,2477,4.2e-04,kept
+duel,145,duel:seed=1047744+depth:3,29,,size
+duel,146,duel:seed=1040823+reveal:0.5,41,,size
+duel,147,duel:seed=1041826+reveal:0.7,192779,,size
+duel,148,duel:seed=1048338,20,,size
+duel,149,duel:seed=1042379,813,0.0e+00,DCFR is exact
+duel,150,duel:seed=1046238,1964,0.0e+00,DCFR is exact
+duel,151,duel:seed=1040949+noise:0.1:1042953,1828,9.9e-04,kept
+duel,152,duel:seed=1044303,41,,size
+duel,153,duel:seed=1044160,1094,2.3e-02,kept
+duel,154,duel:seed=1046054,20,,size
+duel,155,duel:seed=1042415,2116,0.0e+00,DCFR is exact
+duel,156,duel:seed=1048302,2700,0.0e+00,DCFR is exact
+duel,157,duel:seed=1041053,280,5.7e-04,kept
+duel,158,duel:seed=1045385,112265,,size
+duel,159,duel:seed=1047165,252595,,size
+duel,160,duel:seed=1048107+skew:2:1041572,20,,size
+duel,161,duel:seed=1044604,259156,,size
+duel,162,duel:seed=1045387,2116,2.2e-05,kept
+duel,163,duel:seed=1042667+mistake:100:0.25:1041034,24722,,size
+duel,164,duel:seed=1048964,216874,,size
+duel,165,duel:seed=1048359+noise:0.1:1040718,20,,size
+duel,166,duel:seed=1040658+reveal:0.1,185241,,size
+duel,167,duel:seed=1046529,128,1.2e-02,kept
+duel,168,duel:seed=1040389+depth:3,64,,size
+duel,169,duel:seed=1040139+mistake:30:1:1045807,2323,4.8e-05,kept
+duel,170,duel:seed=1047969,29525,,size
+duel,171,duel:seed=1042839,125,3.4e-03,kept
+duel,172,duel:seed=1046262+dup:2:0.25:1047697,49533,,size
+duel,173,duel:seed=1043115,1094,0.0e+00,DCFR is exact
+duel,174,duel:seed=1043633,9838,,size
+duel,175,duel:seed=1041275+dup:2:0.5:1040758,566693,,size
+duel,176,duel:seed=1040422+dup:1:0.25:1040357,49052,,size
+duel,177,duel:seed=1041188,204,0.0e+00,DCFR is exact
+duel,178,duel:seed=1040708,8380,,size
+duel,179,duel:seed=1041395,118097,,size
+duel,180,duel:seed=1041939,161,0.0e+00,DCFR is exact
+duel,181,duel:seed=1043909+dup:1:0.25:1043523,143235,,size
+duel,182,duel:seed=1046692,204,0.0e+00,DCFR is exact
+duel,183,duel:seed=1042067,20,,size
+duel,184,duel:seed=1043138+drop:0.25:1040683,1490,0.0e+00,DCFR is exact
+duel,185,duel:seed=1044106,20,,size
+duel,186,duel:seed=1042974,181153,,size
+duel,187,duel:seed=1040593,32,,size
+duel,188,duel:seed=1040907,1013,0.0e+00,DCFR is exact
+duel,189,duel:seed=1045721,77,,size
+duel,190,duel:seed=1040400,41,,size
+duel,191,duel:seed=1043233+drop:0.25:1048948,41,,size
+duel,192,duel:seed=1046446,161,0.0e+00,DCFR is exact
+duel,193,duel:seed=1040718,92620,,size
+duel,194,duel:seed=1043378,118097,,size
+duel,195,duel:seed=1041473,24292,,size
+duel,196,duel:seed=1043450,20,,size
+duel,197,duel:seed=1045803,77,,size
+duel,198,duel:seed=1044394+depth:3,8,,size
+duel,199,duel:seed=1046031,161,5.3e-04,kept
+duel,200,duel:seed=1048283+drop:0.25:1043375,346,5.6e-05,kept
+duel,201,duel:seed=1046395,161,0.0e+00,DCFR is exact
+duel,202,duel:seed=1046191,77,,size
+duel,203,duel:seed=1044891+dup:1:0.25:1046288,17122,,size
+duel,204,duel:seed=1045427,172,0.0e+00,DCFR is exact
+duel,205,duel:seed=1041042+mistake:15:0.5:1041133,11799,,size
+duel,206,duel:seed=1043869,204,0.0e+00,DCFR is exact
+duel,207,duel:seed=1044371,1013,1.3e-02,kept
+duel,208,duel:seed=1043345+depth:3,118,1.2e-02,kept
+duel,209,duel:seed=1047050+drop:0.5:1046232,226,1.7e-03,kept
+duel,210,duel:seed=1048174,5140,,size
+duel,211,duel:seed=1045082,172,0.0e+00,DCFR is exact
+duel,212,duel:seed=1047443,96389,,size
+duel,213,duel:seed=1047558+noise:0.1:1046828,41,,size
+duel,214,duel:seed=1044841,172,0.0e+00,DCFR is exact
+duel,215,duel:seed=1043527,20,,size
+duel,216,duel:seed=1048154,29525,,size
+duel,217,duel:seed=1045423,77,,size
+duel,218,duel:seed=1043619+skew:2:1041096,361,4.1e-02,kept
+duel,219,duel:seed=1042059,161,5.6e-03,kept
+duel,220,duel:seed=1046464,1094,1.3e-02,kept
+duel,221,duel:seed=1043140,41,,size
+duel,222,duel:seed=1040183,16,,size
+duel,223,duel:seed=1044456+skew:1:1044698,509,0.0e+00,DCFR is exact
+duel,224,duel:seed=1045033,9838,,size
+duel,225,duel:seed=1042958,216874,,size
+duel,226,duel:seed=1048206,2285,0.0e+00,DCFR is exact
+duel,227,duel:seed=1046398,204,1.4e-03,kept
+duel,228,duel:seed=1048964,216874,,size
+duel,229,duel:seed=1047851+reveal:0.7,7451,,size
+duel,230,duel:seed=1048460,2116,3.3e-03,kept
+duel,231,duel:seed=1044254,813,5.4e-04,kept
+duel,232,duel:seed=1047817,932,5.5e-02,kept
+duel,233,duel:seed=1045901,24292,,size
+duel,234,duel:seed=1040706,1964,0.0e+00,DCFR is exact
+duel,235,duel:seed=1043957,112265,,size
+duel,236,duel:seed=1045514,5140,,size
+duel,237,duel:seed=1040107,9325,,size
+duel,238,duel:seed=1048018,2764,6.3e-03,twin of duel:seed=1048018
+duel,239,duel:seed=1043773,77,,size
+duel,240,duel:seed=1045003,20,,size
+duel,241,duel:seed=1042560,161,0.0e+00,DCFR is exact
+duel,242,duel:seed=1041200+depth:5,161,2.7e-03,kept
+duel,243,duel:seed=1043598,161,5.9e-03,kept
+duel,244,duel:seed=1042838,877,8.1e-04,kept
+duel,245,duel:seed=1047643+skew:1:1048709,2828,0.0e+00,DCFR is exact
+duel,246,duel:seed=1047857,941,6.8e-03,kept
+duel,247,duel:seed=1045370,236,9.7e-03,kept
+duel,248,duel:seed=1041081,172,7.8e-03,kept
+duel,249,duel:seed=1048319,1013,2.2e-03,kept
+duel,250,duel:seed=1040253,4049,1.1e-01,kept
+duel,251,duel:seed=1044658,941,0.0e+00,DCFR is exact
+duel,252,duel:seed=1042179+mistake:30:1:1047030,1033,0.0e+00,DCFR is exact
+duel,253,duel:seed=1045973+drop:0.5:1046870,47,,size
+duel,254,duel:seed=1047295,20,,size
+duel,255,duel:seed=1040373,941,1.9e-04,kept
+duel,256,duel:seed=1048966,1964,0.0e+00,DCFR is exact
+duel,257,duel:seed=1046040,77,,size
+duel,258,duel:seed=1046777,361,4.9e-03,kept
+duel,259,duel:seed=1047992,361,0.0e+00,DCFR is exact
+duel,260,duel:seed=1040162,2116,0.0e+00,DCFR is exact
+duel,261,duel:seed=1041423+drop:0.25:1040379,884,0.0e+00,DCFR is exact
+duel,262,duel:seed=1048337,4049,0.0e+00,DCFR is exact
+duel,263,duel:seed=1043496+skew:1:1048421,2116,5.2e-03,kept
+duel,264,duel:seed=1040801,24098,,size
+duel,265,duel:seed=1043621,161,1.8e-03,kept
+duel,266,duel:seed=1045085,10797,,size
+duel,267,duel:seed=1046304,9325,,size
+duel,268,duel:seed=1040373,941,1.9e-04,twin of duel:seed=1040373
+duel,269,duel:seed=1048815,20,,size
+duel,270,duel:seed=1048718,204,0.0e+00,DCFR is exact
+duel,271,duel:seed=1044141,24098,,size
+duel,272,duel:seed=1048442,1964,0.0e+00,DCFR is exact
+duel,273,duel:seed=1041577,361,0.0e+00,DCFR is exact
+duel,274,duel:seed=1041838+dup:1:0.5:1044273,246856,,size
+duel,275,duel:seed=1041253,181153,,size
+duel,276,duel:seed=1046076,9838,,size
+duel,277,duel:seed=1048116,17668,,size
+duel,278,duel:seed=1043036+reveal:0.7,723,3.6e-03,kept
+duel,279,duel:seed=1040246+noise:0.3:1047252,41,,size
+duel,280,duel:seed=1040731,813,0.0e+00,DCFR is exact
+duel,281,duel:seed=1047715,9838,,size
+duel,282,duel:seed=1041950,77,,size
+duel,283,duel:seed=1048773+noise:0.1:1048159,259156,,size
+duel,284,duel:seed=1040939,813,2.6e-03,kept
+duel,285,duel:seed=1042813+noise:0.3:1046031,9109,,size
+duel,286,duel:seed=1046885+depth:3,53,,size
+duel,287,duel:seed=1043742+skew:1:1044807,361,2.1e-02,kept
+duel,288,duel:seed=1046090,2828,0.0e+00,DCFR is exact
+duel,289,duel:seed=1046509+dup:1:0.25:1047548,7742,,size
+duel,290,duel:seed=1047819,4373,1.7e-04,kept
+duel,291,duel:seed=1042347+dup:1:0.25:1040829,32461,,size
+duel,292,duel:seed=1040762,3725,1.5e-03,kept
+leduc,1,leduc:suits=3:cap=1+depth:6,9217,,size
+leduc,2,leduc:cap=1+noise:0.3:1048116+mistake:15:1:1047043,5071,,size
+leduc,3,leduc:suits=3:cap=1+reveal:0.1,28515,,size
+leduc,4,leduc:cap=1+reveal:0.5,7023,,size
+leduc,5,leduc:bets=2-2+depth:4,631,1.8e-03,kept
+leduc,6,leduc:table=1048393+drop:0.25:1044668,4307,3.8e-03,kept
+leduc,7,leduc:rounds=1+dup:2:0.25:1041224+mistake:100:0.5:1041052,1155,1.3e-04,kept
+leduc,8,leduc:bets=2-2+skew:2:1047739+depth:3,241,0.0e+00,DCFR is exact
+leduc,9,leduc:cap=1+reveal:0.3,7023,,size
+leduc,10,leduc:rounds=1+drop:0.5:1048216+skew:0.5:1046539,227,0.0e+00,DCFR is exact
+leduc,11,leduc:cap=1+noise:0.1:1046389+drop:0.25:1048969,1879,2.0e-03,kept
+leduc,12,leduc:bets=2-2+depth:6,3211,,used
+leduc,13,leduc:bets=1-3+mistake:100:0.5:1048440,11129,,size
+leduc,14,leduc:ranks=4:cap=1+noise:0.3:1042822,9577,,size
+leduc,15,leduc:suits=3:cap=1+noise:0.03:1041130+reveal:0.3,28515,,size
+leduc,16,leduc:suits=3:cap=1+drop:0.5:1048631+reveal:0.7,7443,,size
+leduc,17,leduc:bets=2-2+depth:5,1411,,used
+leduc,18,leduc:ranks=4:cap=1+skew:1:1042590,9577,,size
+leduc,19,leduc:ranks=4:cap=1+depth:3,393,,used
+leduc,20,leduc+skew:0.5:1045768,9451,,size
+leduc,21,leduc:suits=3:cap=1+mistake:100:1:1044551,20593,,size
+leduc,22,leduc+depth:5,1411,,used
+leduc,23,leduc:rounds=1+depth:6,451,,used
+leduc,24,leduc:bets=2-2+depth:6,3211,,used
+leduc,25,leduc:suits=3:cap=1+reveal:0.3,28515,,size
+leduc,26,leduc:suits=3:cap=1+dup:2:0.5:1042323,41095,,size
+leduc,27,leduc:ranks=4:cap=1+drop:0.25:1040644,5293,,size
+leduc,28,leduc:cap=1+reveal:0.1,7023,,size
+leduc,29,leduc:rounds=1+drop:0.5:1045722+mistake:100:0.25:1046045,331,0.0e+00,DCFR is exact
+leduc,30,leduc:ranks=4:cap=1+skew:2:1040495,9577,,size
+leduc,31,leduc:bets=2-2+depth:5+noise:0.03:1048357,1411,3.2e-03,kept
+leduc,32,leduc:ranks=4:cap=1+reveal:0.5,19155,,size
+leduc,33,leduc:cap=1+dup:2:0.5:1046759,18355,,size
+leduc,34,leduc:table=1041030+reveal:0.1+dup:1:0.25:1045156,28668,,size
+leduc,35,leduc:cap=1+dup:2:0.25:1047760,7759,,size
+leduc,36,leduc:suits=3:cap=1+dup:1:0.5:1048256,37441,,size
+leduc,37,leduc:table=1045390+skew:1:1041726,9451,,size
+leduc,38,leduc:bets=1-3+dup:2:0.5:1045295,42251,,size
+leduc,39,leduc:rounds=1+mistake:15:0.5:1045253+skew:0.5:1043770,521,1.5e-03,kept
+leduc,40,leduc:ranks=4:cap=1+dup:1:0.25:1047254+dup:1:0.25:1048360,20551,,size
+leduc,41,leduc:cap=1+dup:2:0.25:1045242,6463,,size
+leduc,42,leduc:table=1045161+noise:0.3:1048183,9451,,size
+leduc,43,leduc:bets=2-2+skew:0.5:1046550+skew:2:1043523,9451,,size
+leduc,44,leduc:bets=1-3+mistake:15:1:1048666+reveal:0.5,26463,,size
+leduc,45,leduc:ranks=4:cap=1+drop:0.25:1048199+depth:4,883,4.0e-04,kept
+leduc,46,leduc:bets=1-3+drop:0.5:1041207,2389,4.4e-34,DCFR is exact
+leduc,47,leduc:cap=1+dup:1:0.25:1041076,5023,,size
+leduc,48,leduc:suits=3:cap=1+drop:0.25:1047028+noise:0.1:1046854,9286,,size
+leduc,49,leduc:rounds=1+depth:5+drop:0.25:1044258,277,0.0e+00,DCFR is exact
+leduc,50,leduc:table=1046371+noise:0.3:1043850,9451,,size
+leduc,51,leduc:table=1045892+reveal:0.3,18903,,size
+leduc,52,leduc:bets=2-2+skew:1:1046038+depth:3,241,0.0e+00,DCFR is exact
+leduc,53,leduc:bets=1-3+reveal:0.3,18903,,size
+leduc,54,leduc:bets=1-3+reveal:0.3,18903,,size
+leduc,55,leduc:cap=1+depth:3+drop:0.25:1046891,147,0.0e+00,DCFR is exact
+leduc,56,leduc:cap=1+noise:0.3:1045433,3511,7.1e-03,kept
+leduc,57,leduc:rounds=1+skew:0.5:1045600+drop:0.5:1041986,169,0.0e+00,DCFR is exact
+leduc,58,leduc+depth:6,3211,,used
+leduc,59,leduc+depth:4+depth:6,631,2.4e-03,kept
+leduc,60,leduc:bets=1-3+depth:4,631,,used
+leduc,61,leduc:bets=1-3+reveal:0.1,18903,,size
+leduc,62,leduc:rounds=1+dup:2:0.5:1040922+drop:0.25:1046375,859,4.3e-03,kept
+leduc,63,leduc:cap=1+reveal:0.5+noise:0.1:1048547,7023,,size
+leduc,64,leduc:ranks=4:cap=1+reveal:0.7,19155,,size
+leduc,65,leduc:ranks=4:cap=1+noise:0.3:1041149,9577,,size
+leduc,66,leduc:ranks=4:cap=1+skew:0.5:1044033,9577,,size
+leduc,67,leduc:rounds=1+dup:1:0.5:1043126+reveal:0.3,1255,2.6e-03,kept
+leduc,68,leduc:table=1048588+depth:6+depth:3,241,0.0e+00,DCFR is exact
+leduc,69,leduc:bets=1-3+reveal:0.7+depth:3,183,,one player has no choice
+leduc,70,leduc:cap=1+drop:0.25:1047572,1701,3.2e-03,kept
+leduc,71,leduc:ranks=4:cap=1+skew:1:1043111,9577,,size
+leduc,72,leduc+noise:0.3:1044164,9451,,size
+leduc,73,leduc:suits=3:cap=1+depth:4,1657,,used
+leduc,74,leduc:bets=1-3+noise:0.1:1043529+noise:0.3:1040977,9451,,size
+leduc,75,leduc:cap=1+depth:3,211,,used
+leduc,76,leduc:cap=1+mistake:30:1:1045349+drop:0.25:1046053,4691,3.3e-03,kept
+leduc,77,leduc:bets=1-3+reveal:0.7,18903,,size
+leduc,78,leduc:suits=3:cap=1+depth:5+dup:2:0.5:1040080,7171,,size
+leduc,79,leduc:table=1040133+skew:0.5:1045996,9451,,size
+leduc,80,leduc:rounds=1+drop:0.25:1043126,301,3.8e-03,kept
+leduc,81,leduc:table=1045624+dup:1:0.25:1047953+drop:0.25:1041083,7927,,size
+leduc,82,leduc:table=1046603+dup:1:0.5:1048381,23155,,size
+leduc,83,leduc:rounds=1+drop:0.5:1044915+mistake:15:1:1041227,371,0.0e+00,DCFR is exact
+leduc,84,leduc:table=1048860+drop:0.25:1043271,3983,-7.4e-36,DCFR is exact
+leduc,85,leduc:table=1042360+reveal:0.7,18903,,size
+leduc,86,leduc:table=1044959+dup:1:0.5:1042934,23257,,size
+leduc,87,leduc:bets=1-3+dup:1:0.25:1042385+noise:0.1:1048990,11011,,size
+leduc,88,leduc+noise:0.1:1041418,9451,,size
+leduc,89,leduc:table=1044327+reveal:0.1,18903,,size
+leduc,90,leduc:table=1041301+drop:0.25:1041819,3663,3.8e-04,kept
+leduc,91,leduc+reveal:0.7+skew:2:1041124,18903,,size
+leduc,92,leduc:bets=2-2+dup:1:0.25:1042289,15441,,size
+leduc,93,leduc:table=1048873+mistake:30:0.5:1043554+dup:1:0.25:1046850,14391,,size
+leduc,94,leduc:suits=3:cap=1+drop:0.5:1043552,3244,0.0e+00,DCFR is exact
+leduc,95,leduc:bets=2-2+skew:0.5:1045877+reveal:0.5,18903,,size
+leduc,96,leduc:suits=3:cap=1+noise:0.1:1042481+skew:1:1042306,14257,,size
+leduc,97,leduc:suits=3:cap=1+skew:1:1043934,14257,,size
+leduc,98,leduc:bets=1-3+reveal:0.7,18903,,size
+leduc,99,leduc+skew:1:1042509+skew:1:1048350,9451,,size
+leduc,100,leduc:cap=1+mistake:100:0.25:1040088,3963,6.4e-04,kept
+leduc,101,leduc:bets=2-2+drop:0.25:1044595+mistake:15:0.5:1047724,4527,3.1e-04,kept
+leduc,102,leduc:suits=3:cap=1+mistake:30:0.25:1047385+noise:0.03:1042936,15784,,size
+leduc,103,leduc:bets=2-2+reveal:0.7,18903,,size
+leduc,104,leduc:rounds=1+skew:0.5:1044483,451,5.0e-03,kept
+leduc,105,leduc:rounds=1+depth:3,241,,used
+leduc,106,leduc:rounds=1+skew:0.5:1047920+reveal:0.1,903,1.2e-03,kept
+leduc,107,leduc:bets=2-2+drop:0.5:1047150,2701,-4.4e-34,DCFR is exact
+leduc,108,leduc:ranks=4:cap=1+depth:5+noise:0.3:1043167,2857,2.0e-04,kept
+leduc,109,leduc:bets=2-2+skew:1:1040643+noise:0.03:1048210,9451,,size
+leduc,110,leduc:ranks=4:cap=1+noise:0.3:1040624+reveal:0.3,19155,,size
+leduc,111,leduc:suits=3:cap=1+depth:3,505,,used
+leduc,112,leduc:rounds=1+reveal:0.7+skew:2:1047398,903,1.8e-04,kept
+leduc,113,leduc+reveal:0.3,18903,,size
+leduc,114,leduc:suits=3:cap=1+mistake:15:0.5:1043697,16984,,size
+leduc,115,leduc:ranks=4:cap=1+skew:1:1042730,9577,,size
+leduc,116,leduc:rounds=1+dup:2:0.25:1047247,491,2.4e-03,kept
+leduc,117,leduc:rounds=1+skew:1:1042048+depth:4,391,0.0e+00,DCFR is exact
+leduc,118,leduc:rounds=1+dup:1:0.25:1044563,481,3.2e-04,kept
+leduc,119,leduc:cap=1+noise:0.1:1043043,3511,7.6e-03,kept
+leduc,120,leduc:cap=1+dup:1:0.25:1046228,5007,,size
+leduc,121,leduc:cap=1+mistake:100:0.5:1048499+mistake:100:0.5:1043748,5159,,size
+leduc,122,leduc:rounds=1+skew:1:1041912,451,4.2e-03,kept
+leduc,123,leduc+depth:6+noise:0.3:1042721,3211,2.2e-03,kept
+leduc,124,leduc:rounds=1+dup:1:0.5:1048346,585,2.0e-03,kept
+leduc,125,leduc:suits=3:cap=1+drop:0.25:1048356,8875,,size
+leduc,126,leduc:bets=1-3+depth:5+dup:1:0.25:1045255,1943,1.5e-03,kept
+leduc,127,leduc:rounds=1+depth:6,451,,used
+leduc,128,leduc:suits=3:cap=1+mistake:100:1:1042634,20593,,size
+leduc,129,leduc:table=1047969+skew:1:1043379,9451,,size
+leduc,130,leduc:cap=1+mistake:100:0.5:1044649,4285,4.3e-04,kept
+leduc,131,leduc:ranks=4:cap=1+drop:0.25:1042415+noise:0.03:1046254,4095,3.9e-03,kept
+leduc,132,leduc:bets=1-3+skew:0.5:1042209,9451,,size
+leduc,133,leduc:table=1041055+dup:2:0.5:1043720,43751,,size
+leduc,134,leduc:table=1044662+noise:0.03:1041878,9451,,size
+leduc,135,leduc:rounds=1+dup:2:0.25:1040289,491,6.5e-03,kept
+leduc,136,leduc:suits=3:cap=1+depth:5,4177,,used
+leduc,137,leduc:bets=2-2+reveal:0.7,18903,,size
+leduc,138,leduc:ranks=4:cap=1+depth:3+dup:1:0.25:1040478,435,0.0e+00,DCFR is exact
+leduc,139,leduc:ranks=4:cap=1+depth:3,393,,used
+leduc,140,leduc+mistake:15:1:1044097+mistake:15:1:1048609,17011,,size
+leduc,141,leduc:cap=1+skew:0.5:1044172,3511,7.5e-03,kept
+leduc,142,leduc:cap=1+noise:0.03:1046877,3511,9.2e-03,kept
+leduc,143,leduc:ranks=4:cap=1+reveal:0.5+drop:0.5:1042078,7369,,size
+leduc,144,leduc:bets=1-3+reveal:0.7,18903,,size
+leduc,145,leduc+depth:6,3211,,used
+leduc,146,leduc:bets=2-2+mistake:100:0.25:1044142,10499,,size
+leduc,147,leduc:bets=1-3+noise:0.03:1044695,9451,,size
+leduc,148,leduc:bets=2-2+dup:2:0.5:1044000,33743,,size
+leduc,149,leduc:cap=1+skew:0.5:1045645+depth:3,211,0.0e+00,DCFR is exact
+leduc,150,leduc:ranks=4:cap=1+depth:5,2857,,used
+leduc,151,leduc:rounds=1+dup:2:0.25:1046807+depth:6,783,2.4e-03,kept
+leduc,152,leduc:table=1046572+reveal:0.1,18903,,size
+leduc,153,leduc:table=1044088+mistake:15:0.25:1041187,10419,,size
+leduc,154,leduc:rounds=1+mistake:100:1:1047426,631,,used
+leduc,155,leduc:ranks=4:cap=1+depth:3,393,,used
+leduc,156,leduc:rounds=1+drop:0.5:1042865,163,0.0e+00,DCFR is exact
+leduc,157,leduc:table=1044739+drop:0.5:1040434+noise:0.3:1046351,1357,2.5e-05,kept
+leduc,158,leduc:bets=2-2+dup:1:0.5:1047407+skew:2:1042615,18715,,size
+leduc,159,leduc:bets=1-3+dup:1:0.5:1048649,19293,,size
+leduc,160,leduc:suits=3:cap=1+reveal:0.1+reveal:0.7,57031,,size
+leduc,161,leduc:bets=2-2+drop:0.25:1041936,4341,1.7e-03,kept
+leduc,162,leduc+depth:5,1411,,used
+leduc,163,leduc:bets=1-3+mistake:15:1:1043391+drop:0.5:1041966,11041,,size
+leduc,164,leduc+depth:5+reveal:0.7,2823,2.2e-04,kept
+leduc,165,leduc:table=1042925+depth:4,631,0.0e+00,DCFR is exact
+leduc,166,leduc:bets=2-2+noise:0.03:1040948,9451,,size
+leduc,167,leduc:table=1041378+skew:1:1048135,9451,,size
+leduc,168,leduc+dup:2:0.25:1047765+mistake:30:1:1043692,29731,,size
+leduc,169,leduc:bets=1-3+depth:4+noise:0.1:1045242,631,6.3e-04,kept
+leduc,170,leduc:bets=2-2+reveal:0.3+dup:2:0.5:1046615,84367,,size
+leduc,171,leduc:ranks=4:cap=1+noise:0.1:1046729,9577,,size
+leduc,172,leduc:bets=1-3+drop:0.5:1048682+skew:0.5:1043214,3295,1.5e-03,kept
+leduc,173,leduc:cap=1+noise:0.1:1042558+reveal:0.7,7023,,size
+leduc,174,leduc:bets=2-2+drop:0.25:1045525,5163,,size
+leduc,175,leduc:rounds=1+drop:0.5:1047874,231,2.2e-03,kept
+leduc,176,leduc:cap=1+drop:0.5:1044596,1307,7.5e-04,kept
+leduc,177,leduc:rounds=1+skew:0.5:1046122,451,7.6e-03,kept
+leduc,178,leduc:bets=2-2+mistake:100:0.25:1046994,10413,,size
+leduc,179,leduc:rounds=1+noise:0.1:1046155,451,2.7e-03,kept
+leduc,180,leduc:bets=2-2+reveal:0.3,18903,,size
+leduc,181,leduc:suits=3:cap=1+reveal:0.3,28515,,size
+leduc,182,leduc+mistake:15:0.25:1045353,10241,,size
+leduc,183,leduc+mistake:100:0.5:1042335,11555,,size
+leduc,184,leduc:bets=1-3+mistake:100:0.25:1048585,10285,,size
+leduc,185,leduc:bets=1-3+reveal:0.1+reveal:0.7,37807,,size
+leduc,186,leduc:suits=3:cap=1+dup:2:0.25:1047452,45289,,size
+leduc,187,leduc:cap=1+noise:0.03:1047460,3511,9.5e-03,kept
+leduc,188,leduc:ranks=4:cap=1+reveal:0.3,19155,,size
+leduc,189,leduc:suits=3:cap=1+noise:0.03:1046452,14257,,size
+leduc,190,leduc:table=1046364+depth:5,1411,,used
+leduc,191,leduc:cap=1+dup:2:0.25:1041267+noise:0.3:1043719,8779,,size
+leduc,192,leduc:bets=1-3+depth:3,241,,used
+leduc,193,leduc:bets=2-2+skew:0.5:1045164,9451,,size
+leduc,194,leduc:bets=1-3+reveal:0.7+dup:1:0.25:1047660,27619,,size
+leduc,195,leduc:ranks=4:cap=1+drop:0.5:1047075,4375,4.6e-03,kept
+leduc,196,leduc:ranks=4:cap=1+drop:0.5:1044401,3797,1.6e-03,kept
+leduc,197,leduc:ranks=4:cap=1+drop:0.5:1041178,4179,8.8e-04,kept
+leduc,198,leduc:suits=3:cap=1+noise:0.03:1047138,14257,,size
+leduc,199,leduc:cap=1+skew:0.5:1042308,3511,5.9e-03,kept
+leduc,200,leduc:bets=1-3+depth:6+mistake:15:0.25:1047051,3517,3.3e-04,kept
+leduc,201,leduc:bets=2-2+depth:5,1411,,used
+leduc,202,leduc+reveal:0.5+dup:1:0.5:1046520,39536,,size
+leduc,203,leduc:suits=3:cap=1+drop:0.25:1043857,8344,,size
+leduc,204,leduc:ranks=4:cap=1+depth:4,1177,,used
+leduc,205,leduc+dup:1:0.25:1047875,13655,,size
+leduc,206,leduc:cap=1+mistake:30:0.5:1040174,4235,1.9e-03,kept
+leduc,207,leduc:table=1043918+depth:6,3211,7.0e-04,kept
+leduc,208,leduc:ranks=4:cap=1+dup:2:0.5:1045789,41541,,size
+leduc,209,leduc:bets=2-2+drop:0.5:1042151,1753,1.9e-34,DCFR is exact
+leduc,210,leduc:rounds=1+noise:0.1:1040515+skew:2:1046942,451,3.1e-03,kept
+leduc,211,leduc:bets=2-2+drop:0.5:1043908,2301,1.6e-03,kept
+leduc,212,leduc:suits=3:cap=1+drop:0.5:1048285,3826,0.0e+00,DCFR is exact
+leduc,213,leduc:bets=2-2+noise:0.1:1046246+noise:0.1:1044034,9451,,size
+leduc,214,leduc:bets=1-3+drop:0.25:1046255+mistake:15:1:1048154,5255,,size
+leduc,215,leduc:bets=2-2+noise:0.1:1048468,9451,,size
+leduc,216,leduc:bets=2-2+skew:2:1040864+depth:4,631,1.2e-03,kept
+leduc,217,leduc+depth:3,241,,used
+leduc,218,leduc:suits=3:cap=1+reveal:0.5,28515,,size
+leduc,219,leduc:suits=3:cap=1+noise:0.3:1047161+reveal:0.5,28515,,size
+leduc,220,leduc:cap=1+drop:0.25:1041355,2069,2.0e-03,kept
+leduc,221,leduc:table=1047283+drop:0.25:1045909+reveal:0.7,4719,2.0e-04,kept
+leduc,222,leduc:cap=1+dup:1:0.5:1046773,7343,,size
+leduc,223,leduc:bets=1-3+depth:4+depth:3,241,,used
+leduc,224,leduc:bets=2-2+noise:0.03:1042038,9451,,size
+leduc,225,leduc+skew:1:1044813,9451,,size
+leduc,226,leduc:bets=1-3+depth:4+skew:2:1047215,631,0.0e+00,DCFR is exact
+leduc,227,leduc:table=1040229+noise:0.1:1041580,9451,,size
+leduc,228,leduc:table=1042764+drop:0.25:1047718,5541,,size
+leduc,229,leduc:bets=2-2+dup:2:0.5:1048873,42343,,size
+leduc,230,leduc+depth:4+noise:0.1:1042950,631,1.5e-03,kept
+leduc,231,leduc:cap=1+reveal:0.3,7023,,size
+leduc,232,leduc:bets=2-2+reveal:0.1,18903,,size
+leduc,233,leduc:rounds=1+dup:1:0.25:1046433,593,2.1e-03,kept
+leduc,234,leduc:table=1040041+depth:6+dup:1:0.5:1040339,6293,,size
+leduc,235,leduc+depth:4,631,2.4e-03,twin of leduc+depth:4+depth:6
+leduc,236,leduc+drop:0.5:1045062,1555,0.0e+00,DCFR is exact
+leduc,237,leduc:suits=3:cap=1+dup:1:0.5:1048822,35812,,size
+leduc,238,leduc+noise:0.3:1040440+dup:2:0.5:1045045,39667,,size
+leduc,239,leduc:bets=1-3+noise:0.1:1048516+depth:3,241,0.0e+00,DCFR is exact
+leduc,240,leduc:ranks=4:cap=1+depth:5+drop:0.5:1048792,1107,0.0e+00,DCFR is exact
+leduc,241,leduc:bets=2-2+dup:1:0.25:1043137,16475,,size
+leduc,242,leduc:table=1043426+noise:0.3:1044258,9451,,size
+leduc,243,leduc:cap=1+reveal:0.5+reveal:0.5,14047,,size
+leduc,244,leduc:rounds=1+drop:0.25:1046743,385,1.1e-03,kept
+leduc,245,leduc:ranks=4:cap=1+reveal:0.5+depth:5,2355,1.6e-03,kept
+leduc,246,leduc:bets=2-2+reveal:0.5,18903,,size
+leduc,247,leduc:bets=2-2+reveal:0.5,18903,,size
+leduc,248,leduc:suits=3:cap=1+mistake:30:0.5:1042303,17530,,size
+leduc,249,leduc:ranks=4:cap=1+depth:6,6217,,size
+leduc,250,leduc:table=1042915+drop:0.25:1040805,6983,,size
+leduc,251,leduc+dup:2:0.5:1046210,34611,,size
+leduc,252,leduc:bets=2-2+dup:1:0.5:1041667+dup:1:0.5:1044082,36287,,size
+leduc,253,leduc:suits=3:cap=1+depth:3,505,,used
+leduc,254,leduc:ranks=4:cap=1+depth:4,1177,,used
+leduc,255,leduc:rounds=1+depth:6,451,,used
+leduc,256,leduc:bets=1-3+skew:2:1048632,9451,,size
+leduc,257,leduc:bets=2-2+skew:2:1043074+noise:0.1:1047152,9451,,size
+leduc,258,leduc:suits=3:cap=1+dup:2:0.5:1045923,96163,,size
+leduc,259,leduc:suits=3:cap=1+drop:0.25:1041756,7348,,size
+leduc,260,leduc:table=1040552+dup:1:0.25:1042449+dup:2:0.25:1040930,18191,,size
+leduc,261,leduc:suits=3:cap=1+dup:1:0.25:1045456,30685,,size
+leduc,262,leduc:cap=1+reveal:0.7+reveal:0.7,14047,,size
+leduc,263,leduc:bets=1-3+reveal:0.7,18903,,size
+leduc,264,leduc+skew:0.5:1041816,9451,,size
+leduc,265,leduc:bets=1-3+depth:4,631,,used
+leduc,266,leduc:bets=1-3+drop:0.5:1048351,3457,1.9e-03,kept
+leduc,267,leduc:ranks=4:cap=1+drop:0.5:1046757,3185,0.0e+00,DCFR is exact
+leduc,268,leduc:bets=1-3+skew:2:1048146,9451,,size
+leduc,269,leduc:rounds=1+dup:1:0.5:1046951,721,2.0e-03,kept
+leduc,270,leduc:cap=1+reveal:0.1,7023,,size
+leduc,271,leduc:cap=1+mistake:100:0.5:1046789,4235,6.9e-04,kept
+leduc,272,leduc+skew:0.5:1042441+noise:0.03:1047462,9451,,size
+leduc,273,leduc:rounds=1+drop:0.25:1043676+reveal:0.7,603,3.0e-04,kept
+leduc,274,leduc:suits=3:cap=1+reveal:0.1,28515,,size
+leduc,275,leduc:cap=1+drop:0.5:1042437,1335,0.0e+00,DCFR is exact
+leduc,276,leduc:suits=3:cap=1+dup:1:0.25:1043353,19849,,size
+leduc,277,leduc:table=1048363+skew:2:1041066,9451,,size
+leduc,278,leduc:ranks=4:cap=1+dup:1:0.5:1045936,21693,,size
+leduc,279,leduc:table=1042179+dup:1:0.25:1046827,12101,,size
+leduc,280,leduc+skew:2:1045532,9451,,size
+leduc,281,leduc:suits=3:cap=1+reveal:0.1,28515,,size
+leduc,282,leduc:table=1044354+dup:1:0.25:1043982,18775,,size
+leduc,283,leduc:rounds=1+dup:2:0.25:1046136,571,2.1e-03,kept
+leduc,284,leduc:table=1043902+depth:3,241,0.0e+00,DCFR is exact
+leduc,285,leduc:ranks=4:cap=1+reveal:0.1,19155,,size
+leduc,286,leduc:cap=1+dup:2:0.25:1040186,9075,,size
+leduc,287,leduc:bets=1-3+dup:2:0.25:1046312,13635,,size
+leduc,288,leduc:rounds=1+mistake:30:0.25:1043033,491,4.4e-04,kept
+leduc,289,leduc:bets=2-2+dup:1:0.25:1043900,11575,,size
+leduc,290,leduc:cap=1+mistake:100:0.5:1042558,4227,7.3e-04,kept
+leduc,291,leduc:bets=2-2+drop:0.25:1043457,5345,,size
+leduc,292,leduc:cap=1+reveal:0.5,7023,,size
+leduc,293,leduc:ranks=4:cap=1+reveal:0.5,19155,,size
+leduc,294,leduc:table=1047235+reveal:0.7,18903,,size
+leduc,295,leduc+skew:0.5:1047918,9451,,size
+leduc,296,leduc:cap=1+depth:6,2311,,used
+leduc,297,leduc:ranks=4:cap=1+mistake:15:1:1044413+depth:5,3753,,used
+leduc,298,leduc:bets=1-3+drop:0.5:1045203,1859,0.0e+00,DCFR is exact
+leduc,299,leduc:bets=2-2+drop:0.5:1043784,1793,0.0e+00,DCFR is exact
+leduc,300,leduc:bets=2-2+depth:3,241,0.0e+00,DCFR is exact
+leduc,301,leduc:table=1045204+reveal:0.1,18903,,size
+leduc,302,leduc:table=1048860+skew:1:1041966,9451,,size
+leduc,303,leduc:table=1046300+noise:0.3:1044848,9451,,size
+leduc,304,leduc:rounds=1+noise:0.3:1045288+skew:0.5:1042099,451,3.8e-03,kept
+leduc,305,leduc:bets=2-2+drop:0.5:1046005,3057,1.8e-04,kept
+leduc,306,leduc:ranks=4:cap=1+drop:0.25:1041684+reveal:0.5,10943,,size
+leduc,307,leduc:bets=2-2+noise:0.03:1045481,9451,,size
+leduc,308,leduc:ranks=4:cap=1+noise:0.1:1046425,9577,,size
+leduc,309,leduc:bets=1-3+skew:1:1048097+dup:2:0.25:1041875,14939,,size
+leduc,310,leduc:ranks=4:cap=1+reveal:0.1,19155,,size
+leduc,311,leduc:table=1043248+mistake:100:0.25:1043166,10291,,size
+leduc,312,leduc:rounds=1+skew:2:1045789,451,2.6e-04,kept
+leduc,313,leduc:cap=1+depth:5,1111,,used
+leduc,314,leduc:table=1044487+reveal:0.1,18903,,size
+leduc,315,leduc:rounds=1+mistake:100:0.25:1040423,501,1.9e-04,kept
+leduc,316,leduc:table=1046594+reveal:0.1,18903,,size
+leduc,317,leduc:bets=1-3+dup:2:0.25:1042806,17827,,size
+leduc,318,leduc:rounds=1+drop:0.25:1040838,367,2.3e-03,kept
+leduc,319,leduc:cap=1+skew:0.5:1042757,3511,1.1e-02,kept
+leduc,320,leduc:suits=3:cap=1+dup:1:0.25:1046009+mistake:100:1:1043159,30955,,size
+leduc,321,leduc+skew:1:1047599,9451,,size
+leduc,322,leduc:cap=1+noise:0.3:1040363,3511,6.5e-03,kept
+leduc,323,leduc:ranks=4:cap=1+noise:0.3:1041156,9577,,size
+leduc,324,leduc:rounds=1+dup:1:0.25:1046025,607,5.0e-04,kept
+leduc,325,leduc:table=1046172+noise:0.1:1046209,9451,,size
+leduc,326,leduc:suits=3:cap=1+reveal:0.1+mistake:100:0.25:1046483,31949,,size
+leduc,327,leduc:suits=3:cap=1+skew:2:1041966+depth:5,4177,9.6e-05,kept
+leduc,328,leduc:bets=2-2+reveal:0.3,18903,,size
+leduc,329,leduc:bets=1-3+depth:3,241,,used
+leduc,330,leduc:cap=1+drop:0.25:1047116+mistake:100:0.5:1046380,2255,0.0e+00,DCFR is exact
+leduc,331,leduc:cap=1+noise:0.1:1044971,3511,4.9e-03,kept
+leduc,332,leduc:bets=2-2+drop:0.5:1042382,1625,0.0e+00,DCFR is exact
+leduc,333,leduc:rounds=1+skew:0.5:1042411,451,2.5e-04,kept
+leduc,334,leduc:ranks=4:cap=1+dup:2:0.25:1040087,26801,,size
+leduc,335,leduc:ranks=4:cap=1+depth:6+reveal:0.5,12435,,size
+leduc,336,leduc:cap=1+reveal:0.7,7023,,size
+leduc,337,leduc:bets=1-3+reveal:0.3,18903,,size
+leduc,338,leduc:table=1043277+depth:5,1411,3.0e-03,kept
+leduc,339,leduc:bets=2-2+drop:0.5:1046618,2789,1.9e-03,kept
+liars-dice,1,liars-dice:sides=4:dice=1-1:wild=1+dup:2:0.5:1048419,175437,,size
+liars-dice,2,liars-dice:sides=2:dice=1-1:wild=0+drop:0.25:1045351,111,0.0e+00,DCFR is exact
+liars-dice,3,liars-dice:sides=2:dice=1-2:wild=1+noise:0.1:1040122+depth:4,379,0.0e+00,DCFR is exact
+liars-dice,4,liars-dice:sides=2:dice=1-1:wild=1+skew:2:1044943,125,0.0e+00,DCFR is exact
+liars-dice,5,liars-dice:sides=3:dice=1-1:wild=0+drop:0.5:1044219,997,0.0e+00,DCFR is exact
+liars-dice,6,liars-dice:sides=4:dice=1-1:wild=0+dup:2:0.5:1043071,149833,,size
+liars-dice,7,liars-dice:sides=4:dice=1-1:wild=0+depth:4,2065,,used
+liars-dice,8,liars-dice:sides=2:dice=1-2:wild=1+drop:0.5:1048271,648,0.0e+00,DCFR is exact
+liars-dice,9,liars-dice:sides=2:dice=1-2:wild=0+depth:4,379,1.2e-35,DCFR is exact
+liars-dice,10,liars-dice:sides=2:dice=1-2:wild=0+mistake:100:0.5:1046010,945,4.1e-04,kept
+liars-dice,11,liars-dice:sides=2:dice=1-1:wild=0+noise:0.03:1040923+reveal:0.3,251,8.8e-03,kept
+liars-dice,12,liars-dice:sides=2:dice=1-2:wild=1+mistake:30:1:1044081,1147,0.0e+00,DCFR is exact
+liars-dice,13,liars-dice:sides=2:dice=1-2:wild=0+skew:2:1044255,763,0.0e+00,DCFR is exact
+liars-dice,14,liars-dice:sides=2:dice=1-1:wild=0+drop:0.5:1047012,107,0.0e+00,DCFR is exact
+liars-dice,15,liars-dice:sides=4:dice=1-1:wild=1+depth:5,4081,9.6e-35,DCFR is exact
+liars-dice,16,liars-dice:sides=2:dice=1-1:wild=1+dup:1:0.5:1047864,288,-3.9e-34,DCFR is exact
+liars-dice,17,liars-dice:sides=2:dice=1-2:wild=1+dup:1:0.25:1045456,1163,-7.7e-34,DCFR is exact
+liars-dice,18,liars-dice:sides=4:dice=1-1:wild=0+noise:0.03:1045720,8177,,size
+liars-dice,19,liars-dice:sides=2:dice=1-2:wild=0+noise:0.3:1044582+drop:0.5:1043511,671,4.2e-03,kept
+liars-dice,20,liars-dice:sides=2:dice=1-1:wild=0+depth:6,125,,used
+liars-dice,21,liars-dice:sides=2:dice=1-2:wild=1+depth:4,379,,used
+liars-dice,22,liars-dice:sides=2:dice=1-1:wild=1+reveal:0.3,251,0.0e+00,DCFR is exact
+liars-dice,23,liars-dice:sides=2:dice=1-1:wild=1+noise:0.3:1041553+skew:2:1041414,125,8.1e-04,kept
+liars-dice,24,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.7,2289,0.0e+00,DCFR is exact
+liars-dice,25,liars-dice:sides=2:dice=1-1:wild=0+skew:0.5:1045810,125,0.0e+00,DCFR is exact
+liars-dice,26,liars-dice:sides=3:dice=1-1:wild=0+reveal:0.5+skew:1:1046559,2289,0.0e+00,DCFR is exact
+liars-dice,27,liars-dice:sides=2:dice=1-1:wild=0+noise:0.03:1045185,125,4.7e-02,kept
+liars-dice,28,liars-dice:sides=4:dice=1-1:wild=1+skew:1:1045644,8177,,size
+liars-dice,29,liars-dice:sides=2:dice=1-1:wild=0+noise:0.3:1046701+noise:0.3:1044339,125,4.9e-03,kept
+liars-dice,30,liars-dice:sides=4:dice=1-1:wild=0+skew:2:1040083+noise:0.1:1040882,8177,,size
+liars-dice,31,liars-dice:sides=2:dice=1-1:wild=1+drop:0.5:1046433,111,1.9e-34,DCFR is exact
+liars-dice,32,liars-dice:sides=4:dice=1-1:wild=0+mistake:100:0.5:1044832,10225,,size
+liars-dice,33,liars-dice:sides=2:dice=1-1:wild=1+noise:0.03:1040262,125,6.0e-05,kept
+liars-dice,34,liars-dice:sides=2:dice=1-2:wild=1+noise:0.1:1047208+dup:2:0.5:1048955,9475,,size
+liars-dice,35,liars-dice:sides=4:dice=1-1:wild=1+mistake:30:0.5:1047979,10153,,size
+liars-dice,36,liars-dice:sides=2:dice=1-2:wild=0+dup:1:0.5:1042203,1647,3.4e-02,kept
+liars-dice,37,liars-dice:sides=3:dice=1-1:wild=0+skew:0.5:1043767+depth:4,568,4.5e-05,kept
+liars-dice,38,liars-dice:sides=3:dice=1-1:wild=1+depth:3,253,3.9e-34,DCFR is exact
+liars-dice,39,liars-dice:sides=4:dice=1-1:wild=0+drop:0.5:1040535+reveal:0.5,14227,,size
+liars-dice,40,liars-dice:sides=2:dice=1-2:wild=0+drop:0.25:1047801,697,0.0e+00,DCFR is exact
+liars-dice,41,liars-dice:sides=2:dice=1-2:wild=0+skew:1:1047036,763,0.0e+00,DCFR is exact
+liars-dice,42,liars-dice:sides=4:dice=1-1:wild=1+depth:4+depth:5,2065,,used
+liars-dice,43,liars-dice:sides=3:dice=1-1:wild=0+noise:0.3:1043203+dup:2:0.25:1048489,4338,4.2e-03,kept
+liars-dice,44,liars-dice:sides=2:dice=1-1:wild=1+noise:0.03:1042075,125,3.5e-05,kept
+liars-dice,45,liars-dice:sides=2:dice=1-1:wild=1+noise:0.03:1042067,125,1.9e-04,kept
+liars-dice,46,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.3,1527,0.0e+00,DCFR is exact
+liars-dice,47,liars-dice:sides=3:dice=1-1:wild=0+mistake:100:0.25:1045028,1291,-3.9e-36,DCFR is exact
+liars-dice,48,liars-dice:sides=3:dice=1-1:wild=1+depth:5,883,0.0e+00,DCFR is exact
+liars-dice,49,liars-dice:sides=4:dice=1-1:wild=0+reveal:0.1,16355,,size
+liars-dice,50,liars-dice:sides=2:dice=1-1:wild=1+drop:0.25:1044606,111,-3.9e-34,DCFR is exact
+liars-dice,51,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.7,1527,0.0e+00,DCFR is exact
+liars-dice,52,liars-dice:sides=4:dice=1-1:wild=1+drop:0.25:1048254,7725,,size
+liars-dice,53,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.5+mistake:30:0.25:1046453,2570,0.0e+00,DCFR is exact
+liars-dice,54,liars-dice:sides=2:dice=1-2:wild=1+depth:3+noise:0.03:1040198,169,0.0e+00,DCFR is exact
+liars-dice,55,liars-dice:sides=4:dice=1-1:wild=1+depth:6+dup:1:0.25:1043756,11721,,size
+liars-dice,56,liars-dice:sides=2:dice=1-2:wild=0+depth:6,715,4.2e-02,kept
+liars-dice,57,liars-dice:sides=3:dice=1-1:wild=0+dup:2:0.5:1041298,11094,,size
+liars-dice,58,liars-dice:sides=4:dice=1-1:wild=0+drop:0.5:1048389+mistake:15:0.25:1042721,8247,,size
+liars-dice,59,liars-dice:sides=2:dice=1-2:wild=1+drop:0.5:1048437+dup:2:0.25:1047398,1373,-3.9e-34,DCFR is exact
+liars-dice,60,liars-dice:sides=2:dice=1-2:wild=1+dup:2:0.5:1043127+reveal:0.5,6423,,size
+liars-dice,61,liars-dice:sides=2:dice=1-1:wild=0+noise:0.1:1045657,125,0.0e+00,DCFR is exact
+liars-dice,62,liars-dice:sides=3:dice=1-1:wild=1+mistake:15:1:1040669,1720,0.0e+00,DCFR is exact
+liars-dice,63,liars-dice:sides=2:dice=1-2:wild=0+dup:2:0.25:1044800+mistake:100:0.5:1042026,2134,2.7e-04,kept
+liars-dice,64,liars-dice:sides=3:dice=1-1:wild=0+depth:6,1072,-1.5e-33,DCFR is exact
+liars-dice,65,liars-dice:sides=2:dice=1-1:wild=1+reveal:0.1,251,0.0e+00,DCFR is exact
+liars-dice,66,liars-dice:sides=2:dice=1-2:wild=0+drop:0.5:1047076,679,-2.4e-34,DCFR is exact
+liars-dice,67,liars-dice:sides=3:dice=1-1:wild=0+dup:1:0.25:1042079+reveal:0.5,4529,0.0e+00,DCFR is exact
+liars-dice,68,liars-dice:sides=4:dice=1-1:wild=0+dup:1:0.25:1041588,14677,,size
+liars-dice,69,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.5,1527,0.0e+00,DCFR is exact
+liars-dice,70,liars-dice:sides=2:dice=1-1:wild=1+noise:0.3:1048042+dup:1:0.5:1048162,329,2.2e-03,kept
+liars-dice,71,liars-dice:sides=2:dice=1-2:wild=1+drop:0.5:1040136,659,0.0e+00,DCFR is exact
+liars-dice,72,liars-dice:sides=2:dice=1-1:wild=0+dup:1:0.25:1043306,234,7.4e-02,kept
+liars-dice,73,liars-dice:sides=3:dice=1-1:wild=0+skew:2:1045545,1144,-3.1e-33,DCFR is exact
+liars-dice,74,liars-dice:sides=4:dice=1-1:wild=0+skew:1:1043735,8177,,size
+liars-dice,75,liars-dice:sides=2:dice=1-1:wild=0+noise:0.03:1044285,125,1.7e-02,kept
+liars-dice,76,liars-dice:sides=3:dice=1-1:wild=0+dup:2:0.5:1045745,8430,,size
+liars-dice,77,liars-dice:sides=2:dice=1-2:wild=1+depth:5,589,0.0e+00,DCFR is exact
+liars-dice,78,liars-dice:sides=4:dice=1-1:wild=1+dup:2:0.5:1045558+mistake:30:1:1041324,156733,,size
+liars-dice,79,liars-dice:sides=4:dice=1-1:wild=0+dup:2:0.5:1042348,90069,,size
+liars-dice,80,liars-dice:sides=2:dice=1-2:wild=1+drop:0.5:1047927+drop:0.5:1047733,534,0.0e+00,DCFR is exact
+liars-dice,81,liars-dice:sides=4:dice=1-1:wild=0+skew:2:1044267,8177,,size
+liars-dice,82,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.5,2289,0.0e+00,DCFR is exact
+liars-dice,83,liars-dice:sides=4:dice=1-1:wild=1+skew:2:1047405,8177,,size
+liars-dice,84,liars-dice:sides=4:dice=1-1:wild=1+dup:1:0.25:1043303,14634,,size
+liars-dice,85,liars-dice:sides=2:dice=1-1:wild=1+depth:3,61,,size
+liars-dice,86,liars-dice:sides=2:dice=1-1:wild=1+reveal:0.1,251,0.0e+00,DCFR is exact
+liars-dice,87,liars-dice:sides=2:dice=1-1:wild=1+depth:3,61,,size
+liars-dice,88,liars-dice:sides=2:dice=1-2:wild=1+noise:0.3:1048438,763,0.0e+00,DCFR is exact
+liars-dice,89,liars-dice:sides=4:dice=1-1:wild=0+reveal:0.3+noise:0.1:1045341,16355,,size
+liars-dice,90,liars-dice:sides=2:dice=1-1:wild=1+reveal:0.3,251,0.0e+00,DCFR is exact
+liars-dice,91,liars-dice:sides=2:dice=1-2:wild=1+mistake:100:1:1045310,1147,0.0e+00,DCFR is exact
+liars-dice,92,liars-dice:sides=2:dice=1-2:wild=1+skew:0.5:1047280,763,0.0e+00,DCFR is exact
+liars-dice,93,liars-dice:sides=3:dice=1-1:wild=1+drop:0.5:1045224+mistake:15:0.5:1042094,1256,1.8e-03,kept
+liars-dice,94,liars-dice:sides=2:dice=1-1:wild=1+dup:1:0.25:1042359,160,-1.5e-33,DCFR is exact
+liars-dice,95,liars-dice:sides=2:dice=1-1:wild=1+drop:0.5:1045853,111,0.0e+00,DCFR is exact
+liars-dice,96,liars-dice:sides=4:dice=1-1:wild=1+depth:3+noise:0.3:1048093,721,4.4e-03,kept
+liars-dice,97,liars-dice:sides=4:dice=1-1:wild=0+skew:2:1044816+drop:0.25:1040493,7657,,size
+liars-dice,98,liars-dice:sides=4:dice=1-1:wild=1+dup:2:0.25:1043403,20253,,size
+liars-dice,99,liars-dice:sides=4:dice=1-1:wild=1+dup:2:0.25:1043427,37461,,size
+liars-dice,100,liars-dice:sides=4:dice=1-1:wild=0+mistake:15:0.25:1048741,9173,,size
+liars-dice,101,liars-dice:sides=3:dice=1-1:wild=0+depth:4,568,0.0e+00,DCFR is exact
+liars-dice,102,liars-dice:sides=2:dice=1-1:wild=1+noise:0.1:1041276,125,0.0e+00,DCFR is exact
+liars-dice,103,liars-dice:sides=2:dice=1-1:wild=1+depth:6,125,,used
+liars-dice,104,liars-dice:sides=3:dice=1-1:wild=1+mistake:15:1:1040897,1720,0.0e+00,DCFR is exact
+liars-dice,105,liars-dice:sides=3:dice=1-1:wild=0+mistake:100:0.25:1041248,1285,0.0e+00,DCFR is exact
+liars-dice,106,liars-dice:sides=2:dice=1-2:wild=1+noise:0.1:1047219,763,0.0e+00,DCFR is exact
+liars-dice,107,liars-dice:sides=2:dice=1-2:wild=1+skew:0.5:1043025,763,0.0e+00,DCFR is exact
+liars-dice,108,liars-dice:sides=4:dice=1-1:wild=1+noise:0.03:1045584+dup:1:0.5:1048541,30681,,size
+liars-dice,109,liars-dice:sides=2:dice=1-1:wild=1+skew:1:1043607,125,0.0e+00,DCFR is exact
+liars-dice,110,liars-dice:sides=2:dice=1-2:wild=1+skew:0.5:1043982,763,0.0e+00,DCFR is exact
+liars-dice,111,liars-dice:sides=4:dice=1-1:wild=0+dup:2:0.5:1048575,94833,,size
+liars-dice,112,liars-dice:sides=2:dice=1-2:wild=1+depth:4,379,,used
+liars-dice,113,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.3,251,6.3e-02,kept
+liars-dice,114,liars-dice:sides=2:dice=1-1:wild=1+depth:4,101,,used
+liars-dice,115,liars-dice:sides=2:dice=1-1:wild=1+noise:0.3:1040234,125,1.6e-02,kept
+liars-dice,116,liars-dice:sides=2:dice=1-1:wild=1+dup:1:0.5:1042003+mistake:15:0.5:1045980,268,-7.7e-35,DCFR is exact
+liars-dice,117,liars-dice:sides=4:dice=1-1:wild=0+dup:2:0.5:1041642+dup:2:0.5:1042526,1530285,,size
+liars-dice,118,liars-dice:sides=4:dice=1-1:wild=1+drop:0.25:1046498,7685,,size
+liars-dice,119,liars-dice:sides=4:dice=1-1:wild=0+dup:2:0.5:1045283+drop:0.5:1040494,55044,,size
+liars-dice,120,liars-dice:sides=4:dice=1-1:wild=0+skew:2:1047172,8177,,size
+liars-dice,121,liars-dice:sides=4:dice=1-1:wild=1+drop:0.5:1046049,7149,,size
+liars-dice,122,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.5+noise:0.1:1046164,2289,1.9e-03,kept
+liars-dice,123,liars-dice:sides=2:dice=1-1:wild=0+dup:1:0.5:1045451,358,4.5e-02,kept
+liars-dice,124,liars-dice:sides=2:dice=1-2:wild=1+skew:2:1046057,763,0.0e+00,DCFR is exact
+liars-dice,125,liars-dice:sides=2:dice=1-2:wild=1+mistake:15:1:1043762,1147,,used
+liars-dice,126,liars-dice:sides=3:dice=1-1:wild=1+dup:2:0.25:1045497+drop:0.25:1042227,2843,-1.5e-33,DCFR is exact
+liars-dice,127,liars-dice:sides=2:dice=1-1:wild=1+dup:2:0.5:1041680,513,3.9e-34,DCFR is exact
+liars-dice,128,liars-dice:sides=4:dice=1-1:wild=1+drop:0.25:1042896,7585,,size
+liars-dice,129,liars-dice:sides=2:dice=1-2:wild=1+noise:0.03:1046894,763,0.0e+00,DCFR is exact
+liars-dice,130,liars-dice:sides=2:dice=1-2:wild=0+mistake:100:1:1043023+drop:0.5:1041180,925,2.4e-04,kept
+liars-dice,131,liars-dice:sides=3:dice=1-1:wild=0+noise:0.03:1045434,1144,2.7e-02,kept
+liars-dice,132,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.3+depth:4,507,0.0e+00,DCFR is exact
+liars-dice,133,liars-dice:sides=3:dice=1-1:wild=0+noise:0.1:1047779+skew:2:1040877,1144,2.3e-04,kept
+liars-dice,134,liars-dice:sides=3:dice=1-1:wild=0+depth:4,568,0.0e+00,DCFR is exact
+liars-dice,135,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.3,1527,0.0e+00,DCFR is exact
+liars-dice,136,liars-dice:sides=3:dice=1-1:wild=1+depth:4+dup:1:0.5:1043563,915,2.2e-02,kept
+liars-dice,137,liars-dice:sides=2:dice=1-1:wild=1+dup:1:0.5:1048119,185,-1.5e-33,DCFR is exact
+liars-dice,138,liars-dice:sides=4:dice=1-1:wild=0+dup:1:0.5:1041280,30030,,size
+liars-dice,139,liars-dice:sides=4:dice=1-1:wild=0+mistake:100:0.25:1041696,9165,,size
+liars-dice,140,liars-dice:sides=2:dice=1-1:wild=1+reveal:0.7+depth:5,203,0.0e+00,DCFR is exact
+liars-dice,141,liars-dice:sides=4:dice=1-1:wild=1+depth:3,721,,used
+liars-dice,142,liars-dice:sides=2:dice=1-1:wild=1+reveal:0.5+depth:4,123,1.9e-34,DCFR is exact
+liars-dice,143,liars-dice:sides=4:dice=1-1:wild=1+skew:1:1046312,8177,,size
+liars-dice,144,liars-dice:sides=4:dice=1-1:wild=1+mistake:30:0.25:1046534,9165,,size
+liars-dice,145,liars-dice:sides=2:dice=1-2:wild=0+reveal:0.7,1527,1.8e-02,kept
+liars-dice,146,liars-dice:sides=4:dice=1-1:wild=1+mistake:100:0.5:1043511,10301,,size
+liars-dice,147,liars-dice:sides=2:dice=1-1:wild=0+drop:0.5:1045215,105,0.0e+00,DCFR is exact
+liars-dice,148,liars-dice:sides=2:dice=1-2:wild=0+reveal:0.1,1527,5.5e-02,twin of liars-dice:sides=2:dice=1-2:wild=0+reveal:0.1
+liars-dice,149,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.7,1527,0.0e+00,DCFR is exact
+liars-dice,150,liars-dice:sides=3:dice=1-1:wild=1+dup:2:0.5:1044923,9036,,size
+liars-dice,151,liars-dice:sides=2:dice=1-1:wild=1+depth:6+drop:0.5:1048098,103,0.0e+00,DCFR is exact
+liars-dice,152,liars-dice:sides=4:dice=1-1:wild=0+mistake:30:0.25:1044687,9181,,size
+liars-dice,153,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.1+mistake:15:0.5:1042292,1880,0.0e+00,DCFR is exact
+liars-dice,154,liars-dice:sides=2:dice=1-2:wild=0+skew:1:1043174+drop:0.25:1043683,715,0.0e+00,DCFR is exact
+liars-dice,155,liars-dice:sides=4:dice=1-1:wild=1+dup:1:0.5:1040389+depth:6,14932,,size
+liars-dice,156,liars-dice:sides=2:dice=1-1:wild=1+drop:0.25:1040877+reveal:0.5,235,-5.8e-34,DCFR is exact
+liars-dice,157,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.5,2289,0.0e+00,DCFR is exact
+liars-dice,158,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.1+depth:3,129,,one player has no choice
+liars-dice,159,liars-dice:sides=2:dice=1-1:wild=0+noise:0.1:1041606,125,2.0e-04,kept
+liars-dice,160,liars-dice:sides=3:dice=1-1:wild=1+dup:2:0.25:1043734,2106,0.0e+00,DCFR is exact
+liars-dice,161,liars-dice:sides=4:dice=1-1:wild=0+mistake:100:1:1043602+reveal:0.1,24547,,size
+liars-dice,162,liars-dice:sides=2:dice=1-1:wild=0+noise:0.3:1044223,125,1.2e-02,kept
+liars-dice,163,liars-dice:sides=2:dice=1-1:wild=0+depth:6,125,,used
+liars-dice,164,liars-dice:sides=3:dice=1-1:wild=0+reveal:0.3+noise:0.03:1047977,2289,4.0e-03,kept
+liars-dice,165,liars-dice:sides=2:dice=1-2:wild=1+noise:0.1:1045598,763,0.0e+00,DCFR is exact
+liars-dice,166,liars-dice:sides=2:dice=1-2:wild=0+reveal:0.3+dup:2:0.25:1041931,4687,7.3e-03,kept
+liars-dice,167,liars-dice:sides=2:dice=1-1:wild=1+drop:0.5:1045187+reveal:0.3,235,0.0e+00,DCFR is exact
+liars-dice,168,liars-dice:sides=3:dice=1-1:wild=0+dup:2:0.5:1041715,7514,,size
+liars-dice,169,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.7,1527,0.0e+00,DCFR is exact
+liars-dice,170,liars-dice:sides=3:dice=1-1:wild=1+drop:0.5:1044652,997,0.0e+00,DCFR is exact
+liars-dice,171,liars-dice:sides=4:dice=1-1:wild=1+dup:1:0.25:1043388,15215,,size
+liars-dice,172,liars-dice:sides=3:dice=1-1:wild=1+mistake:15:0.25:1042625,1297,0.0e+00,DCFR is exact
+liars-dice,173,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.5,2289,0.0e+00,DCFR is exact
+liars-dice,174,liars-dice:sides=2:dice=1-2:wild=0+drop:0.5:1041738,671,0.0e+00,DCFR is exact
+liars-dice,175,liars-dice:sides=2:dice=1-1:wild=1+skew:1:1041542+noise:0.03:1047742,125,2.6e-04,kept
+liars-dice,176,liars-dice:sides=2:dice=1-2:wild=1+skew:0.5:1040537+reveal:0.5,1527,0.0e+00,DCFR is exact
+liars-dice,177,liars-dice:sides=3:dice=1-1:wild=0+dup:1:0.5:1044568+drop:0.5:1047440,1974,2.5e-02,kept
+liars-dice,178,liars-dice:sides=2:dice=1-2:wild=1+dup:2:0.5:1040573+drop:0.25:1046673,2785,1.2e-33,DCFR is exact
+liars-dice,179,liars-dice:sides=4:dice=1-1:wild=1+depth:6,6097,,size
+liars-dice,180,liars-dice:sides=3:dice=1-1:wild=0+dup:1:0.5:1040971+skew:1:1041590,3002,0.0e+00,DCFR is exact
+liars-dice,181,liars-dice:sides=2:dice=1-2:wild=1+dup:2:0.25:1041849+drop:0.5:1042914,2576,0.0e+00,DCFR is exact
+liars-dice,182,liars-dice:sides=3:dice=1-1:wild=1+drop:0.5:1048716,973,0.0e+00,DCFR is exact
+liars-dice,183,liars-dice:sides=3:dice=1-1:wild=0+mistake:100:0.5:1043871,1459,0.0e+00,DCFR is exact
+liars-dice,184,liars-dice:sides=3:dice=1-1:wild=0+skew:2:1042585+dup:1:0.5:1045733,3255,0.0e+00,DCFR is exact
+liars-dice,185,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.7,251,2.7e-02,kept
+liars-dice,186,liars-dice:sides=2:dice=1-2:wild=1+mistake:30:0.5:1042463,978,0.0e+00,DCFR is exact
+liars-dice,187,liars-dice:sides=3:dice=1-1:wild=1+mistake:15:0.25:1044214,1336,0.0e+00,DCFR is exact
+liars-dice,188,liars-dice:sides=2:dice=1-1:wild=1+noise:0.03:1042276+dup:1:0.5:1040522,291,0.0e+00,DCFR is exact
+liars-dice,189,liars-dice:sides=4:dice=1-1:wild=1+skew:0.5:1042656,8177,,size
+liars-dice,190,liars-dice:sides=2:dice=1-2:wild=0+dup:1:0.5:1040882+reveal:0.1,5319,,size
+liars-dice,191,liars-dice:sides=4:dice=1-1:wild=0+reveal:0.7,16355,,size
+liars-dice,192,liars-dice:sides=2:dice=1-2:wild=1+skew:2:1040753+mistake:30:0.5:1043253,958,0.0e+00,DCFR is exact
+liars-dice,193,liars-dice:sides=4:dice=1-1:wild=1+mistake:15:1:1041696,12273,,size
+liars-dice,194,liars-dice:sides=2:dice=1-1:wild=0+noise:0.1:1042580,125,6.3e-02,kept
+liars-dice,195,liars-dice:sides=2:dice=1-2:wild=0+depth:5,589,4.3e-02,kept
+liars-dice,196,liars-dice:sides=3:dice=1-1:wild=1+drop:0.25:1040611,1075,0.0e+00,DCFR is exact
+liars-dice,197,liars-dice:sides=2:dice=1-1:wild=1+depth:6,125,,used
+liars-dice,198,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.1+mistake:30:0.25:1047213,2581,0.0e+00,DCFR is exact
+liars-dice,199,liars-dice:sides=3:dice=1-1:wild=1+depth:3,253,3.9e-34,DCFR is exact
+liars-dice,200,liars-dice:sides=3:dice=1-1:wild=1+dup:2:0.5:1044390,10196,,size
+liars-dice,201,liars-dice:sides=3:dice=1-1:wild=1+skew:1:1044931,1144,0.0e+00,DCFR is exact
+liars-dice,202,liars-dice:sides=2:dice=1-2:wild=0+mistake:30:0.25:1041416+depth:3,179,-2.5e-35,DCFR is exact
+liars-dice,203,liars-dice:sides=2:dice=1-1:wild=0+noise:0.03:1041217,125,2.0e-02,kept
+liars-dice,204,liars-dice:sides=2:dice=1-1:wild=0+dup:1:0.5:1040656,423,7.8e-02,kept
+liars-dice,205,liars-dice:sides=3:dice=1-1:wild=1+skew:1:1044760+noise:0.1:1043868,1144,1.8e-03,kept
+liars-dice,206,liars-dice:sides=3:dice=1-1:wild=1+drop:0.25:1048769,1057,0.0e+00,DCFR is exact
+liars-dice,207,liars-dice:sides=2:dice=1-2:wild=1+skew:0.5:1048672,763,0.0e+00,DCFR is exact
+liars-dice,208,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.3,1527,0.0e+00,DCFR is exact
+liars-dice,209,liars-dice:sides=4:dice=1-1:wild=1+depth:5,4081,9.6e-35,DCFR is exact
+liars-dice,210,liars-dice:sides=4:dice=1-1:wild=0+drop:0.25:1048802,7637,,size
+liars-dice,211,liars-dice:sides=4:dice=1-1:wild=0+reveal:0.1,16355,,size
+liars-dice,212,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.5,251,4.5e-02,kept
+liars-dice,213,liars-dice:sides=2:dice=1-2:wild=1+skew:2:1044596+skew:2:1043296,763,0.0e+00,DCFR is exact
+liars-dice,214,liars-dice:sides=4:dice=1-1:wild=1+noise:0.03:1048766,8177,,size
+liars-dice,215,liars-dice:sides=3:dice=1-1:wild=1+noise:0.03:1043928,1144,5.3e-03,kept
+liars-dice,216,liars-dice:sides=4:dice=1-1:wild=1+mistake:15:0.25:1045961,9137,,size
+liars-dice,217,liars-dice:sides=2:dice=1-1:wild=0+dup:1:0.5:1042186,341,4.7e-02,kept
+liars-dice,218,liars-dice:sides=2:dice=1-1:wild=1+depth:4,101,,used
+liars-dice,219,liars-dice:sides=2:dice=1-1:wild=0+depth:6+noise:0.1:1043401,125,4.2e-03,kept
+liars-dice,220,liars-dice:sides=2:dice=1-2:wild=0+depth:5,589,4.3e-02,twin of liars-dice:sides=2:dice=1-2:wild=0+depth:5
+liars-dice,221,liars-dice:sides=4:dice=1-1:wild=1+mistake:30:0.25:1048235,9265,,size
+liars-dice,222,liars-dice:sides=4:dice=1-1:wild=1+noise:0.03:1045452,8177,,size
+liars-dice,223,liars-dice:sides=4:dice=1-1:wild=0+depth:3,721,3.1e-03,kept
+liars-dice,224,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.7+drop:0.5:1042433,1323,0.0e+00,DCFR is exact
+liars-dice,225,liars-dice:sides=2:dice=1-2:wild=1+drop:0.5:1045899+drop:0.5:1048827,575,-3.5e-33,DCFR is exact
+liars-dice,226,liars-dice:sides=4:dice=1-1:wild=1+drop:0.25:1043461+reveal:0.7,15331,,size
+liars-dice,227,liars-dice:sides=4:dice=1-1:wild=1+reveal:0.5+skew:0.5:1040309,16355,,size
+liars-dice,228,liars-dice:sides=2:dice=1-1:wild=1+skew:0.5:1044307+depth:5,121,0.0e+00,DCFR is exact
+liars-dice,229,liars-dice:sides=3:dice=1-1:wild=0+dup:1:0.5:1042913+dup:2:0.25:1046616,5218,,size
+liars-dice,230,liars-dice:sides=2:dice=1-2:wild=1+mistake:100:1:1047406+reveal:0.7,2295,0.0e+00,DCFR is exact
+liars-dice,231,liars-dice:sides=3:dice=1-1:wild=1+depth:6+depth:6,1072,0.0e+00,DCFR is exact
+liars-dice,232,liars-dice:sides=4:dice=1-1:wild=1+mistake:100:0.5:1044492+noise:0.3:1043335,10193,,size
+liars-dice,233,liars-dice:sides=3:dice=1-1:wild=0+drop:0.5:1046234+mistake:30:0.25:1045090,1151,0.0e+00,DCFR is exact
+liars-dice,234,liars-dice:sides=4:dice=1-1:wild=0+drop:0.25:1048004,7701,,size
+liars-dice,235,liars-dice:sides=2:dice=1-1:wild=0+mistake:100:1:1044605,189,8.6e-04,kept
+liars-dice,236,liars-dice:sides=2:dice=1-2:wild=0+depth:5+dup:2:0.25:1044678,719,4.7e-02,kept
+liars-dice,237,liars-dice:sides=2:dice=1-2:wild=1+mistake:15:0.5:1042298,956,0.0e+00,DCFR is exact
+liars-dice,238,liars-dice:sides=4:dice=1-1:wild=0+reveal:0.1,16355,,size
+liars-dice,239,liars-dice:sides=4:dice=1-1:wild=1+reveal:0.5+depth:6,8163,,size
+liars-dice,240,liars-dice:sides=3:dice=1-1:wild=1+noise:0.03:1042295+noise:0.1:1046560,1144,1.5e-03,kept
+liars-dice,241,liars-dice:sides=3:dice=1-1:wild=1+noise:0.3:1042464+drop:0.5:1046508,994,0.0e+00,DCFR is exact
+liars-dice,242,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.7,1527,0.0e+00,DCFR is exact
+liars-dice,243,liars-dice:sides=3:dice=1-1:wild=0+drop:0.5:1041094,1000,1.9e-02,kept
+liars-dice,244,liars-dice:sides=3:dice=1-1:wild=1+mistake:100:0.5:1048236,1435,0.0e+00,DCFR is exact
+liars-dice,245,liars-dice:sides=2:dice=1-2:wild=0+mistake:100:0.25:1045455,859,4.8e-04,kept
+liars-dice,246,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.7,251,2.7e-02,twin of liars-dice:sides=2:dice=1-1:wild=0+reveal:0.7
+liars-dice,247,liars-dice:sides=2:dice=1-2:wild=0+dup:2:0.5:1041813,7359,,size
+liars-dice,248,liars-dice:sides=2:dice=1-1:wild=1+skew:0.5:1042872+noise:0.03:1042198,125,2.4e-03,kept
+liars-dice,249,liars-dice:sides=4:dice=1-1:wild=0+noise:0.03:1047859+dup:1:0.5:1048440,36072,,size
+liars-dice,250,liars-dice:sides=3:dice=1-1:wild=1+mistake:100:1:1042772,1720,-3.9e-36,DCFR is exact
+liars-dice,251,liars-dice:sides=2:dice=1-1:wild=1+skew:0.5:1040269,125,0.0e+00,DCFR is exact
+liars-dice,252,liars-dice:sides=2:dice=1-1:wild=0+noise:0.03:1045769,125,7.0e-02,kept
+liars-dice,253,liars-dice:sides=3:dice=1-1:wild=1+drop:0.5:1047440,979,-7.7e-34,DCFR is exact
+liars-dice,254,liars-dice:sides=3:dice=1-1:wild=1+depth:6,1072,0.0e+00,DCFR is exact
+liars-dice,255,liars-dice:sides=3:dice=1-1:wild=1+mistake:15:0.5:1048606,1423,0.0e+00,DCFR is exact
+liars-dice,256,liars-dice:sides=3:dice=1-1:wild=1+drop:0.5:1040595+drop:0.25:1043453,952,0.0e+00,DCFR is exact
+liars-dice,257,liars-dice:sides=2:dice=1-2:wild=1+skew:2:1048561,763,0.0e+00,DCFR is exact
+liars-dice,258,liars-dice:sides=2:dice=1-1:wild=1+reveal:0.3+noise:0.03:1045422,251,9.7e-05,kept
+liars-dice,259,liars-dice:sides=2:dice=1-2:wild=1+dup:1:0.5:1048214+dup:1:0.25:1041276,2563,-3.9e-34,DCFR is exact
+liars-dice,260,liars-dice:sides=3:dice=1-1:wild=0+mistake:30:0.25:1046793,1294,0.0e+00,DCFR is exact
+liars-dice,261,liars-dice:sides=3:dice=1-1:wild=0+dup:2:0.25:1041764,4238,7.7e-34,DCFR is exact
+liars-dice,262,liars-dice:sides=2:dice=1-1:wild=1+mistake:15:1:1047795+reveal:0.3,379,0.0e+00,DCFR is exact
+liars-dice,263,liars-dice:sides=2:dice=1-2:wild=0+depth:5,589,4.3e-02,twin of liars-dice:sides=2:dice=1-2:wild=0+depth:5
+liars-dice,264,liars-dice:sides=2:dice=1-2:wild=1+drop:0.25:1045815,716,0.0e+00,DCFR is exact
+liars-dice,265,liars-dice:sides=2:dice=1-2:wild=1+noise:0.3:1044942,763,0.0e+00,DCFR is exact
+liars-dice,266,liars-dice:sides=2:dice=1-2:wild=0+drop:0.5:1042160+mistake:30:1:1048537,1038,-1.3e-35,DCFR is exact
+liars-dice,267,liars-dice:sides=3:dice=1-1:wild=0+mistake:30:0.5:1046464,1441,0.0e+00,DCFR is exact
+liars-dice,268,liars-dice:sides=2:dice=1-1:wild=1+skew:0.5:1046794,125,0.0e+00,DCFR is exact
+liars-dice,269,liars-dice:sides=3:dice=1-1:wild=1+skew:2:1047539,1144,1.1e-02,kept
+liars-dice,270,liars-dice:sides=2:dice=1-2:wild=0+skew:2:1043837+drop:0.5:1040842,679,0.0e+00,DCFR is exact
+liars-dice,271,liars-dice:sides=3:dice=1-1:wild=0+drop:0.25:1047825,1054,0.0e+00,DCFR is exact
+liars-dice,272,liars-dice:sides=4:dice=1-1:wild=0+mistake:100:0.25:1041189,9093,,size
+liars-dice,273,liars-dice:sides=2:dice=1-2:wild=1+skew:1:1041871,763,0.0e+00,DCFR is exact
+liars-dice,274,liars-dice:sides=2:dice=1-1:wild=0+skew:0.5:1042776,125,0.0e+00,DCFR is exact
+liars-dice,275,liars-dice:sides=4:dice=1-1:wild=0+dup:1:0.25:1045693,17507,,size
+liars-dice,276,liars-dice:sides=2:dice=1-1:wild=0+noise:0.03:1043436,125,5.6e-03,kept
+liars-dice,277,liars-dice:sides=3:dice=1-1:wild=1+mistake:100:1:1040011,1720,-3.9e-36,DCFR is exact
+liars-dice,278,liars-dice:sides=4:dice=1-1:wild=1+mistake:30:1:1041609,12273,,size
+liars-dice,279,liars-dice:sides=2:dice=1-2:wild=1+dup:1:0.5:1046334,1547,-3.9e-34,DCFR is exact
+liars-dice,280,liars-dice:sides=4:dice=1-1:wild=1+dup:1:0.25:1046204+noise:0.03:1048050,16069,,size
+liars-dice,281,liars-dice:sides=2:dice=1-2:wild=0+reveal:0.7+mistake:30:1:1042066,2295,4.9e-04,kept
+liars-dice,282,liars-dice:sides=2:dice=1-1:wild=1+dup:2:0.25:1042741,209,1.9e-33,DCFR is exact
+liars-dice,283,liars-dice:sides=2:dice=1-2:wild=0+noise:0.1:1046499+depth:6,715,0.0e+00,DCFR is exact
+liars-dice,284,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.1,1527,0.0e+00,DCFR is exact
+liars-dice,285,liars-dice:sides=4:dice=1-1:wild=0+dup:1:0.5:1041947+depth:6,14408,,size
+liars-dice,286,liars-dice:sides=4:dice=1-1:wild=1+dup:2:0.5:1047945,80581,,size
+liars-dice,287,liars-dice:sides=2:dice=1-2:wild=0+drop:0.5:1040395+dup:1:0.25:1047417,1420,-5.8e-34,DCFR is exact
+liars-dice,288,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.3,251,6.3e-02,twin of liars-dice:sides=2:dice=1-1:wild=0+reveal:0.3
+liars-dice,289,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.7,251,2.7e-02,twin of liars-dice:sides=2:dice=1-1:wild=0+reveal:0.7
+liars-dice,290,liars-dice:sides=2:dice=1-2:wild=0+noise:0.3:1044192,763,2.1e-02,kept
+liars-dice,291,liars-dice:sides=2:dice=1-2:wild=0+mistake:100:0.5:1048571+dup:2:0.25:1047087,1573,4.7e-04,kept
+liars-dice,292,liars-dice:sides=4:dice=1-1:wild=0+depth:3,721,3.1e-03,twin of liars-dice:sides=4:dice=1-1:wild=0+depth:3
+liars-dice,293,liars-dice:sides=2:dice=1-1:wild=1+drop:0.25:1042502,113,-1.2e-33,DCFR is exact
+liars-dice,294,liars-dice:sides=2:dice=1-2:wild=1+drop:0.25:1043535+mistake:15:0.25:1042178,769,0.0e+00,DCFR is exact
+liars-dice,295,liars-dice:sides=2:dice=1-2:wild=0+drop:0.5:1047249,670,4.2e-02,kept
+liars-dice,296,liars-dice:sides=2:dice=1-2:wild=1+depth:3,169,,used
+liars-dice,297,liars-dice:sides=2:dice=1-1:wild=1+dup:2:0.25:1045006+drop:0.25:1047337,161,0.0e+00,DCFR is exact
+liars-dice,298,liars-dice:sides=2:dice=1-2:wild=0+drop:0.25:1043747,702,0.0e+00,DCFR is exact
+liars-dice,299,liars-dice:sides=4:dice=1-1:wild=0+drop:0.5:1044205,7073,,size
+liars-dice,300,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.3,251,6.3e-02,twin of liars-dice:sides=2:dice=1-1:wild=0+reveal:0.3
+liars-dice,301,liars-dice:sides=4:dice=1-1:wild=0+mistake:100:0.25:1042790,9205,,size
+liars-dice,302,liars-dice:sides=3:dice=1-1:wild=1+drop:0.25:1048046,1072,3.9e-34,DCFR is exact
+liars-dice,303,liars-dice:sides=3:dice=1-1:wild=1+skew:1:1040358,1144,0.0e+00,DCFR is exact
+liars-dice,304,liars-dice:sides=3:dice=1-1:wild=1+dup:1:0.5:1045791,4426,0.0e+00,DCFR is exact
+liars-dice,305,liars-dice:sides=2:dice=1-1:wild=0+drop:0.25:1040854,117,1.2e-33,DCFR is exact
+liars-dice,306,liars-dice:sides=2:dice=1-1:wild=1+reveal:0.3,251,0.0e+00,DCFR is exact
+liars-dice,307,liars-dice:sides=4:dice=1-1:wild=0+noise:0.03:1044530,8177,,size
+liars-dice,308,liars-dice:sides=2:dice=1-1:wild=1+dup:1:0.5:1041710+drop:0.5:1040604,141,0.0e+00,DCFR is exact
+liars-dice,309,liars-dice:sides=2:dice=1-2:wild=0+depth:4+depth:4,379,1.2e-35,DCFR is exact
+liars-dice,310,liars-dice:sides=3:dice=1-1:wild=0+noise:0.3:1047501+noise:0.3:1043360,1144,8.3e-03,kept
+liars-dice,311,liars-dice:sides=3:dice=1-1:wild=0+depth:6,1072,-1.5e-33,DCFR is exact
+liars-dice,312,liars-dice:sides=4:dice=1-1:wild=0+depth:3+drop:0.5:1044600,649,1.5e-03,kept
+liars-dice,313,liars-dice:sides=3:dice=1-1:wild=0+depth:6+depth:3,253,,used
+liars-dice,314,liars-dice:sides=2:dice=1-1:wild=0+depth:6,125,,used
+liars-dice,315,liars-dice:sides=2:dice=1-1:wild=1+noise:0.03:1048584,125,1.1e-04,kept
+liars-dice,316,liars-dice:sides=4:dice=1-1:wild=1+reveal:0.1,16355,,size
+liars-dice,317,liars-dice:sides=2:dice=1-2:wild=0+noise:0.1:1044595,763,4.7e-03,kept
+liars-dice,318,liars-dice:sides=2:dice=1-2:wild=1+skew:2:1047295+skew:0.5:1044644,763,0.0e+00,DCFR is exact
+liars-dice,319,liars-dice:sides=2:dice=1-2:wild=0+mistake:30:1:1047257+dup:2:0.5:1043056,5491,,size
+liars-dice,320,liars-dice:sides=2:dice=1-1:wild=0+dup:2:0.25:1045949,177,6.9e-02,kept
+liars-dice,321,liars-dice:sides=2:dice=1-2:wild=0+skew:2:1045188,763,0.0e+00,DCFR is exact
+liars-dice,322,liars-dice:sides=2:dice=1-1:wild=0+drop:0.5:1040027,111,3.9e-34,DCFR is exact
+liars-dice,323,liars-dice:sides=2:dice=1-1:wild=0+depth:6+noise:0.3:1043636,125,0.0e+00,DCFR is exact
+liars-dice,324,liars-dice:sides=2:dice=1-2:wild=0+dup:1:0.5:1043926+reveal:0.1,5245,,size
+liars-dice,325,liars-dice:sides=4:dice=1-1:wild=1+reveal:0.3,16355,,size
+liars-dice,326,liars-dice:sides=3:dice=1-1:wild=0+skew:0.5:1047557,1144,0.0e+00,DCFR is exact
+liars-dice,327,liars-dice:sides=2:dice=1-2:wild=1+noise:0.3:1046210,763,0.0e+00,DCFR is exact
+liars-dice,328,liars-dice:sides=2:dice=1-1:wild=0+drop:0.25:1040467,119,5.9e-02,kept
+liars-dice,329,liars-dice:sides=4:dice=1-1:wild=0+drop:0.5:1044869,7073,,size
+liars-dice,330,liars-dice:sides=2:dice=1-2:wild=0+noise:0.1:1042033,763,3.8e-03,kept
+liars-dice,331,liars-dice:sides=2:dice=1-1:wild=0+skew:1:1043598,125,0.0e+00,DCFR is exact
+liars-dice,332,liars-dice:sides=3:dice=1-1:wild=1+skew:2:1047973+skew:2:1048468,1144,0.0e+00,DCFR is exact
+liars-dice,333,liars-dice:sides=2:dice=1-2:wild=0+noise:0.1:1045682+skew:1:1040727,763,0.0e+00,DCFR is exact
+liars-dice,334,liars-dice:sides=4:dice=1-1:wild=1+noise:0.3:1048691,8177,,size
+liars-dice,335,liars-dice:sides=2:dice=1-1:wild=0+skew:0.5:1047525,125,0.0e+00,DCFR is exact
+liars-dice,336,liars-dice:sides=2:dice=1-2:wild=1+noise:0.1:1043861,763,0.0e+00,DCFR is exact
+liars-dice,337,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.1,1527,0.0e+00,DCFR is exact
+liars-dice,338,liars-dice:sides=4:dice=1-1:wild=1+dup:1:0.25:1047893,14941,,size
+liars-dice,339,liars-dice:sides=2:dice=1-2:wild=0+depth:6,715,4.2e-02,twin of liars-dice:sides=2:dice=1-2:wild=0+depth:6
+liars-dice,340,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.7,251,2.7e-02,twin of liars-dice:sides=2:dice=1-1:wild=0+reveal:0.7
+liars-dice,341,liars-dice:sides=2:dice=1-1:wild=0+drop:0.5:1042321+reveal:0.7,207,-3.9e-34,DCFR is exact
+liars-dice,342,liars-dice:sides=3:dice=1-1:wild=0+skew:2:1043606,1144,0.0e+00,DCFR is exact
+liars-dice,343,liars-dice:sides=3:dice=1-1:wild=1+mistake:100:0.25:1045126,1270,0.0e+00,DCFR is exact
+liars-dice,344,liars-dice:sides=3:dice=1-1:wild=0+dup:1:0.5:1048552+dup:1:0.25:1045778,5178,,size
+liars-dice,345,liars-dice:sides=3:dice=1-1:wild=0+mistake:15:1:1047108,1720,,used
+liars-dice,346,liars-dice:sides=4:dice=1-1:wild=0+dup:1:0.25:1040950,12450,,size
+liars-dice,347,liars-dice:sides=2:dice=1-2:wild=0+reveal:0.7,1527,1.8e-02,twin of liars-dice:sides=2:dice=1-2:wild=0+reveal:0.7
+liars-dice,348,liars-dice:sides=2:dice=1-1:wild=0+noise:0.3:1048553+skew:2:1045627,125,6.4e-03,kept
+liars-dice,349,liars-dice:sides=4:dice=1-1:wild=0+depth:6,6097,,size
+liars-dice,350,liars-dice:sides=4:dice=1-1:wild=1+depth:5,4081,9.6e-35,DCFR is exact
+liars-dice,351,liars-dice:sides=4:dice=1-1:wild=1+noise:0.03:1045268+dup:1:0.5:1048992,25162,,size
+liars-dice,352,liars-dice:sides=2:dice=1-1:wild=0+skew:2:1048220,125,0.0e+00,DCFR is exact
+liars-dice,353,liars-dice:sides=4:dice=1-1:wild=0+reveal:0.1+noise:0.1:1044932,16355,,size
+liars-dice,354,liars-dice:sides=3:dice=1-1:wild=1+depth:5,883,0.0e+00,DCFR is exact
+liars-dice,355,liars-dice:sides=3:dice=1-1:wild=1+noise:0.1:1040831,1144,5.7e-03,kept
+liars-dice,356,liars-dice:sides=3:dice=1-1:wild=1+drop:0.5:1047351,991,0.0e+00,DCFR is exact
+liars-dice,357,liars-dice:sides=2:dice=1-1:wild=0+skew:0.5:1041262,125,0.0e+00,DCFR is exact
+liars-dice,358,liars-dice:sides=4:dice=1-1:wild=1+drop:0.25:1040552,7629,,size
+liars-dice,359,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.1,251,8.1e-02,kept
+liars-dice,360,liars-dice:sides=4:dice=1-1:wild=1+skew:2:1047027,8177,,size
+liars-dice,361,liars-dice:sides=2:dice=1-2:wild=0+skew:1:1041683+skew:2:1046607,763,0.0e+00,DCFR is exact
+liars-dice,362,liars-dice:sides=2:dice=1-1:wild=1+dup:2:0.25:1048708,305,0.0e+00,DCFR is exact
+liars-dice,363,liars-dice:sides=2:dice=1-2:wild=1+skew:2:1047311,763,2.3e-05,kept
+liars-dice,364,liars-dice:sides=2:dice=1-2:wild=0+mistake:15:1:1041504,1147,2.5e-03,kept
+liars-dice,365,liars-dice:sides=2:dice=1-1:wild=0+depth:3,61,,size
+liars-dice,366,liars-dice:sides=4:dice=1-1:wild=1+skew:1:1043694,8177,,size
+liars-dice,367,liars-dice:sides=2:dice=1-2:wild=0+skew:2:1045695+drop:0.25:1046336,724,0.0e+00,DCFR is exact
+liars-dice,368,liars-dice:sides=4:dice=1-1:wild=1+dup:2:0.5:1041315+depth:6,40545,,size
+liars-dice,369,liars-dice:sides=4:dice=1-1:wild=1+noise:0.1:1047390,8177,,size
+liars-dice,370,liars-dice:sides=4:dice=1-1:wild=0+drop:0.25:1047676,7689,,size
+liars-dice,371,liars-dice:sides=2:dice=1-1:wild=1+mistake:30:1:1046078,189,-1.3e-35,DCFR is exact
+liars-dice,372,liars-dice:sides=4:dice=1-1:wild=1+skew:0.5:1042906+depth:5,4081,1.6e-03,kept
+liars-dice,373,liars-dice:sides=4:dice=1-1:wild=1+noise:0.1:1044350,8177,,size
+liars-dice,374,liars-dice:sides=2:dice=1-2:wild=1+depth:5,589,0.0e+00,DCFR is exact
+liars-dice,375,liars-dice:sides=4:dice=1-1:wild=0+mistake:100:1:1041788,12273,,size
+liars-dice,376,liars-dice:sides=3:dice=1-1:wild=1+drop:0.25:1041306,1066,0.0e+00,DCFR is exact
+liars-dice,377,liars-dice:sides=2:dice=1-2:wild=0+skew:0.5:1044251,763,0.0e+00,DCFR is exact
+liars-dice,378,liars-dice:sides=2:dice=1-2:wild=0+skew:2:1047751,763,0.0e+00,DCFR is exact
+liars-dice,379,liars-dice:sides=2:dice=1-2:wild=0+drop:0.25:1040676,697,-3.9e-34,DCFR is exact
+liars-dice,380,liars-dice:sides=2:dice=1-1:wild=0+mistake:15:0.5:1041732,141,2.5e-03,kept
+liars-dice,381,liars-dice:sides=3:dice=1-1:wild=0+noise:0.3:1045699,1144,7.7e-03,kept
+liars-dice,382,liars-dice:sides=2:dice=1-2:wild=1+depth:3+noise:0.3:1040428,169,0.0e+00,DCFR is exact
+liars-dice,383,liars-dice:sides=2:dice=1-2:wild=0+drop:0.5:1046488,662,1.8e-02,kept
+liars-dice,384,liars-dice:sides=2:dice=1-2:wild=0+drop:0.25:1045305,733,0.0e+00,DCFR is exact
+liars-dice,385,liars-dice:sides=2:dice=1-1:wild=0+depth:6+depth:4,101,,used
+liars-dice,386,liars-dice:sides=4:dice=1-1:wild=1+mistake:100:1:1040416+mistake:30:1:1046553,16369,,size
+liars-dice,387,liars-dice:sides=2:dice=1-2:wild=0+dup:2:0.5:1040369,7441,,size
+liars-dice,388,liars-dice:sides=2:dice=1-1:wild=1+dup:2:0.25:1042074,365,1.9e-33,DCFR is exact
+liars-dice,389,liars-dice:sides=3:dice=1-1:wild=1+depth:6+reveal:0.3,2145,1.5e-33,DCFR is exact
+liars-dice,390,liars-dice:sides=2:dice=1-2:wild=1+depth:3,169,,used
+liars-dice,391,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.1,2289,0.0e+00,DCFR is exact
+liars-dice,392,liars-dice:sides=3:dice=1-1:wild=1+skew:1:1047929,1144,8.9e-06,kept
+liars-dice,393,liars-dice:sides=3:dice=1-1:wild=0+drop:0.5:1048623,1000,0.0e+00,DCFR is exact
+liars-dice,394,liars-dice:sides=2:dice=1-2:wild=0+noise:0.3:1043741,763,1.1e-02,kept
+liars-dice,395,liars-dice:sides=3:dice=1-1:wild=0+drop:0.25:1048141,1057,0.0e+00,DCFR is exact
+liars-dice,396,liars-dice:sides=4:dice=1-1:wild=0+drop:0.5:1048735,7101,,size
+liars-dice,397,liars-dice:sides=2:dice=1-2:wild=1+drop:0.25:1043939+reveal:0.3,1399,0.0e+00,DCFR is exact
+liars-dice,398,liars-dice:sides=4:dice=1-1:wild=1+dup:1:0.25:1042148,15708,,size
+liars-dice,399,liars-dice:sides=3:dice=1-1:wild=1+skew:2:1046865,1144,0.0e+00,DCFR is exact
+liars-dice,400,liars-dice:sides=4:dice=1-1:wild=1+depth:6+depth:6,6097,,size
+liars-dice,401,liars-dice:sides=4:dice=1-1:wild=1+drop:0.25:1041478,7669,,size
+liars-dice,402,liars-dice:sides=2:dice=1-2:wild=1+mistake:15:0.25:1045015,851,0.0e+00,DCFR is exact
+liars-dice,403,liars-dice:sides=2:dice=1-2:wild=1+reveal:0.3+noise:0.3:1041454,1527,0.0e+00,DCFR is exact
+liars-dice,404,liars-dice:sides=2:dice=1-2:wild=0+reveal:0.5+depth:4,339,3.9e-34,DCFR is exact
+liars-dice,405,liars-dice:sides=2:dice=1-2:wild=1+skew:1:1040065,763,0.0e+00,DCFR is exact
+liars-dice,406,liars-dice:sides=4:dice=1-1:wild=0+dup:1:0.25:1040654,14528,,size
+liars-dice,407,liars-dice:sides=2:dice=1-1:wild=0+dup:1:0.25:1041383+depth:4,116,0.0e+00,DCFR is exact
+liars-dice,408,liars-dice:sides=2:dice=1-1:wild=1+noise:0.3:1044452,125,1.9e-03,kept
+liars-dice,409,liars-dice:sides=4:dice=1-1:wild=1+mistake:100:1:1043133,12273,,size
+liars-dice,410,liars-dice:sides=2:dice=1-1:wild=1+reveal:0.1+skew:1:1045136,251,0.0e+00,DCFR is exact
+liars-dice,411,liars-dice:sides=2:dice=1-2:wild=0+drop:0.5:1042703+depth:4,335,0.0e+00,DCFR is exact
+liars-dice,412,liars-dice:sides=3:dice=1-1:wild=0+reveal:0.5,2289,,used
+liars-dice,413,liars-dice:sides=2:dice=1-2:wild=1+noise:0.3:1043154,763,0.0e+00,DCFR is exact
+liars-dice,414,liars-dice:sides=3:dice=1-1:wild=0+depth:4+noise:0.03:1041349,568,1.6e-02,kept
+liars-dice,415,liars-dice:sides=2:dice=1-1:wild=1+mistake:15:0.5:1048985,161,-2.6e-35,DCFR is exact
+liars-dice,416,liars-dice:sides=4:dice=1-1:wild=0+skew:2:1048219,8177,,size
+liars-dice,417,liars-dice:sides=2:dice=1-2:wild=1+skew:0.5:1044122,763,0.0e+00,DCFR is exact
+liars-dice,418,liars-dice:sides=2:dice=1-1:wild=1+mistake:100:0.5:1043751,165,-2.3e-35,DCFR is exact
+liars-dice,419,liars-dice:sides=4:dice=1-1:wild=1+drop:0.25:1047343,7673,,size
+liars-dice,420,liars-dice:sides=2:dice=1-2:wild=1+depth:3,169,,used
+liars-dice,421,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.1,2289,0.0e+00,DCFR is exact
+liars-dice,422,liars-dice:sides=3:dice=1-1:wild=0+drop:0.5:1047085,1000,1.8e-02,kept
+goofspiel,1,goofspiel:3+depth:6+dup:2:0.25:1041438,129,0.0e+00,DCFR is exact
+goofspiel,2,goofspiel:3:order=random+dup:2:0.25:1046077+depth:5,352,1.3e-02,kept
+goofspiel,3,goofspiel:4:order=random+drop:0.25:1044130+dup:1:0.25:1042293,96084,,size
+goofspiel,4,goofspiel:3+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,5,goofspiel:4+depth:3,22,,size
+goofspiel,6,goofspiel:3:info=winners+dup:1:0.25:1048726+reveal:0.5,501,0.0e+00,DCFR is exact
+goofspiel,7,goofspiel:3:info=winners+dup:2:0.25:1044252+reveal:0.7,1747,0.0e+00,DCFR is exact
+goofspiel,8,goofspiel:3:order=random+reveal:0.3+dup:1:0.25:1040978,4297,0.0e+00,DCFR is exact
+goofspiel,9,goofspiel:4:info=winners+noise:0.1:1044295,2966,4.3e-02,kept
+goofspiel,10,goofspiel:3:order=random+mistake:30:1:1042822,1672,0.0e+00,DCFR is exact
+goofspiel,11,goofspiel:3+drop:0.5:1044019,103,0.0e+00,DCFR is exact
+goofspiel,12,goofspiel:4:order=random+drop:0.25:1045608,38339,,size
+goofspiel,13,goofspiel:4:info=winners+depth:5,86,,size
+goofspiel,14,goofspiel:3+noise:0.1:1040728,185,0.0e+00,DCFR is exact
+goofspiel,15,goofspiel:4+drop:0.25:1045055,2066,0.0e+00,DCFR is exact
+goofspiel,16,goofspiel:3:info=winners:payoff=points+depth:5,41,,size
+goofspiel,17,goofspiel:4:payoff=points+dup:1:0.5:1040748+reveal:0.5,19723,,size
+goofspiel,18,goofspiel:3+skew:1:1048227,185,,used
+goofspiel,19,goofspiel:3:payoff=points+skew:1:1046484,185,,used
+goofspiel,20,goofspiel:4:payoff=points+skew:2:1048263+reveal:0.1,5933,,size
+goofspiel,21,goofspiel:3:info=winners+dup:2:0.25:1047200,395,0.0e+00,DCFR is exact
+goofspiel,22,goofspiel:3:info=winners+depth:5+dup:1:0.25:1043419,44,,size
+goofspiel,23,goofspiel:4:info=winners+dup:1:0.25:1042845,4813,1.1e-02,kept
+goofspiel,24,goofspiel:4:order=random+reveal:0.1+noise:0.03:1045571,136491,,size
+goofspiel,25,goofspiel:4+skew:1:1044344+mistake:30:0.25:1045219,3328,0.0e+00,DCFR is exact
+goofspiel,26,goofspiel:4:payoff=points+noise:0.1:1043228,2966,0.0e+00,DCFR is exact
+goofspiel,27,goofspiel:3:info=winners+mistake:30:0.5:1044862,226,0.0e+00,DCFR is exact
+goofspiel,28,goofspiel:4+reveal:0.7+noise:0.3:1047829,5933,,size
+goofspiel,29,goofspiel:3:order=random+mistake:15:0.25:1045941,1234,0.0e+00,DCFR is exact
+goofspiel,30,goofspiel:4:info=winners:payoff=points+reveal:0.5,5933,,size
+goofspiel,31,goofspiel:4+reveal:0.7,5933,,size
+goofspiel,32,goofspiel:4:order=random+depth:3,85,,size
+goofspiel,33,goofspiel:3:info=winners:payoff=points+dup:1:0.25:1041240+noise:0.3:1043623,273,1.1e-02,kept
+goofspiel,34,goofspiel:4:payoff=points+mistake:100:0.5:1048255+skew:0.5:1042696,3779,0.0e+00,DCFR is exact
+goofspiel,35,goofspiel:4:info=winners+depth:6+mistake:15:1:1046006,299,0.0e+00,DCFR is exact
+goofspiel,36,goofspiel:3:payoff=points+mistake:15:0.5:1043612,230,0.0e+00,DCFR is exact
+goofspiel,37,goofspiel:4+depth:3,22,,size
+goofspiel,38,goofspiel:3+depth:5+reveal:0.5,83,,size
+goofspiel,39,goofspiel:3:info=winners+mistake:30:1:1042264+dup:1:0.25:1047644,459,0.0e+00,DCFR is exact
+goofspiel,40,goofspiel:4:info=winners+depth:3+mistake:100:0.25:1048334,22,,size
+goofspiel,41,goofspiel:4:info=winners+mistake:100:0.25:1044286,3361,4.5e-04,kept
+goofspiel,42,goofspiel:3:info=winners:payoff=points+skew:1:1045286,185,,used
+goofspiel,43,goofspiel:3:info=winners:payoff=points+drop:0.5:1040293+depth:3,14,,size
+goofspiel,44,goofspiel:4:payoff=points+mistake:30:0.25:1047983+dup:1:0.25:1048789,5082,,size
+goofspiel,45,goofspiel:3:order=random+skew:2:1045010,1066,0.0e+00,DCFR is exact
+goofspiel,46,goofspiel:3:payoff=points+noise:0.3:1044266+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,47,goofspiel:4:info=winners:payoff=points+skew:2:1042346+reveal:0.5,5933,,size
+goofspiel,48,goofspiel:4:info=winners:payoff=points+drop:0.5:1041373,1324,0.0e+00,DCFR is exact
+goofspiel,49,goofspiel:4:order=random+reveal:0.1,136491,,size
+goofspiel,50,goofspiel:3:info=winners:payoff=points+noise:0.3:1046940+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,51,goofspiel:3:payoff=points+noise:0.03:1044971,185,0.0e+00,DCFR is exact
+goofspiel,52,goofspiel:4:info=winners+skew:2:1048348,2966,,used
+goofspiel,53,goofspiel:3:order=random+dup:2:0.5:1048828,4768,0.0e+00,DCFR is exact
+goofspiel,54,goofspiel:3+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,55,goofspiel:3:info=winners+depth:3,14,,size
+goofspiel,56,goofspiel:3+dup:2:0.5:1044806,999,0.0e+00,DCFR is exact
+goofspiel,57,goofspiel:3+depth:4,23,,size
+goofspiel,58,goofspiel:4:info=winners:payoff=points+dup:2:0.25:1040347+noise:0.03:1042698,7880,,size
+goofspiel,59,goofspiel:3:order=random+mistake:30:0.5:1042817,1369,0.0e+00,DCFR is exact
+goofspiel,60,goofspiel:3:info=winners:payoff=points+drop:0.25:1047076+skew:0.5:1045709,75,,size
+goofspiel,61,goofspiel:3+mistake:15:0.25:1048829,207,0.0e+00,DCFR is exact
+goofspiel,62,goofspiel:3+reveal:0.7,371,0.0e+00,DCFR is exact
+goofspiel,63,goofspiel:3:info=winners+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,64,goofspiel:4:payoff=points+skew:1:1041134+depth:3,22,,size
+goofspiel,65,goofspiel:3:order=random+noise:0.03:1046131,1066,0.0e+00,DCFR is exact
+goofspiel,66,goofspiel:4:order=random+mistake:15:0.25:1045510+depth:4,282,6.8e-03,kept
+goofspiel,67,goofspiel:4:order=random+mistake:100:0.5:1043429,87682,,size
+goofspiel,68,goofspiel:3:order=random+noise:0.03:1043839,1066,0.0e+00,DCFR is exact
+goofspiel,69,goofspiel:4+noise:0.3:1041348+mistake:15:0.5:1040463,3792,0.0e+00,DCFR is exact
+goofspiel,70,goofspiel:4:payoff=points+reveal:0.3,5933,,size
+goofspiel,71,goofspiel:3:payoff=points+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,72,goofspiel:3:payoff=points+noise:0.1:1043105+drop:0.5:1046430,54,,size
+goofspiel,73,goofspiel:4:info=winners:payoff=points+skew:0.5:1042909,2966,,used
+goofspiel,74,goofspiel:4:order=random+noise:0.3:1040957+dup:2:0.25:1040439,205473,,size
+goofspiel,75,goofspiel:4:info=winners+dup:1:0.5:1042157,8258,,size
+goofspiel,76,goofspiel:4:info=winners:payoff=points+reveal:0.1+reveal:0.3,11867,,size
+goofspiel,77,goofspiel:3:info=winners+mistake:100:0.25:1048330,210,0.0e+00,DCFR is exact
+goofspiel,78,goofspiel:3:payoff=points+noise:0.03:1046684+skew:1:1048198,185,0.0e+00,DCFR is exact
+goofspiel,79,goofspiel:3:info=winners:payoff=points+mistake:100:0.5:1046775+skew:1:1042934,237,0.0e+00,DCFR is exact
+goofspiel,80,goofspiel:4:info=winners:payoff=points+reveal:0.3+reveal:0.7,11867,,size
+goofspiel,81,goofspiel:4+depth:5+depth:3,22,,size
+goofspiel,82,goofspiel:3:info=winners:payoff=points+drop:0.25:1040471,54,,size
+goofspiel,83,goofspiel:3:info=winners:payoff=points+depth:3+dup:1:0.5:1040602,22,,size
+goofspiel,84,goofspiel:4:info=winners:payoff=points+drop:0.25:1040057,1113,0.0e+00,DCFR is exact
+goofspiel,85,goofspiel:4:order=random+mistake:30:0.5:1047184,87530,,size
+goofspiel,86,goofspiel:3+drop:0.25:1040133+drop:0.25:1048805,84,,size
+goofspiel,87,goofspiel:4:payoff=points+depth:4,38,,size
+goofspiel,88,goofspiel:3:info=winners:payoff=points+skew:2:1043000+depth:4,23,,size
+goofspiel,89,goofspiel:3:payoff=points+depth:3,14,,size
+goofspiel,90,goofspiel:4:info=winners+noise:0.1:1042421+reveal:0.7,5933,,size
+goofspiel,91,goofspiel:4+noise:0.03:1042987,2966,0.0e+00,DCFR is exact
+goofspiel,92,goofspiel:4:payoff=points+mistake:30:1:1047921+drop:0.25:1048583,4190,0.0e+00,DCFR is exact
+goofspiel,93,goofspiel:4:info=winners:payoff=points+mistake:15:0.5:1041185,3780,0.0e+00,DCFR is exact
+goofspiel,94,goofspiel:3:info=winners+drop:0.5:1048722,53,,size
+goofspiel,95,goofspiel:4:info=winners:payoff=points+mistake:30:0.5:1043356,3799,0.0e+00,DCFR is exact
+goofspiel,96,goofspiel:3:order=random+noise:0.03:1045465,1066,4.0e-03,kept
+goofspiel,97,goofspiel:3+noise:0.1:1040385,185,0.0e+00,DCFR is exact
+goofspiel,98,goofspiel:4+skew:0.5:1045305,2966,,used
+goofspiel,99,goofspiel:4:info=winners:payoff=points+depth:6,230,,used
+goofspiel,100,goofspiel:3+dup:2:0.5:1042530,889,0.0e+00,DCFR is exact
+goofspiel,101,goofspiel:3:info=winners:payoff=points+mistake:100:0.25:1045352,205,0.0e+00,DCFR is exact
+goofspiel,102,goofspiel:3:order=random+dup:1:0.5:1045767+depth:3,48,,size
+goofspiel,103,goofspiel:4:info=winners+noise:0.03:1042188,2966,4.2e-02,kept
+goofspiel,104,goofspiel:3:payoff=points+dup:1:0.5:1041819+drop:0.5:1041505,242,0.0e+00,DCFR is exact
+goofspiel,105,goofspiel:3:payoff=points+mistake:100:0.5:1041718,234,0.0e+00,DCFR is exact
+goofspiel,106,goofspiel:4:payoff=points+dup:1:0.5:1046539+drop:0.5:1045427,3259,5.4e-02,kept
+goofspiel,107,goofspiel:4:payoff=points+skew:0.5:1040201,2966,,used
+goofspiel,108,goofspiel:4:info=winners+reveal:0.5+reveal:0.1,11867,,size
+goofspiel,109,goofspiel:3:info=winners+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,110,goofspiel:4:info=winners+noise:0.1:1048301,2966,2.5e-02,kept
+goofspiel,111,goofspiel:4+mistake:15:1:1048795,4619,0.0e+00,DCFR is exact
+goofspiel,112,goofspiel:4+reveal:0.7+depth:6,173,6.9e-03,kept
+goofspiel,113,goofspiel:4+depth:5,86,,size
+goofspiel,114,goofspiel:4:order=random+reveal:0.3,136491,,size
+goofspiel,115,goofspiel:4:info=winners+depth:5+depth:3,22,,size
+goofspiel,116,goofspiel:3+mistake:30:0.5:1043884+mistake:15:1:1040357,329,0.0e+00,DCFR is exact
+goofspiel,117,goofspiel:3:order=random+skew:2:1042615+skew:0.5:1045429,1066,0.0e+00,DCFR is exact
+goofspiel,118,goofspiel:4:payoff=points+noise:0.03:1047641,2966,0.0e+00,DCFR is exact
+goofspiel,119,goofspiel:3:info=winners:payoff=points+skew:2:1046101,185,,used
+goofspiel,120,goofspiel:3:payoff=points+mistake:15:0.25:1042221+drop:0.5:1044946,140,0.0e+00,DCFR is exact
+goofspiel,121,goofspiel:4+reveal:0.1+drop:0.25:1041307,3716,0.0e+00,DCFR is exact
+goofspiel,122,goofspiel:3:info=winners+reveal:0.7,371,,used
+goofspiel,123,goofspiel:4:info=winners+noise:0.1:1047888+mistake:15:1:1048353,4619,1.2e-03,kept
+goofspiel,124,goofspiel:4+skew:2:1045231,2966,,used
+goofspiel,125,goofspiel:4+mistake:100:0.5:1040200,3748,0.0e+00,DCFR is exact
+goofspiel,126,goofspiel:3:payoff=points+depth:4+reveal:0.5,47,,size
+goofspiel,127,goofspiel:3:order=random+noise:0.03:1048961,1066,3.1e-03,kept
+goofspiel,128,goofspiel:3:order=random+noise:0.3:1045561,1066,9.5e-03,kept
+goofspiel,129,goofspiel:4:info=winners:payoff=points+mistake:100:1:1043624+reveal:0.5,9239,,size
+goofspiel,130,goofspiel:3:payoff=points+drop:0.5:1046397,99,,size
+goofspiel,131,goofspiel:3+reveal:0.7,371,0.0e+00,DCFR is exact
+goofspiel,132,goofspiel:4:payoff=points+depth:3,22,,size
+goofspiel,133,goofspiel:4:order=random+depth:5+depth:5,853,,used
+goofspiel,134,goofspiel:4:info=winners:payoff=points+skew:1:1042024,2966,,used
+goofspiel,135,goofspiel:3:payoff=points+reveal:0.1+depth:3,11,,size
+goofspiel,136,goofspiel:4:payoff=points+drop:0.5:1048539+depth:5,80,,size
+goofspiel,137,goofspiel:4:info=winners:payoff=points+dup:2:0.25:1043357,9336,,size
+goofspiel,138,goofspiel:3:order=random+dup:1:0.5:1044638,3096,0.0e+00,DCFR is exact
+goofspiel,139,goofspiel:3+drop:0.25:1047808,146,0.0e+00,DCFR is exact
+goofspiel,140,goofspiel:3:info=winners+noise:0.1:1047064,185,0.0e+00,DCFR is exact
+goofspiel,141,goofspiel:4:order=random+mistake:100:0.25:1041578+dup:1:0.5:1042342,260257,,size
+goofspiel,142,goofspiel:4+noise:0.3:1045658,2966,3.8e-02,kept
+goofspiel,143,goofspiel:3:order=random+depth:4,94,,size
+goofspiel,144,goofspiel:3:order=random+mistake:30:0.25:1045678,1198,0.0e+00,DCFR is exact
+goofspiel,145,goofspiel:4+mistake:30:1:1046069,4619,0.0e+00,DCFR is exact
+goofspiel,146,goofspiel:3+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,147,goofspiel:3:info=winners+noise:0.03:1042037,185,0.0e+00,DCFR is exact
+goofspiel,148,goofspiel:3:order=random+dup:2:0.25:1042980+dup:1:0.25:1046774,4142,0.0e+00,DCFR is exact
+goofspiel,149,goofspiel:3+drop:0.5:1048671,125,0.0e+00,DCFR is exact
+goofspiel,150,goofspiel:4+skew:0.5:1040230,2966,,used
+goofspiel,151,goofspiel:4:order=random+skew:1:1047830+noise:0.1:1047398,68245,,size
+goofspiel,152,goofspiel:3:order=random+drop:0.5:1047699,578,0.0e+00,DCFR is exact
+goofspiel,153,goofspiel:4:order=random+mistake:30:1:1040027,107049,,size
+goofspiel,154,goofspiel:4+skew:1:1040583+reveal:0.7,5933,,size
+goofspiel,155,goofspiel:3:info=winners+drop:0.25:1046777,185,,used
+goofspiel,156,goofspiel:3:payoff=points+depth:5,41,,size
+goofspiel,157,goofspiel:3:order=random+depth:4+mistake:100:0.25:1042512,94,,size
+goofspiel,158,goofspiel:3+reveal:0.5,371,0.0e+00,DCFR is exact
+goofspiel,159,goofspiel:3:order=random+mistake:30:1:1041887,1672,0.0e+00,DCFR is exact
+goofspiel,160,goofspiel:3:info=winners:payoff=points+depth:6,77,,size
+goofspiel,161,goofspiel:4:info=winners+depth:5+mistake:100:0.25:1047245,96,,size
+goofspiel,162,goofspiel:3:order=random+noise:0.3:1046173,1066,6.3e-03,kept
+goofspiel,163,goofspiel:3:info=winners+dup:2:0.5:1048004,401,0.0e+00,DCFR is exact
+goofspiel,164,goofspiel:3:payoff=points+dup:2:0.5:1048666+reveal:0.7,3995,0.0e+00,DCFR is exact
+goofspiel,165,goofspiel:4:info=winners:payoff=points+noise:0.3:1043532+drop:0.25:1048014,2183,1.3e-02,kept
+goofspiel,166,goofspiel:3:order=random+skew:1:1047280,1066,0.0e+00,DCFR is exact
+goofspiel,167,goofspiel:3+noise:0.03:1041883,185,0.0e+00,DCFR is exact
+goofspiel,168,goofspiel:3+drop:0.25:1048869,142,0.0e+00,DCFR is exact
+goofspiel,169,goofspiel:4+mistake:15:0.5:1044747,3796,0.0e+00,DCFR is exact
+goofspiel,170,goofspiel:3:info=winners+noise:0.1:1048172,185,0.0e+00,DCFR is exact
+goofspiel,171,goofspiel:3:info=winners+drop:0.25:1043506,168,0.0e+00,DCFR is exact
+goofspiel,172,goofspiel:4:info=winners:payoff=points+mistake:15:1:1046233,4619,,used
+goofspiel,173,goofspiel:3:order=random+skew:2:1043412,1066,0.0e+00,DCFR is exact
+goofspiel,174,goofspiel:3:payoff=points+drop:0.25:1043896,159,0.0e+00,DCFR is exact
+goofspiel,175,goofspiel:4:payoff=points+depth:6,230,,used
+goofspiel,176,goofspiel:3:info=winners:payoff=points+drop:0.5:1043662,137,0.0e+00,DCFR is exact
+goofspiel,177,goofspiel:3:payoff=points+noise:0.03:1045543,185,0.0e+00,DCFR is exact
+goofspiel,178,goofspiel:3:order=random+reveal:0.7+dup:1:0.25:1043717,3279,0.0e+00,DCFR is exact
+goofspiel,179,goofspiel:4:info=winners+dup:2:0.5:1048956,50384,,size
+goofspiel,180,goofspiel:4:info=winners:payoff=points+noise:0.1:1045301+mistake:30:0.25:1043536,3445,6.2e-06,kept
+goofspiel,181,goofspiel:3:payoff=points+dup:1:0.5:1040194,769,0.0e+00,DCFR is exact
+goofspiel,182,goofspiel:3+mistake:100:1:1047006,288,0.0e+00,DCFR is exact
+goofspiel,183,goofspiel:4:payoff=points+dup:2:0.25:1041323,10530,,size
+goofspiel,184,goofspiel:4:info=winners:payoff=points+mistake:30:0.5:1043039,3819,0.0e+00,DCFR is exact
+goofspiel,185,goofspiel:3:info=winners+noise:0.03:1044054,185,0.0e+00,DCFR is exact
+goofspiel,186,goofspiel:3:order=random+reveal:0.7,2133,0.0e+00,DCFR is exact
+goofspiel,187,goofspiel:3:info=winners+mistake:30:1:1042987,288,,used
+goofspiel,188,goofspiel:4+skew:2:1044196,2966,,used
+goofspiel,189,goofspiel:3:info=winners:payoff=points+noise:0.1:1043941+skew:0.5:1048777,185,0.0e+00,DCFR is exact
+goofspiel,190,goofspiel:4:order=random+skew:1:1048600,68245,,size
+goofspiel,191,goofspiel:3:order=random+mistake:30:0.5:1047976+mistake:100:1:1042391,1958,0.0e+00,DCFR is exact
+goofspiel,192,goofspiel:3+drop:0.5:1040061+reveal:0.1,109,0.0e+00,DCFR is exact
+goofspiel,193,goofspiel:4:info=winners+skew:1:1042855,2966,,used
+goofspiel,194,goofspiel:4:info=winners:payoff=points+noise:0.3:1046142,2966,1.9e-02,kept
+goofspiel,195,goofspiel:3:info=winners:payoff=points+dup:1:0.25:1048153,279,0.0e+00,DCFR is exact
+goofspiel,196,goofspiel:4:order=random+drop:0.5:1047623,19754,,size
+goofspiel,197,goofspiel:3:info=winners+depth:5+dup:2:0.5:1043114,143,0.0e+00,DCFR is exact
+goofspiel,198,goofspiel:3:info=winners:payoff=points+depth:3+skew:0.5:1042221,14,,size
+goofspiel,199,goofspiel:4+depth:3,22,,size
+goofspiel,200,goofspiel:3:order=random+mistake:15:0.25:1047886,1229,0.0e+00,DCFR is exact
+goofspiel,201,goofspiel:4:info=winners:payoff=points+mistake:15:1:1048079+mistake:15:1:1045743,6272,,size
+goofspiel,202,goofspiel:3:info=winners+depth:6+mistake:15:0.5:1046427,90,,size
+goofspiel,203,goofspiel:3:info=winners:payoff=points+dup:1:0.25:1047073+depth:5,74,,size
+goofspiel,204,goofspiel:4:payoff=points+reveal:0.1+mistake:30:0.25:1044454,6763,,size
+goofspiel,205,goofspiel:4+mistake:15:1:1042375,4619,0.0e+00,DCFR is exact
+goofspiel,206,goofspiel:4:payoff=points+mistake:100:0.25:1047388+noise:0.03:1048206,3408,0.0e+00,DCFR is exact
+goofspiel,207,goofspiel:3+mistake:15:0.5:1043625,232,0.0e+00,DCFR is exact
+goofspiel,208,goofspiel:4+mistake:30:0.25:1044880,3378,0.0e+00,DCFR is exact
+goofspiel,209,goofspiel:4:info=winners:payoff=points+drop:0.5:1040039+skew:2:1046048,1156,3.9e-02,kept
+goofspiel,210,goofspiel:4+depth:6,230,0.0e+00,DCFR is exact
+goofspiel,211,goofspiel:4+dup:2:0.5:1045503+noise:0.03:1040925,45650,,size
+goofspiel,212,goofspiel:3:payoff=points+mistake:15:0.25:1048679,227,0.0e+00,DCFR is exact
+goofspiel,213,goofspiel:3:info=winners:payoff=points+mistake:100:0.25:1045409,211,0.0e+00,DCFR is exact
+goofspiel,214,goofspiel:4:payoff=points+dup:2:0.25:1047003,9716,,size
+goofspiel,215,goofspiel:4:order=random+dup:1:0.25:1046545+noise:0.03:1047314,131877,,size
+goofspiel,216,goofspiel:3:order=random+noise:0.1:1044756,1066,2.7e-03,kept
+goofspiel,217,goofspiel:3:info=winners+drop:0.5:1048340,104,0.0e+00,DCFR is exact
+goofspiel,218,goofspiel:4:payoff=points+mistake:15:1:1043418,4619,0.0e+00,DCFR is exact
+goofspiel,219,goofspiel:4+depth:3,22,,size
+goofspiel,220,goofspiel:3:info=winners+depth:3,14,,size
+goofspiel,221,goofspiel:3:info=winners+noise:0.1:1041729+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,222,goofspiel:4:order=random+drop:0.5:1045498,19953,,size
+goofspiel,223,goofspiel:3+reveal:0.1+drop:0.5:1048753,173,0.0e+00,DCFR is exact
+goofspiel,224,goofspiel:4:info=winners:payoff=points+skew:2:1041956,2966,,used
+goofspiel,225,goofspiel:4:info=winners:payoff=points+drop:0.5:1045379+noise:0.03:1041942,1597,8.8e-03,kept
+goofspiel,226,goofspiel:4:payoff=points+depth:6,230,,used
+goofspiel,227,goofspiel:3:order=random+dup:1:0.5:1045494+mistake:30:1:1048364,4961,0.0e+00,DCFR is exact
+goofspiel,228,goofspiel:3+depth:5+noise:0.1:1046074,41,,size
+goofspiel,229,goofspiel:4:order=random+noise:0.03:1043690+noise:0.3:1047287,68245,,size
+goofspiel,230,goofspiel:4:order=random+drop:0.25:1044201+drop:0.25:1043653,28516,,size
+goofspiel,231,goofspiel:3+dup:1:0.25:1041188,283,0.0e+00,DCFR is exact
+goofspiel,232,goofspiel:3:info=winners:payoff=points+reveal:0.1+drop:0.5:1041332,170,0.0e+00,DCFR is exact
+goofspiel,233,goofspiel:4:order=random+noise:0.3:1044382,68245,,size
+goofspiel,234,goofspiel:4:payoff=points+skew:0.5:1041234+depth:3,22,,size
+goofspiel,235,goofspiel:4:info=winners+mistake:30:0.25:1045263+skew:0.5:1048939,3375,2.3e-03,kept
+goofspiel,236,goofspiel:3:payoff=points+noise:0.3:1041282,185,0.0e+00,DCFR is exact
+goofspiel,237,goofspiel:4:info=winners:payoff=points+skew:0.5:1047820+drop:0.25:1043035,2067,0.0e+00,DCFR is exact
+goofspiel,238,goofspiel:4:info=winners+noise:0.03:1041232,2966,1.9e-02,kept
+goofspiel,239,goofspiel:3+skew:0.5:1044656+noise:0.1:1045151,185,0.0e+00,DCFR is exact
+goofspiel,240,goofspiel:3:order=random+depth:4,94,,size
+goofspiel,241,goofspiel:4:payoff=points+dup:1:0.25:1042551,4609,0.0e+00,DCFR is exact
+goofspiel,242,goofspiel:3+skew:1:1043689,185,,used
+goofspiel,243,goofspiel:4:payoff=points+mistake:15:0.5:1047332,3808,0.0e+00,DCFR is exact
+goofspiel,244,goofspiel:4:info=winners:payoff=points+noise:0.03:1047536,2966,0.0e+00,DCFR is exact
+goofspiel,245,goofspiel:4:info=winners:payoff=points+reveal:0.1,5933,,size
+goofspiel,246,goofspiel:3:info=winners:payoff=points+mistake:15:1:1045061+drop:0.25:1047051,265,0.0e+00,DCFR is exact
+goofspiel,247,goofspiel:4:payoff=points+skew:2:1042365,2966,,used
+goofspiel,248,goofspiel:3+reveal:0.1+drop:0.5:1044146,199,1.9e-34,DCFR is exact
+goofspiel,249,goofspiel:3:payoff=points+mistake:30:0.25:1043930+dup:2:0.25:1043097,324,0.0e+00,DCFR is exact
+goofspiel,250,goofspiel:3:order=random+skew:0.5:1040185,1066,0.0e+00,DCFR is exact
+goofspiel,251,goofspiel:4+drop:0.25:1045798,2014,0.0e+00,DCFR is exact
+goofspiel,252,goofspiel:3:info=winners+mistake:30:0.5:1042928+reveal:0.1,469,0.0e+00,DCFR is exact
+goofspiel,253,goofspiel:4:order=random+drop:0.5:1044158,23490,,size
+goofspiel,254,goofspiel:3:order=random+noise:0.03:1048863,1066,3.7e-04,kept
+goofspiel,255,goofspiel:3:order=random+drop:0.5:1044335+dup:2:0.25:1043063,1372,1.7e-34,DCFR is exact
+goofspiel,256,goofspiel:4:payoff=points+skew:0.5:1044593,2966,,used
+goofspiel,257,goofspiel:3:order=random+reveal:0.5,2133,,used
+goofspiel,258,goofspiel:3:info=winners+drop:0.25:1048979,156,0.0e+00,DCFR is exact
+goofspiel,259,goofspiel:4+dup:1:0.25:1043425,8168,,size
+goofspiel,260,goofspiel:3:order=random+depth:6,418,0.0e+00,DCFR is exact
+goofspiel,261,goofspiel:3:info=winners:payoff=points+mistake:15:1:1045178+drop:0.5:1047275,232,0.0e+00,DCFR is exact
+goofspiel,262,goofspiel:4+mistake:15:0.25:1041825,3385,0.0e+00,DCFR is exact
+goofspiel,263,goofspiel:4:info=winners:payoff=points+drop:0.25:1044520,2000,0.0e+00,DCFR is exact
+goofspiel,264,goofspiel:4:info=winners+dup:1:0.5:1040968,7764,,size
+goofspiel,265,goofspiel:4:info=winners+depth:6,230,,used
+goofspiel,266,goofspiel:4:payoff=points+mistake:15:0.25:1047570,3377,0.0e+00,DCFR is exact
+goofspiel,267,goofspiel:4:info=winners:payoff=points+reveal:0.1,5933,,size
+goofspiel,268,goofspiel:3:info=winners+reveal:0.7,371,,used
+goofspiel,269,goofspiel:3:info=winners:payoff=points+skew:1:1043205,185,,used
+goofspiel,270,goofspiel:3+skew:0.5:1047915,185,,used
+goofspiel,271,goofspiel:4:payoff=points+reveal:0.5,5933,,size
+goofspiel,272,goofspiel:4:order=random+depth:5,853,,used
+goofspiel,273,goofspiel:3:order=random+mistake:100:0.25:1042295+depth:6,452,2.1e-03,kept
+goofspiel,274,goofspiel:3:info=winners+mistake:100:0.25:1048740,214,0.0e+00,DCFR is exact
+goofspiel,275,goofspiel:4:order=random+drop:0.25:1046668,36440,,size
+goofspiel,276,goofspiel:3:info=winners:payoff=points+noise:0.3:1041973+drop:0.5:1042022,37,,size
+goofspiel,277,goofspiel:3:order=random+skew:1:1047254,1066,0.0e+00,DCFR is exact
+goofspiel,278,goofspiel:3+dup:2:0.5:1040590,781,0.0e+00,DCFR is exact
+goofspiel,279,goofspiel:3+skew:1:1040668+depth:5,41,,size
+goofspiel,280,goofspiel:3+dup:2:0.25:1046735,469,0.0e+00,DCFR is exact
+goofspiel,281,goofspiel:4:order=random+dup:2:0.25:1041054,346855,,size
+goofspiel,282,goofspiel:4:info=winners:payoff=points+depth:4,38,,size
+goofspiel,283,goofspiel:4:order=random+depth:4,277,,used
+goofspiel,284,goofspiel:4:info=winners:payoff=points+mistake:30:1:1048519+skew:2:1043236,4619,0.0e+00,DCFR is exact
+goofspiel,285,goofspiel:4+skew:2:1043792+depth:3,22,,size
+goofspiel,286,goofspiel:4:order=random+depth:3+noise:0.3:1040196,85,,size
+goofspiel,287,goofspiel:4:info=winners+drop:0.5:1047795,1287,1.0e-01,kept
+goofspiel,288,goofspiel:4:info=winners+noise:0.03:1046960,2966,3.9e-02,kept
+goofspiel,289,goofspiel:4:info=winners+mistake:15:0.5:1046329,3709,1.3e-03,kept
+goofspiel,290,goofspiel:3:payoff=points+reveal:0.5,371,,used
+goofspiel,291,goofspiel:3:payoff=points+dup:2:0.25:1043643+dup:1:0.5:1040307,1425,0.0e+00,DCFR is exact
+goofspiel,292,goofspiel:3+noise:0.1:1043103,185,0.0e+00,DCFR is exact
+goofspiel,293,goofspiel:4:payoff=points+depth:3,22,,size
+goofspiel,294,goofspiel:3:info=winners:payoff=points+noise:0.3:1044164,185,0.0e+00,DCFR is exact
+goofspiel,295,goofspiel:4:payoff=points+mistake:30:0.5:1045310,3832,0.0e+00,DCFR is exact
+goofspiel,296,goofspiel:4:info=winners+skew:2:1041778,2966,,used
+goofspiel,297,goofspiel:4:payoff=points+mistake:15:0.25:1046695+skew:0.5:1040400,3434,0.0e+00,DCFR is exact
+goofspiel,298,goofspiel:3+drop:0.5:1044830,58,,size
+goofspiel,299,goofspiel:4:info=winners:payoff=points+reveal:0.3+drop:0.5:1041101,2334,0.0e+00,DCFR is exact
+goofspiel,300,goofspiel:3:info=winners:payoff=points+drop:0.5:1042937+depth:5,32,,size
+goofspiel,301,goofspiel:3:info=winners+skew:2:1045916+skew:2:1042067,185,,used
+goofspiel,302,goofspiel:4:order=random+depth:6,2581,1.7e-02,kept
+goofspiel,303,goofspiel:3:info=winners:payoff=points+dup:1:0.5:1042718,717,0.0e+00,DCFR is exact
+goofspiel,304,goofspiel:4:order=random+noise:0.3:1044208+reveal:0.3,136491,,size
+goofspiel,305,goofspiel:3:info=winners:payoff=points+noise:0.03:1042282,185,0.0e+00,DCFR is exact
+goofspiel,306,goofspiel:4:order=random+mistake:100:0.5:1047822,87851,,size
+goofspiel,307,goofspiel:4:order=random+dup:1:0.25:1041954,114771,,size
+goofspiel,308,goofspiel:4+mistake:30:0.5:1043847,3793,0.0e+00,DCFR is exact
+goofspiel,309,goofspiel:3:info=winners:payoff=points+drop:0.25:1040322,172,0.0e+00,DCFR is exact
+goofspiel,310,goofspiel:4+skew:0.5:1044446+reveal:0.7,5933,,size
+goofspiel,311,goofspiel:4:order=random+drop:0.25:1043642+mistake:100:0.25:1048852,40045,,size
+goofspiel,312,goofspiel:4:order=random+reveal:0.1,136491,,size
+goofspiel,313,goofspiel:3:order=random+mistake:15:1:1048488,1672,,used
+goofspiel,314,goofspiel:3:info=winners+depth:5,41,,size
+goofspiel,315,goofspiel:4:info=winners+skew:0.5:1045932+noise:0.03:1042836,2966,1.4e-02,kept
+goofspiel,316,goofspiel:3:payoff=points+noise:0.03:1046925+noise:0.1:1041951,185,0.0e+00,DCFR is exact
+goofspiel,317,goofspiel:4+drop:0.25:1048166+mistake:100:1:1040238,1952,0.0e+00,DCFR is exact
+goofspiel,318,goofspiel:4:payoff=points+mistake:100:1:1047362,4619,0.0e+00,DCFR is exact
+goofspiel,319,goofspiel:3:payoff=points+drop:0.5:1046254+skew:2:1044290,54,,size
+goofspiel,320,goofspiel:3:payoff=points+skew:0.5:1045514,185,,used
+goofspiel,321,goofspiel:3:info=winners+mistake:15:1:1045605,288,0.0e+00,DCFR is exact
+goofspiel,322,goofspiel:4:payoff=points+skew:2:1043894,2966,,used
+goofspiel,323,goofspiel:3:info=winners:payoff=points+noise:0.03:1046008,185,0.0e+00,DCFR is exact
+goofspiel,324,goofspiel:3:payoff=points+noise:0.3:1045679,185,0.0e+00,DCFR is exact
+goofspiel,325,goofspiel:4:order=random+reveal:0.3,136491,,size
+goofspiel,326,goofspiel:4:payoff=points+depth:6,230,,used
+goofspiel,327,goofspiel:3:info=winners+depth:6+skew:2:1048467,77,,size
+goofspiel,328,goofspiel:4+noise:0.3:1046693,2966,1.5e-03,kept
+goofspiel,329,goofspiel:3:info=winners+mistake:30:0.25:1047568,208,0.0e+00,DCFR is exact
+goofspiel,330,goofspiel:3:info=winners+noise:0.03:1046589,185,0.0e+00,DCFR is exact
+goofspiel,331,goofspiel:3:payoff=points+skew:2:1041099+depth:4,23,,size
+goofspiel,332,goofspiel:3:order=random+reveal:0.1,2133,0.0e+00,DCFR is exact
+goofspiel,333,goofspiel:3:info=winners+mistake:30:1:1042186,288,,used
+goofspiel,334,goofspiel:4:order=random+reveal:0.3+depth:3,43,,size
+goofspiel,335,goofspiel:3:info=winners+dup:1:0.25:1044134,245,0.0e+00,DCFR is exact
+goofspiel,336,goofspiel:4:info=winners:payoff=points+skew:0.5:1048143,2966,,used
+goofspiel,337,goofspiel:4:order=random+skew:1:1045034,68245,,size
+goofspiel,338,goofspiel:4:info=winners+reveal:0.1,5933,,size
+goofspiel,339,goofspiel:3+skew:1:1048636,185,,used
+goofspiel,340,goofspiel:3:info=winners:payoff=points+noise:0.03:1043444,185,0.0e+00,DCFR is exact
+goofspiel,341,goofspiel:4:order=random+dup:2:0.25:1047229,354477,,size
+goofspiel,342,goofspiel:3:payoff=points+noise:0.03:1041241+dup:1:0.5:1045007,892,0.0e+00,DCFR is exact
+goofspiel,343,goofspiel:3:info=winners:payoff=points+dup:2:0.25:1045921+drop:0.25:1045463,350,0.0e+00,DCFR is exact
+goofspiel,344,goofspiel:4:info=winners+noise:0.1:1045465,2966,1.5e-02,kept
+goofspiel,345,goofspiel:4+mistake:30:0.5:1048057,3774,0.0e+00,DCFR is exact
+goofspiel,346,goofspiel:4:order=random+depth:6+reveal:0.3,5163,,size
+goofspiel,347,goofspiel:4:payoff=points+noise:0.1:1043124+dup:2:0.25:1043470,7916,,size
+goofspiel,348,goofspiel:3:info=winners+mistake:15:0.25:1040493,209,0.0e+00,DCFR is exact
+goofspiel,349,goofspiel:4:info=winners:payoff=points+mistake:100:0.5:1042469,3863,1.2e-04,kept
+goofspiel,350,goofspiel:3+reveal:0.7,371,0.0e+00,DCFR is exact
+goofspiel,351,goofspiel:3:info=winners:payoff=points+mistake:15:0.5:1041358,239,0.0e+00,DCFR is exact
+goofspiel,352,goofspiel:3+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,353,goofspiel:4:payoff=points+mistake:30:0.25:1048875,3414,0.0e+00,DCFR is exact
+goofspiel,354,goofspiel:3:info=winners+dup:2:0.25:1041566+skew:1:1044326,1997,0.0e+00,DCFR is exact
+goofspiel,355,goofspiel:4:info=winners+reveal:0.1,5933,,size
+goofspiel,356,goofspiel:4+depth:4,38,,size
+goofspiel,357,goofspiel:4:order=random+skew:0.5:1047619,68245,,size
+goofspiel,358,goofspiel:4:payoff=points+mistake:30:0.5:1041113,3804,0.0e+00,DCFR is exact
+goofspiel,359,goofspiel:3:info=winners+noise:0.03:1043754,185,0.0e+00,DCFR is exact
+goofspiel,360,goofspiel:4:payoff=points+drop:0.5:1042088+mistake:30:0.5:1040382,1282,0.0e+00,DCFR is exact
+goofspiel,361,goofspiel:4:order=random+mistake:15:0.5:1046489+reveal:0.3,175803,,size
+goofspiel,362,goofspiel:4:payoff=points+drop:0.5:1044154,1414,0.0e+00,DCFR is exact
+goofspiel,363,goofspiel:4+depth:4+drop:0.25:1040097,38,,size
+goofspiel,364,goofspiel:4:order=random+drop:0.25:1045525,42058,,size
+goofspiel,365,goofspiel:4:payoff=points+drop:0.5:1041033+dup:2:0.25:1040970,3661,0.0e+00,DCFR is exact
+goofspiel,366,goofspiel:4:order=random+mistake:30:0.5:1043547,88075,,size
+goofspiel,367,goofspiel:4+mistake:15:0.25:1042704+mistake:100:0.25:1044073,3776,0.0e+00,DCFR is exact
+goofspiel,368,goofspiel:4:info=winners+drop:0.5:1043761,1308,8.8e-02,kept
+goofspiel,369,goofspiel:4:info=winners+dup:2:0.5:1041988,39482,,size
+goofspiel,370,goofspiel:3:info=winners:payoff=points+reveal:0.5,371,0.0e+00,DCFR is exact
+goofspiel,371,goofspiel:4+skew:0.5:1046651+reveal:0.1,5933,,size
+goofspiel,372,goofspiel:3:order=random+reveal:0.1,2133,0.0e+00,DCFR is exact
+goofspiel,373,goofspiel:3:payoff=points+skew:0.5:1041936,185,,used
+goofspiel,374,goofspiel:3+noise:0.03:1041446,185,0.0e+00,DCFR is exact
+goofspiel,375,goofspiel:4+mistake:15:0.25:1046723,3413,0.0e+00,DCFR is exact
+goofspiel,376,goofspiel:4:order=random+noise:0.03:1047912,68245,,size
+goofspiel,377,goofspiel:4:info=winners:payoff=points+dup:2:0.25:1045617,15246,,size
+goofspiel,378,goofspiel:3:info=winners:payoff=points+mistake:15:0.25:1047490,206,0.0e+00,DCFR is exact
+goofspiel,379,goofspiel:3:info=winners+depth:5,41,,size
+goofspiel,380,goofspiel:3:payoff=points+drop:0.25:1043243+reveal:0.7,345,0.0e+00,DCFR is exact
+goofspiel,381,goofspiel:4:payoff=points+depth:5,86,,size
+goofspiel,382,goofspiel:3:info=winners+depth:3,14,,size
+goofspiel,383,goofspiel:3:info=winners+depth:6+drop:0.5:1048481,65,,size
+goofspiel,384,goofspiel:3:info=winners:payoff=points+skew:0.5:1044710,185,,used
+goofspiel,385,goofspiel:3:order=random+noise:0.03:1047105,1066,4.9e-03,kept
+goofspiel,386,goofspiel:3:info=winners:payoff=points+noise:0.03:1044656,185,0.0e+00,DCFR is exact
+goofspiel,387,goofspiel:3:order=random+skew:1:1046689,1066,0.0e+00,DCFR is exact
+goofspiel,388,goofspiel:3:order=random+reveal:0.3,2133,0.0e+00,DCFR is exact
+goofspiel,389,goofspiel:4:order=random+noise:0.1:1040359+drop:0.5:1040243,27687,,size
+goofspiel,390,goofspiel:4:info=winners+depth:5+drop:0.25:1047223,83,,size
+goofspiel,391,goofspiel:3:info=winners:payoff=points+dup:1:0.25:1041946,296,0.0e+00,DCFR is exact
+goofspiel,392,goofspiel:3:info=winners:payoff=points+depth:3,14,,size
+goofspiel,393,goofspiel:3:info=winners+reveal:0.5,371,,used
+goofspiel,394,goofspiel:3:info=winners:payoff=points+dup:2:0.5:1041230,1445,0.0e+00,DCFR is exact
+goofspiel,395,goofspiel:4+noise:0.3:1042112,2966,6.3e-02,kept
+goofspiel,396,goofspiel:4:info=winners:payoff=points+depth:4,38,,size
+goofspiel,397,goofspiel:3+drop:0.5:1041145+drop:0.25:1046672,45,,size
+goofspiel,398,goofspiel:3:info=winners:payoff=points+noise:0.03:1041295+dup:1:0.25:1047898,504,0.0e+00,DCFR is exact
+goofspiel,399,goofspiel:4+skew:0.5:1043052,2966,,used
+goofspiel,400,goofspiel:4:info=winners+noise:0.03:1046021,2966,4.3e-02,kept
+goofspiel,401,goofspiel:3+drop:0.25:1048344,129,0.0e+00,DCFR is exact
+goofspiel,402,goofspiel:4+reveal:0.5,5933,,size
+goofspiel,403,goofspiel:3:payoff=points+depth:6+skew:2:1042350,77,,size
+goofspiel,404,goofspiel:3:payoff=points+depth:3+dup:2:0.25:1040578,14,,size
+goofspiel,405,goofspiel:4:payoff=points+depth:4+skew:1:1048124,38,,size
+goofspiel,406,goofspiel:3:info=winners:payoff=points+noise:0.3:1043303,185,0.0e+00,DCFR is exact
+goofspiel,407,goofspiel:4+depth:6+depth:6,230,0.0e+00,DCFR is exact
+goofspiel,408,goofspiel:3:info=winners:payoff=points+drop:0.5:1047799,110,0.0e+00,DCFR is exact
+goofspiel,409,goofspiel:4:payoff=points+dup:1:0.5:1041307+dup:2:0.5:1044869,114751,,size
+goofspiel,410,goofspiel:3:order=random+reveal:0.1,2133,0.0e+00,DCFR is exact
+goofspiel,411,goofspiel:4:info=winners+depth:3+reveal:0.7,45,,size
+goofspiel,412,goofspiel:3:order=random+depth:6,418,0.0e+00,DCFR is exact
+goofspiel,413,goofspiel:3+mistake:30:1:1047961,288,0.0e+00,DCFR is exact
+goofspiel,414,goofspiel:4:order=random+noise:0.03:1044330,68245,,size
+goofspiel,415,goofspiel:3+drop:0.25:1041867,134,0.0e+00,DCFR is exact
+goofspiel,416,goofspiel:3:info=winners:payoff=points+depth:5,41,,size
+goofspiel,417,goofspiel:3:payoff=points+dup:1:0.5:1040124,396,0.0e+00,DCFR is exact
+goofspiel,418,goofspiel:3:payoff=points+drop:0.5:1045708,84,,size
+goofspiel,419,goofspiel:4:info=winners:payoff=points+mistake:15:1:1045898+reveal:0.3,9239,,size
+goofspiel,420,goofspiel:4:order=random+mistake:100:0.25:1044083,77938,,size
+goofspiel,421,goofspiel:4:info=winners:payoff=points+skew:2:1046151,2966,,used
+goofspiel,422,goofspiel:4:payoff=points+noise:0.3:1048267,2966,9.1e-04,kept
+goofspiel,423,goofspiel:4:info=winners+depth:3,22,,size
+goofspiel,424,goofspiel:3:payoff=points+mistake:100:1:1048294+noise:0.03:1048008,288,0.0e+00,DCFR is exact
+goofspiel,425,goofspiel:4:payoff=points+dup:2:0.25:1044633,8144,,size
+goofspiel,426,goofspiel:4:order=random+noise:0.3:1045904,68245,,size
+goofspiel,427,goofspiel:3:info=winners+depth:4+noise:0.1:1047957,23,,size
+goofspiel,428,goofspiel:3+depth:3+dup:2:0.25:1047217,14,,size
+goofspiel,429,goofspiel:4:info=winners+dup:1:0.5:1041346,12689,,size
+goofspiel,430,goofspiel:3:info=winners+mistake:100:0.25:1046073,214,0.0e+00,DCFR is exact
+goofspiel,431,goofspiel:4+depth:6+mistake:15:0.25:1047886,254,0.0e+00,DCFR is exact
+goofspiel,432,goofspiel:4:info=winners:payoff=points+mistake:15:1:1040606+noise:0.1:1040943,4619,0.0e+00,DCFR is exact
+goofspiel,433,goofspiel:4:info=winners+mistake:100:0.5:1045472+dup:1:0.5:1044298,14050,,size
+goofspiel,434,goofspiel:4:payoff=points+depth:6,230,,used
+goofspiel,435,goofspiel:3+dup:1:0.5:1047107+noise:0.3:1044755,590,0.0e+00,DCFR is exact
+goofspiel,436,goofspiel:4:info=winners+mistake:100:0.5:1047539,3792,4.7e-04,kept
+goofspiel,437,goofspiel:4+depth:3+dup:2:0.5:1047934,44,,size
+goofspiel,438,goofspiel:3:info=winners+reveal:0.7,371,,used
+goofspiel,439,goofspiel:4+noise:0.03:1046441,2966,0.0e+00,DCFR is exact
+goofspiel,440,goofspiel:3:info=winners:payoff=points+noise:0.03:1041807,185,0.0e+00,DCFR is exact
+goofspiel,441,goofspiel:4:order=random+noise:0.3:1043613,68245,,size
+goofspiel,442,goofspiel:3:order=random+skew:1:1042364+skew:1:1046755,1066,0.0e+00,DCFR is exact
+goofspiel,443,goofspiel:3:payoff=points+dup:1:0.5:1046394+dup:1:0.25:1045209,695,0.0e+00,DCFR is exact
+goofspiel,444,goofspiel:4:order=random+drop:0.25:1041359,36174,,size
+goofspiel,445,goofspiel:4:payoff=points+reveal:0.1,5933,,size
+goofspiel,446,goofspiel:4:order=random+noise:0.3:1040752,68245,,size
+goofspiel,447,goofspiel:3:payoff=points+skew:1:1042156+noise:0.3:1047803,185,0.0e+00,DCFR is exact
+goofspiel,448,goofspiel:4:info=winners+reveal:0.3,5933,,size
+goofspiel,449,goofspiel:4:info=winners+dup:1:0.25:1043133,4776,6.3e-02,kept
+goofspiel,450,goofspiel:3:info=winners+reveal:0.5+dup:1:0.25:1045693,610,0.0e+00,DCFR is exact
+goofspiel,451,goofspiel:3+drop:0.25:1040862,84,,size
+goofspiel,452,goofspiel:3:info=winners:payoff=points+drop:0.25:1041516+drop:0.5:1043543,102,0.0e+00,DCFR is exact
+goofspiel,453,goofspiel:4+dup:2:0.5:1043422,45992,,size
+goofspiel,454,goofspiel:4:info=winners:payoff=points+mistake:30:0.5:1046753,3780,0.0e+00,DCFR is exact
+goofspiel,455,goofspiel:4:info=winners:payoff=points+depth:6,230,,used
+goofspiel,456,goofspiel:4:info=winners+noise:0.1:1045983,2966,2.2e-02,kept
+goofspiel,457,goofspiel:3:info=winners:payoff=points+reveal:0.5,371,0.0e+00,DCFR is exact
+goofspiel,458,goofspiel:4:payoff=points+skew:0.5:1042235,2966,,used
+goofspiel,459,goofspiel:3:order=random+depth:5+skew:2:1047440,202,7.7e-34,DCFR is exact
+goofspiel,460,goofspiel:4:info=winners+dup:1:0.25:1042986+reveal:0.5,9379,,size
+goofspiel,461,goofspiel:3+drop:0.5:1042134,32,,size
+goofspiel,462,goofspiel:3:info=winners+noise:0.1:1040248,185,0.0e+00,DCFR is exact
+goofspiel,463,goofspiel:4:info=winners:payoff=points+drop:0.25:1045365,1843,2.9e-02,kept
+goofspiel,464,goofspiel:4:payoff=points+skew:1:1045959+noise:0.1:1040665,2966,0.0e+00,DCFR is exact
+goofspiel,465,goofspiel:4:info=winners+skew:1:1044588+drop:0.5:1041752,654,0.0e+00,DCFR is exact
+goofspiel,466,goofspiel:3+reveal:0.5,371,0.0e+00,DCFR is exact
+goofspiel,467,goofspiel:3:order=random+noise:0.03:1040825,1066,0.0e+00,DCFR is exact
+goofspiel,468,goofspiel:3+dup:2:0.25:1042592,437,0.0e+00,DCFR is exact
+goofspiel,469,goofspiel:4+drop:0.5:1046348+reveal:0.1,2717,0.0e+00,DCFR is exact
+goofspiel,470,goofspiel:3+depth:4,23,,size
+goofspiel,471,goofspiel:3+depth:5+depth:3,14,,size
+goofspiel,472,goofspiel:4+dup:2:0.25:1046688,17396,,size
+goofspiel,473,goofspiel:4+skew:0.5:1048250+skew:1:1041229,2966,,used
+goofspiel,474,goofspiel:3:order=random+noise:0.1:1041075,1066,1.7e-03,kept
+goofspiel,475,goofspiel:3:payoff=points+mistake:30:0.5:1046547+reveal:0.1,471,0.0e+00,DCFR is exact
+goofspiel,476,goofspiel:3:order=random+reveal:0.3,2133,0.0e+00,DCFR is exact
+goofspiel,477,goofspiel:4:payoff=points+dup:1:0.25:1044712,7410,,size
+goofspiel,478,goofspiel:3:info=winners:payoff=points+noise:0.03:1047123,185,0.0e+00,DCFR is exact
+goofspiel,479,goofspiel:4:order=random+skew:1:1048386+reveal:0.3,136491,,size
+goofspiel,480,goofspiel:3:order=random+depth:5,202,0.0e+00,DCFR is exact
+goofspiel,481,goofspiel:3:info=winners+depth:5+noise:0.03:1045104,41,,size
+goofspiel,482,goofspiel:4+skew:0.5:1048458,2966,,used
+goofspiel,483,goofspiel:4:info=winners:payoff=points+noise:0.3:1042835,2966,2.0e-02,kept
+goofspiel,484,goofspiel:3+noise:0.3:1042857+depth:6,77,,size
+goofspiel,485,goofspiel:3:order=random+skew:1:1047189+skew:2:1046391,1066,0.0e+00,DCFR is exact
+goofspiel,486,goofspiel:3:payoff=points+noise:0.03:1045886,185,0.0e+00,DCFR is exact
+goofspiel,487,goofspiel:4:payoff=points+dup:2:0.5:1040938,18556,,size
+goofspiel,488,goofspiel:4:payoff=points+depth:6,230,,used
+goofspiel,489,goofspiel:4:order=random+noise:0.1:1043294+drop:0.5:1046872,30143,,size
+goofspiel,490,goofspiel:3:info=winners+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,491,goofspiel:3+dup:1:0.5:1045712,436,0.0e+00,DCFR is exact
+goofspiel,492,goofspiel:3+skew:1:1045498,185,,used
+goofspiel,493,goofspiel:3:info=winners:payoff=points+mistake:30:0.25:1040977+mistake:15:0.25:1048155,238,0.0e+00,DCFR is exact
+goofspiel,494,goofspiel:4:info=winners:payoff=points+depth:6,230,,used
+goofspiel,495,goofspiel:3+dup:1:0.5:1046091+reveal:0.3,789,0.0e+00,DCFR is exact
+goofspiel,496,goofspiel:4+dup:1:0.5:1048171+drop:0.5:1042914,1428,0.0e+00,DCFR is exact
+goofspiel,497,goofspiel:3:order=random+mistake:30:0.5:1046711,1335,0.0e+00,DCFR is exact
+goofspiel,498,goofspiel:4:payoff=points+mistake:15:0.25:1047807+mistake:30:0.5:1041090,4171,0.0e+00,DCFR is exact
+goofspiel,499,goofspiel:4:info=winners:payoff=points+reveal:0.7,5933,,size
+goofspiel,500,goofspiel:4+mistake:30:0.25:1041541+mistake:15:0.5:1043795,4232,0.0e+00,DCFR is exact
+goofspiel,501,goofspiel:3:order=random+dup:1:0.5:1048733+dup:2:0.5:1047788,9902,,size
+goofspiel,502,goofspiel:4:order=random+mistake:30:0.25:1042619+drop:0.5:1047459,27329,,size
+goofspiel,503,goofspiel:3:info=winners:payoff=points+noise:0.3:1047351+depth:6,77,,size
+goofspiel,504,goofspiel:4+skew:1:1045796+reveal:0.1,5933,,size
+goofspiel,505,goofspiel:4+drop:0.5:1047264,1334,8.1e-02,kept
+goofspiel,506,goofspiel:4:order=random+depth:3,85,,size
+goofspiel,507,goofspiel:4:order=random+depth:6+skew:1:1043397,2581,2.9e-02,kept
+goofspiel,508,goofspiel:4+reveal:0.5,5933,,size
+goofspiel,509,goofspiel:3+depth:6,77,,size
+goofspiel,510,goofspiel:4:order=random+drop:0.5:1042742+drop:0.25:1040349,11486,,size
+goofspiel,511,goofspiel:3:order=random+skew:0.5:1042456,1066,0.0e+00,DCFR is exact
+goofspiel,512,goofspiel:3:info=winners+dup:2:0.5:1044034,813,0.0e+00,DCFR is exact
+goofspiel,513,goofspiel:4+mistake:30:0.5:1048544+depth:6,279,5.2e-02,kept
+goofspiel,514,goofspiel:3+noise:0.03:1041799,185,0.0e+00,DCFR is exact
+goofspiel,515,goofspiel:3+noise:0.03:1046329,185,0.0e+00,DCFR is exact
+goofspiel,516,goofspiel:4+skew:1:1041728+skew:0.5:1043031,2966,,used
+goofspiel,517,goofspiel:3:payoff=points+skew:2:1046322,185,,used
+goofspiel,518,goofspiel:4:info=winners+noise:0.3:1048981+noise:0.03:1047827,2966,2.9e-02,kept
+goofspiel,519,goofspiel:3:info=winners:payoff=points+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,520,goofspiel:3+depth:5,41,,size
+goofspiel,521,goofspiel:3:info=winners:payoff=points+mistake:15:0.25:1040479+skew:0.5:1042287,204,0.0e+00,DCFR is exact
+goofspiel,522,goofspiel:4:info=winners:payoff=points+reveal:0.5,5933,,size
+goofspiel,523,goofspiel:3:info=winners:payoff=points+depth:4,23,,size
+goofspiel,524,goofspiel:4:order=random+noise:0.1:1046047,68245,,size
+goofspiel,525,goofspiel:4:payoff=points+noise:0.1:1041765+reveal:0.1,5933,,size
+goofspiel,526,goofspiel:4:payoff=points+reveal:0.1,5933,,size
+goofspiel,527,goofspiel:4:order=random+depth:4,277,,used
+goofspiel,528,goofspiel:3:info=winners:payoff=points+skew:1:1045295,185,,used
+goofspiel,529,goofspiel:4:payoff=points+drop:0.25:1044952,2025,0.0e+00,DCFR is exact
+goofspiel,530,goofspiel:3+drop:0.25:1044985+noise:0.03:1043245,54,,size
+goofspiel,531,goofspiel:4:info=winners+dup:2:0.25:1048520,8830,,size
+goofspiel,532,goofspiel:3:info=winners+skew:1:1047367,185,,used
+goofspiel,533,goofspiel:3:info=winners+depth:4,23,,size
+goofspiel,534,goofspiel:4:info=winners+mistake:15:0.5:1045715,3810,2.7e-03,kept
+goofspiel,535,goofspiel:3+reveal:0.1+mistake:100:0.25:1046307,425,0.0e+00,DCFR is exact
+goofspiel,536,goofspiel:4:payoff=points+noise:0.1:1044024,2966,0.0e+00,DCFR is exact
+goofspiel,537,goofspiel:3:payoff=points+drop:0.5:1040005,41,,size
+goofspiel,538,goofspiel:3:order=random+depth:3,40,,size
+goofspiel,539,goofspiel:3+noise:0.3:1044580+depth:4,23,,size
+goofspiel,540,goofspiel:4+mistake:30:0.25:1042177,3374,0.0e+00,DCFR is exact
+goofspiel,541,goofspiel:4:info=winners:payoff=points+dup:1:0.25:1042742,4693,0.0e+00,DCFR is exact
+goofspiel,542,goofspiel:4:info=winners:payoff=points+mistake:15:0.5:1045327+depth:3,27,,size
+goofspiel,543,goofspiel:3:info=winners:payoff=points+depth:6,77,,size
+goofspiel,544,goofspiel:3+skew:2:1048407,185,,used
+goofspiel,545,goofspiel:3+skew:2:1046102,185,,used
+goofspiel,546,goofspiel:4:info=winners:payoff=points+dup:1:0.25:1048243+depth:4,38,,size
+goofspiel,547,goofspiel:4+depth:4,38,,size
+goofspiel,548,goofspiel:4:order=random+drop:0.5:1048160,16625,,size
+goofspiel,549,goofspiel:4:info=winners+depth:4,38,,size
+goofspiel,550,goofspiel:3:order=random+reveal:0.7+dup:1:0.25:1043374,3658,0.0e+00,DCFR is exact
+goofspiel,551,goofspiel:3:info=winners:payoff=points+noise:0.3:1045028,185,0.0e+00,DCFR is exact
+goofspiel,552,goofspiel:4:info=winners+noise:0.1:1042780,2966,2.5e-02,kept
+goofspiel,553,goofspiel:3+skew:1:1048280+depth:5,41,,size
+goofspiel,554,goofspiel:4:info=winners:payoff=points+dup:2:0.5:1044085,16534,,size
+goofspiel,555,goofspiel:3+mistake:100:0.25:1042170,204,0.0e+00,DCFR is exact
+goofspiel,556,goofspiel:4:payoff=points+noise:0.03:1047009+mistake:15:0.5:1040479,3829,0.0e+00,DCFR is exact
+goofspiel,557,goofspiel:3:order=random+dup:1:0.25:1047028+mistake:15:1:1040733,3678,0.0e+00,DCFR is exact
+goofspiel,558,goofspiel:3:payoff=points+depth:5+reveal:0.1,83,,size
+goofspiel,559,goofspiel:3:info=winners+dup:1:0.5:1047022,403,0.0e+00,DCFR is exact
+goofspiel,560,goofspiel:3:info=winners:payoff=points+mistake:100:1:1042531+noise:0.03:1040463,288,0.0e+00,DCFR is exact
+goofspiel,561,goofspiel:4+noise:0.1:1042245+mistake:15:0.25:1046796,3376,1.6e-04,kept
+goofspiel,562,goofspiel:3:info=winners+noise:0.03:1041037+skew:2:1047169,185,0.0e+00,DCFR is exact
+goofspiel,563,goofspiel:4:order=random+dup:2:0.25:1041896,253709,,size
+goofspiel,564,goofspiel:3:info=winners:payoff=points+reveal:0.7,371,0.0e+00,DCFR is exact
+goofspiel,565,goofspiel:3:info=winners+skew:1:1046798,185,,used
+goofspiel,566,goofspiel:3:info=winners:payoff=points+dup:2:0.5:1040801+reveal:0.3,2255,0.0e+00,DCFR is exact
+goofspiel,567,goofspiel:4+noise:0.3:1043475+drop:0.25:1047226,1259,6.2e-02,kept
+goofspiel,568,goofspiel:4:payoff=points+reveal:0.1+reveal:0.1,11867,,size
+goofspiel,569,goofspiel:4:info=winners+depth:4,38,,size
+goofspiel,570,goofspiel:3:info=winners:payoff=points+noise:0.03:1042776,185,0.0e+00,DCFR is exact
+goofspiel,571,goofspiel:3+mistake:100:0.5:1041025,236,0.0e+00,DCFR is exact
+goofspiel,572,goofspiel:3:info=winners+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,573,goofspiel:4+drop:0.5:1043543+noise:0.03:1048332,1622,0.0e+00,DCFR is exact
+goofspiel,574,goofspiel:3:info=winners:payoff=points+mistake:30:1:1043433,288,0.0e+00,DCFR is exact
+goofspiel,575,goofspiel:3:info=winners:payoff=points+depth:3,14,,size
+goofspiel,576,goofspiel:3:payoff=points+noise:0.1:1041276+dup:2:0.5:1042846,3509,0.0e+00,DCFR is exact
+goofspiel,577,goofspiel:4:order=random+mistake:15:1:1044389,107049,,size
+goofspiel,578,goofspiel:3:order=random+skew:1:1046197+drop:0.5:1042481,340,0.0e+00,DCFR is exact
+goofspiel,579,goofspiel:3:info=winners+noise:0.1:1044005+noise:0.1:1044627,185,0.0e+00,DCFR is exact
+goofspiel,580,goofspiel:4+reveal:0.7,5933,,size
+goofspiel,581,goofspiel:4:info=winners:payoff=points+mistake:15:0.25:1046365,3377,0.0e+00,DCFR is exact
+goofspiel,582,goofspiel:4:info=winners+noise:0.3:1042241,2966,3.8e-02,kept
+goofspiel,583,goofspiel:3:info=winners:payoff=points+reveal:0.7,371,0.0e+00,DCFR is exact
+goofspiel,584,goofspiel:4:order=random+reveal:0.1,136491,,size
+goofspiel,585,goofspiel:4:order=random+drop:0.25:1043965,36798,,size
+goofspiel,586,goofspiel:3:info=winners+noise:0.1:1045532+skew:1:1040697,185,0.0e+00,DCFR is exact
+goofspiel,587,goofspiel:3:order=random+reveal:0.7,2133,0.0e+00,DCFR is exact
+goofspiel,588,goofspiel:3+drop:0.5:1040650+reveal:0.5,243,0.0e+00,DCFR is exact
+goofspiel,589,goofspiel:3:info=winners:payoff=points+skew:1:1040505,185,,used
+goofspiel,590,goofspiel:4:payoff=points+skew:0.5:1043190,2966,,used
+goofspiel,591,goofspiel:4+depth:3,22,,size
+goofspiel,592,goofspiel:4+mistake:15:0.25:1044055,3331,0.0e+00,DCFR is exact
+goofspiel,593,goofspiel:3:payoff=points+noise:0.3:1043909+drop:0.5:1043618,86,,size
+goofspiel,594,goofspiel:4:info=winners+depth:6+noise:0.1:1040181,230,0.0e+00,DCFR is exact
+goofspiel,595,goofspiel:3:order=random+mistake:15:1:1044018,1672,,used
+goofspiel,596,goofspiel:3:info=winners+drop:0.5:1046182,98,,size
+goofspiel,597,goofspiel:3:info=winners:payoff=points+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,598,goofspiel:3:info=winners+depth:5+skew:2:1046818,41,,size
+goofspiel,599,goofspiel:4:info=winners:payoff=points+skew:0.5:1048815,2966,,used
+goofspiel,600,goofspiel:4:info=winners+noise:0.03:1041115,2966,1.8e-02,kept
+goofspiel,601,goofspiel:4:payoff=points+depth:3,22,,size
+goofspiel,602,goofspiel:3:info=winners:payoff=points+skew:0.5:1047215+reveal:0.5,371,0.0e+00,DCFR is exact
+goofspiel,603,goofspiel:4:info=winners:payoff=points+dup:2:0.5:1040891,33832,,size
+goofspiel,604,goofspiel:4:info=winners:payoff=points+dup:1:0.5:1042599,7815,,size
+goofspiel,605,goofspiel:3:info=winners+reveal:0.7+noise:0.03:1041977,371,0.0e+00,DCFR is exact
+goofspiel,606,goofspiel:3:info=winners:payoff=points+dup:1:0.5:1044802+dup:1:0.5:1041836,1030,0.0e+00,DCFR is exact
+goofspiel,607,goofspiel:3:info=winners:payoff=points+mistake:30:0.25:1043146,205,0.0e+00,DCFR is exact
+goofspiel,608,goofspiel:3:order=random+drop:0.5:1042876+drop:0.5:1044835,161,0.0e+00,DCFR is exact
+goofspiel,609,goofspiel:4:info=winners+dup:2:0.25:1042716+reveal:0.5,18381,,size
+goofspiel,610,goofspiel:3:info=winners:payoff=points+dup:1:0.25:1044706,510,0.0e+00,DCFR is exact
+goofspiel,611,goofspiel:3+mistake:30:0.5:1045997+drop:0.25:1046437,233,0.0e+00,DCFR is exact
+goofspiel,612,goofspiel:4:order=random+noise:0.3:1043721,68245,,size
+goofspiel,613,goofspiel:3+skew:0.5:1043336,185,,used
+goofspiel,614,goofspiel:4:order=random+drop:0.5:1048358,26064,,size
+goofspiel,615,goofspiel:3+skew:2:1042177,185,,used
+goofspiel,616,goofspiel:3:info=winners+depth:4+dup:1:0.25:1044605,23,,size
+goofspiel,617,goofspiel:3:info=winners:payoff=points+drop:0.25:1047884,185,,used
+goofspiel,618,goofspiel:4+skew:1:1040282+reveal:0.5,5933,,size
+goofspiel,619,goofspiel:3:order=random+skew:0.5:1043599,1066,0.0e+00,DCFR is exact
+goofspiel,620,goofspiel:4:info=winners+mistake:100:0.5:1040089,3745,5.9e-04,kept
+goofspiel,621,goofspiel:3:info=winners+dup:1:0.25:1046106,262,0.0e+00,DCFR is exact
+goofspiel,622,goofspiel:4+noise:0.3:1041596,2966,0.0e+00,DCFR is exact
+goofspiel,623,goofspiel:3:info=winners:payoff=points+mistake:15:0.25:1041444+depth:4,23,,size
+goofspiel,624,goofspiel:3:info=winners:payoff=points+skew:2:1043780,185,,used
+goofspiel,625,goofspiel:4:info=winners+dup:1:0.25:1046643,5057,,size
+goofspiel,626,goofspiel:3:info=winners+drop:0.5:1043499+dup:1:0.5:1040049,329,0.0e+00,DCFR is exact
+goofspiel,627,goofspiel:3:info=winners:payoff=points+mistake:15:0.5:1046829,236,0.0e+00,DCFR is exact
+goofspiel,628,goofspiel:4:info=winners:payoff=points+depth:6+drop:0.25:1041403,209,0.0e+00,DCFR is exact
+goofspiel,629,goofspiel:3:info=winners:payoff=points+drop:0.25:1040617,126,0.0e+00,DCFR is exact
+goofspiel,630,goofspiel:4+drop:0.5:1048541,735,0.0e+00,DCFR is exact
+goofspiel,631,goofspiel:4:payoff=points+reveal:0.7,5933,,size
+goofspiel,632,goofspiel:3:info=winners:payoff=points+dup:1:0.5:1042509,448,0.0e+00,DCFR is exact
+goofspiel,633,goofspiel:3:info=winners:payoff=points+skew:0.5:1041025+mistake:30:1:1045341,288,0.0e+00,DCFR is exact
+goofspiel,634,goofspiel:3+depth:6,77,,size
+goofspiel,635,goofspiel:3+mistake:15:1:1045144+skew:1:1041182,288,,used
+goofspiel,636,goofspiel:3:order=random+dup:2:0.25:1046115,5092,,size
+goofspiel,637,goofspiel:4:order=random+reveal:0.7,136491,,size
+goofspiel,638,goofspiel:3:info=winners:payoff=points+drop:0.25:1047287+drop:0.25:1043554,23,,size
+goofspiel,639,goofspiel:3+noise:0.03:1044678+noise:0.3:1045792,185,0.0e+00,DCFR is exact
+goofspiel,640,goofspiel:3:info=winners+skew:2:1046236,185,,used
+goofspiel,641,goofspiel:3:info=winners+drop:0.5:1041358+skew:1:1041130,67,,size
+goofspiel,642,goofspiel:3:payoff=points+mistake:100:0.25:1042030,208,0.0e+00,DCFR is exact
+goofspiel,643,goofspiel:3:order=random+depth:3,40,,size
+goofspiel,644,goofspiel:3:info=winners:payoff=points+noise:0.1:1047228,185,0.0e+00,DCFR is exact
+goofspiel,645,goofspiel:4+skew:1:1048269,2966,,used
+goofspiel,646,goofspiel:3:order=random+depth:5+reveal:0.3,405,0.0e+00,DCFR is exact
+goofspiel,647,goofspiel:3:order=random+skew:1:1041073,1066,0.0e+00,DCFR is exact
+goofspiel,648,goofspiel:4+drop:0.5:1045217,1345,2.0e-01,kept
+goofspiel,649,goofspiel:4:order=random+reveal:0.3,136491,,size
+goofspiel,650,goofspiel:4:info=winners+noise:0.3:1046929,2966,1.2e-02,kept
+goofspiel,651,goofspiel:4:info=winners+reveal:0.3+noise:0.3:1046645,5933,,size
+goofspiel,652,goofspiel:3+depth:4+mistake:15:0.5:1044644,23,,size
+goofspiel,653,goofspiel:4:payoff=points+skew:2:1044165+noise:0.1:1047072,2966,0.0e+00,DCFR is exact
+goofspiel,654,goofspiel:3:info=winners+skew:1:1042700+noise:0.03:1048476,185,0.0e+00,DCFR is exact
+goofspiel,655,goofspiel:3:info=winners+skew:0.5:1041829,185,,used
+goofspiel,656,goofspiel:4:payoff=points+skew:0.5:1046005,2966,,used
+goofspiel,657,goofspiel:3:order=random+depth:5,202,0.0e+00,DCFR is exact
+goofspiel,658,goofspiel:4+reveal:0.1+skew:0.5:1042606,5933,,size
+goofspiel,659,goofspiel:4:payoff=points+noise:0.3:1042092,2966,0.0e+00,DCFR is exact
+goofspiel,660,goofspiel:3:info=winners+skew:1:1044665+reveal:0.5,371,,used
+goofspiel,661,goofspiel:3:info=winners+depth:3,14,,size
+goofspiel,662,goofspiel:4:payoff=points+depth:5,86,,size
+goofspiel,663,goofspiel:4+noise:0.1:1048161+reveal:0.7,5933,,size
+goofspiel,664,goofspiel:3:order=random+noise:0.1:1044778,1066,1.7e-02,kept
+goofspiel,665,goofspiel:3:order=random+noise:0.1:1047952,1066,1.0e-02,kept
+goofspiel,666,goofspiel:4:order=random+skew:0.5:1046416,68245,,size
+goofspiel,667,goofspiel:4:payoff=points+dup:2:0.5:1044850,33056,,size
+goofspiel,668,goofspiel:3:info=winners:payoff=points+depth:6+skew:0.5:1047367,77,,size
+goofspiel,669,goofspiel:4+mistake:15:1:1041684+dup:1:0.5:1040099,16360,,size
+goofspiel,670,goofspiel:4:order=random+depth:3,85,,size
+goofspiel,671,goofspiel:3+mistake:100:0.25:1047273,220,0.0e+00,DCFR is exact
+goofspiel,672,goofspiel:3:info=winners+reveal:0.7,371,,used
+goofspiel,673,goofspiel:3+drop:0.5:1044910,116,0.0e+00,DCFR is exact
+goofspiel,674,goofspiel:4:payoff=points+skew:0.5:1047360,2966,,used
+goofspiel,675,goofspiel:4:info=winners:payoff=points+mistake:100:0.5:1048955,3870,1.1e-04,kept
+goofspiel,676,goofspiel:4:order=random+noise:0.1:1047087+drop:0.25:1043922,44596,,size
+goofspiel,677,goofspiel:3:info=winners:payoff=points+noise:0.1:1048396+skew:0.5:1044894,185,0.0e+00,DCFR is exact
+goofspiel,678,goofspiel:3+skew:2:1041983+noise:0.1:1044685,185,0.0e+00,DCFR is exact
+goofspiel,679,goofspiel:4:order=random+skew:1:1041828,68245,,size
+goofspiel,680,goofspiel:4:info=winners:payoff=points+dup:2:0.5:1046692+mistake:100:0.25:1045152,24922,,size
+goofspiel,681,goofspiel:3:info=winners+skew:2:1042766,185,,used
+goofspiel,682,goofspiel:4:payoff=points+mistake:100:1:1048109,4619,0.0e+00,DCFR is exact
+goofspiel,683,goofspiel:4+drop:0.5:1044038,693,0.0e+00,DCFR is exact
+goofspiel,684,goofspiel:4:info=winners:payoff=points+skew:1:1046712,2966,,used
+goofspiel,685,goofspiel:3:info=winners:payoff=points+drop:0.5:1041874,50,,size
+goofspiel,686,goofspiel:4:order=random+depth:3,85,,size
+goofspiel,687,goofspiel:3:order=random+drop:0.25:1044529+mistake:100:0.5:1047370,1121,0.0e+00,DCFR is exact
+goofspiel,688,goofspiel:4+dup:1:0.5:1046770+noise:0.3:1041559,13332,,size
+goofspiel,689,goofspiel:4:payoff=points+dup:2:0.5:1042286,19944,,size
+goofspiel,690,goofspiel:3:payoff=points+dup:1:0.25:1044798,266,0.0e+00,DCFR is exact
+goofspiel,691,goofspiel:4:payoff=points+depth:6+dup:2:0.5:1047141,376,0.0e+00,DCFR is exact
+goofspiel,692,goofspiel:3:info=winners+mistake:15:1:1041441+drop:0.5:1041941,234,0.0e+00,DCFR is exact
+goofspiel,693,goofspiel:3:info=winners:payoff=points+mistake:100:0.25:1045883,211,0.0e+00,DCFR is exact
+goofspiel,694,goofspiel:3:info=winners+mistake:15:0.25:1042834,208,0.0e+00,DCFR is exact
+goofspiel,695,goofspiel:4:payoff=points+depth:3,22,,size
+goofspiel,696,goofspiel:4:order=random+dup:1:0.25:1044316,116643,,size
+goofspiel,697,goofspiel:3+dup:2:0.5:1048580,565,0.0e+00,DCFR is exact
+goofspiel,698,goofspiel:3:order=random+depth:5+dup:1:0.25:1045039,219,0.0e+00,DCFR is exact
+goofspiel,699,goofspiel:4:payoff=points+reveal:0.5+dup:2:0.5:1048790,55985,,size
+goofspiel,700,goofspiel:3:payoff=points+noise:0.1:1045974,185,0.0e+00,DCFR is exact
+goofspiel,701,goofspiel:4:payoff=points+dup:1:0.5:1048468+depth:4,57,,size
+goofspiel,702,goofspiel:3:info=winners+dup:2:0.25:1046297,365,0.0e+00,DCFR is exact
+goofspiel,703,goofspiel:4:info=winners+skew:2:1046412,2966,,used
+goofspiel,704,goofspiel:4+skew:1:1048945+dup:2:0.25:1046684,9068,,size
+goofspiel,705,goofspiel:3:payoff=points+noise:0.03:1044327,185,0.0e+00,DCFR is exact
+goofspiel,706,goofspiel:3:payoff=points+dup:2:0.5:1042352,603,0.0e+00,DCFR is exact
+goofspiel,707,goofspiel:4+noise:0.3:1044786,2966,5.1e-02,kept
+goofspiel,708,goofspiel:3:order=random+reveal:0.7,2133,0.0e+00,DCFR is exact
+goofspiel,709,goofspiel:3:info=winners:payoff=points+noise:0.3:1046553+reveal:0.5,371,0.0e+00,DCFR is exact
+goofspiel,710,goofspiel:4:info=winners+mistake:100:1:1044741+reveal:0.5,9239,,size
+goofspiel,711,goofspiel:3:payoff=points+skew:2:1043771+drop:0.25:1046770,185,,used
+goofspiel,712,goofspiel:4:info=winners+mistake:15:1:1042557+dup:2:0.5:1042358,28925,,size
+goofspiel,713,goofspiel:3:payoff=points+skew:0.5:1040374+dup:2:0.25:1043095,417,0.0e+00,DCFR is exact
+goofspiel,714,goofspiel:4+reveal:0.1,5933,,size
+goofspiel,715,goofspiel:4+noise:0.3:1042306+depth:5,86,,size
+goofspiel,716,goofspiel:4:payoff=points+reveal:0.3,5933,,size
+goofspiel,717,goofspiel:4+mistake:30:0.5:1044497,3845,0.0e+00,DCFR is exact
+goofspiel,718,goofspiel:4:order=random+mistake:100:0.5:1046987+noise:0.1:1043998,87463,,size
+goofspiel,719,goofspiel:3:info=winners+depth:4+dup:2:0.5:1041324,23,,size
+goofspiel,720,goofspiel:3:order=random+depth:3+skew:2:1044992,40,,size
+goofspiel,721,goofspiel:3:order=random+skew:2:1046240,1066,0.0e+00,DCFR is exact
+goofspiel,722,goofspiel:3:payoff=points+noise:0.3:1048241+dup:2:0.25:1048689,341,0.0e+00,DCFR is exact
+goofspiel,723,goofspiel:3:info=winners:payoff=points+drop:0.5:1040684,42,,size
+goofspiel,724,goofspiel:4:payoff=points+reveal:0.7+drop:0.5:1047882,2154,0.0e+00,DCFR is exact
+goofspiel,725,goofspiel:4+drop:0.25:1042352,1408,0.0e+00,DCFR is exact
+goofspiel,726,goofspiel:3+depth:5,41,,size
+goofspiel,727,goofspiel:3:order=random+noise:0.1:1041876,1066,3.2e-03,kept
+goofspiel,728,goofspiel:3:payoff=points+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,729,goofspiel:4:payoff=points+drop:0.25:1043471+depth:3,14,,size
+goofspiel,730,goofspiel:3+noise:0.03:1044022,185,0.0e+00,DCFR is exact
+goofspiel,731,goofspiel:4:info=winners+dup:1:0.25:1046797,4993,6.8e-02,kept
+goofspiel,732,goofspiel:4+skew:1:1046261,2966,,used
+goofspiel,733,goofspiel:3:info=winners:payoff=points+dup:2:0.5:1046133,813,0.0e+00,DCFR is exact
+goofspiel,734,goofspiel:3+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,735,goofspiel:3:payoff=points+mistake:30:0.25:1045812+noise:0.3:1045780,215,0.0e+00,DCFR is exact
+goofspiel,736,goofspiel:3+mistake:15:0.25:1042201,231,0.0e+00,DCFR is exact
+goofspiel,737,goofspiel:4+noise:0.3:1040404,2966,4.9e-02,kept
+goofspiel,738,goofspiel:4:info=winners+depth:5+dup:1:0.25:1040733,141,1.8e-02,kept
+goofspiel,739,goofspiel:4:order=random+mistake:30:0.5:1042244+noise:0.03:1043693,87523,,size
+goofspiel,740,goofspiel:4:order=random+dup:2:0.5:1040192,490997,,size
+goofspiel,741,goofspiel:4+depth:6,230,0.0e+00,DCFR is exact
+goofspiel,742,goofspiel:4+depth:5+mistake:15:1:1045092,107,2.3e-03,kept
+goofspiel,743,goofspiel:3:info=winners:payoff=points+skew:2:1047999,185,,used
+goofspiel,744,goofspiel:4:order=random+drop:0.25:1048478+dup:2:0.5:1044603,513620,,size
+goofspiel,745,goofspiel:4+skew:1:1040800,2966,,used
+goofspiel,746,goofspiel:3:info=winners:payoff=points+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,747,goofspiel:3+skew:1:1045251+mistake:15:0.25:1042032,194,0.0e+00,DCFR is exact
+goofspiel,748,goofspiel:3+mistake:100:1:1043139,288,0.0e+00,DCFR is exact
+goofspiel,749,goofspiel:3:payoff=points+noise:0.3:1048739,185,0.0e+00,DCFR is exact
+goofspiel,750,goofspiel:3:payoff=points+dup:2:0.5:1044347,537,0.0e+00,DCFR is exact
+goofspiel,751,goofspiel:4:info=winners+reveal:0.3,5933,,size
+goofspiel,752,goofspiel:4:payoff=points+skew:2:1041231,2966,,used
+goofspiel,753,goofspiel:4:info=winners+dup:2:0.25:1042741+drop:0.5:1045623,2758,0.0e+00,DCFR is exact
+goofspiel,754,goofspiel:4+reveal:0.7,5933,,size
+goofspiel,755,goofspiel:3:info=winners:payoff=points+skew:1:1046647+noise:0.1:1047215,185,0.0e+00,DCFR is exact
+goofspiel,756,goofspiel:4+noise:0.1:1045662+skew:2:1045485,2966,8.3e-02,kept
+goofspiel,757,goofspiel:3:payoff=points+noise:0.3:1042591,185,0.0e+00,DCFR is exact
+goofspiel,758,goofspiel:3+skew:0.5:1041386+mistake:15:0.25:1046847,217,0.0e+00,DCFR is exact
+goofspiel,759,goofspiel:3+reveal:0.7+skew:1:1040498,371,0.0e+00,DCFR is exact
+goofspiel,760,goofspiel:4:order=random+reveal:0.1,136491,,size
+goofspiel,761,goofspiel:3:info=winners:payoff=points+skew:1:1041030+dup:2:0.25:1043142,837,0.0e+00,DCFR is exact
+goofspiel,762,goofspiel:3:payoff=points+depth:5,41,,size
+goofspiel,763,goofspiel:3:order=random+reveal:0.5+noise:0.3:1046796,2133,1.5e-02,kept
+goofspiel,764,goofspiel:3:info=winners+mistake:100:0.25:1041903,206,0.0e+00,DCFR is exact
+goofspiel,765,goofspiel:3:info=winners:payoff=points+mistake:100:1:1041261,288,,used
+goofspiel,766,goofspiel:3:info=winners+dup:2:0.5:1048609,2213,0.0e+00,DCFR is exact
+goofspiel,767,goofspiel:4:info=winners+reveal:0.3,5933,,size
+goofspiel,768,goofspiel:4:payoff=points+depth:3,22,,size
+goofspiel,769,goofspiel:4:payoff=points+drop:0.5:1047641,741,0.0e+00,DCFR is exact
+goofspiel,770,goofspiel:4:order=random+depth:4,277,,used
+goofspiel,771,goofspiel:3:payoff=points+mistake:30:0.25:1044251+mistake:30:1:1047755,318,0.0e+00,DCFR is exact
+goofspiel,772,goofspiel:4:info=winners+reveal:0.5,5933,,size
+goofspiel,773,goofspiel:3:payoff=points+dup:1:0.25:1045804,246,0.0e+00,DCFR is exact
+goofspiel,774,goofspiel:3:payoff=points+dup:1:0.5:1041374+noise:0.03:1041486,614,0.0e+00,DCFR is exact
+goofspiel,775,goofspiel:3:payoff=points+drop:0.25:1047889,41,,size
+goofspiel,776,goofspiel:3:order=random+drop:0.25:1041477+noise:0.03:1040562,780,0.0e+00,DCFR is exact
+goofspiel,777,goofspiel:4:info=winners:payoff=points+noise:0.3:1043271,2966,2.0e-02,kept
+goofspiel,778,goofspiel:3:info=winners+drop:0.5:1048426,62,,size
+goofspiel,779,goofspiel:4:order=random+dup:2:0.25:1046246+skew:0.5:1040987,254923,,size
+goofspiel,780,goofspiel:4:info=winners:payoff=points+skew:1:1042077,2966,,used
+goofspiel,781,goofspiel:3+dup:2:0.25:1047895,343,0.0e+00,DCFR is exact
+goofspiel,782,goofspiel:4:info=winners+mistake:15:0.25:1048444,3337,6.5e-04,kept
+goofspiel,783,goofspiel:3:order=random+mistake:30:0.5:1046705,1400,0.0e+00,DCFR is exact
+goofspiel,784,goofspiel:4:order=random+drop:0.25:1046503+skew:0.5:1046033,46775,,size
+goofspiel,785,goofspiel:3:info=winners+dup:1:0.5:1047022,403,0.0e+00,DCFR is exact
+goofspiel,786,goofspiel:4:info=winners:payoff=points+mistake:15:0.5:1044643,3841,0.0e+00,DCFR is exact
+goofspiel,787,goofspiel:3:payoff=points+drop:0.25:1048302+mistake:30:0.25:1044346,126,0.0e+00,DCFR is exact
+goofspiel,788,goofspiel:3:info=winners:payoff=points+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,789,goofspiel:4:info=winners+reveal:0.5,5933,,size
+goofspiel,790,goofspiel:4:order=random+mistake:15:1:1042676,107049,,size
+goofspiel,791,goofspiel:3+skew:0.5:1043456,185,,used
+goofspiel,792,goofspiel:4:order=random+mistake:100:0.25:1046277+noise:0.3:1044396,77798,,size
+goofspiel,793,goofspiel:3+dup:2:0.25:1046837,271,0.0e+00,DCFR is exact
+goofspiel,794,goofspiel:4:payoff=points+reveal:0.5,5933,,size
+goofspiel,795,goofspiel:4:info=winners:payoff=points+dup:1:0.25:1048291,5063,,size
+goofspiel,796,goofspiel:3:payoff=points+noise:0.3:1043773,185,0.0e+00,DCFR is exact
+goofspiel,797,goofspiel:3:info=winners:payoff=points+dup:1:0.25:1046035,222,0.0e+00,DCFR is exact
+goofspiel,798,goofspiel:4:info=winners:payoff=points+depth:6,230,,used
+goofspiel,799,goofspiel:4:info=winners:payoff=points+skew:1:1040127,2966,,used
+goofspiel,800,goofspiel:3+skew:0.5:1048272,185,,used
+goofspiel,801,goofspiel:4:payoff=points+noise:0.3:1040634,2966,1.5e-02,kept
+goofspiel,802,goofspiel:3:payoff=points+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,803,goofspiel:4:payoff=points+noise:0.3:1040669,2966,0.0e+00,DCFR is exact
+goofspiel,804,goofspiel:3:payoff=points+mistake:100:1:1042393,288,0.0e+00,DCFR is exact
+goofspiel,805,goofspiel:4:info=winners:payoff=points+skew:1:1045966,2966,,used
+goofspiel,806,goofspiel:4:info=winners+drop:0.25:1046926,2035,8.7e-02,kept
+goofspiel,807,goofspiel:4:info=winners+depth:4,38,,size
+goofspiel,808,goofspiel:4:info=winners:payoff=points+skew:2:1043165,2966,,used
+goofspiel,809,goofspiel:4:payoff=points+noise:0.03:1047140+mistake:15:0.25:1042782,3378,0.0e+00,DCFR is exact
+goofspiel,810,goofspiel:3:order=random+skew:2:1045927+skew:1:1048879,1066,0.0e+00,DCFR is exact
+goofspiel,811,goofspiel:4:info=winners:payoff=points+noise:0.03:1048253,2966,0.0e+00,DCFR is exact
+goofspiel,812,goofspiel:3:info=winners+reveal:0.5,371,,used
+goofspiel,813,goofspiel:3:order=random+mistake:30:1:1046796+skew:1:1048386,1672,0.0e+00,DCFR is exact
+goofspiel,814,goofspiel:3:order=random+drop:0.25:1042341,899,0.0e+00,DCFR is exact
+goofspiel,815,goofspiel:3:info=winners:payoff=points+noise:0.3:1041399,185,0.0e+00,DCFR is exact
+goofspiel,816,goofspiel:3:payoff=points+skew:2:1048416,185,,used
+goofspiel,817,goofspiel:3+mistake:15:0.5:1042764+drop:0.5:1040500,155,0.0e+00,DCFR is exact
+goofspiel,818,goofspiel:4:info=winners+mistake:15:0.25:1044139+depth:5,89,,size
+goofspiel,819,goofspiel:4:order=random+reveal:0.3,136491,,size
+goofspiel,820,goofspiel:3:info=winners+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,821,goofspiel:4:info=winners:payoff=points+noise:0.1:1042098+depth:3,22,,size
+goofspiel,822,goofspiel:3+mistake:15:0.5:1048734,233,0.0e+00,DCFR is exact
+goofspiel,823,goofspiel:4+mistake:15:0.5:1045034,3823,0.0e+00,DCFR is exact
+goofspiel,824,goofspiel:4:order=random+dup:2:0.5:1041091,767211,,size
+goofspiel,825,goofspiel:4:info=winners:payoff=points+drop:0.25:1046839+noise:0.03:1040972,2068,0.0e+00,DCFR is exact
+goofspiel,826,goofspiel:4:info=winners+drop:0.25:1044218,2302,4.4e-02,kept
+goofspiel,827,goofspiel:4:payoff=points+depth:6,230,,used
+goofspiel,828,goofspiel:4:info=winners:payoff=points+noise:0.03:1046548,2966,0.0e+00,DCFR is exact
+goofspiel,829,goofspiel:4:info=winners:payoff=points+skew:0.5:1048219+depth:3,22,,size
+goofspiel,830,goofspiel:3:info=winners+mistake:100:0.25:1041661,206,0.0e+00,DCFR is exact
+goofspiel,831,goofspiel:3:info=winners+depth:3,14,,size
+goofspiel,832,goofspiel:3:order=random+skew:2:1042607,1066,0.0e+00,DCFR is exact
+goofspiel,833,goofspiel:4:order=random+dup:2:0.25:1040456,244897,,size
+goofspiel,834,goofspiel:3:info=winners:payoff=points+mistake:15:1:1041836,288,0.0e+00,DCFR is exact
+goofspiel,835,goofspiel:3:payoff=points+drop:0.25:1043083+skew:2:1046651,84,,size
+goofspiel,836,goofspiel:4:info=winners:payoff=points+mistake:30:0.5:1042712,3780,4.4e-04,kept
+goofspiel,837,goofspiel:4:info=winners:payoff=points+skew:1:1043618,2966,,used
+goofspiel,838,goofspiel:3+reveal:0.1,371,0.0e+00,DCFR is exact
+goofspiel,839,goofspiel:3:payoff=points+noise:0.1:1045570+mistake:100:1:1047958,288,0.0e+00,DCFR is exact
+goofspiel,840,goofspiel:4:payoff=points+dup:1:0.25:1040880,4839,0.0e+00,DCFR is exact
+goofspiel,841,goofspiel:4:order=random+skew:1:1040008,68245,,size
+goofspiel,842,goofspiel:3:info=winners:payoff=points+depth:5,41,,size
+goofspiel,843,goofspiel:4:payoff=points+skew:0.5:1042672+mistake:30:0.25:1043156,3396,1.1e-04,kept
+goofspiel,844,goofspiel:4:info=winners:payoff=points+depth:4,38,,size
+goofspiel,845,goofspiel:4:info=winners:payoff=points+mistake:15:0.25:1048962+drop:0.5:1044733,1837,0.0e+00,DCFR is exact
+goofspiel,846,goofspiel:3:info=winners:payoff=points+reveal:0.1+mistake:15:0.5:1044935,483,0.0e+00,DCFR is exact
+goofspiel,847,goofspiel:4:info=winners:payoff=points+mistake:100:1:1042929+dup:1:0.25:1046958,9663,,size
+goofspiel,848,goofspiel:4:order=random+noise:0.3:1040480,68245,,size
+goofspiel,849,goofspiel:3+noise:0.1:1043825,185,0.0e+00,DCFR is exact
+goofspiel,850,goofspiel:4:info=winners:payoff=points+skew:0.5:1044576,2966,,used
+goofspiel,851,goofspiel:4+drop:0.25:1041503,2237,0.0e+00,DCFR is exact
+goofspiel,852,goofspiel:3:payoff=points+mistake:100:1:1045978+depth:4,27,,size
+goofspiel,853,goofspiel:3+depth:6,77,,size
+goofspiel,854,goofspiel:4:info=winners+mistake:100:1:1046263+noise:0.03:1040090,4619,7.3e-04,kept
+goofspiel,855,goofspiel:3:info=winners:payoff=points+noise:0.1:1048469,185,0.0e+00,DCFR is exact
+goofspiel,856,goofspiel:3:payoff=points+skew:1:1040430,185,,used
+goofspiel,857,goofspiel:3+skew:2:1047486+depth:5,41,,size
+goofspiel,858,goofspiel:4:order=random+noise:0.1:1042468,68245,,size
+goofspiel,859,goofspiel:4:info=winners:payoff=points+depth:3+noise:0.1:1043538,22,,size
+goofspiel,860,goofspiel:4:order=random+noise:0.3:1044777,68245,,size
+goofspiel,861,goofspiel:3+skew:1:1042185,185,,used
+goofspiel,862,goofspiel:3:info=winners+drop:0.5:1046829,138,0.0e+00,DCFR is exact
+goofspiel,863,goofspiel:3+dup:1:0.5:1046747,391,0.0e+00,DCFR is exact
+goofspiel,864,goofspiel:3:order=random+skew:1:1041394,1066,0.0e+00,DCFR is exact
+goofspiel,865,goofspiel:4+depth:4+drop:0.5:1047374,38,,size
+goofspiel,866,goofspiel:3:payoff=points+drop:0.25:1043133,125,0.0e+00,DCFR is exact
+goofspiel,867,goofspiel:4:payoff=points+drop:0.25:1048409,1962,0.0e+00,DCFR is exact
+goofspiel,868,goofspiel:4:order=random+depth:6+reveal:0.5,5163,,size
+goofspiel,869,goofspiel:3+dup:1:0.25:1042370,230,0.0e+00,DCFR is exact
+goofspiel,870,goofspiel:3:info=winners+mistake:15:0.25:1042943+skew:0.5:1044156,220,0.0e+00,DCFR is exact
+goofspiel,871,goofspiel:4+reveal:0.3+skew:0.5:1043536,5933,,size
+goofspiel,872,goofspiel:4:info=winners+noise:0.3:1045838,2966,2.2e-02,kept
+goofspiel,873,goofspiel:3:payoff=points+mistake:15:1:1044769+dup:1:0.25:1046511,786,0.0e+00,DCFR is exact
+goofspiel,874,goofspiel:3:payoff=points+reveal:0.7,371,,used
+goofspiel,875,goofspiel:3:payoff=points+dup:2:0.25:1042451+noise:0.3:1044124,1123,1.5e-04,kept
+goofspiel,876,goofspiel:3:info=winners:payoff=points+drop:0.25:1048774,136,0.0e+00,DCFR is exact
+goofspiel,877,goofspiel:4:info=winners:payoff=points+drop:0.25:1048326,1601,0.0e+00,DCFR is exact
+goofspiel,878,goofspiel:4:payoff=points+drop:0.25:1043508+skew:0.5:1045893,2170,0.0e+00,DCFR is exact
+goofspiel,879,goofspiel:3+reveal:0.5,371,0.0e+00,DCFR is exact
+goofspiel,880,goofspiel:3+noise:0.03:1042265+dup:2:0.5:1041016,1215,0.0e+00,DCFR is exact
+goofspiel,881,goofspiel:3:order=random+depth:6,418,0.0e+00,DCFR is exact
+goofspiel,882,goofspiel:3:info=winners:payoff=points+depth:6,77,,size
+goofspiel,883,goofspiel:4:info=winners:payoff=points+dup:1:0.5:1048786+mistake:100:0.5:1044165,15310,,size
+goofspiel,884,goofspiel:4+skew:0.5:1040937,2966,,used
+goofspiel,885,goofspiel:3:info=winners+skew:2:1045021+reveal:0.5,371,,used
+goofspiel,886,goofspiel:4:info=winners+dup:2:0.25:1040551,9258,,size
+goofspiel,887,goofspiel:3:info=winners+reveal:0.3,371,0.0e+00,DCFR is exact
+goofspiel,888,goofspiel:3:payoff=points+drop:0.25:1043175+noise:0.03:1048076,168,0.0e+00,DCFR is exact
+goofspiel,889,goofspiel:4:payoff=points+skew:1:1041007,2966,,used
+goofspiel,890,goofspiel:4:payoff=points+skew:2:1047268,2966,,used
+goofspiel,891,goofspiel:4:payoff=points+skew:1:1043663,2966,,used
+goofspiel,892,goofspiel:3:order=random+noise:0.3:1043917,1066,7.1e-03,kept

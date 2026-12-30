@@ -1,0 +1,19 @@
+cards3x2-1039000 (1025 nodes), plain, apart: nodes the same in 16 of 16 looks, NashConv 0.019821, lab 0.019821, largest difference 6e-12 of it
+cards3x2-1039000 (1025 nodes), plain, merged: nodes the same in 16 of 16 looks, NashConv 0.009776, lab 0.009776, largest difference 2e-11 of it
+    joined+own on the full tree against the merged tree: the other's best answer differs by 0e+00 at most, NashConv 0.0406 against 0.0098
+cards3x2-1039000 (1025 nodes), today, apart: nodes the same in 16 of 16 looks, NashConv 0.005059, lab 0.005059, largest difference 1e-10 of it
+cards3x2-1039000 (1025 nodes), today, merged: nodes the same in 16 of 16 looks, NashConv 0.005042, lab 0.005042, largest difference 1e-10 of it
+    joined+own on the full tree against the merged tree: the other's best answer differs by 1e-13 at most, NashConv 0.0398 against 0.0050
+leduc:rounds=1:ranks=3:cap=1:suits=2 (4337 nodes), plain, apart: nodes the same in 16 of 16 looks, NashConv 0.025685, lab 0.025685, largest difference 5e-12 of it
+leduc:rounds=1:ranks=3:cap=1:suits=2 (4337 nodes), plain, merged: nodes the same in 16 of 16 looks, NashConv 0.012991, lab 0.012991, largest difference 1e-12 of it
+    joined+own on the full tree against the merged tree: the other's best answer differs by 0e+00 at most, NashConv 0.0708 against 0.0130
+leduc:rounds=1:ranks=3:cap=1:suits=2 (4337 nodes), today, apart: nodes the same in 16 of 16 looks, NashConv 0.007057, lab 0.007057, largest difference 5e-12 of it
+leduc:rounds=1:ranks=3:cap=1:suits=2 (4337 nodes), today, merged: nodes the same in 16 of 16 looks, NashConv 0.006104, lab 0.006104, largest difference 6e-12 of it
+    joined+own on the full tree against the merged tree: the other's best answer differs by 1e-14 at most, NashConv 0.0668 against 0.0061
+signal:seed=1039001 (3473 nodes), plain, apart: nodes the same in 16 of 16 looks, NashConv 0.128615, lab 0.128615, largest difference 2e-12 of it
+signal:seed=1039001 (3473 nodes), plain, merged: nodes the same in 16 of 16 looks, NashConv 0.024782, lab 0.024782, largest difference 2e-13 of it
+    joined+own on the full tree against the merged tree: the other's best answer differs by 0e+00 at most, NashConv 0.1990 against 0.0248
+signal:seed=1039001 (3473 nodes), today, apart: nodes the same in 16 of 16 looks, NashConv 0.036200, lab 0.036200, largest difference 3e-11 of it
+signal:seed=1039001 (3473 nodes), today, merged: nodes the same in 16 of 16 looks, NashConv 0.012826, lab 0.012826, largest difference 2e-13 of it
+    joined+own on the full tree against the merged tree: the other's best answer differs by 1e-16 at most, NashConv 0.1896 against 0.0128
+th_slot: exit 0, 5.0 core-seconds, 6.0 s, 92 MB, slot 1

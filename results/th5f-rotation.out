@@ -1,0 +1,4 @@
+luck 0, today, about (30, 300, 3000) holds a player: error of the call itself 0.1209 0.0319 0.0095 ; over it: 23:r 0.51 0.46 0.42; 5:r 0.54 0.58 0.43; 2:r 0.57 0.63 0.51; cut alone 0.77 0.74 0.68
+luck 0, plain, about (30, 300, 3000) holds a player: error of the call itself 0.3128 0.0995 0.0304 ; over it: 23:r 0.82 0.83 0.84; 5:r 0.79 0.78 0.80; 2:r 0.81 0.80 0.83; cut alone 0.93 1.06 1.19
+luck 3, today, about (30, 300, 3000) holds a player: error of the call itself 0.2281 0.0479 0.0133 ; over it: 23:r 0.63 0.94 0.76; 5:r 0.66 0.84 0.63; 2:r 0.73 0.81 0.65; cut alone 0.79 0.80 0.82
+luck 3, plain, about (30, 300, 3000) holds a player: error of the call itself 0.8331 0.2827 0.0890 ; over it: 23:r 0.90 0.77 0.72; 5:r 0.84 0.74 0.76; 2:r 0.83 0.75 0.77; cut alone 0.66 0.83 0.95

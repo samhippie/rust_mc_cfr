@@ -74,6 +74,9 @@ lab run options:
                    regrets) by SCALE. /guessat (topic 19) scales it per infoset, by the
                    value --pace-signal gives the infoset and by 1 where it names none,
                    on top of SCALE; the file must name at least one infoset of each game.
+                   /pull:C (theory topic 54; pdcfr+/pull:23) takes the guess's place: each
+                   pass t pulls the regrets towards their own running average by the share
+                   C / (t + 2C). It goes with no other modifier than /delay and /sim.
                    Topic 30: /sumat:N holds regret sums from iteration N on: after every
                    pass each infoset --pace-signal names has its regrets multiplied so
                    that they sum to its value (in payoff units); restarts keep that sum,

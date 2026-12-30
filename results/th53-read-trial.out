@@ -1,0 +1,60 @@
+MAIN, today's call: lean over the better of apart and joined, 24 games, mean over the dial, at (600, 6000, 60000) traversals: 1.03 (0.99 to 1.08), 1.02 (0.91 to 1.14), 0.97 (0.83 to 1.12): YES
+the same, plain call: lean over the better of apart and joined, 24 games, mean over the dial, at (600, 6000, 60000) traversals: 1.07 (1.02 to 1.12), 1.00 (0.94 to 1.06), 0.99 (0.89 to 1.09): YES
+useless signal, today: lean over joined, mean over the lengths: 1.05 (0.97 to 1.14): YES
+useless signal, plain: lean over joined, mean over the lengths: 1.12 (0.99 to 1.26): YES
+K1 by place, plain call, useless signals, 60000 traversals: typical miss own error at 16: 1.35, own error at 64: 1.20, other error at 16: 1.33, other error at 64: 1.47: undecided
+
+Tables. Geometric means over games of an arm's error over the better of apart and joined, (worst game); three numbers: the looks
+  today lean         dial 0: 1.06 (1.4) 1.11 (2.1) 1.03 (2.0); dial 0.03: 1.07 (1.4) 1.01 (1.4) 1.23 (4.6); dial 0.1: 1.00 (1.3) 1.02 (3.7) 0.89 (2.3); dial 0.3: 0.99 (1.9) 0.95 (1.8) 0.78 (1.3)
+  today apart        dial 0: 2.51 (16.2) 2.54 (20.9) 2.55 (21.2); dial 0.03: 2.31 (12.0) 1.79 (15.0) 1.69 (21.2); dial 0.1: 1.88 (6.7) 1.24 (6.9) 1.26 (21.5); dial 0.3: 1.30 (5.2) 1.14 (5.3) 1.10 (5.3)
+  today joined       dial 0: 1.00 (1.0) 1.02 (1.4) 1.02 (1.6); dial 0.03: 1.00 (1.0) 1.18 (4.9) 3.12 (53.6); dial 0.1: 1.02 (1.2) 2.22 (12.6) 12.82 (280.6); dial 0.3: 1.34 (3.0) 6.96 (55.9) 55.07 (3006.4)
+  today apart+borrow dial 0: 2.08 (4.7) 2.34 (7.0) 2.15 (21.0); dial 0.03: 1.95 (4.0) 1.53 (7.3) 1.41 (21.0); dial 0.1: 1.57 (3.9) 1.08 (6.5) 1.12 (21.1); dial 0.3: 1.14 (3.5) 1.01 (2.7) 0.94 (2.7)
+  plain lean         dial 0: 1.11 (1.7) 1.10 (1.7) 1.18 (3.1); dial 0.03: 1.12 (1.7) 1.07 (1.5) 1.01 (3.1); dial 0.1: 1.08 (1.6) 0.94 (1.8) 0.92 (3.1); dial 0.3: 0.96 (1.5) 0.90 (1.3) 0.87 (1.3)
+  plain apart        dial 0: 2.18 (7.6) 2.33 (12.5) 2.48 (22.0); dial 0.03: 2.14 (7.6) 1.90 (12.5) 1.65 (22.0); dial 0.1: 1.79 (7.7) 1.42 (12.6) 1.25 (22.1); dial 0.3: 1.33 (6.9) 1.13 (5.9) 1.05 (1.9)
+  plain joined       dial 0: 1.00 (1.0) 1.00 (1.0) 1.03 (1.3); dial 0.03: 1.00 (1.0) 1.03 (1.5) 1.33 (8.6); dial 0.1: 1.00 (1.1) 1.21 (2.6) 2.51 (24.6); dial 0.3: 1.16 (2.2) 2.59 (10.3) 8.26 (65.8)
+  today, lean over the better of apart+borrow and joined, by look: 1.06 (1.02 to 1.11), 1.07 (0.98 to 1.16), 1.04 (0.93 to 1.16)
+  today, lean over the better one, all looks and dials, by kind: card tables 1.10 (1.00 to 1.21), trees 0.92 (0.79 to 1.07), everywhere 1.03 (0.87 to 1.23), one place 0.98 (0.90 to 1.07)
+  today, 4 signals: dial 0: 1.06 (0.94 to 1.20), 1.14 (0.99 to 1.31), 0.93 (0.81 to 1.08); dial 0.1: 1.00 (0.90 to 1.11), 1.08 (0.91 to 1.29), 1.00 (0.85 to 1.18)
+  today, 64 signals: dial 0: 1.10 (0.92 to 1.30), 1.09 (0.85 to 1.40), 0.99 (0.79 to 1.24); dial 0.1: 1.02 (0.91 to 1.13), 0.92 (0.75 to 1.13), 0.86 (0.66 to 1.12)
+  today, mean weight on the own sums, dial by look:
+T     600    6000   60000
+dial                     
+0.00   0.03   0.01   0.01
+0.03   0.05   0.14   0.31
+0.10   0.10   0.30   0.57
+0.30   0.24   0.55   0.63
+  plain, lean over the better one, all looks and dials, by kind: card tables 1.01 (0.93 to 1.10), trees 1.02 (0.95 to 1.10), everywhere 1.02 (0.95 to 1.10), one place 1.01 (0.93 to 1.11)
+  plain, 4 signals: dial 0: 1.22 (1.05 to 1.43), 1.24 (1.02 to 1.50), 1.17 (0.91 to 1.51); dial 0.1: 1.09 (0.97 to 1.22), 1.05 (0.86 to 1.28), 1.16 (0.93 to 1.45)
+  plain, 64 signals: dial 0: 1.22 (1.07 to 1.39), 1.38 (1.14 to 1.67), 1.45 (1.08 to 1.95); dial 0.1: 1.12 (1.01 to 1.25), 0.93 (0.80 to 1.07), 0.91 (0.70 to 1.18)
+  plain, mean weight on the own sums, dial by look:
+T     600    6000   60000
+dial                     
+0.00   0.11   0.09   0.09
+0.03   0.13   0.17   0.34
+0.10   0.15   0.34   0.59
+0.30   0.28   0.57   0.66
+  signals of their own: error of each arm at the three looks
+    hint  plain apart        2.01e-01 5.22e-02 1.88e-02
+    hint  plain joined       2.55e-01 1.72e-01 1.47e-01
+    hint  plain lean         2.10e-01 7.18e-02 1.76e-02
+    hint  today apart        1.32e-01 1.56e-02 2.67e-03
+    hint  today apart+borrow 1.46e-01 1.63e-02 2.73e-03
+    hint  today joined       2.06e-01 1.52e-01 1.42e-01
+    hint  today lean         1.60e-01 2.14e-02 2.78e-03
+    ranks plain apart        2.62e-01 5.46e-02 1.72e-02
+    ranks plain joined       2.82e-01 1.80e-01 1.89e-01
+    ranks plain lean         1.96e-01 5.65e-02 1.58e-02
+    ranks today apart        1.26e-01 1.86e-02 3.34e-03
+    ranks today apart+borrow 1.11e-01 1.92e-02 3.46e-03
+    ranks today joined       2.01e-01 1.94e-01 1.95e-01
+    ranks today lean         1.29e-01 2.46e-02 3.47e-03
+    types plain apart        2.69e-02 3.19e-03 1.25e-03
+    types plain joined       1.77e-02 2.16e-03 6.05e-04
+    types plain lean         1.90e-02 2.62e-03 1.16e-03
+    types today apart        1.46e-02 5.99e-04 6.88e-06
+    types today apart+borrow 1.06e-02 4.61e-04 5.29e-06
+    types today joined       1.11e-02 2.94e-04 3.37e-06
+    types today lean         1.13e-02 4.42e-04 5.07e-06
+  K1: told over found and growth against no signal
+    16 signals: own error: grew 2.24 times, told over found 1.40; other error: grew 1.96 times, told over found 1.09; the other's grew more in 11 of 24, the forecast names the one that grew more in 21
+    64 signals: own error: grew 5.00 times, told over found 1.30; other error: grew 2.93 times, told over found 1.09; the other's grew more in 11 of 24, the forecast names the one that grew more in 21
