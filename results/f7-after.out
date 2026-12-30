@@ -1,0 +1,33 @@
+## fresh
+know 1e-03 120 trees where all arrive, sums of seconds in passes: {'uc': 9471, 'quiet': 6767, 'free': 5757} in real seconds: {'uc': 0.7, 'quiet': 0.47, 'free': 0.44}
+know 1e-06 110 trees where all arrive, sums of seconds in passes: {'uc': 41257, 'quiet': 48451, 'free': 41522} in real seconds: {'uc': 1.92, 'quiet': 2.28, 'free': 1.9}
+know 1e-10 109 trees where all arrive, sums of seconds in passes: {'uc': 65080, 'quiet': 67724, 'free': 61070} in real seconds: {'uc': 2.89, 'quiet': 3.16, 'free': 2.65}
+free looks 1e-03 120 trees where all arrive, sums of seconds in passes: {'uc': 7028, 'quiet': 4671, 'free': 5449} in real seconds: {'uc': 0.48, 'quiet': 0.32, 'free': 0.41}
+free looks 1e-06 115 trees where all arrive, sums of seconds in passes: {'uc': 71245, 'quiet': 69789, 'free': 68952} in real seconds: {'uc': 3.3, 'quiet': 3.25, 'free': 3.32}
+free looks 1e-10 109 trees where all arrive, sums of seconds in passes: {'uc': 66443, 'quiet': 67140, 'free': 62936} in real seconds: {'uc': 2.95, 'quiet': 3.14, 'free': 2.73}
+  slowest free/uc 1e-6: inf duel:seed=1170834 {'uc': (659, 815), 'quiet': (752, 883), 'free': (10001, 10558)}
+  slowest free/uc 1e-6: 3.37 liars-dice:sides=2:dice=1-1:wild=1+mistake:15:1:1170672+noise:0.03:117 {'uc': (111, 145), 'quiet': (415, 466), 'free': (463, 490)}
+  slowest free/uc 1e-6: 1.81 goofspiel:4:info=winners+mistake:100:0.5:1170982+skew:0.5:1170287 {'uc': (305, 361), 'quiet': (1964, 2064), 'free': (623, 655)}
+  slowest free/uc 1e-6: 1.61 liars-dice:sides=2:dice=1-1:wild=0+noise:0.1:1170420 {'uc': (66, 103), 'quiet': (108, 138), 'free': (154, 167)}
+  slowest free/uc 1e-6: 1.59 liars-dice:sides=3:dice=1-1:wild=1+drop:0.25:1170164+noise:0.1:1170900 {'uc': (2798, 2892), 'quiet': (3836, 3914), 'free': (4379, 4611)}
+  slowest free/uc 1e-6: 1.43 signal:seed=1170841 {'uc': (840, 933), 'quiet': (885, 974), 'free': (1265, 1334)}
+  without signal 0.794 [0.704, 0.909] free/quiet 1e-3 0.733 [0.694, 0.817]
+  without duel 0.793 [0.697, 0.890] free/quiet 1e-3 0.759 [0.704, 0.860]
+  without leduc 0.792 [0.705, 0.890] free/quiet 1e-3 0.814 [0.703, 0.869]
+  without liars-dice 0.793 [0.702, 0.902] free/quiet 1e-3 0.754 [0.708, 0.825]
+  without goofspiel 0.760 [0.692, 0.890] free/quiet 1e-3 0.729 [0.689, 0.813]
+  without the trees that had no price 0.780 [0.697, 0.890] 98
+  readings before pass 100: median 47.0 ; UC's scorings before pass 100: 52.5
+## other
+know 1e-03 40 trees where all arrive, sums of seconds in passes: {'uc': 2612, 'quiet': 1982, 'free': 1660} in real seconds: {'uc': 0.04, 'quiet': 0.03, 'free': 0.02}
+know 1e-06 39 trees where all arrive, sums of seconds in passes: {'uc': 19559, 'quiet': 18594, 'free': 16974} in real seconds: {'uc': 0.44, 'quiet': 0.59, 'free': 0.48}
+know 1e-10 38 trees where all arrive, sums of seconds in passes: {'uc': 23115, 'quiet': 20824, 'free': 18693} in real seconds: {'uc': 0.25, 'quiet': 0.24, 'free': 0.2}
+free looks 1e-03 40 trees where all arrive, sums of seconds in passes: {'uc': 2417, 'quiet': 1492, 'free': 1622} in real seconds: {'uc': 0.03, 'quiet': 0.02, 'free': 0.02}
+free looks 1e-06 39 trees where all arrive, sums of seconds in passes: {'uc': 18452, 'quiet': 15503, 'free': 16731} in real seconds: {'uc': 0.35, 'quiet': 0.37, 'free': 0.48}
+free looks 1e-10 38 trees where all arrive, sums of seconds in passes: {'uc': 23717, 'quiet': 20414, 'free': 19212} in real seconds: {'uc': 0.26, 'quiet': 0.23, 'free': 0.2}
+  slowest free/uc 1e-6: 1.35 matrix-1171707-36x12-uniform {'uc': (1302, 1482), 'quiet': (1305, 1463), 'free': (1866, 1994)}
+  slowest free/uc 1e-6: 1.25 uneven-1171804-5x3-spread2230 {'uc': (2791, 2860), 'quiet': (4435, 4512), 'free': (3386, 3577)}
+  slowest free/uc 1e-6: 1.0 builders-1171304-3street {'uc': (10001, 10112), 'quiet': (10001, 10111), 'free': (10001, 10645)}
+  slowest free/uc 1e-6: 0.99 builders-1171313-river {'uc': (1193, 1278), 'quiet': (1261, 1354), 'free': (1204, 1264)}
+  slowest free/uc 1e-6: 0.97 dear-1171502-stash-dealt-M1000 {'uc': (69, 103), 'quiet': (63, 82), 'free': (86, 99)}
+  slowest free/uc 1e-6: 0.96 uneven-1171805-2x3-spread133 {'uc': (19, 27), 'quiet': (19, 32), 'free': (24, 26)}

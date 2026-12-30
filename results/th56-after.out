@@ -1,0 +1,65 @@
+
+today: outside 1.5 times 59 of 576. Different readings only (small trees repeat one at the first looks): 47 of 489, within 90.4%
+            readings  outside  typical_miss
+family                                     
+duel             126       44          1.35
+goofspiel         90        0          1.09
+leduc            126        2          1.10
+liars-dice       108        9          1.10
+signal           126        4          1.13
+without the duels within 1.5 times: 96.7% of 450
+reading times 1.08 (from the trial): within 1.5 times 91.8%, miss by look [1.11, 1.09, 1.09, 1.1, 1.06, 1.07]
+online gap over error, medians by look [1.25, 1.2, 1.13, 1.04, 1.03, 1.01]
+
+ci: outside 1.5 times 66 of 576. Different readings only (small trees repeat one at the first looks): 57 of 490, within 88.4%
+            readings  outside  typical_miss
+family                                     
+duel             126       41          1.30
+goofspiel         90        0          1.09
+leduc            126        0          1.18
+liars-dice       108        8          1.16
+signal           126       17          1.21
+without the duels within 1.5 times: 94.4% of 450
+reading times 1.08 (from the trial): within 1.5 times 91.5%, miss by look [1.13, 1.12, 1.12, 1.12, 1.11, 1.11]
+online gap over error, medians by look [1.32, 1.25, 1.15, 1.05, 1.02, 0.98]
+
+es: outside 1.5 times 97 of 576. Different readings only (small trees repeat one at the first looks): 96 of 567, within 83.1%
+            readings  outside  typical_miss
+family                                     
+duel             126       53          1.42
+goofspiel         90        7          1.16
+leduc            126        3          1.22
+liars-dice       108       18          1.21
+signal           126       16          1.23
+without the duels within 1.5 times: 90.2% of 450
+reading times 1.08 (from the trial): within 1.5 times 86.5%, miss by look [1.24, 1.14, 1.18, 1.16, 1.14, 1.15]
+online gap over error, medians by look [1.39, 1.33, 1.15, 1.02, 0.96, 0.93]
+
+band 0.8 to 1.5, different readings only: 89.8%
+today, games with a reading outside, lowest and highest reading over error
+                                                                       min   max
+game                                                                            
+duel:seed=1110069+skew:2:1112219                                      0.54  1.06
+duel:seed=1111313                                                     0.40  3.85
+duel:seed=1111381+drop:0.25:1112406                                   0.51  1.08
+duel:seed=1112471                                                     0.48  1.12
+duel:seed=1113186                                                     0.51  3.03
+duel:seed=1114080:stages=4                                            0.61  1.84
+duel:seed=1114791:stages=4                                            0.46  4.31
+leduc:suits=3:cap=1+drop:0.25:1111519                                 0.57  1.07
+liars-dice:sides=3:dice=1-1:wild=1+skew:0.5:1110398+drop:0.5:1112061  0.66  0.92
+liars-dice:sides=4:dice=1-1:wild=0+drop:0.5:1110100                   0.58  1.15
+signal:seed=1110683                                                   0.59  1.34
+signal:seed=1113154                                                   0.56  1.07
+usual bound over error, without a factor, median 4.4
+exact scoring over reading: 6.27 to 296, median 103 (11 large and huge trees)
+fresh samples over reading: 264 to 5.59e+04, median 9.91e+03 (11 large and huge trees)
+exact scoring in visits: 0.0948 to 0.69, median 0.327 (11 large and huge trees)
+
+N 100, all times sqrt N: lower bound from the run's own numbers -0.430, from the true ones -0.974, difference 0.544 +- 0.018; the optimum is 0
+N 1000, all times sqrt N: lower bound from the run's own numbers -0.354, from the true ones -1.054, difference 0.700 +- 0.019; the optimum is 0
+N 10000, all times sqrt N: lower bound from the run's own numbers -0.306, from the true ones -1.030, difference 0.724 +- 0.018; the optimum is 0
+
+t 100: root mean squares over root t: told lead 0.997, luck 1.001, true lead 1.435, half doubled 1.410, correlation of told and luck -0.031
+t 1000: root mean squares over root t: told lead 0.987, luck 1.001, true lead 1.411, half doubled 1.417, correlation of told and luck -0.008
+t 20000: root mean squares over root t: told lead 1.012, luck 0.995, true lead 1.421, half doubled 1.428, correlation of told and luck -0.002

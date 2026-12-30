@@ -1,0 +1,109 @@
+sums for the reading: seconds of the run with them over without, 3 visits
+  signal:seed=1114752                                            1.005
+  signal:seed=1114339                                            1.019
+  duel:seed=1114080:stages=4                                     0.938
+  duel:seed=1114791:stages=4                                     1.003
+  leduc:ranks=7:table=1114461                                    0.995
+  leduc:ranks=5:suits=3:table=1114893                            1.017
+  liars-dice:sides=6:dice=1-1:wild=1+noise:0.1:1114712           1.014
+  goofspiel:5:payoff=points+dup:1:0.5:1114085                    1.042
+  duel:seed=1115786:stages=4                                     1.003
+  leduc:ranks=16:table=1115928                                   0.983
+  goofspiel:6:info=winners+skew:0.5:1115630                      1.059
+full passes, half prediction: pass, error of the average as met, reading off by, error of the last strategy, reading off by | average as the lab keeps it over average as met
+  goofspiel:4+drop:0.25:1110100+skew:2:1112926 2124 nodes, 1326 moves at places
+    pass   3: 1.161e+00 0e+00 | 1.227e+00 0e+00 | 1.09
+    pass  10: 1.209e-01 0e+00 | 3.775e-01 0e+00 | 1.99
+    pass  30: 1.992e-04 0e+00 | 0.000e+00 0e+00 | 1.21
+    pass 100: 1.555e-07 0e+00 | 0.000e+00 0e+00 | 1.21
+    milliseconds: a pass 0.026, the extra sums 0.0001, reading the average 0.0030, the last strategy 0.0029, an exact scoring of one strategy 0.034. Both readings and the sums over one pass 23.2%, two exact scorings over one pass 263%
+  liars-dice:sides=3:dice=1-1:wild=1+skew:0.5:1110398+drop:0.5:1112061 1027 nodes, 339 moves at places
+    pass   3: 8.343e-01 0e+00 | 9.409e-01 0e+00 | 0.91
+    pass  10: 3.674e-02 0e+00 | 3.815e-02 0e+00 | 1.28
+    pass  30: 2.366e-04 4e-13 | 2.776e-17 1e+00 | 1.43
+    pass 100: 1.847e-07 3e-10 | 0.000e+00 0e+00 | 1.43
+    milliseconds: a pass 0.009, the extra sums 0.0000, reading the average 0.0006, the last strategy 0.0006, an exact scoring of one strategy 0.006. Both readings and the sums over one pass 13.6%, two exact scorings over one pass 135%
+  leduc:suits=3:cap=1+drop:0.25:1111519 8596 nodes, 180 moves at places
+    pass   3: 1.102e+00 0e+00 | 1.313e+00 0e+00 | 0.80
+    pass  10: 2.025e-01 0e+00 | 1.972e-01 0e+00 | 1.09
+    pass  30: 2.469e-02 0e+00 | 3.182e-02 0e+00 | 1.01
+    pass 100: 6.230e-05 4e-12 | 2.252e-04 4e-13 | 0.83
+    milliseconds: a pass 0.059, the extra sums 0.0000, reading the average 0.0004, the last strategy 0.0004, an exact scoring of one strategy 0.091. Both readings and the sums over one pass 1.4%, two exact scorings over one pass 308%
+  duel:seed=1111381+drop:0.25:1112406 1430 nodes, 118 moves at places
+    pass   3: 3.697e-04 3e-13 | 0.000e+00 0e+00 | 2.05
+    pass  10: 4.621e-07 2e-10 | 0.000e+00 0e+00 | 2.05
+    pass  30: 7.615e-10 1e-07 | 0.000e+00 0e+00 | 2.05
+    pass 100: 5.943e-13 9e-05 | 0.000e+00 0e+00 | 2.05
+    milliseconds: a pass 0.009, the extra sums 0.0000, reading the average 0.0002, the last strategy 0.0002, an exact scoring of one strategy 0.007. Both readings and the sums over one pass 4.6%, two exact scorings over one pass 144%
+  signal:seed=1111645 1081 nodes, 42 moves at places
+    pass   3: 6.362e-01 0e+00 | 7.100e-01 0e+00 | 1.04
+    pass  10: 6.546e-02 0e+00 | 5.183e-02 0e+00 | 1.24
+    pass  30: 1.469e-03 0e+00 | 2.260e-04 4e-13 | 1.27
+    pass 100: 1.156e-06 9e-11 | 1.665e-16 2e-01 | 1.29
+    milliseconds: a pass 0.007, the extra sums 0.0000, reading the average 0.0001, the last strategy 0.0001, an exact scoring of one strategy 0.005. Both readings and the sums over one pass 3.4%, two exact scorings over one pass 153%
+  signal:seed=1114752 107731 nodes, 3600 moves at places
+    pass   3: 3.553e+00 0e+00 | 3.510e+00 0e+00 | 0.93
+    pass  10: 3.008e-01 0e+00 | 3.239e-01 0e+00 | 1.10
+    pass  30: 2.654e-02 0e+00 | 1.052e-01 0e+00 | 1.09
+    pass 100: 6.292e-03 0e+00 | 2.595e-02 0e+00 | 1.00
+    milliseconds: a pass 0.662, the extra sums 0.0005, reading the average 0.0069, the last strategy 0.0063, an exact scoring of one strategy 0.751. Both readings and the sums over one pass 2.1%, two exact scorings over one pass 227%
+  signal:seed=1114339 107731 nodes, 3600 moves at places
+    pass   3: 7.051e+00 0e+00 | 7.156e+00 0e+00 | 1.00
+    pass  10: 9.467e-01 0e+00 | 1.089e+00 0e+00 | 1.12
+    pass  30: 1.871e-01 0e+00 | 2.768e-01 0e+00 | 1.04
+    pass 100: 3.497e-02 0e+00 | 1.117e-01 0e+00 | 0.97
+    milliseconds: a pass 0.676, the extra sums 0.0005, reading the average 0.0071, the last strategy 0.0062, an exact scoring of one strategy 0.747. Both readings and the sums over one pass 2.0%, two exact scorings over one pass 221%
+  duel:seed=1114080:stages=4 699476 nodes, 4596 moves at places
+    pass   3: 1.793e-02 0e+00 | 1.651e-02 0e+00 | 0.68
+    pass  10: 7.409e-03 0e+00 | 2.427e-02 0e+00 | 2.27
+    pass  30: 3.703e-04 0e+00 | 3.420e-03 0e+00 | 0.96
+    pass 100: 1.070e-03 0e+00 | 1.145e-03 0e+00 | 1.00
+    milliseconds: a pass 4.398, the extra sums 0.0013, reading the average 0.0079, the last strategy 0.0059, an exact scoring of one strategy 6.245. Both readings and the sums over one pass 0.3%, two exact scorings over one pass 284%
+  duel:seed=1114791:stages=4 126765 nodes, 2008 moves at places
+    pass   3: 6.703e-05 4e-13 | 0.000e+00 0e+00 | 3.74
+    pass  10: 8.378e-08 1e-10 | 0.000e+00 0e+00 | 3.74
+    pass  30: 1.381e-10 3e-07 | 0.000e+00 0e+00 | 3.74
+    pass 100: 1.077e-13 5e-04 | 0.000e+00 0e+00 | 3.75
+    milliseconds: a pass 0.759, the extra sums 0.0003, reading the average 0.0039, the last strategy 0.0032, an exact scoring of one strategy 0.844. Both readings and the sums over one pass 1.0%, two exact scorings over one pass 222%
+  leduc:ranks=7:table=1114461 166531 nodes, 3528 moves at places
+    pass   3: 2.685e+00 0e+00 | 2.684e+00 0e+00 | 1.41
+    pass  10: 6.460e-01 0e+00 | 6.805e-01 0e+00 | 1.14
+    pass  30: 1.158e-01 0e+00 | 2.791e-01 0e+00 | 1.01
+    pass 100: 1.112e-02 0e+00 | 9.328e-02 0e+00 | 1.00
+    milliseconds: a pass 1.105, the extra sums 0.0005, reading the average 0.0068, the last strategy 0.0058, an exact scoring of one strategy 1.505. Both readings and the sums over one pass 1.2%, two exact scorings over one pass 273%
+  leduc:ranks=5:suits=3:table=1114893 207901 nodes, 1820 moves at places
+    pass   3: 3.958e+00 0e+00 | 3.908e+00 0e+00 | 1.04
+    pass  10: 7.388e-01 0e+00 | 9.547e-01 0e+00 | 1.08
+    pass  30: 1.519e-01 0e+00 | 4.976e-01 0e+00 | 1.04
+    pass 100: 3.676e-02 0e+00 | 1.636e-01 0e+00 | 1.00
+    milliseconds: a pass 1.328, the extra sums 0.0002, reading the average 0.0037, the last strategy 0.0032, an exact scoring of one strategy 1.923. Both readings and the sums over one pass 0.5%, two exact scorings over one pass 290%
+  liars-dice:sides=6:dice=1-1:wild=1+noise:0.1:1114712 294877 nodes, 49140 moves at places
+    pass   3: 1.418e+00 0e+00 | 1.686e+00 0e+00 | 1.02
+    pass  10: 2.479e-01 0e+00 | 4.310e-01 0e+00 | 1.01
+    pass  30: 6.674e-02 0e+00 | 2.681e-01 0e+00 | 1.00
+    pass 100: 1.391e-02 0e+00 | 1.084e-01 0e+00 | 1.02
+    milliseconds: a pass 2.318, the extra sums 0.0065, reading the average 0.1404, the last strategy 0.1381, an exact scoring of one strategy 2.640. Both readings and the sums over one pass 12.3%, two exact scorings over one pass 228%
+  goofspiel:5:payoff=points+dup:1:0.5:1114085 378646 nodes, 119784 moves at places
+    pass   3: 7.951e+00 0e+00 | 9.145e+00 0e+00 | 0.99
+    pass  10: 2.220e+00 0e+00 | 2.424e+00 0e+00 | 0.98
+    pass  30: 1.893e-01 0e+00 | 5.013e-01 0e+00 | 1.00
+    pass 100: 1.652e-02 0e+00 | 4.540e-02 0e+00 | 0.98
+    milliseconds: a pass 5.365, the extra sums 0.0181, reading the average 0.4361, the last strategy 0.4371, an exact scoring of one strategy 4.547. Both readings and the sums over one pass 16.6%, two exact scorings over one pass 169%
+  duel:seed=1115786:stages=4 2967029 nodes, 9516 moves at places
+    pass   3: 1.128e-03 9e-13 | 0.000e+00 0e+00 | 3.67
+    pass  10: 1.410e-06 5e-11 | 0.000e+00 0e+00 | 3.67
+    pass  30: 2.323e-09 1e-07 | 0.000e+00 0e+00 | 3.67
+    pass 100: 1.813e-12 2e-04 | 0.000e+00 0e+00 | 3.67
+    milliseconds: a pass 22.340, the extra sums 0.0030, reading the average 0.0168, the last strategy 0.0135, an exact scoring of one strategy 26.726. Both readings and the sums over one pass 0.1%, two exact scorings over one pass 239%
+  leduc:ranks=16:table=1115928 2246881 nodes, 18144 moves at places
+    pass   3: 3.138e+00 0e+00 | 3.097e+00 0e+00 | 1.21
+    pass  10: 7.756e-01 0e+00 | 8.807e-01 0e+00 | 1.07
+    pass  30: 1.686e-01 0e+00 | 4.009e-01 0e+00 | 1.02
+    pass 100: 2.230e-02 0e+00 | 1.139e-01 0e+00 | 1.02
+    milliseconds: a pass 17.435, the extra sums 0.0056, reading the average 0.0429, the last strategy 0.0349, an exact scoring of one strategy 20.190. Both readings and the sums over one pass 0.5%, two exact scorings over one pass 232%
+  goofspiel:6:info=winners+skew:0.5:1115630 2669660 nodes, 205596 moves at places
+    pass   3: 1.768e+00 0e+00 | 1.866e+00 0e+00 | 1.09
+    pass  10: 7.456e-01 0e+00 | 9.503e-01 0e+00 | 0.98
+    pass  30: 1.410e-01 0e+00 | 3.427e-01 0e+00 | 0.97
+    pass 100: 2.286e-02 0e+00 | 1.632e-01 0e+00 | 0.98
+    milliseconds: a pass 25.253, the extra sums 0.0563, reading the average 0.9340, the last strategy 0.8503, an exact scoring of one strategy 24.159. Both readings and the sums over one pass 7.3%, two exact scorings over one pass 191%

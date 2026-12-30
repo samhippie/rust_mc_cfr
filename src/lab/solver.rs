@@ -140,6 +140,15 @@ pub struct Rule {
     /// With restarts: no checks before iteration (or traversal) N; restarts then start as
     /// if the run began there, with the NashConv at N to beat and the average from N on
     pub warmup: Option<u64>,
+    /// With full passes and restarts (`/freecheck[:every]`): checks that score nothing. The
+    /// run's own regrets, summed since the last restart as each pass gave them, tell the exact
+    /// NashConv of the average of the plays that met each other since then, and the last
+    /// passes' that of the plays they were made of, by a walk over the infosets
+    /// (`Solver::renew_free`). An extrapolation is read the same way from its snapshots'
+    /// regrets, and passed over where it can't be (a weight below 0, or cut by `sparse`). No
+    /// check counts as an iteration. With true, a check after every iteration, else as
+    /// `check_growth` says
+    pub free_check: Option<bool>,
     /// With restarts: what decides a restart, in place of exact NashConv checks
     pub trigger: Trigger,
     /// With full passes and exact restart checks (topic 09's support-stability trigger):
@@ -697,6 +706,7 @@ impl Rule {
             extrapolate: None,
             restart_cap: None,
             warmup: None,
+            free_check: None,
             trigger: Trigger::Exact,
             stable: None,
             stable_share: None,
@@ -949,6 +959,8 @@ impl Rule {
                 }
                 None if modifier == "observe" => rule.observe = true,
                 None if modifier == "sparse" => rule.sparse = true,
+                None if modifier == "freecheck" => rule.free_check = Some(false),
+                Some(("freecheck", "every")) => rule.free_check = Some(true),
                 None if modifier == "trend" => rule.trend = true,
                 None if modifier == "rescale" => rule.rescale = true,
                 Some(("mass", spec)) => {
@@ -1253,7 +1265,7 @@ impl Rule {
             };
         }
         // the rule without its modifiers, by name if it has one
-        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), guess_at: false, pull: None, sum_at: None, local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, fit_min: None, fit_skip: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_from: None, undo_peak: false, undo_add: false, undo_win: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_grow_from: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
+        let mut core = Rule { delay: 0, simultaneous: false, initial: None, guess: Guess::default(), guess_at: false, pull: None, sum_at: None, local: false, soft_floor: None, fit: false, shrink: None, chop: None, restart: None, greedy: None, average_restart: None, check_growth: 1.2, observe: false, sparse: false, trend: false, rescale: false, restart_mass: None, rollback: None, extrapolate: None, restart_cap: None, warmup: None, free_check: None, trigger: Trigger::Exact, stable: None, stable_share: None, stable_level: None, unit_mass: None, adapt: None, flip: None, gain: None, gain_projected: false, gain_pooled: false, fit_min: None, fit_skip: false, gain_noguess: false, gain_times: false, pace: None, pace_undo: false, pace_refund: false, pace_cap: None, pace_cap_free: None, pace_from: None, undo_peak: false, undo_add: false, undo_win: None, pace_hold: None, pace_wait: None, pace_sym: false, pace_grow: None, pace_free_history: None, pace_exempt: None, pace_free_flip: None, pace_grow_off: false, pace_grow_test: None, pace_grow_coin: None, pace_grow_from: None, pace_sig: None, pace_pun: None, pace_gate: false, switch: None, chop_abs: false, restart_abs: false, apc: None, ir: false, mi: None, mi_rel: false, unit_abs: false, restart_current: false, margin: None, precise: false, chop_reach: false, mi_reach: false, restart_fresh: false, weights_literal: None, ..self.clone() };
         let mut predict = false;
         let name = |core: &Rule| PRESETS.iter().find(|name| Rule::preset(name).as_ref() == Some(core)).map(|name| name.to_string());
         let mut label = if let Some(schedule) = &self.schedule {
@@ -1499,6 +1511,9 @@ impl Rule {
         if let Some(n) = self.warmup {
             label += &format!("/warmup:{}", n);
         }
+        if let Some(every) = self.free_check {
+            label += if every { "/freecheck:every" } else { "/freecheck" };
+        }
         match self.trigger {
             Trigger::Exact => {}
             Trigger::Bound => label += "/trigger:bound",
@@ -1585,6 +1600,7 @@ impl Rule {
             && self.rollback.is_none()
             && self.restart_cap.is_none()
             && self.warmup.is_none()
+            && self.free_check.is_none()
             && self.trigger == Trigger::Exact
             && self.stable.is_none()
             && self.stable_share.is_none()
@@ -2187,6 +2203,13 @@ impl Algo {
             && rule.average_restart.is_none()
         {
             return Err(format!("{}: /extrapolate, /observe, /sparse, /rescale, /mass, /rollback, /cap, /warmup, /trigger, /stable and /unit change what /restart-avg does", rule.label()));
+        }
+        if rule.free_check.is_some()
+            && (sampled || rule.average_restart.is_none() || rule.trigger != Trigger::Exact || rule.observe || rule.trend || rule.rescale || rule.restart_mass.is_some() || rule.rollback.is_some()
+                || rule.stable.is_some() || rule.unit_mass.is_some() || rule.restart_fresh || rule.margin.is_some() || rule.precise || rule.chop.is_some() || rule.restart.is_some() || rule.ir
+                || rule.mi.is_some())
+        {
+            return Err(format!("{}: /freecheck reads the checks of /restart-avg off the run's own regrets, with full passes, and goes with /extrapolate, /sparse, /cap, /warmup, the gain and the pace, and no other restart modifier", rule.label()));
         }
         if rule.stable.is_some() && rule.trigger != Trigger::Exact {
             return Err(format!("{}: the support-stability trigger holds back exact checks", rule.label()));
@@ -3819,7 +3842,9 @@ impl<'g> Solver<'g> {
             // no more restarts, so no more checks for them
             return;
         }
-        if rule.trigger == Trigger::Exact {
+        if rule.free_check.is_some() {
+            self.renew_free();
+        } else if rule.trigger == Trigger::Exact {
             self.renew_exact();
         } else {
             self.renew_cheap();
@@ -4117,6 +4142,163 @@ impl<'g> Solver<'g> {
         self.checks += checks;
         // a check is a best response for each player: two passes
         self.touches += checks * 2 * g.nodes.len() as u64;
+    }
+
+    /// `renew` with free checks (`Rule::free_check`). It differs from `renew_exact` in what it
+    /// compares: the average is that of the plays the other player met (P1's after its update,
+    /// where `renew_exact` takes those before), and as it stands, since what `sparse` leaves of
+    /// it can't be read: `sparse` only cuts what the run goes on from. The iterate is the pair
+    /// the last passes played, not the one to come. An extrapolation that can't be read is no
+    /// candidate. So the answer's NashConv is always known
+    fn renew_free(&mut self) {
+        let g = self.game;
+        let rule = &self.algo.rule;
+        let (share, extrapolate, sparse) = (rule.average_restart.expect("restarts are on"), rule.extrapolate, rule.sparse);
+        let (growth, every) = (rule.check_growth, rule.free_check == Some(true));
+        let mut state = self.renewal.take().expect("restarts are on");
+        if state.regrets.is_empty() {
+            state.free.start(g);
+            state.regrets = vec![0.0; self.instant.len()];
+        }
+        // `sigma` still holds what P2's pass met: P1's play after its update, and P2's own
+        state.free.meet(g, &self.sigma);
+        for (sum, &now) in state.sums.iter_mut().zip(&state.free.met) {
+            *sum += now;
+        }
+        for (sum, &added) in state.regrets.iter_mut().zip(&self.instant) {
+            *sum += added;
+        }
+        state.count += 1;
+        if let Some((memory, spacing)) = extrapolate
+            && state.count % spacing as u64 == 0
+        {
+            state.snapshots.push(state.free.met.clone(), memory as usize);
+            state.free.snapshots.push_back(self.instant.clone());
+            while state.free.snapshots.len() > state.snapshots.steps() {
+                state.free.snapshots.pop_front();
+            }
+        }
+        if state.gap.is_nan() {
+            state.gap = state.free.nash_conv(g, &self.instant, &self.sigma);
+        }
+        if (every || state.count >= state.next_check) && state.gap > state.floor {
+            state.next_check = (state.count + 1).max((state.count as f64 * growth) as u64);
+            // cuts the actions the run has dropped, and says whether there were any. Only a
+            // candidate that is good enough is worth it: the coming strategy costs more than
+            // the readings
+            let cut = |target: &mut [f64]| {
+                let mut any = false;
+                if sparse {
+                    let mut current = vec![];
+                    self.current_strategy(&mut current);
+                    for (x, &now) in target.iter_mut().zip(&current) {
+                        if now <= 0.0 && *x > 0.0 {
+                            *x = 0.0;
+                            any = true;
+                        }
+                    }
+                }
+                any
+            };
+            let need = share * state.gap;
+            // the best candidate that is good enough: its NashConv, what to restart from, the
+            // strategy that is, and 0 for the average or 1 for the extrapolation
+            let mut found: Option<(f64, Vec<f64>, Vec<f64>, usize)> = None;
+            let average = state.free.nash_conv(g, &state.regrets, &state.sums) / state.count as f64;
+            if average <= need {
+                let mut target = state.sums.clone();
+                cut(&mut target);
+                found = Some((average, target, self.shares(&state.sums), 0));
+            }
+            let (mut extrapolated, mut spread) = (f64::NAN, f64::NAN);
+            if extrapolate.is_some()
+                && let Some((mut target, weights, inside)) = state.snapshots.extrapolated_with_weights()
+            {
+                spread = weights.iter().map(|c| c.abs()).sum();
+                if inside {
+                    let mut regrets = vec![0.0; target.len()];
+                    for (snapshot, &c) in state.free.snapshots.iter().zip(&weights) {
+                        for (sum, &r) in regrets.iter_mut().zip(snapshot) {
+                            *sum += c * r;
+                        }
+                    }
+                    extrapolated = state.free.nash_conv(g, &regrets, &target);
+                    if extrapolated <= need && found.as_ref().is_none_or(|f| extrapolated < f.0) {
+                        if cut(&mut target) {
+                            extrapolated = f64::NAN;
+                        } else {
+                            let answer = self.shares(&target);
+                            found = Some((extrapolated, target, answer, 1));
+                        }
+                    }
+                }
+            }
+            let iterate = state.free.nash_conv(g, &self.instant, &self.sigma);
+            let (anchor, count) = (state.gap, state.count);
+            let mut kind = EventKind::Check;
+            if let Some((gap, target, strategy, index)) = found {
+                self.switch_mark = self.steps;
+                self.hold_mark = self.steps;
+                self.holding = false;
+                if iterate < gap {
+                    // the iterate is better than either: only the average starts again
+                    kind = EventKind::Reanchor;
+                    state.gap = iterate;
+                    state.answer = self.sigma.clone();
+                    self.resets += 1;
+                } else {
+                    kind = [EventKind::Average, EventKind::Extrapolated][index];
+                    if self.sums_log.is_some() {
+                        let row = self.sums_row(kind);
+                        self.sums_log.as_mut().unwrap().push(row);
+                    }
+                    self.restart_from(&target, 1.0);
+                    state.gap = gap;
+                    state.answer = strategy;
+                }
+                state.sums.fill(0.0);
+                state.regrets.fill(0.0);
+                state.count = 0;
+                state.next_check = 1;
+                state.snapshots.clear();
+                state.free.snapshots.clear();
+                self.restarts += 1;
+            }
+            if let Some(events) = self.events.as_mut() {
+                events.push(RestartEvent {
+                    step: self.steps,
+                    work: self.steps + self.checks,
+                    kind,
+                    count,
+                    anchor,
+                    average,
+                    extrapolated,
+                    iterate,
+                    distance: f64::NAN,
+                    added: f64::NAN,
+                    dropped: f64::NAN,
+                    spread,
+                    flips: 0,
+                    trend: f64::NAN,
+                });
+            }
+        }
+        self.renewal = Some(state);
+    }
+
+    /// The strategy with `target`'s shares, and the last passes' where it has none
+    fn shares(&self, target: &[f64]) -> Vec<f64> {
+        let mut out = self.sigma.clone();
+        for infoset in 0..self.game.infosets() {
+            let range = self.game.actions(infoset);
+            let total: f64 = target[range.clone()].iter().sum();
+            if total > 0.0 {
+                for a in range {
+                    out[a] = target[a] / total;
+                }
+            }
+        }
+        out
     }
 
     /// `renew` with a trigger that needs no evaluation: restarts from the average since the
@@ -5247,6 +5429,95 @@ struct Renewal<'g> {
     /// took (NaN for the first iteration after the start or a restart)
     step_prev: Vec<f64>,
     step_last: f64,
+    /// With free checks: what they read with
+    free: FreeRead,
+}
+
+/// What free checks (`Rule::free_check`) read a pair of strategies' NashConv with
+#[derive(Default)]
+struct FreeRead {
+    /// Per infoset, the slot of its player's last action on the way there (`u32::MAX`:
+    /// none). An infoset's number is above those of the infosets on the way to it
+    parent: Vec<u32>,
+    /// The plans of the last iteration's plays, as the other player met them
+    met: Vec<f64>,
+    /// Each kept snapshot's regrets, but for the oldest, which no extrapolation gives a weight
+    snapshots: std::collections::VecDeque<Vec<f64>>,
+    /// Per action, from the infosets that follow it: the best plan's regrets, and what the
+    /// strategy read gives away against it
+    after: Vec<[f64; 2]>,
+}
+
+impl FreeRead {
+    fn start(&mut self, game: &GameTree) {
+        self.parent = vec![u32::MAX; game.infosets()];
+        self.met = vec![0.0; game.num_actions()];
+        let mut seen = vec![false; game.infosets()];
+        let mut last = vec![[u32::MAX; 2]; game.nodes.len()];
+        for (i, n) in game.nodes.iter().enumerate() {
+            let here = last[i];
+            if let Kind::Decision(p) = n.kind
+                && !std::mem::replace(&mut seen[n.infoset as usize], true)
+            {
+                let up = here[p as usize];
+                assert!(up == u32::MAX || up < game.info_offset[n.infoset as usize], "infosets are numbered as they are met");
+                self.parent[n.infoset as usize] = up;
+            }
+            for (k, e) in game.edges(i).enumerate() {
+                let mut next = here;
+                if let Kind::Decision(p) = n.kind {
+                    next[p as usize] = game.info_offset[n.infoset as usize] + k as u32;
+                }
+                last[game.children[e] as usize] = next;
+            }
+        }
+    }
+
+    /// `sigma`'s realisation plans into `met`: `GameTree::plans` without the tree
+    fn meet(&mut self, game: &GameTree, sigma: &[f64]) {
+        for infoset in 0..game.infosets() {
+            let up = self.parent[infoset];
+            let reach = if up == u32::MAX { 1.0 } else { self.met[up as usize] };
+            for a in game.actions(infoset) {
+                self.met[a] = reach * sigma[a];
+            }
+        }
+    }
+
+    /// The NashConv of the pair of strategies with the shares `plays` (per action, on any
+    /// scale at an infoset), times the number of passes whose regrets `regrets` sums (or the
+    /// weights' sum): P1's against the other player's plays, P2's against P1's, each pass's
+    /// regrets taken from whatever it played, and `plays` the plays' average by reach. By
+    /// Zinkevich et al. 2007 a plan's gain is its regrets' sum over the infosets, so the best
+    /// plan comes out of one walk up the infosets, and what both players' strategies give
+    /// away against it is the NashConv. Summing that, action by action, never cancels
+    fn nash_conv(&mut self, game: &GameTree, regrets: &[f64], plays: &[f64]) -> f64 {
+        self.after.clear();
+        self.after.resize(regrets.len(), [0.0; 2]);
+        let mut sum = 0.0;
+        for infoset in (0..game.infosets()).rev() {
+            let range = game.actions(infoset);
+            let total: f64 = plays[range.clone()].iter().sum();
+            let best = range.clone().map(|a| regrets[a] + self.after[a][0]).fold(f64::NEG_INFINITY, f64::max);
+            let mut lost = 0.0;
+            if total > 0.0 {
+                for a in range {
+                    if plays[a] > 0.0 {
+                        lost += plays[a] / total * (best - (regrets[a] + self.after[a][0]) + self.after[a][1]);
+                    }
+                }
+            }
+            match self.parent[infoset] {
+                u32::MAX => sum += lost,
+                up => {
+                    let after = &mut self.after[up as usize];
+                    after[0] += best;
+                    after[1] += lost;
+                }
+            }
+        }
+        sum
+    }
 }
 
 /// A restart check, as `Solver::events` logs it. Gaps are NashConv; a candidate's is NaN if
@@ -5353,6 +5624,7 @@ impl<'g> Renewal<'g> {
             trend_marks: vec![],
             step_prev: vec![],
             step_last: f64::NAN,
+            free: FreeRead::default(),
         }
     }
 
@@ -6013,6 +6285,82 @@ mod tests {
         assert_eq!(late, run("pdcfr+").0);
         let (_, _, _, first) = run(&format!("{}/warmup:50", base));
         assert_eq!(first, Some(50));
+    }
+
+    /// Free checks: what they read is the exact NashConv, of the average of the plays that met
+    /// since the last restart, of the last passes' pair and of each answer restarted from,
+    /// with restarts from averages and extrapolations, reanchors and paces undone in the run;
+    /// and nothing is scored or counted. What is left is rounding: the kept sums round the
+    /// same way pass after pass when a strategy hardly moves any more, so the strategy they
+    /// give drifts from the one its regrets belong to, by about 1e-17 of the range a pass
+    /// since the restart (measured up to 6,000)
+    #[test]
+    fn free_checks() {
+        let base = "pdcfr+/gainp:10:0.6/pace:0.1:undo/pacecap:100/restart-avg:0.5:1.5/extrapolate:10:10/sparse";
+        let full = |text: &str| Algo::new(Rule::parse(text).unwrap(), Estimator::Full, 1);
+        for end in ["/freecheck", "/freecheck:every", "/warmup:20/freecheck", "/cap:3/freecheck"] {
+            let text = format!("{}{}", base, end);
+            assert_eq!(Rule::parse(&text).unwrap().label(), text);
+            assert!(full(&text).check().is_ok(), "{}", text);
+        }
+        for text in ["pdcfr+/freecheck", "pdcfr+/restart-avg:0.5/trigger:bound/freecheck", "pdcfr+/restart-avg:0.5/observe/freecheck", "pdcfr+/restart-avg:0.5/trend/freecheck", "pdcfr+/restart-avg:0.5/precise/freecheck"] {
+            assert!(full(text).check().is_err(), "{}", text);
+        }
+        assert!(Rule::parse("pdcfr+/restart-avg:0.5/freecheck:2").is_err());
+        assert!(Algo::new(Rule::parse("plus/restart-avg:0.5/freecheck").unwrap(), Estimator::External, 1).check().is_err());
+        let (mut kinds, mut undone, mut small) = ([0; 3], 0, 0);
+        for name in ["kuhn", "ocp", "leduc", "leduc:cap=1", "liars-dice:sides=3:dice=1-1", "goofspiel:4", "goofspiel:4:info=winners", "signal:seed=5", "duel:seed=5", "duel:seed=1050928", "duel:seed=1050341"] {
+            let game = crate::lab::games::build(name, 1).unwrap();
+            assert_eq!(game.name, name);
+            let (low, high) = game.payoff_range();
+            let range = high - low;
+            let mut exact = Evaluator::precise(&game);
+            for text in [&format!("{}/freecheck", base)[..], &format!("{}/freecheck:every", base), &format!("{}/warmup:20/freecheck", base), "pcfr+/restart-avg:0.5:1.5/extrapolate:10:10/freecheck", "plus/restart-avg:0.5:1.5/sparse/freecheck", "pdcfr+/guess:cur:1:0.5/restart-avg:0.5:1.5/extrapolate:10:10/sparse/freecheck"] {
+                let mut solver = Solver::new(&game, full(text), 0);
+                solver.events = Some(vec![]);
+                for t in 1..=400u64 {
+                    let paced = solver.pace_factor.iter().any(|&f| f != 1.0);
+                    solver.step();
+                    if t < 20 && text.contains("warmup") {
+                        continue;
+                    }
+                    let state = solver.renewal.as_mut().unwrap();
+                    let near = |read: f64, sigma: &[f64], exact: &mut Evaluator, what: &str, count: u64| {
+                        let want = exact.nash_conv(sigma);
+                        assert!((read - want).abs() <= (4.0 + count as f64 / 16.0) * f64::EPSILON * range, "{} {} {} {}: {:e} vs {:e}", name, text, t, what, read, want);
+                        want
+                    };
+                    let last = state.free.nash_conv(&game, &solver.instant, &solver.sigma);
+                    // (a restart drops the last passes' regrets)
+                    if state.count > 0 || solver.events.as_ref().unwrap().last().is_some_and(|e| e.kind == EventKind::Reanchor) {
+                        let want = near(last, &solver.sigma, &mut exact, "last", 1);
+                        small += (want > 0.0 && want < 1e-12 * range) as usize;
+                    }
+                    if state.count > 0 {
+                        let average = state.free.nash_conv(&game, &state.regrets, &state.sums) / state.count as f64;
+                        let (sums, state_count) = (state.sums.clone(), state.count);
+                        near(average, &solver.shares(&sums), &mut exact, "average", state_count);
+                    }
+                    let state = solver.renewal.as_ref().unwrap();
+                    if state.count == 0 && !state.answer.is_empty() {
+                        let event = solver.events.as_ref().unwrap().last().unwrap();
+                        let kind = event.kind;
+                        near(state.gap, &state.answer, &mut exact, "answer", event.count);
+                        kinds[[EventKind::Average, EventKind::Extrapolated, EventKind::Reanchor].iter().position(|&k| k == kind).unwrap()] += 1;
+                        undone += (paced && kind != EventKind::Reanchor) as usize;
+                    }
+                }
+                assert_eq!((solver.checks, solver.touches), (0, 400 * 2 * game.nodes.len() as u64), "{} {}", name, text);
+            }
+        }
+        assert!(kinds[0] > 100 && kinds[1] >= 5 && kinds[2] > 10 && undone > 50 && small > 100, "{:?} {} {}", kinds, undone, small);
+        // with a cap, no more restarts than that
+        let game = tree_of("leduc");
+        let mut solver = Solver::new(&game, full(&format!("{}/cap:3/freecheck", base)), 0);
+        for _ in 0..200 {
+            solver.step();
+        }
+        assert_eq!(solver.restarts - solver.resets, 3);
     }
 
     /// An adapted or flip-cut guess held at 1 and a switch that never comes are the rule itself, bit

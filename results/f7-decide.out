@@ -1,0 +1,6 @@
+33 games 15498 decisions on the average
+yardstick 1e-09..9e+00: 11910 decisions, reading decides otherwise than the precise scoring 0, a normal f64 scoring 0
+yardstick 1e-12..1e-09: 1930 decisions, reading decides otherwise than the precise scoring 0, a normal f64 scoring 0
+yardstick 1e-13..1e-12: 574 decisions, reading decides otherwise than the precise scoring 0, a normal f64 scoring 0
+yardstick 1e-14..1e-13: 523 decisions, reading decides otherwise than the precise scoring 0, a normal f64 scoring 1
+yardstick 0e+00..1e-14: 561 decisions, reading decides otherwise than the precise scoring 2, a normal f64 scoring 2

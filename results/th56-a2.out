@@ -1,0 +1,4 @@
+60 card games with one solution and two or more mixed places, 4000 turns
+(a) smallest slack of 't x error >= sum of rho phi(play)', relative: 4.7e-03; (c) of 't x error <= sum of rho': 1.5e-02; (b) of the theorem, over the floor: 0.31
+sum of t x error over the floor: smallest 1.25, middle 2.03
+largest rho over the smallest at a mixed place, at the end: middle 1.1, largest 41; games with more than 100 times: 0, the floor's ratio among them at least nan

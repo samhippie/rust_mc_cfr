@@ -80,6 +80,12 @@ impl Snapshots {
     /// `extrapolated`, with the sum of the weights' absolute values: 1 when the point is
     /// within the snapshots' hull, more the further it reaches beyond them
     pub fn extrapolated_with_spread(&self) -> Option<(Vec<f64>, f64)> {
+        self.extrapolated_with_weights().map(|(point, weights, _)| (point, weights.iter().map(|c| c.abs()).sum()))
+    }
+
+    /// `extrapolated`, with the weights of z_1..z_m, and whether no entry was negative, so
+    /// that the point is that combination of the snapshots exactly
+    pub fn extrapolated_with_weights(&self) -> Option<(Vec<f64>, Vec<f64>, bool)> {
         let weights = weights(&self.gram)?;
         // sum c_i z_(i+1) = z_m - sum_j d_j (c_0 + .. + c_(j-1))
         let mut point = self.last.clone();
@@ -90,10 +96,11 @@ impl Snapshots {
             }
             before += c;
         }
+        let inside = point.iter().all(|&x| x >= 0.0);
         for x in &mut point {
             *x = x.max(0.0);
         }
-        Some((point, weights.iter().map(|c| c.abs()).sum()))
+        Some((point, weights, inside))
     }
 }
 
