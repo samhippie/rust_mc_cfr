@@ -1,0 +1,115 @@
+group,family,draw,name,nodes,became
+small,signal,1,signal:seed=1111645,1081,kept
+small,signal,2,signal:seed=1113593+mistake:30:0.5:1112158,345,size
+small,signal,3,signal:seed=1113429,19,size
+small,signal,4,signal:seed=1110818,109,size
+small,signal,5,signal:seed=1112514,217,size
+small,signal,6,signal:seed=1113539,757,size
+small,signal,7,signal:seed=1110531+skew:1:1113016,31,size
+small,signal,8,signal:seed=1112496,93151,size
+small,signal,9,signal:seed=1112109,38881,kept
+small,signal,10,signal:seed=1113767,109,size
+small,signal,11,signal:seed=1110080,757,size
+small,signal,12,signal:seed=1111006,253,size
+small,signal,13,signal:seed=1113072,9577,kept
+small,signal,14,signal:seed=1112509,325,size
+small,signal,15,signal:seed=1110683,1189,kept
+small,signal,16,signal:seed=1113342,196813,size
+small,signal,17,signal:seed=1113456,405721,size
+small,signal,18,signal:seed=1112037+noise:0.03:1112425,217,size
+small,signal,19,signal:seed=1110249,649,size
+small,signal,20,signal:seed=1113154,2773,kept
+small,duel,1,duel:seed=1111724,172,size
+small,duel,2,duel:seed=1111381+drop:0.25:1112406,1430,kept
+small,duel,3,duel:seed=1110069+skew:2:1112219,10797,kept
+small,duel,4,duel:seed=1111051,216874,size
+small,duel,5,duel:seed=1113186,2700,kept
+small,duel,6,duel:seed=1112471,9325,kept
+small,duel,7,duel:seed=1111313,4373,kept
+small,leduc,1,leduc:rounds=1+mistake:15:0.25:1112676,491,size
+small,leduc,2,leduc:suits=3:cap=1+drop:0.25:1111519,8596,kept
+small,leduc,3,leduc+mistake:30:1:1110279,13231,kept
+small,leduc,4,leduc:table=1110067+dup:1:0.25:1111112+mistake:15:0.5:1112039,19485,kept
+small,leduc,5,leduc:ranks=4:cap=1+mistake:100:0.5:1110364,,loss of 100
+small,leduc,6,leduc:ranks=4:cap=1+depth:3,,no seed
+small,leduc,7,leduc:table=1112000+mistake:30:0.5:1112004,11337,kept
+small,leduc,8,leduc:bets=1-3+dup:2:0.25:1113570,28259,kept
+small,liars-dice,1,liars-dice:sides=2:dice=1-2:wild=1+noise:0.03:1110605,763,size
+small,liars-dice,2,liars-dice:sides=3:dice=1-1:wild=1+skew:0.5:1110398+drop:0.5:1112061,1027,kept
+small,liars-dice,3,liars-dice:sides=2:dice=1-2:wild=0+dup:1:0.5:1111184,2380,kept
+small,liars-dice,4,liars-dice:sides=3:dice=1-1:wild=0+noise:0.03:1113967+drop:0.5:1111361,994,size
+small,liars-dice,5,liars-dice:sides=4:dice=1-1:wild=0+mistake:100:0.5:1112309+drop:0.25:1112661,,loss of 100
+small,liars-dice,6,liars-dice:sides=2:dice=1-2:wild=1+mistake:30:0.25:1113985+skew:0.5:1112914,864,size
+small,liars-dice,7,liars-dice:sides=2:dice=1-1:wild=0+reveal:0.3,,no seed
+small,liars-dice,8,liars-dice:sides=2:dice=1-1:wild=0+dup:1:0.25:1111996+reveal:0.5,333,size
+small,liars-dice,9,liars-dice:sides=2:dice=1-1:wild=0+mistake:100:1:1112435,,loss of 100
+small,liars-dice,10,liars-dice:sides=2:dice=1-1:wild=0+drop:0.5:1110339,109,size
+small,liars-dice,11,liars-dice:sides=2:dice=1-2:wild=0+noise:0.3:1111809,763,size
+small,liars-dice,12,liars-dice:sides=3:dice=1-1:wild=0+noise:0.03:1112092+mistake:30:0.5:1110093,1435,kept
+small,liars-dice,13,liars-dice:sides=3:dice=1-1:wild=1+reveal:0.5,,no seed
+small,liars-dice,14,liars-dice:sides=4:dice=1-1:wild=0+drop:0.5:1110100,7189,kept
+small,liars-dice,15,liars-dice:sides=2:dice=1-2:wild=1+mistake:30:0.5:1110623,968,size
+small,liars-dice,16,liars-dice:sides=2:dice=1-2:wild=0+depth:4,,no seed
+small,liars-dice,17,liars-dice:sides=4:dice=1-1:wild=0+drop:0.25:1113145,7717,kept
+small,goofspiel,1,goofspiel:4:info=winners+mistake:100:0.25:1112768+noise:0.1:1112406,,loss of 100
+small,goofspiel,2,goofspiel:3:info=winners+depth:4+depth:5,,no seed
+small,goofspiel,3,goofspiel:4+drop:0.25:1110100+skew:2:1112926,2124,kept
+small,goofspiel,4,goofspiel:3:order=random+mistake:15:1:1110789,1672,kept
+small,goofspiel,5,goofspiel:4:payoff=points+mistake:100:0.5:1113846+mistake:15:0.25:1113257,,loss of 100
+small,goofspiel,6,goofspiel:4:info=winners+dup:1:0.25:1111589,4728,kept
+small,goofspiel,7,goofspiel:3+reveal:0.5,,no seed
+small,goofspiel,8,goofspiel:3:info=winners+depth:3+noise:0.03:1113507,14,size
+small,goofspiel,9,goofspiel:4+depth:4,,no seed
+small,goofspiel,10,goofspiel:4:payoff=points+skew:1:1110634,2966,kept
+large,signal,1,signal:seed=1114275,505,size
+large,signal,2,signal:seed=1114751,136,size
+large,signal,3,signal:seed=1114752,107731,kept
+large,signal,4,signal:seed=1114526,757,size
+large,signal,5,signal:seed=1114339,107731,kept
+large,duel,1,duel:seed=1114080:stages=4,699476,kept
+large,duel,2,duel:seed=1114656,61,size
+large,duel,3,duel:seed=1114791:stages=4,126765,kept
+large,leduc,1,leduc:ranks=7:table=1114461,166531,kept
+large,leduc,2,leduc:ranks=5:suits=3:table=1114893,207901,kept
+large,liars-dice,1,liars-dice:sides=6:dice=1-1:wild=1+noise:0.1:1114712,294877,kept
+large,goofspiel,1,goofspiel:5:payoff=points+dup:1:0.5:1114085,378646,kept
+rare,signal,1,signal:seed=1115061+mistake:100:0.5:1115084,217,size
+rare,signal,2,signal:seed=1115420+mistake:100:1:1115219,349,size
+rare,signal,3,signal:seed=1115314+mistake:100:0.5:1115236,482305,size
+rare,signal,4,signal:seed=1115283+mistake:100:0.25:1115044,10423,kept
+rare,duel,1,duel:seed=1115040+mistake:100:1:1115228,397,size
+rare,duel,2,duel:seed=1115347+depth:5+mistake:100:1:1115271,45,size
+rare,duel,3,duel:seed=1115425+mistake:100:0.25:1115047,2179,kept
+rare,duel,4,duel:seed=1115241+depth:6+mistake:100:0.5:1115096,77,size
+rare,duel,5,duel:seed=1115366+drop:0.25:1115205+mistake:100:0.25:1115394,678,size
+rare,duel,6,duel:seed=1115382+mistake:100:1:1115176,89,size
+rare,duel,7,duel:seed=1115206+mistake:100:0.25:1115130+mistake:100:0.25:1115247,1061,kept
+rare,leduc,1,leduc:bets=1-3+reveal:0.5+mistake:100:0.25:1115308,20791,kept
+rare,liars-dice,1,liars-dice:sides=3:dice=1-1:wild=1+dup:1:0.5:1115261+mistake:100:1:1115217,3563,kept
+rare,goofspiel,1,goofspiel:4:info=winners+noise:0.03:1115354+mistake:100:1:1115241,4619,kept
+huge,duel,1,duel:seed=1115723:stages=4,8192,size
+huge,duel,2,duel:seed=1115799,265717,size
+huge,duel,3,duel:seed=1115910:stages=4,784040,size
+huge,duel,4,duel:seed=1115839:stages=4,6295276,size
+huge,duel,5,duel:seed=1115550:stages=4,119853,size
+huge,duel,6,duel:seed=1115637:stages=4,6295276,size
+huge,duel,7,duel:seed=1115700,161,size
+huge,duel,8,duel:seed=1115822:stages=4,73720,size
+huge,duel,9,duel:seed=1115919,1828,size
+huge,duel,10,duel:seed=1115745:stages=4,24476,size
+huge,duel,11,duel:seed=1115869,41,size
+huge,duel,12,duel:seed=1115768,2764,size
+huge,duel,13,duel:seed=1115570,265717,size
+huge,duel,14,duel:seed=1115994,77,size
+huge,duel,15,duel:seed=1115511:stages=4,119853,size
+huge,duel,16,duel:seed=1115553:stages=4,7056352,size
+huge,duel,17,duel:seed=1115673,2764,size
+huge,duel,18,duel:seed=1115574:stages=4,3940606,size
+huge,duel,19,duel:seed=1115515,112265,size
+huge,duel,20,duel:seed=1115777:stages=4,7056352,size
+huge,duel,21,duel:seed=1115958,9838,size
+huge,duel,22,duel:seed=1115808:stages=4,741758,size
+huge,duel,23,duel:seed=1115518:stages=4,5117941,size
+huge,duel,24,duel:seed=1115786:stages=4,2967029,kept
+huge,leduc,1,leduc:ranks=16:table=1115928,2246881,kept
+huge,goofspiel,1,goofspiel:6:info=winners+skew:0.5:1115630,2669660,kept
