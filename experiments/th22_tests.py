@@ -321,11 +321,12 @@ def run_torch_checks(payload_path: str, learned_out_path: str):
                 assert plog_a[0][2] is False and all(x[2] is True for x in plog_a[1:])
             arm_pols[arm_t["name"]] = pol_a
 
-            # Export 4 checkpoints + exact t29 Kuhn mixture NashConv for post-check in cfr-lab
+            # Export 4 exact float64 simplex checkpoints + exact t29 Kuhn mixture NashConv for post-check
             ckpts = {}
             plans_l = []
             for ck in (12, 15, 18, 21):
-                pt = kept_a[ck][0].detach().cpu().double()
+                pr = kept_a[ck][0].detach().cpu().double()
+                pt = pr / pr.sum(1, keepdim=True)
                 ckpts[str(ck)] = pt.tolist()
                 plans_l.append(g_t29.plan(pt))
             pmix = torch.stack(plans_l, dim=0).mean(dim=0)
@@ -334,7 +335,7 @@ def run_torch_checks(payload_path: str, learned_out_path: str):
                 dict(
                     arm=arm_t["name"],
                     ckpts=ckpts,
-                    t29_t21_nc=float(rows_a[-1][2]),
+                    t29_t21_nc=float(g_t29.nash_conv(torch.tensor(ckpts["21"], dtype=torch.float64))),
                     t29_mix_nc=t29_mix,
                 )
             )

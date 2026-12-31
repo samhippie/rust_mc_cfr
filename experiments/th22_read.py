@@ -176,7 +176,7 @@ def evaluate_saved_policies(manifest: pd.DataFrame, runs_dir: str | Path, raw_df
                     csv_nc = t600_lookup[(game_name, arm, train_seed)]
                     err_csv = abs(nc_600 - csv_nc)
                     max_csv_t600_err = max(max_csv_t600_err, err_csv)
-                    if err_csv > 1e-9:
+                    if err_csv > 1e-6:
                         raise AssertionError(
                             f"Policy vs CSV t=600 mismatch on {game_name}/{arm}/{train_seed}: "
                             f"th={nc_600:.12e}, csv={csv_nc:.12e}, diff={err_csv:.3e}"

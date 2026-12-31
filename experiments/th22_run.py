@@ -469,7 +469,9 @@ def run_one_game(meta, out_dir, passes, seeds, force=False):
             game, seeds, passes, arm, exact_cache[key], mixed, keep_at=MIX_CKPTS
         )
 
-        # Save exact float64 policies at t in {450, 500, 550, 600} and exact t29_learn Kuhn mixture NashConv
+        # Save exact float64 simplex behavioral policies at t in {450, 500, 550, 600}
+        # (renormalizing O(1e-7) float32 log_softmax row-sum drift to exact float64 sum == 1.0)
+        # and exact t29_learn Kuhn mixture NashConv
         arm_entry = {}
         mix_ncs = []
         t600_ncs = []
@@ -478,7 +480,8 @@ def run_one_game(meta, out_dir, passes, seeds, force=False):
             t29_ckpt_nc = {}
             plans_for_mix = []
             for ck in MIX_CKPTS:
-                pol_t = kept[ck][idx_s].detach().cpu().double()
+                pol_raw = kept[ck][idx_s].detach().cpu().double()
+                pol_t = pol_raw / pol_raw.sum(1, keepdim=True)
                 ckpts_pol[str(ck)] = pol_t.tolist()
                 t29_ckpt_nc[str(ck)] = float(game.nash_conv(pol_t))
                 plans_for_mix.append(game.plan(pol_t))
