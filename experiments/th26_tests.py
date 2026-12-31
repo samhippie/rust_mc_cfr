@@ -286,9 +286,19 @@ def run_torch_checks(payload_path: str, learned_out_path: str):
                 old = torch.log_softmax(
                     torch.where(g_test.legal, logits0 + 0.3 * torch.randn_like(logits0), L.MASKED), 2
                 )
-            reference = torch.log_softmax(
-                torch.where(g_test.legal, 0.0, L.MASKED), 1
-            ).to(real).repeat(R, 1, 1)
+            if real == torch.float32:
+                reference = torch.log_softmax(
+                    torch.where(g_test.legal, 0.0, L.MASKED), 1
+                ).to(real).repeat(R, 1, 1)
+            else:
+                reference = torch.log_softmax(
+                    torch.where(
+                        g_test.legal,
+                        torch.tensor(0.0, dtype=real),
+                        torch.tensor(L.MASKED, dtype=real),
+                    ),
+                    1,
+                ).repeat(R, 1, 1)
 
             # Confirm reference entries equal log(1/|A_I|) at every legal action
             legal_counts = g_test.legal.sum(1, keepdim=True).to(real)
