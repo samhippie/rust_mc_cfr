@@ -293,6 +293,8 @@ def evaluate_saved_policies_a(manifest: pd.DataFrame, runs_dir: str | Path, raw_
         g_th = G38.a_build_th_game(game_seed)
         sol = G.solve(g_th, inner=True)
         assert sol.nash_conv <= 1e-12
+        rng = float(g_th.range)
+        assert abs(rng - 2.0) <= 1e-12
         payload = json.loads((runs_path / f"{game_name}_policies.json").read_text(encoding="utf-8"))
         assert payload["domain"] == "a" and int(payload["passes"]) == 1200
 
@@ -307,8 +309,8 @@ def evaluate_saved_policies_a(manifest: pd.DataFrame, runs_dir: str | Path, raw_
                 for ck in PART_A_SAVE_CKPTS:
                     sig = _t29_pol_to_th_sigma_a(g_th, entry["ckpts"][str(ck)])
                     esig = _t29_pol_to_th_sigma_a(g_th, entry["ema_ckpts"][str(ck)])
-                    nc = float(G.nash_conv(g_th, sig))
-                    enc = float(G.nash_conv(g_th, esig))
+                    nc = float(g_th.nash_conv(g_th.plans(sig)) / rng)
+                    enc = float(g_th.nash_conv(g_th.plans(esig)) / rng)
                     t29_nc = float(entry["t29_ckpt_nc"][str(ck)])
                     t29_enc = float(entry["t29_ema_ckpt_nc"][str(ck)])
                     max_t29_err = max(max_t29_err, abs(nc - t29_nc))
@@ -335,8 +337,8 @@ def evaluate_saved_policies_a(manifest: pd.DataFrame, runs_dir: str | Path, raw_
 
                 mix_sig = G38.a_kuhn_weighted_mix_plans(g_th, [ck_sigmas[c] for c in PART_A_MIX_CKPTS], G38.A_UNIFORM_MIX_WEIGHTS)
                 emix_sig = G38.a_kuhn_weighted_mix_plans(g_th, [eck_sigmas[c] for c in PART_A_MIX_CKPTS], G38.A_UNIFORM_MIX_WEIGHTS)
-                mix_nc = float(G.nash_conv(g_th, mix_sig))
-                emix_nc = float(G.nash_conv(g_th, emix_sig))
+                mix_nc = float(g_th.nash_conv(g_th.plans(mix_sig)) / rng)
+                emix_nc = float(g_th.nash_conv(g_th.plans(emix_sig)) / rng)
                 max_mix_err = max(max_mix_err, abs(mix_nc - float(entry["t29_mix_nc"])))
                 max_ema_mix_err = max(max_ema_mix_err, abs(emix_nc - float(entry["t29_ema_mix_nc"])))
                 assert abs(mix_nc - float(entry["t29_mix_nc"])) <= 1e-12
