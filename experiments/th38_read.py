@@ -335,10 +335,10 @@ def evaluate_saved_policies_a(manifest: pd.DataFrame, runs_dir: str | Path, raw_
                     eck_d1e3[ck] = edm["dropped_1e3"]
                     eck_d1e2[ck] = edm["dropped_1e2"]
 
-                mix_sig = G38.a_kuhn_weighted_mix_plans(g_th, [ck_sigmas[c] for c in PART_A_MIX_CKPTS], G38.A_UNIFORM_MIX_WEIGHTS)
-                emix_sig = G38.a_kuhn_weighted_mix_plans(g_th, [eck_sigmas[c] for c in PART_A_MIX_CKPTS], G38.A_UNIFORM_MIX_WEIGHTS)
-                mix_nc = float(g_th.nash_conv(g_th.plans(mix_sig)) / rng)
-                emix_nc = float(g_th.nash_conv(g_th.plans(emix_sig)) / rng)
+                x_mix, mix_sig = G38.a_kuhn_weighted_mix_plans(g_th, [ck_sigmas[c] for c in PART_A_MIX_CKPTS], G38.A_UNIFORM_MIX_WEIGHTS)
+                ex_mix, emix_sig = G38.a_kuhn_weighted_mix_plans(g_th, [eck_sigmas[c] for c in PART_A_MIX_CKPTS], G38.A_UNIFORM_MIX_WEIGHTS)
+                mix_nc = float(g_th.nash_conv(x_mix) / rng)
+                emix_nc = float(g_th.nash_conv(ex_mix) / rng)
                 max_mix_err = max(max_mix_err, abs(mix_nc - float(entry["t29_mix_nc"])))
                 max_ema_mix_err = max(max_ema_mix_err, abs(emix_nc - float(entry["t29_ema_mix_nc"])))
                 assert abs(mix_nc - float(entry["t29_mix_nc"])) <= 1e-12
