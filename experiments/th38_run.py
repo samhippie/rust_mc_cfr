@@ -753,15 +753,22 @@ def main():
 
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()] if args.seeds else list(default_seeds)
 
-    mpath = Path(args.manifest)
-    manifest = json.loads(mpath.read_text(encoding="utf-8"))
+    with open(args.manifest, encoding="utf-8") as f:
+        games = list(csv.DictReader(f))
     out_dir = Path(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    print(
+        f"th38_run [domain={args.domain.upper()}]: {len(games)} games, passes={passes}, "
+        f"alpha={LOCKED_ALPHA}, lam={LOCKED_LAMBDA}, every={LOCKED_EVERY}, avg={LOCKED_AVG}, "
+        f"avg_from={passes // 3}, games_per_pass={GAMES_PER_PASS}, seeds={seeds}, "
+        f"arms={[a['name'] for a in ARMS]}",
+        flush=True,
+    )
     t_all = time.process_time()
-    for meta in manifest:
+    for meta in games:
         run_one_game(args.domain, meta, out_dir, passes=passes, seeds=seeds, force=args.force)
-    print(f"[ALL DONE] domain={args.domain} n={len(manifest)} total_cpu={time.process_time() - t_all:.2f}s", flush=True)
+    print(f"[ALL DONE] domain={args.domain} n={len(games)} total_cpu={time.process_time() - t_all:.2f}s", flush=True)
 
 
 if __name__ == "__main__":
