@@ -459,17 +459,17 @@ def window_geomean(rows, t_lo_excl: float, t_hi_incl: float, seeds: list[int], c
 
 
 def _normalize_native_rows(raw_rows, seed_to_idx: dict[int, int], passes: int):
-    """Convert native T.learn rows (t, seed, level, bites, moved, spread, far, ema_level)
+    """Convert native T.learn rows (seed, t, level, a, b, gap_m, gap_r, bites, moved, spread, far, ema_level)
     to the unified 9-tuple format (r, seed, t, level, ema_level, bites, moved, spread, lr)."""
     out = []
     for row in raw_rows:
-        t = int(row[0])
-        seed = int(row[1])
+        seed = int(row[0])
+        t = int(row[1])
         level = float(row[2])
-        bites = float(row[3])
-        moved = float(row[4])
-        spread = float(row[5])
-        ema_level = float(row[7]) if (len(row) >= 8 and row[7] is not None) else None
+        bites = float(row[7])
+        moved = float(row[8])
+        spread = float(row[9])
+        ema_level = float(row[11]) if (len(row) >= 12 and row[11] is not None) else None
         lr_t = LOCKED_LR0 * (1.0 - (1.0 - LOCKED_END) * (t - 1) / max(1, passes - 1))
         out.append((seed_to_idx[seed], seed, t, level, ema_level, bites, moved, spread, lr_t))
     return out
