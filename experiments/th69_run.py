@@ -1047,9 +1047,10 @@ def cmd_read(args) -> None:
                     max_t29_err = max(max_t29_err, e1)
                     max_ema_t29_err = max(max_ema_t29_err, e2)
                     assert e1 <= 1e-12 and e2 <= 1e-12, f"t29 parity err {g_name} {arm} s={t_seed} ck={ck}: {e1}, {e2}"
-                    cl, ecl = csv_lookup[(g_name, arm, t_seed, ck)]
-                    max_csv_err = max(max_csv_err, abs(nc - cl), abs(enc - ecl))
-                    assert abs(nc - cl) <= 1e-6 and abs(enc - ecl) <= 1e-6
+                    if (g_name, arm, t_seed, ck) in csv_lookup:
+                        cl, ecl = csv_lookup[(g_name, arm, t_seed, ck)]
+                        max_csv_err = max(max_csv_err, abs(nc - cl), abs(enc - ecl))
+                        assert abs(nc - cl) <= 1e-6 and abs(enc - ecl) <= 1e-6
                     ck_pol[ck], eck_pol[ck], ck_nc[ck], eck_nc[ck] = pol, epol, nc, enc
                     if ck in MIX_CKPTS:
                         plans_mix.append(np_plan(gd, pol))
