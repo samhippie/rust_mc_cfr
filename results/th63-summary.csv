@@ -1,0 +1,5 @@
+contrast,arm,metric,ratio_gm,ci_lo,ci_hi,wins_64_lt_1,p_two_sided,verdict
+L1,net_every100,ce_target_ema,0.916403,0.856694,0.980274,6/8,1.822428e-02,FLAT
+L2,net_ema99,ce_target_ema,0.947159,0.835345,1.073939,4/8,3.408452e-01,FLAT
+L3,net_noisy_ema99,ce_target_ema,1.115234,0.999676,1.244150,1/8,5.051719e-02,FLAT
+TABLE_CTRL,table_ctrl,ce_target_ema,0.999242,0.997446,1.001040,3/8,3.517626e-01,INVARIANT
