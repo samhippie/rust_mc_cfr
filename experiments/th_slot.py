@@ -1,14 +1,14 @@
-"""Runs one command in one of two slots, so that the theory work never takes more than two processor cores beside the bot's training.
+"""Runs one command in 1 to 4 core slots (up to 4 physical cores: 12..15 of 16), so that theory work never interferes with the bot's training.
 
-    python th_slot.py --who NAME [--most CORE_SECONDS] [--gb MEMORY] -- COMMAND ...
+    python th_slot.py --who NAME [--most CORE_SECONDS] [--gb MEMORY] [--cores 1|2|4] -- COMMAND ...
     python th_slot.py --sum                      what was used so far, by NAME
 
 Every computation of the theory branch that takes longer than about ten seconds goes through this (topics/theory/BRIEF.md).
 
-- It waits until a slot is free. A slot is one physical core: 14 or 15 of 16. The lab's older scripts use 10 and 11.
-- The command and everything it starts share that core, at idle priority, one thread a library, without the graphics card.
+- It waits until the requested number of slots are free. Each slot is one physical core: 15, 14, 13, or 12 of 16. The lab's older scripts use 10 and 11.
+- The command and everything it starts share those cores, at idle priority, one BLAS/OMP thread per process, without the graphics card.
   A Windows job object holds them to it, so a script that sets its own priority or processors can't leave.
-- It is ended after CORE_SECONDS (900 if not given) or above MEMORY (6 GB). If this runner ends, the command ends, too.
+- It is ended after CORE_SECONDS (900 if not given, summed across all cores in the job) or above MEMORY (6 GB). If this runner ends, the command ends, too.
 - Each run gets a line in HOME/runs.csv: when, who, core-seconds, peak memory, exit code, command.
 - HOME/STOP: nothing new starts (exit code 75). HOME/STOP-NOW: what runs is ended as well. So write runs in pieces that can go on.
 """
@@ -24,7 +24,7 @@ import sys
 import time
 
 HOME = "F:/claude-hdd-scratch/theory"
-SLOTS = {0: 0b11 << 30, 1: 0b11 << 28}                                      # logical processors 30, 31 and 28, 29
+SLOTS = {0: 0b11 << 30, 1: 0b11 << 28, 2: 0b11 << 26, 3: 0b11 << 24}        # physical cores 15, 14, 13, 12 (logical 30..31 down to 24..25)
 COLUMNS = ["start", "end", "who", "slot", "exit", "wall_s", "core_s", "peak_mb", "command"]
 k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
@@ -76,23 +76,32 @@ def there(name):
     return os.path.exists(f"{HOME}/{name}")
 
 
-def slot():
-    """-> (number, the open file that holds it)"""
+def slot(cores=1):
+    """-> (slot_label, affinity_mask, [open lock files])"""
     said = False
     while True:
         if there("STOP") or there("STOP-NOW"):
             print("th_slot: STOP is there, nothing starts", file=sys.stderr)
             sys.exit(75)
+        got, files = [], []
         for k in SLOTS:
             f = open(f"{HOME}/slot-{k}.lock", "a+")
             try:
                 f.seek(0)
                 msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
-                return k, f
+                got.append(k)
+                files.append(f)
+                if len(got) == cores:
+                    mask = 0
+                    for idx in got:
+                        mask |= SLOTS[idx]
+                    return "+".join(str(idx) for idx in got), mask, files
             except OSError:
                 f.close()
+        for f in files:
+            f.close()
         if not said:
-            print("th_slot: both slots are taken, waiting", file=sys.stderr, flush=True)
+            print(f"th_slot: waiting for {cores} free core slot(s)", file=sys.stderr, flush=True)
             said = True
         time.sleep(3)
 
@@ -109,11 +118,11 @@ def note(row):
             w.writerow(row)
 
 
-def run(who, most, gb, command):
-    k, held = slot()
-    env = dict(os.environ, CUDA_VISIBLE_DEVICES="-1", PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", CARGO_BUILD_JOBS="2")
+def run(who, most, gb, command, cores=1):
+    k, mask, held = slot(cores)
+    env = dict(os.environ, CUDA_VISIBLE_DEVICES="-1", PYTHONIOENCODING="utf-8", PYTHONDONTWRITEBYTECODE="1", CARGO_BUILD_JOBS=str(max(2, cores)))
     env.update(dict.fromkeys(("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS", "RAYON_NUM_THREADS"), "1"))
-    begin, job = time.time(), job_with(SLOTS[k], gb)
+    begin, job = time.time(), job_with(mask, gb)
     child = subprocess.Popen(command, env=env, creationflags=0x40 | 0x4)    # idle priority, suspended until the job has it
     right(k32.AssignProcessToJobObject(job, W.HANDLE(int(child._handle))))
     right(ctypes.WinDLL("ntdll").NtResumeProcess(W.HANDLE(int(child._handle))) == 0)
@@ -132,7 +141,8 @@ def run(who, most, gb, command):
     stamp = lambda t: time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(t))
     note([stamp(begin), stamp(time.time()), who, k, code, f"{time.time() - begin:.1f}", f"{core:.1f}", f"{peak:.0f}", " ".join(command)[:400]])
     print(f"th_slot: {f'ENDED, {why}; ' if why else ''}exit {code}, {core:.1f} core-seconds, {time.time() - begin:.1f} s, {peak:.0f} MB, slot {k}", file=sys.stderr, flush=True)
-    held.close()
+    for f in held:
+        f.close()
     return code
 
 
@@ -152,6 +162,7 @@ if __name__ == "__main__":
     a.add_argument("--who")
     a.add_argument("--most", type=float, default=900)
     a.add_argument("--gb", type=float, default=6)
+    a.add_argument("--cores", type=int, default=1, choices=[1, 2, 4])
     a.add_argument("--sum", action="store_true")
     a = a.parse_args(own)
     os.makedirs(HOME, exist_ok=True)
@@ -160,4 +171,4 @@ if __name__ == "__main__":
     elif not command or not a.who:
         sys.exit(__doc__)
     else:
-        sys.exit(run(a.who, a.most, min(a.gb, 12), command))
+        sys.exit(run(a.who, a.most, min(a.gb, 12), command, cores=a.cores))
