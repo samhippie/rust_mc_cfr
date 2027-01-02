@@ -1324,6 +1324,8 @@ def cmd_read(args) -> None:
                     entropy_ema_mix=d_ema_mix["entropy_choice"],
                 )
                 for ck in SAVE_CKPTS:
+                    if ck == LOCKED_PASSES:
+                        continue
                     row_p[f"log_raw_t{ck}"] = math.log(max(ck_nc[ck], FLOOR))
                     row_p[f"log_ema_t{ck}"] = math.log(max(eck_nc[ck], FLOOR))
                 pol_rows.append(row_p)
@@ -1341,7 +1343,7 @@ def cmd_read(args) -> None:
         "spread_t1000", "norm_bites", "moved20",
         "mean_abs_step_r_all", "mean_abs_step_r_choice",
         "clamp_hit_frac_all", "clamp_hit_frac_choice",
-    ] + [f"log_raw_t{ck}" for ck in SAVE_CKPTS] + [f"log_ema_t{ck}" for ck in SAVE_CKPTS]
+    ] + [f"log_raw_t{ck}" for ck in SAVE_CKPTS if ck != LOCKED_PASSES] + [f"log_ema_t{ck}" for ck in SAVE_CKPTS if ck != LOCKED_PASSES]
 
     per_game = per_seed.groupby(["game", "game_seed", "arm"], as_index=False)[agg_cols].mean()
     order = main_mf.sort_values("game_seed")["game"].tolist()
@@ -1411,6 +1413,8 @@ def cmd_read(args) -> None:
 
     # Checkpoint trajectory G1-G3
     for ck in SAVE_CKPTS:
+        if ck == LOCKED_PASSES:
+            continue
         p_e_ck = piv(f"log_ema_t{ck}")
         for g_id, na, da in PRIMARY_CONTRASTS:
             add_c(f"{g_id}_{na}_over_{da}_ema_t{ck}", "trajectory", f"ema_t{ck}", na, da, p_e_ck[na].values, p_e_ck[da].values)
